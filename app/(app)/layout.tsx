@@ -1,4 +1,4 @@
-import { Footer, Modal, Navbar } from "@/features/shared/components";
+import { Footer, Navbar } from "@/features/shared/components";
 
 export default function RootLayout({
 	children,
@@ -7,7 +7,6 @@ export default function RootLayout({
 }>) {
 	return (
 		<>
-			<Modal />
 			<Navbar />
 			{children}
 			<Footer />

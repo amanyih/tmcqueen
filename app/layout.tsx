@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { ThemeProvider } from "next-themes";
-import { AuthProvider } from "@/features/shared/components";
+import { Providers } from "@/features/shared/providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -19,14 +18,7 @@ export default function RootLayout({
 	return (
 		<html lang="en">
 			<body className={`${inter.className} flex flex-col min-h-screen`}>
-				<ThemeProvider
-					attribute="class"
-					defaultTheme="system"
-					enableSystem
-					disableTransitionOnChange
-				>
-					<AuthProvider>{children}</AuthProvider>
-				</ThemeProvider>
+				<Providers>{children}</Providers>
 			</body>
 		</html>
 	);
