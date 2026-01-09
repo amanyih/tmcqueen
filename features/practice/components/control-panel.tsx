@@ -1,24 +1,30 @@
 "use client";
 import { Bold } from "lucide-react";
+import { useQueryState } from "nuqs";
 import { Separator } from "@/components/ui/separator";
 import { LanguagePicker } from "@/features/shared/components";
-import { usePracticeStore } from "@/store";
 import type { ControlPanelOptionType, ModeType, SubModeType } from "@/types";
+import { practiceSearchParams } from "../search-params";
 import { ControlPanelOption } from "./control-panel-option";
 
 export function ControlPanel(): JSX.Element {
-	const {
-		setMode,
-		setNumbers,
-		setPunctuation,
-		setSubMode,
-		subMode,
-		mode,
-		punctuation,
-		numbers,
-		language,
-		setLanguage,
-	} = usePracticeStore();
+	const [mode, setMode] = useQueryState("mode", practiceSearchParams.mode);
+	const [subMode, setSubMode] = useQueryState(
+		"subMode",
+		practiceSearchParams.subMode,
+	);
+	const [punctuation, setPunctuation] = useQueryState(
+		"punctuation",
+		practiceSearchParams.punctuation,
+	);
+	const [numbers, setNumbers] = useQueryState(
+		"numbers",
+		practiceSearchParams.numbers,
+	);
+	const [language, setLanguage] = useQueryState(
+		"language",
+		practiceSearchParams.language,
+	);
 
 	const extraCharacters: ControlPanelOptionType[] = [
 		{ label: "Punctuation", value: "punctuation", icon: <Bold size={18} /> },
@@ -49,8 +55,8 @@ export function ControlPanel(): JSX.Element {
 				items={extraCharacters}
 				onSelect={(value: string | string[]) => {
 					const values = Array.isArray(value) ? value : [value];
-					setNumbers(values.includes("numbers"));
-					setPunctuation(values.includes("punctuation"));
+					setNumbers(values.includes("numbers") || null);
+					setPunctuation(values.includes("punctuation") || null);
 				}}
 				value={[
 					...(punctuation ? ["punctuation"] : []),
@@ -69,6 +75,7 @@ export function ControlPanel(): JSX.Element {
 				onSelect={(value: string | string[]) => {
 					const selectedValue = Array.isArray(value) ? value[0] : value;
 					setMode(selectedValue as ModeType);
+					// Default submodes when switching mode
 					setSubMode(selectedValue === "time" ? 30 : 25);
 				}}
 				value={mode}

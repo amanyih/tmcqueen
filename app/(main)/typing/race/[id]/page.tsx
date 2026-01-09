@@ -12,8 +12,7 @@ import { usePracticeStore } from "@/store";
 import type { WordsRequest } from "@/types";
 
 const RacePage = () => {
-	const { setCurrentWordIndex, subMode, language, numbers, punctuation } =
-		usePracticeStore();
+	const { setCurrentWordIndex } = usePracticeStore();
 	const [raceStarted, _setRaceStarted] = useState(true);
 
 	const [participants] = useState([
@@ -23,11 +22,12 @@ const RacePage = () => {
 		"Jane Doe",
 	]);
 
+	// TODO: Fetch race configuration from server based on race ID
 	const [wordRequest, _setWordRequest] = useState<WordsRequest>({
-		count: subMode as number,
-		language: language,
-		numbers: numbers,
-		punctuation,
+		count: 30,
+		language: "english",
+		numbers: false,
+		punctuation: false,
 	});
 
 	const { words, currentWordIndex, currentLetterIndex } = useKeyPress({

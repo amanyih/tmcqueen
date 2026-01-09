@@ -1,7 +1,9 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { useQueryState } from "nuqs";
 import { Button } from "@/components/ui";
+import { practiceSearchParams } from "@/features/practice/search-params";
 import { ProgressBar, TimeCountDown } from "@/features/shared/components";
 import { usePracticeStore } from "@/store";
 import type { WordType } from "@/types";
@@ -18,7 +20,8 @@ export function TypingArea({
 	currentWordIndex,
 	currentLetterIndex,
 }: TypingAreaProps): JSX.Element {
-	const { subMode, countdown, restart } = usePracticeStore();
+	const [subMode] = useQueryState("subMode", practiceSearchParams.subMode);
+	const { countdown, restart } = usePracticeStore();
 
 	return (
 		<div className="flex flex-col items-center justify-center gap-6 p-6 h-full my-auto">
@@ -47,7 +50,7 @@ export function TypingArea({
 				</p>
 
 				<div className="mt-6">
-					<Button variant="ghost" size="icon" onClick={restart}>
+					<Button variant="ghost" size="icon" onClick={() => restart(subMode)}>
 						<RotateCcw className="w-6 h-6 text-foreground" />
 					</Button>
 				</div>

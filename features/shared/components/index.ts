@@ -1,3 +1,4 @@
+import { AuthProvider } from "./AuthProvider";
 import { Footer } from "./footer";
 import { Gauge } from "./Gauge";
 import { Logo } from "./Logo";
@@ -12,6 +13,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { TimeCountDown } from "./time-count-down";
 
 export {
+	AuthProvider,
 	Navbar,
 	Footer,
 	Gauge,

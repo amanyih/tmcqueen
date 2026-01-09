@@ -1,29 +1,37 @@
 "use client";
+import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useState } from "react";
 import {
 	ControlPanel,
 	Result,
 	TypingArea,
 } from "@/features/practice/components";
+import { practiceSearchParams } from "@/features/practice/search-params";
 import { useKeyPress } from "@/hooks";
 import { analyzer } from "@/lib/analyzer";
 import { usePracticeStore, useUIStore } from "@/store";
 import type { WordsRequest } from "@/types";
 
 export default function Practice() {
+	const [mode] = useQueryState("mode", practiceSearchParams.mode);
+	const [subMode] = useQueryState("subMode", practiceSearchParams.subMode);
+	const [language] = useQueryState("language", practiceSearchParams.language);
+	const [punctuation] = useQueryState(
+		"punctuation",
+		practiceSearchParams.punctuation,
+	);
+	const [numbers] = useQueryState("numbers", practiceSearchParams.numbers);
+
 	const {
 		setCurrentWordIndex,
 		setReset,
 		countdown,
-		subMode,
 		restart,
-		language,
-		numbers,
-		punctuation,
+		setCountdown, // Need to expose this from store
 	} = usePracticeStore();
 
 	const [wordRequest, setWordRequest] = useState<WordsRequest>({
-		count: subMode as number,
+		count: subMode,
 		language: language,
 		numbers: numbers,
 		punctuation,
@@ -59,14 +67,23 @@ export default function Practice() {
 		}
 	}, [countdown, finish]);
 
+	// Sync subMode (time) with countdown
+	useEffect(() => {
+		if (mode === "time") {
+			setCountdown(subMode);
+		}
+	}, [subMode, mode, setCountdown]);
+
 	useEffect(() => {
 		setWordRequest({
-			count: subMode as number,
+			count: subMode,
 			language: language,
 			numbers: numbers,
 			punctuation,
 		});
-	}, [subMode, language, numbers, punctuation]);
+		// Also restart when config changes
+		restart();
+	}, [subMode, language, numbers, punctuation, restart]);
 
 	return (
 		<main
