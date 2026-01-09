@@ -1,6 +1,11 @@
 import { BarChart, Keyboard, Trophy, Users } from "lucide-react";
 import Image from "next/image";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 
 interface FeatureProps {
 	title: string;

@@ -1,15 +1,15 @@
 import { Footer } from "./footer";
-import { Navbar } from "./navbar";
 import { Gauge } from "./Gauge";
+import { Logo } from "./Logo";
+import { LanguagePicker } from "./language-picker";
+import { Modal } from "./modal";
+import { Navbar } from "./navbar";
+import { Notification } from "./notification";
 import { ProgressBar } from "./progress-bar";
 import { ScrollToTop } from "./ScrollToTop";
-import { LanguagePicker } from "./language-picker";
-import { Logo } from "./Logo";
-import { Modal } from "./modal";
-import { TimeCountDown } from "./time-count-down";
-import { Notification } from "./notification";
 import { ThemeSwitcher } from "./theme-switcher";
 import { ThemeToggle } from "./theme-toggle";
+import { TimeCountDown } from "./time-count-down";
 
 export {
 	Navbar,

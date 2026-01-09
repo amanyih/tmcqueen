@@ -1,9 +1,9 @@
 "use client";
 import { Bold } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { LanguagePicker } from "@/features/shared/components";
 import { usePracticeStore } from "@/store";
 import type { ControlPanelOptionType, ModeType, SubModeType } from "@/types";
-import { LanguagePicker } from "@/features/shared/components";
-import { Separator } from "@/components/ui/separator";
 import { ControlPanelOption } from "./control-panel-option";
 
 export function ControlPanel(): JSX.Element {

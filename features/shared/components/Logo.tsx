@@ -1,11 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function Logo({
-	className: _className,
-}: {
-	className?: string;
-}) {
+export function Logo({ className: _className }: { className?: string }) {
 	return (
 		<Link href="/" aria-label="Home">
 			<div className={`flex items-center space-x-2 `}>

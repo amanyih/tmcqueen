@@ -1,5 +1,4 @@
 "use client";
-import { useUIStore } from "@/store";
 import {
 	Dialog,
 	DialogContent,
@@ -8,6 +7,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useUIStore } from "@/store";
 
 export function Modal() {
 	const { modal, closeModal } = useUIStore();
