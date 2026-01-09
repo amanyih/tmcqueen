@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useFormState } from "react-dom";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -11,12 +12,35 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { login } from "../../actions/auth.actions";
+import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
-	const [state, formAction] = useFormState(login, undefined);
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const router = useRouter();
 
-	// const { login: loginStateFn } = useAuthStore();
+	const handleLogin = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setLoading(true);
+		setError(null);
+		await authClient.signIn.email(
+			{
+				email,
+				password,
+			},
+			{
+				onSuccess: () => {
+					router.push("/");
+				},
+				onError: (ctx) => {
+					setError(ctx.error.message);
+					setLoading(false);
+				},
+			},
+		);
+	};
 
 	return (
 		<Card className="mx-auto max-w-sm ">
@@ -27,7 +51,7 @@ export function LoginForm() {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<form action={formAction}>
+				<form onSubmit={handleLogin}>
 					<div className="grid gap-4">
 						<div className="grid gap-2">
 							<Label htmlFor="email">Email</Label>
@@ -36,12 +60,11 @@ export function LoginForm() {
 								type="email"
 								name="email"
 								placeholder="m@example.com"
+								required
+								value={email}
+								onChange={(e) => setEmail(e.target.value)}
 							/>
-							{state?.errors?.email && (
-								<div className="text-red-500 text-xs">
-									{state?.errors?.email}
-								</div>
-							)}
+							{error && <div className="text-red-500 text-xs">{error}</div>}
 						</div>
 						<div className="grid gap-2">
 							<div className="flex items-center">
@@ -53,17 +76,19 @@ export function LoginForm() {
 									Forgot your password?
 								</Link>
 							</div>
-							<Input id="password" type="password" name="password" />
-							{state?.errors?.password && (
-								<div className="text-red-500 text-xs">
-									{state?.errors?.password}
-								</div>
-							)}
+							<Input
+								id="password"
+								type="password"
+								name="password"
+								required
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+							/>
 						</div>
-						<Button type="submit" className="w-full">
-							Login
+						<Button type="submit" className="w-full" disabled={loading}>
+							{loading ? "Logging in..." : "Login"}
 						</Button>
-						<Button variant="outline" className="w-full">
+						<Button variant="outline" className="w-full" disabled={loading}>
 							Login with Google
 						</Button>
 					</div>
