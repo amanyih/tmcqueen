@@ -1,17 +1,17 @@
-import { Footer, Navbar } from "@/components/layout";
 import { Modal } from "@/components/common";
+import { Footer, Navbar } from "@/components/layout";
 
 export default function RootLayout({
-  children,
+	children,
 }: Readonly<{
-  children: React.ReactNode;
+	children: React.ReactNode;
 }>) {
-  return (
-    <>
-      <Modal />
-      <Navbar />
-      {children}
-      <Footer />
-    </>
-  );
+	return (
+		<>
+			<Modal />
+			<Navbar />
+			{children}
+			<Footer />
+		</>
+	);
 }

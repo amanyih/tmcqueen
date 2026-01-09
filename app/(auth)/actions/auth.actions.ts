@@ -1,107 +1,112 @@
 "use server";
-import { redirect } from "next/navigation";
-import { AuthSchema } from "../schemas/auth.schema";
-import { get, post } from "../../../lib/api-client";
-import { LoginDto, SignupDto } from "@/types/dtos";
-import { ApiError } from "@/types/api-error";
 import { cookies } from "next/headers";
-import { User } from "@/types/types";
+import { redirect } from "next/navigation";
+import { ApiError } from "@/types/api-error";
+import type { LoginDto, SignupDto } from "@/types/dtos";
+import type { User } from "@/types/types";
+import { get, post } from "../../../lib/api-client";
+import { AuthSchema } from "../schemas/auth.schema";
 
-export async function login(prevSate: any, formData: FormData) {
-  const result = AuthSchema.safeParse(Object.fromEntries(formData));
+const AUTH_ERROR = "An unexpected error occurred, please try again";
 
-  if (!result.success) {
-    return {
-      errors: result.error.flatten().fieldErrors,
-    };
-  }
+export async function login(_prevState: unknown, formData: FormData) {
+	const result = AuthSchema.safeParse(Object.fromEntries(formData));
 
-  try {
-    const res = await post<LoginDto, any>("/auth/login", result.data, {}, true);
-    const setCookieHeaders = res?.headers.get("set-cookie");
-    if (!setCookieHeaders) {
-      return {
-        errors: {
-          email: "An unexpected error occurred, please try again",
-          password: [],
-        },
-      };
-    }
-    const cookieString = setCookieHeaders;
-    const accessTokenMatch = cookieString.match(/access_token=([^;]+)/);
-    if (!accessTokenMatch) {
-      return {
-        errors: {
-          email: "An unexpected error occurred, please try again",
-          password: [],
-        },
-      };
-    }
-    const access_token = accessTokenMatch[1];
+	if (!result.success) {
+		return {
+			errors: result.error.flatten().fieldErrors,
+		};
+	}
 
-    const cookieStore = await cookies();
-    cookieStore.set({ name: "access_token", value: access_token });
-  } catch (error: any) {
-    if (error instanceof ApiError) {
-      return {
-        errors: {
-          email: error.message,
-          password: [],
-        },
-      };
-    }
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: Axios response type hard to strictly type here for headers
+		const res = await post<LoginDto, any>("/auth/login", result.data, {}, true);
+		const setCookieHeaders = res?.headers.get("set-cookie");
+		if (!setCookieHeaders) {
+			return {
+				errors: {
+					email: AUTH_ERROR,
+					password: [],
+				},
+			};
+		}
 
-    return {
-      errors: {
-        email: "An unexpected error occurred, please try again",
-        password: [],
-      },
-    };
-  }
+		const accessTokenMatch = setCookieHeaders.match(/access_token=([^;]+)/);
+		if (!accessTokenMatch) {
+			return {
+				errors: {
+					email: AUTH_ERROR,
+					password: [],
+				},
+			};
+		}
 
-  redirect("/typing/practice");
+		const accessToken = accessTokenMatch[1];
+
+		(await cookies()).set({ name: "access_token", value: accessToken });
+	} catch (error: unknown) {
+		if (error instanceof ApiError) {
+			return {
+				errors: {
+					email: error.message,
+					password: [],
+				},
+			};
+		}
+
+		return {
+			errors: {
+				email: AUTH_ERROR,
+				password: [],
+			},
+		};
+	}
+
+	redirect("/typing/practice");
 }
 
-export async function signup(prevSate: any, formData: FormData) {
-  const result = AuthSchema.safeParse(Object.fromEntries(formData));
+export async function signup(_prevState: unknown, formData: FormData) {
+	const result = AuthSchema.safeParse(Object.fromEntries(formData));
 
-  if (!result.success) {
-    return {
-      errors: result.error.flatten().fieldErrors,
-      password: [],
-    };
-  }
+	if (!result.success) {
+		return {
+			errors: result.error.flatten().fieldErrors,
+			password: [],
+		};
+	}
 
-  try {
-    const res = await post<SignupDto, any>("/auth/signup", result.data);
-  } catch (error: any) {
-    if (error instanceof ApiError) {
-      return {
-        errors: {
-          email: error.message,
-          password: [],
-        },
-      };
-    }
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: Response type not used
+		await post<SignupDto, any>("/auth/signup", result.data);
+	} catch (error: unknown) {
+		if (error instanceof ApiError) {
+			return {
+				errors: {
+					email: error.message,
+					password: [],
+				},
+			};
+		}
 
-    return {
-      errors: {
-        email: "An unexpected error occurred, please try again",
-        password: [],
-      },
-    };
-  }
-  redirect("/login");
+		return {
+			errors: {
+				email: AUTH_ERROR,
+				password: [],
+			},
+		};
+	}
+	redirect("/login");
 }
 
 export async function logout() {
-  const cookieStore = await cookies();
-  cookieStore.delete("access_token");
-  redirect("/");
+	(await cookies()).delete("access_token");
+	redirect("/");
 }
 
 export async function getUser() {
-  try {
-    const res = await get<User>("/user/me");
-  } catch (error: any) {}
+	try {
+		await get<User>("/user/me");
+	} catch {
+		// ignore
+	}
 }

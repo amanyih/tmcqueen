@@ -1,3 +1,3 @@
 export default function Page() {
-  return <div>lobby</div>;
+	return <div>lobby</div>;
 }
