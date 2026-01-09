@@ -4,7 +4,7 @@ import {
 	GitHubLogoIcon,
 	TwitterLogoIcon,
 } from "@radix-ui/react-icons";
-import { ThemeSwitcher } from "./theme-switcher";
+import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
 
 export const Footer = () => {
 	return (
