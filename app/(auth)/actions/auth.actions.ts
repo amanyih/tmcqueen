@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/types/api-error";
 import type { LoginDto, SignupDto } from "@/types/dtos";
-import type { User } from "@/types/types";
+import type { User } from "@/types";
 import { get, post } from "../../../lib/api-client";
 import { AuthSchema } from "../schemas/auth.schema";
 

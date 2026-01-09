@@ -1,5 +1,5 @@
-import { useAuthStore } from "./auth/auth.store";
-import { usePracticeStore } from "./typing/practice-store";
-import { useUIStore } from "./ui/ui-store";
+import { useAuthStore } from "../features/shared/store/auth.store";
+import { usePracticeStore } from "../features/practice/store/practice-store";
+import { useUIStore } from "../features/shared/store/ui-store";
 
 export { usePracticeStore, useUIStore, useAuthStore };

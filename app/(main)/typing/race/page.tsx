@@ -1,6 +1,5 @@
 "use client";
 
-import { CreateRace, LeaderBoard, RaceCard } from "@/components/feature";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -10,6 +9,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { Leaderboard as LeaderBoard } from "@/features/leaderboard/components";
+import { CreateRace, RaceCard } from "@/features/race/components";
 
 const RacePage = () => {
 	return (
