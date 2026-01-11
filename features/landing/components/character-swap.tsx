@@ -16,7 +16,7 @@ export const CharacterSwap = ({ text }: CharacterSwapProps) => {
 			setDisplayText((prev) =>
 				prev
 					.split("")
-					.map((char, index) => {
+					.map((_char, index) => {
 						if (index < iteration) return text[index];
 						return characters[Math.floor(Math.random() * characters.length)];
 					})

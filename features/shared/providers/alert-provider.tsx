@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 
 export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
-	const [isOnline, setIsOnline] = useState(true);
+	const [_isOnline, setIsOnline] = useState(true);
 
 	useEffect(() => {
 		// Initial check

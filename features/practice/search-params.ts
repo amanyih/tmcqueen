@@ -1,17 +1,9 @@
-import {
-	createSearchParamsCache,
-	parseAsBoolean,
-	parseAsInteger,
-	parseAsString,
-} from "nuqs/server";
-
-export const practiceSearchParams = {
-	mode: parseAsString.withDefault("time"),
-	subMode: parseAsInteger.withDefault(15),
-	language: parseAsString.withDefault("english"),
-	punctuation: parseAsBoolean.withDefault(false),
-	numbers: parseAsBoolean.withDefault(false),
+export const practiceDefaults = {
+	mode: "time",
+	subMode: 15,
+	language: "english",
+	punctuation: false,
+	numbers: false,
 };
 
-export const practiceSearchParamsCache =
-	createSearchParamsCache(practiceSearchParams);
+export type PracticeParams = typeof practiceDefaults;

@@ -1,30 +1,17 @@
 "use client";
 import { Bold } from "lucide-react";
-import { useQueryState } from "nuqs";
 import { Separator } from "@/components/ui/separator";
 import { LanguagePicker } from "@/features/shared/components";
+import { usePracticeParam } from "@/hooks/use-practice-params";
 import type { ControlPanelOptionType, ModeType, SubModeType } from "@/types";
-import { practiceSearchParams } from "../search-params";
 import { ControlPanelOption } from "./control-panel-option";
 
 export function ControlPanel(): JSX.Element {
-	const [mode, setMode] = useQueryState("mode", practiceSearchParams.mode);
-	const [subMode, setSubMode] = useQueryState(
-		"subMode",
-		practiceSearchParams.subMode,
-	);
-	const [punctuation, setPunctuation] = useQueryState(
-		"punctuation",
-		practiceSearchParams.punctuation,
-	);
-	const [numbers, setNumbers] = useQueryState(
-		"numbers",
-		practiceSearchParams.numbers,
-	);
-	const [language, setLanguage] = useQueryState(
-		"language",
-		practiceSearchParams.language,
-	);
+	const [mode, setMode] = usePracticeParam("mode");
+	const [subMode, setSubMode] = usePracticeParam("subMode");
+	const [punctuation, setPunctuation] = usePracticeParam("punctuation");
+	const [numbers, setNumbers] = usePracticeParam("numbers");
+	const [language, setLanguage] = usePracticeParam("language");
 
 	const extraCharacters: ControlPanelOptionType[] = [
 		{ label: "Punctuation", value: "punctuation", icon: <Bold size={18} /> },

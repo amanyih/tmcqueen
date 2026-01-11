@@ -1,26 +1,22 @@
 "use client";
-import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import {
 	ControlPanel,
 	Result,
 	TypingArea,
 } from "@/features/practice/components";
-import { practiceSearchParams } from "@/features/practice/search-params";
 import { useKeyPress } from "@/hooks";
+import { usePracticeParam } from "@/hooks/use-practice-params";
 import { analyzer } from "@/lib/analyzer";
 import { usePracticeStore, useUIStore } from "@/store";
 import type { WordsRequest } from "@/types";
 
-export default function Practice() {
-	const [mode] = useQueryState("mode", practiceSearchParams.mode);
-	const [subMode] = useQueryState("subMode", practiceSearchParams.subMode);
-	const [language] = useQueryState("language", practiceSearchParams.language);
-	const [punctuation] = useQueryState(
-		"punctuation",
-		practiceSearchParams.punctuation,
-	);
-	const [numbers] = useQueryState("numbers", practiceSearchParams.numbers);
+function PracticeContent() {
+	const [mode] = usePracticeParam("mode");
+	const [subMode] = usePracticeParam("subMode");
+	const [language] = usePracticeParam("language");
+	const [punctuation] = usePracticeParam("punctuation");
+	const [numbers] = usePracticeParam("numbers");
 
 	const {
 		setCurrentWordIndex,
@@ -97,5 +93,13 @@ export default function Practice() {
 				currentLetterIndex={currentLetterIndex}
 			/>
 		</main>
+	);
+}
+
+export default function Practice() {
+	return (
+		<Suspense fallback={<div>Loading options...</div>}>
+			<PracticeContent />
+		</Suspense>
 	);
 }

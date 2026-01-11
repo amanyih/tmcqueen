@@ -1,5 +1,5 @@
-import { Calendar, Mail, Share2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Calendar, Mail, Share2, User } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,13 +26,13 @@ export function UserProfileCard() {
 			<CardContent className="p-6 space-y-6">
 				<div className="flex items-center gap-6">
 					<Avatar className="w-24 h-24">
-						<AvatarImage src={user.image ?? undefined} alt={user.name} />
-						<AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+						{/* <AvatarImage src={user.image ?? undefined} alt={user.name} /> */}
+						<User className="h-5 w-5 text-muted-foreground" />
 					</Avatar>
 
 					<div className="flex flex-col justify-center space-y-2">
 						<div className="flex items-center gap-8">
-							<h1 className="text-3xl font-bold text-primary">{user.name}</h1>
+							<h1 className="text-3xl font-bold text-primary">{"Test User"}</h1>
 							{/* 
                             <div className="flex items-center gap-4">
 								<div className="text-2xl font-semibold flex items-center gap-2 text-secondary">

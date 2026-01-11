@@ -1,12 +1,11 @@
 "use client";
-import { useQueryState } from "nuqs";
 import { useEffect } from "react";
-import { practiceSearchParams } from "@/features/practice/search-params";
+import { usePracticeParam } from "@/hooks/use-practice-params";
 import { usePracticeStore } from "@/store";
 
 export function TimeCountDown() {
-	const [mode] = useQueryState("mode", practiceSearchParams.mode);
-	const [subMode] = useQueryState("subMode", practiceSearchParams.subMode);
+	const [mode] = usePracticeParam("mode");
+	const [subMode] = usePracticeParam("subMode");
 
 	const {
 		isTyping,

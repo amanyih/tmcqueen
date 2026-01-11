@@ -2,7 +2,7 @@
 
 import { Info, Keyboard, Trophy, User, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	NavigationMenu,
 	NavigationMenuItem,
@@ -71,7 +71,7 @@ export function Navbar() {
 					{user ? (
 						<Link href="/profile" className="cursor-pointer">
 							<Avatar>
-								<AvatarImage src={user.image ?? undefined} alt={user.name} />
+								{/* <AvatarImage src={user.image ?? undefined} alt={user.name} /> */}
 								<AvatarFallback>
 									<User className="h-5 w-5 text-muted-foreground" />
 								</AvatarFallback>

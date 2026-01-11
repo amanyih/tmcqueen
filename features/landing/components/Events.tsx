@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowRight, Calendar, Clock, MapPin, Trophy } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, Calendar, Clock, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

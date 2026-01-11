@@ -1,10 +1,9 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useQueryState } from "nuqs";
 import { Button } from "@/components/ui";
-import { practiceSearchParams } from "@/features/practice/search-params";
 import { ProgressBar, TimeCountDown } from "@/features/shared/components";
+import { usePracticeParam } from "@/hooks/use-practice-params";
 import { usePracticeStore } from "@/store";
 import type { WordType } from "@/types";
 import { TypingWord } from "./TypingWords";
@@ -20,7 +19,7 @@ export function TypingArea({
 	currentWordIndex,
 	currentLetterIndex,
 }: TypingAreaProps): JSX.Element {
-	const [subMode] = useQueryState("subMode", practiceSearchParams.subMode);
+	const [subMode] = usePracticeParam("subMode");
 	const { countdown, restart } = usePracticeStore();
 
 	return (
