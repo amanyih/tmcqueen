@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 // Sample Data
 const practiceTimeLeaderboard = [
-  { name: "Amanuel Yihune", wpm: 120, accuracy: "97%", rank: 1 },
+  { name: "Jane Doe", wpm: 120, accuracy: "97%", rank: 1 },
   { name: "Shad Mirza", wpm: 115, accuracy: "95%", rank: 2 },
   { name: "John Doe", wpm: 110, accuracy: "94%", rank: 3 },
 ];
@@ -22,7 +22,7 @@ const practiceWordsLeaderboard = [
 ];
 
 const racingLeaderboard = [
-  { name: "Amanuel Yihune", rating: 950, rank: 1 },
+  { name: "Jhon Doe", rating: 950, rank: 1 },
   { name: "Shad Mirza", rating: 890, rank: 2 },
   { name: "Jane Doe", rating: 870, rank: 3 },
 ];
