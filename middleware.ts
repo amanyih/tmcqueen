@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const protectedRoutes = ["/"];
@@ -6,7 +5,7 @@ const publicRoutes = [];
 const authRoutes = ["/login", "/signup"];
 
 export default async function middleware(req: NextRequest) {
-  const cookie = cookies().get("access_token");
+  const cookie = req.cookies.get("access_token");
 
   const path = req.nextUrl.pathname;
 

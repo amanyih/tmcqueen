@@ -27,11 +27,20 @@ export async function login(prevSate: any, formData: FormData) {
         },
       };
     }
-    const cookieString = setCookieHeaders[0];
+    const cookieString = setCookieHeaders;
     const accessTokenMatch = cookieString.match(/access_token=([^;]+)/);
+    if (!accessTokenMatch) {
+      return {
+        errors: {
+          email: "An unexpected error occurred, please try again",
+          password: [],
+        },
+      };
+    }
     const access_token = accessTokenMatch[1];
 
-    cookies().set({ name: "access_token", value: access_token });
+    const cookieStore = await cookies();
+    cookieStore.set({ name: "access_token", value: access_token });
   } catch (error: any) {
     if (error instanceof ApiError) {
       return {
@@ -86,7 +95,8 @@ export async function signup(prevSate: any, formData: FormData) {
 }
 
 export async function logout() {
-  cookies().delete("access_token");
+  const cookieStore = await cookies();
+  cookieStore.delete("access_token");
   redirect("/");
 }
 
