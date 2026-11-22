@@ -6,5 +6,4 @@ export * from "./FAQ";
 export * from "./Features";
 export * from "./HowItWorks";
 export * from "./hero-background";
-export * from "./landing-footer";
 export * from "./landing-header";
