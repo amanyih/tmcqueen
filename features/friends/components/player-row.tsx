@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/features/shared/components/user-avatar";
 import type { Player } from "../api";
 
 /** Avatar, name and @handle linking to the player's profile. */
@@ -17,12 +17,7 @@ export function PlayerRow({
 				href={`/u/${player.username}`}
 				className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:opacity-80"
 			>
-				<Avatar className="h-8 w-8 text-xs">
-					<AvatarImage src={player.avatar || undefined} alt="" />
-					<AvatarFallback>
-						{player.displayName.slice(0, 2).toUpperCase()}
-					</AvatarFallback>
-				</Avatar>
+				<UserAvatar name={player.displayName} avatar={player.avatar} />
 				<span className="min-w-0">
 					<span className="block truncate text-sm font-medium">
 						{player.displayName}

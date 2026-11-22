@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import type { ReactNode } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/features/shared/components/user-avatar";
 import { formatDuration } from "../format";
 import type { Profile } from "../types";
 
@@ -46,10 +46,11 @@ export function ProfileHeader({
 			/>
 			<div className="space-y-6 px-6 pb-6">
 				<div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end">
-					<Avatar className="h-20 w-20 text-2xl ring-4 ring-card">
-						<AvatarImage src={data?.avatar || undefined} alt={name} />
-						<AvatarFallback>{name.slice(0, 2).toUpperCase()}</AvatarFallback>
-					</Avatar>
+					<UserAvatar
+						name={name}
+						avatar={data?.avatar}
+						className="h-20 w-20 ring-4 ring-card [&>span]:text-2xl"
+					/>
 					<div className="min-w-0 flex-1 space-y-0.5">
 						<h1 className="truncate text-2xl font-semibold tracking-tight">
 							{name}

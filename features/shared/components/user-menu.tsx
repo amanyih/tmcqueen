@@ -4,7 +4,6 @@ import { LogOut, Settings, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -13,6 +12,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UserAvatar } from "@/features/shared/components/user-avatar";
 import { clearApiToken } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { useAuthStore } from "@/store";
@@ -24,15 +24,6 @@ export function getDisplayName(user: User) {
 
 export function getAvatar(user: User) {
 	return user.UserData?.avatar || user.avatar || undefined;
-}
-
-function initials(name: string) {
-	return name
-		.split(/[\s@._-]+/)
-		.filter(Boolean)
-		.slice(0, 2)
-		.map((part) => part[0]?.toUpperCase())
-		.join("");
 }
 
 export function UserMenu({ user }: { user: User }) {
@@ -58,14 +49,7 @@ export function UserMenu({ user }: { user: User }) {
 				className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 				aria-label="Account menu"
 			>
-				<Avatar className="h-8 w-8 text-xs">
-					<AvatarImage src={getAvatar(user)} alt={name} />
-					<AvatarFallback>
-						{initials(name) || (
-							<UserIcon className="h-5 w-5 text-muted-foreground" />
-						)}
-					</AvatarFallback>
-				</Avatar>
+				<UserAvatar name={name} avatar={getAvatar(user)} />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuLabel className="font-normal">
