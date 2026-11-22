@@ -49,7 +49,7 @@ export function SessionPanel({
 	/** "rail": stacked in a side column on wide screens. */
 	layout?: "row" | "rail";
 }) {
-	const recent = laps.slice(-14);
+	const recent = laps.slice(-10);
 	const top = Math.max(1, ...recent.map((l) => l.wpm));
 	const avg = laps.length
 		? laps.reduce((s, l) => s + l.wpm, 0) / laps.length
@@ -76,8 +76,8 @@ export function SessionPanel({
 						Every lap you finish lands here. The clock starts on your first key.
 					</p>
 				) : (
-					<div className="flex items-end gap-6">
-						<dl className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-3">
+					<div className="flex items-end gap-4">
+						<dl className="grid shrink-0 grid-cols-2 gap-x-5 gap-y-3">
 							{[
 								["laps", laps.length],
 								["best", Math.round(sessionBest)],
@@ -93,7 +93,7 @@ export function SessionPanel({
 							))}
 						</dl>
 						<ol
-							className="flex h-20 flex-1 items-end justify-end gap-1"
+							className="flex h-20 min-w-0 flex-1 items-end justify-end gap-1 overflow-hidden"
 							aria-label="WPM of each lap this session"
 						>
 							{recent.map((lap, i) => (
@@ -101,7 +101,7 @@ export function SessionPanel({
 									key={lap.at}
 									title={`${Math.round(lap.wpm)} wpm · ${lap.test}`}
 									className={cn(
-										"w-full min-w-[6px] max-w-[18px] flex-1 rounded-t-sm",
+										"min-w-0 max-w-[14px] flex-1 rounded-t-sm",
 										i === recent.length - 1 ? "bg-primary" : "bg-primary/30",
 									)}
 									style={{ height: `${Math.max(6, (lap.wpm / top) * 100)}%` }}

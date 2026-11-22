@@ -159,8 +159,8 @@ function SmartCoach({
 				</>
 			) : (
 				<p className="text-sm text-muted-foreground">
-					Real, common words. As you type, Smart learns which keys slow you down
-					and works them into the next rounds.
+					Real, common words. As you type, adaptive mode learns which keys slow
+					you down and works them into the next rounds.
 				</p>
 			)}
 			{learning && (
@@ -353,7 +353,7 @@ export function CoachPanel({
 }) {
 	return (
 		<div className="space-y-4">
-			{params.kind === "smart" && (
+			{params.kind === "adaptive" && (
 				<SmartCoach info={info} model={model} language={params.language} />
 			)}
 			{params.kind === "drill" && (
@@ -380,10 +380,10 @@ export function CoachPanel({
 				</Card>
 			)}
 			{params.kind === "free" && (
-				<Card title="Free test">
+				<Card title="Typing test">
 					<p className="text-sm text-muted-foreground">
-						Plain random common words. Free and Smart tests count toward your
-						personal bests and the leaderboard.
+						Common words at random. Typing tests and adaptive tests count toward
+						your personal bests and the leaderboard.
 					</p>
 				</Card>
 			)}

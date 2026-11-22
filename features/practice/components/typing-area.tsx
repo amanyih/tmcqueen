@@ -15,7 +15,7 @@ type TypingAreaProps = {
 	lines?: number;
 	/** Language id (sets text direction and `lang` for correct shaping). */
 	language?: string;
-	/** Letters to underline while still to be typed (Smart focus). */
+	/** Letters to underline while still to be typed (adaptive focus). */
 	targets?: string[];
 };
 

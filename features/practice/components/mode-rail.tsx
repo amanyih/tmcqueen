@@ -4,10 +4,10 @@ import {
 	BookOpen,
 	Flame,
 	GraduationCap,
+	Keyboard,
 	type LucideIcon,
-	Sparkles,
 	Target,
-	Timer,
+	TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -18,12 +18,16 @@ export const KIND_META: Record<
 	PracticeKind,
 	{ label: string; hint: string; icon: LucideIcon }
 > = {
-	smart: {
-		label: "Smart",
-		hint: "Real words tuned to your weak keys",
-		icon: Sparkles,
+	free: {
+		label: "Typing test",
+		hint: "Common words, by time or count",
+		icon: Keyboard,
 	},
-	free: { label: "Free test", hint: "Plain common words, timed", icon: Timer },
+	adaptive: {
+		label: "Adaptive",
+		hint: "More of the keys you miss",
+		icon: TrendingUp,
+	},
 	drill: {
 		label: "Drills",
 		hint: "Short sets aimed at one skill",
@@ -41,7 +45,7 @@ export const KIND_META: Record<
 	},
 };
 
-const ORDER: PracticeKind[] = ["smart", "free", "drill", "lesson", "text"];
+const ORDER: PracticeKind[] = ["free", "adaptive", "drill", "lesson", "text"];
 const GOAL_MINUTES = 15;
 
 function TodayCard({

@@ -1,7 +1,7 @@
 import type { StatMap } from "../lib/key-stat-maps";
 
 /**
- * Smart practice: real words, chosen to work your weak spots.
+ * Adaptive practice: real words, chosen to work your weak spots.
  *
  * 1. Every key (and letter pair) gets a weakness score
  *      w = 0.6 · errorRate / median(errorRate) + 0.4 · latency / median(latency)

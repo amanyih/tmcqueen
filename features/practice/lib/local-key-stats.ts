@@ -1,7 +1,7 @@
 import { mergeMaps, type StatMap } from "./key-stat-maps";
 
 /**
- * Key stats collected while signed out, per language, so Smart practice can
+ * Key stats collected while signed out, per language, so adaptive practice can
  * adapt for guests too. Merged into the account (then cleared) on sign-in.
  */
 const PREFIX = "keys-weakness-";

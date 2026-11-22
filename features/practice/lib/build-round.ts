@@ -40,7 +40,7 @@ export type Round = { words: string[]; info: RoundInfo };
 export type RoundContext = {
 	getModel: () => SmartModel;
 	getLesson: () => LessonState;
-	/** Recently shown words, so Smart rounds don't repeat them. */
+	/** Recently shown words, so adaptive rounds don't repeat them. */
 	recent: string[];
 	previousPassage?: string;
 };
@@ -81,7 +81,7 @@ export async function buildRound(
 				info: {},
 			};
 
-		case "smart": {
+		case "adaptive": {
 			const pool = lower(await loadWordList(language));
 			const model = ctx.getModel();
 			const words = smartWords(pool, model, count, Math.random, ctx.recent);

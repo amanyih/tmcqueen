@@ -11,7 +11,7 @@ export type Preferences = {
 	caret: CaretStyle;
 	caretBlink: boolean;
 	highlightWord: boolean;
-	/** Smart practice: underline the letters this round targets. */
+	/** Adaptive practice: underline the letters this round targets. */
 	targetHighlight: boolean;
 	lines: 2 | 3 | 4;
 	liveStats: boolean;

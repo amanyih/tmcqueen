@@ -375,7 +375,7 @@ export default function SettingsPage() {
 				/>
 				<Toggle
 					label="Underline focus letters"
-					hint="In Smart practice, mark the letters each round is working on"
+					hint="In adaptive practice, mark the letters each round is working on"
 					checked={prefs.targetHighlight}
 					onChange={(targetHighlight) => prefs.set({ targetHighlight })}
 				/>

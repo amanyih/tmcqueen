@@ -33,9 +33,25 @@ async function seedWeakKeys(page: Page) {
 }
 
 test.describe("practice modes", () => {
-	test("Smart is the default and leans toward weak keys", async ({ page }) => {
-		await seedWeakKeys(page);
+	test("the plain typing test is the default and listed first", async ({
+		page,
+	}) => {
 		await page.goto("/typing/practice");
+		const modes = page
+			.getByRole("navigation", { name: "Practice modes" })
+			.getByRole("button");
+		await expect(modes.first()).toHaveText(/Typing test/);
+		await expect(modes.first()).toHaveAttribute("aria-current", "page");
+		await expect(modes.nth(1)).toHaveText(/Adaptive/);
+		await modes.nth(1).click();
+		await expect(page).toHaveURL(/kind=adaptive/);
+		await modes.first().click();
+		await expect(page).not.toHaveURL(/kind=/);
+	});
+
+	test("adaptive practice leans toward weak keys", async ({ page }) => {
+		await seedWeakKeys(page);
+		await page.goto("/typing/practice?kind=adaptive");
 		const coach = page.getByRole("region", { name: "This round" });
 		await expect(coach.locator("kbd", { hasText: /^z$/ })).toBeVisible();
 		await expect(coach.locator("kbd", { hasText: /^v$/ })).toBeVisible();

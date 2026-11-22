@@ -24,7 +24,7 @@ const toMap = (rows: Row[]): StatMap =>
 	);
 
 /**
- * The typist's key and letter-pair history in a language, as a Smart model.
+ * The typist's key and letter-pair history in a language, as an adaptive model.
  * Signed in: the account's totals plus this session's tests that haven't
  * reached the server yet. Guests: what's stored in this browser.
  */

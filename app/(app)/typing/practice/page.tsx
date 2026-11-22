@@ -69,9 +69,9 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 import type { WordType } from "@/types";
 
-type RankedKind = "smart" | "free";
+type RankedKind = "free" | "adaptive";
 const isRanked = (kind: PracticeKind): kind is RankedKind =>
-	kind === "smart" || kind === "free";
+	kind === "free" || kind === "adaptive";
 
 /** How a non-ranked round is labelled in results and the session list. */
 function kindLabel(params: PracticeParams) {
@@ -187,12 +187,12 @@ function PracticeContent() {
 
 	const lengthKind = usesLength(kind);
 	const timeLimit = lengthKind && mode === "time" ? subMode : null;
-	// Smart and lesson rounds wait for the typist's data so the first round
+	// Adaptive and lesson rounds wait for the typist's data so the first round
 	// already fits them.
 	const dataReady =
 		kind === "lesson"
 			? lesson.ready
-			: kind === "smart" || kind === "drill"
+			: kind === "adaptive" || kind === "drill"
 				? !smart.loading
 				: true;
 	const resetKey = [
@@ -505,7 +505,7 @@ function PracticeContent() {
 											currentWordIndex={state.wordIndex}
 											currentLetterIndex={state.letterIndex}
 											targets={
-												kind === "smart"
+												kind === "adaptive"
 													? round.focus?.keys
 													: kind === "lesson"
 														? round.lesson?.newest

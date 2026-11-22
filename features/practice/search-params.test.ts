@@ -85,7 +85,7 @@ describe("successive updates", () => {
 		);
 		expect(
 			parsePracticeParams(new URLSearchParams("kind=nope&drill=nope")),
-		).toMatchObject({ kind: "smart", drill: "weak" });
+		).toMatchObject({ kind: "free", drill: "weak" });
 		expect(
 			serializePracticeParams({
 				...practiceDefaults,

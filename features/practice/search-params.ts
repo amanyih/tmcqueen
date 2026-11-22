@@ -5,11 +5,11 @@ import type { ModeType, SubModeType } from "./types";
 /** A language id from the registry (features/shared/languages.json). */
 export type Language = string;
 
-/** What kind of practice: Smart (default), Free test, Drill, Lesson, Real text. */
-export type PracticeKind = "smart" | "free" | "drill" | "lesson" | "text";
+/** What kind of practice: Typing test (default), Adaptive, Drill, Lesson, Real text. */
+export type PracticeKind = "free" | "adaptive" | "drill" | "lesson" | "text";
 export const PRACTICE_KINDS: PracticeKind[] = [
-	"smart",
 	"free",
+	"adaptive",
 	"drill",
 	"lesson",
 	"text",
@@ -68,7 +68,7 @@ export const languages: { value: Language; label: string }[] = LANGUAGES.map(
 );
 
 export const practiceDefaults: PracticeParams = {
-	kind: "smart",
+	kind: "free",
 	drill: "weak",
 	keys: "",
 	passage: "medium",
@@ -92,7 +92,7 @@ export function cleanKeys(raw: string) {
 
 /** Does this kind use the time/words length setting? */
 export const usesLength = (kind: PracticeKind) =>
-	kind === "smart" || kind === "free";
+	kind === "free" || kind === "adaptive";
 
 /** Parses URL search params into valid practice settings. */
 export function parsePracticeParams(search: Readable): PracticeParams {
