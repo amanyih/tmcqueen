@@ -35,6 +35,7 @@ export function SessionPanel({
 	signedIn,
 	testLabel,
 	onDrill,
+	layout = "row",
 }: {
 	laps: Lap[];
 	/** Best WPM for the current test (null = none yet, undefined = unknown). */
@@ -42,6 +43,8 @@ export function SessionPanel({
 	signedIn: boolean;
 	testLabel: string;
 	onDrill: (keys: string[]) => void;
+	/** "rail": stacked in a side column on wide screens. */
+	layout?: "row" | "rail";
 }) {
 	const recent = laps.slice(-14);
 	const top = Math.max(1, ...recent.map((l) => l.wpm));
@@ -55,7 +58,13 @@ export function SessionPanel({
 	const weak = sessionWeakKeys(laps);
 
 	return (
-		<div className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr]">
+		<div
+			className={
+				layout === "rail"
+					? "grid gap-4"
+					: "grid gap-4 md:grid-cols-[1.4fr_1fr_1fr] xl:grid-cols-1"
+			}
+		>
 			<Card title="This session">
 				{laps.length === 0 ? (
 					<p className="text-sm text-muted-foreground">

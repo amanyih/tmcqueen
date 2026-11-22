@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { PracticeMetrics } from "../../engine/metrics";
-import { DeepInsights } from "./deep-insights";
+import { FingerBars, MixUps, Rhythm, SlowestPairs } from "./deep-insights";
 import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
@@ -271,18 +271,17 @@ export function PracticeResults({
 						<BestChip wpm={metrics.wpm} previous={previousBest} />
 					</header>
 
-					<div className="grid gap-6 p-6 lg:grid-cols-[auto_1fr]">
-						<div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
-							<SpeedGauge wpm={metrics.wpm} best={previousBest} />
-							<div className="flex flex-col items-center gap-4">
+					{/* Three columns on wide screens so the report fits one screen. */}
+					<div className="grid gap-x-8 gap-y-8 p-6 md:grid-cols-2 xl:grid-cols-[20rem_minmax(0,1fr)_19rem]">
+						<div className="space-y-5">
+							<div className="flex items-center justify-center gap-2 xl:justify-between">
+								<SpeedGauge wpm={metrics.wpm} best={previousBest} />
 								<AccuracyRing
 									value={metrics.accuracy}
 									label={formatPercent(metrics.accuracy)}
 								/>
 							</div>
-						</div>
-						<div className="min-w-0 space-y-4">
-							<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+							<dl className="grid grid-cols-2 gap-2">
 								<Tile
 									label="raw"
 									value={Math.round(metrics.rawWpm)}
@@ -303,40 +302,49 @@ export function PracticeResults({
 									value={`${Math.round(metrics.durationMs / 1000)}s`}
 								/>
 							</dl>
-							<SpeedChart series={metrics.series} />
-						</div>
-					</div>
-
-					<div className="grid gap-8 border-t p-6 md:grid-cols-2">
-						<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
-						<div className="space-y-6">
 							<CharacterBar chars={metrics.chars} />
-							<div className="space-y-2">
-								<h3 className="text-xs uppercase tracking-wider text-subtle">
-									slowest words
-								</h3>
-								{metrics.slowestWords.length ? (
-									<ul className="space-y-1.5">
-										{metrics.slowestWords.map((w) => (
-											<li
-												key={w.word}
-												className="flex items-center justify-between gap-4 text-sm"
-											>
-												<span>{w.word}</span>
-												<span className="font-mono text-xs text-muted-foreground">
-													{Math.round(w.wpm)} wpm
-												</span>
-											</li>
-										))}
-									</ul>
-								) : (
-									<p className="text-sm text-muted-foreground">—</p>
-								)}
+							<Rhythm metrics={metrics} />
+						</div>
+
+						<div className="min-w-0 space-y-6">
+							<SpeedChart series={metrics.series} />
+							<div className="grid gap-6 sm:grid-cols-2">
+								<SlowestPairs metrics={metrics} />
+								<FingerBars metrics={metrics} />
+							</div>
+						</div>
+
+						<div className="space-y-6 md:col-span-2 xl:col-span-1">
+							<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
+							<div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
+								<MixUps metrics={metrics} />
+								<div className="space-y-6">
+									<div className="space-y-2">
+										<h3 className="text-xs uppercase tracking-wider text-subtle">
+											slowest words
+										</h3>
+										{metrics.slowestWords.length ? (
+											<ul className="space-y-1">
+												{metrics.slowestWords.map((w) => (
+													<li
+														key={w.word}
+														className="flex items-center justify-between gap-4 text-sm"
+													>
+														<span>{w.word}</span>
+														<span className="font-mono text-xs text-muted-foreground">
+															{Math.round(w.wpm)} wpm
+														</span>
+													</li>
+												))}
+											</ul>
+										) : (
+											<p className="text-sm text-muted-foreground">—</p>
+										)}
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
-
-					<DeepInsights metrics={metrics} />
 
 					<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
 						<div className="flex flex-wrap items-center gap-2">

@@ -322,73 +322,77 @@ function PracticeContent() {
 			: (wordsDone / subMode) * 100;
 
 	return (
-		<main className="container flex-grow py-8 md:py-12">
-			<div className="mx-auto max-w-5xl space-y-6">
-				<ControlPanel
-					className={cn(
-						"transition-opacity duration-300",
-						focusing && "pointer-events-none opacity-0",
-					)}
-				/>
-
-				{finished ? (
-					<PracticeResults
-						key={finished.metrics.durationMs + finished.text.join("").length}
-						metrics={finished.metrics}
-						test={finished.test}
-						save={finished.save}
-						previousBest={finished.previousBest}
-						onNext={() => startNew()}
-						onRetry={() => startNew(finished.text)}
-						onDrill={(keys) => startNew(drillWords(params, keys))}
+		<main className="container flex-grow py-6 md:py-8">
+			{/* Wide screens: the test or report, with this session in a side column. */}
+			<div className="mx-auto grid max-w-5xl gap-6 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_19rem]">
+				<div className="min-w-0 space-y-6">
+					<ControlPanel
+						className={cn(
+							"transition-opacity duration-300",
+							focusing && "pointer-events-none opacity-0",
+						)}
 					/>
-				) : (
-					<>
-						<section
-							aria-label="Typing test"
-							className="overflow-hidden rounded-2xl border bg-card"
-						>
-							<div className="px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10">
-								<TypingInput
-									ref={inputRef}
-									label="Typing practice input"
-									onChar={type}
-									onBackspace={backspace}
-									onDeleteWord={deleteWord}
-									onEscape={() => startNew()}
-									disabled={!ready || done}
-								>
-									<TypingArea
-										words={state.words}
-										currentWordIndex={state.wordIndex}
-										currentLetterIndex={state.letterIndex}
-									/>
-								</TypingInput>
-							</div>
-							<LapHud
-								leftLabel={timeLimit !== null ? "time" : "words"}
-								leftValue={
-									timeLimit !== null
-										? countdownLabel(remaining ?? 0)
-										: `${wordsDone}/${subMode}`
-								}
-								progress={progress}
-								startedAt={state.startedAt}
-								keystrokes={state.keystrokes}
-								onRestart={() => startNew()}
-								liveStats={prefs.liveStats}
-							/>
-						</section>
-						<p className="text-center text-xs text-subtle">
-							<kbd className="rounded border px-1 font-mono">esc</kbd> restart
-							{!isAuthenticated && " · log in to save your results"}
-						</p>
-					</>
-				)}
 
-				<div
+					{finished ? (
+						<PracticeResults
+							key={finished.metrics.durationMs + finished.text.join("").length}
+							metrics={finished.metrics}
+							test={finished.test}
+							save={finished.save}
+							previousBest={finished.previousBest}
+							onNext={() => startNew()}
+							onRetry={() => startNew(finished.text)}
+							onDrill={(keys) => startNew(drillWords(params, keys))}
+						/>
+					) : (
+						<>
+							<section
+								aria-label="Typing test"
+								className="overflow-hidden rounded-2xl border bg-card"
+							>
+								<div className="px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10">
+									<TypingInput
+										ref={inputRef}
+										label="Typing practice input"
+										onChar={type}
+										onBackspace={backspace}
+										onDeleteWord={deleteWord}
+										onEscape={() => startNew()}
+										disabled={!ready || done}
+									>
+										<TypingArea
+											words={state.words}
+											currentWordIndex={state.wordIndex}
+											currentLetterIndex={state.letterIndex}
+										/>
+									</TypingInput>
+								</div>
+								<LapHud
+									leftLabel={timeLimit !== null ? "time" : "words"}
+									leftValue={
+										timeLimit !== null
+											? countdownLabel(remaining ?? 0)
+											: `${wordsDone}/${subMode}`
+									}
+									progress={progress}
+									startedAt={state.startedAt}
+									keystrokes={state.keystrokes}
+									onRestart={() => startNew()}
+									liveStats={prefs.liveStats}
+								/>
+							</section>
+							<p className="text-center text-xs text-subtle">
+								<kbd className="rounded border px-1 font-mono">esc</kbd> restart
+								{!isAuthenticated && " · log in to save your results"}
+							</p>
+						</>
+					)}
+				</div>
+
+				<aside
+					aria-label="This session"
 					className={cn(
-						"transition-opacity duration-300",
+						"transition-opacity duration-300 xl:sticky xl:top-20 xl:self-start",
 						focusing && "pointer-events-none opacity-0",
 					)}
 				>
@@ -408,7 +412,7 @@ function PracticeContent() {
 							.join(" · ")}
 						onDrill={(keys) => startNew(drillWords(params, keys))}
 					/>
-				</div>
+				</aside>
 			</div>
 		</main>
 	);
