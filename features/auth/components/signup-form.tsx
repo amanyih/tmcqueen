@@ -62,6 +62,7 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 
 	return (
 		<AuthFrame
+			tab={{ mode: "signup", loginHref, signupHref: "#" }}
 			title="Create your account"
 			description={<>Takes ten seconds. You can pick your @username later.</>}
 		>
@@ -122,21 +123,11 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 					/>
 				</div>
 				<div className="mt-5 text-center text-sm text-muted-foreground">
-					Already have an account?{" "}
-					<Link
-						href={loginHref}
-						className="font-medium text-foreground underline-offset-4 hover:underline"
-					>
-						Login
-					</Link>
-				</div>
-				<div className="mt-5 text-center text-sm text-muted-foreground">
-					Or{" "}
 					<Link
 						href="/typing/practice"
 						className="font-medium text-foreground underline-offset-4 hover:underline"
 					>
-						practice as a guest
+						Skip for now — practice as a guest
 					</Link>
 				</div>
 			</form>

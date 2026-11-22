@@ -74,6 +74,7 @@ export function LoginForm({ callbackURL, socialProviders }: Props) {
 
 	return (
 		<AuthFrame
+			tab={{ mode: "login", loginHref: "#", signupHref }}
 			title="Welcome back"
 			description={
 				<>Sign in to save results, climb the leaderboard and race friends.</>
@@ -132,21 +133,11 @@ export function LoginForm({ callbackURL, socialProviders }: Props) {
 					/>
 				</div>
 				<div className="mt-5 text-center text-sm text-muted-foreground">
-					Don&apos;t have an account?{" "}
-					<Link
-						href={signupHref}
-						className="font-medium text-foreground underline-offset-4 hover:underline"
-					>
-						Sign up
-					</Link>
-				</div>
-				<div className="mt-5 text-center text-sm text-muted-foreground">
-					Or{" "}
 					<Link
 						href="/typing/practice"
 						className="font-medium text-foreground underline-offset-4 hover:underline"
 					>
-						practice as a guest
+						Skip for now — practice as a guest
 					</Link>
 				</div>
 			</form>
