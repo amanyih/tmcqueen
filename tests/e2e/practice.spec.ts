@@ -159,4 +159,44 @@ test.describe("with hudson", () => {
 		expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
 		expect(results.data[0].accuracy).toBe(100);
 	});
+
+	test("a guest's result is saved after logging in from the result", async ({
+		page,
+		request,
+	}) => {
+		// Create the account in a separate context so the page stays a guest.
+		const email = `e2e-guest-${crypto.randomUUID()}@example.test`;
+		const signup = await request.post("/api/auth/sign-up/email", {
+			data: { email, password: "password123", name: "Guest Saver" },
+			headers: originHeaders,
+		});
+		expect(signup.ok()).toBe(true);
+
+		await page.goto("/typing/practice?mode=words");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		await input(page).focus();
+		await page.keyboard.type(await displayedText(page), { delay: 45 });
+
+		const dialog = page.getByRole("dialog");
+		await dialog.getByRole("link", { name: "Log in" }).click();
+		await expect(page).toHaveURL(/\/login/);
+		await expect(dialog).toBeHidden();
+
+		await page.getByLabel("Email").fill(email);
+		await page.getByLabel("Password").fill("password123");
+		await page.getByRole("button", { name: "Login" }).click();
+		await expect(page).toHaveURL(/\/typing\/practice/);
+		await expect(
+			page.getByText("Your last test was saved to your profile"),
+		).toBeVisible();
+
+		const { token } = await (await page.request.get("/api/auth/token")).json();
+		const results = await (
+			await page.request.get(`${HUDSON_URL}/result/me`, {
+				headers: { Authorization: `Bearer ${token}` },
+			})
+		).json();
+		expect(results.data).toHaveLength(1);
+		expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
+	});
 });

@@ -140,4 +140,12 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 	await expect(
 		page.getByRole("button", { name: "Notifications", exact: true }),
 	).toBeVisible();
+
+	// Clicking a notification closes the sheet and follows its link.
+	await page
+		.getByRole("button", { name: "Notifications", exact: true })
+		.click();
+	await page.getByText("Badge unlocked: 50 WPM").click();
+	await expect(page.getByRole("dialog")).toBeHidden();
+	await expect(page).toHaveURL(/\/profile$/);
 });

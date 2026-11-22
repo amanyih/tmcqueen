@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle, Info, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -36,6 +36,7 @@ const icon = {
 /** Bell with live unread count; only rendered for signed-in users. */
 export const Notification = () => {
 	const router = useRouter();
+	const [open, setOpen] = useState(false);
 	const queryClient = useQueryClient();
 	const list = useQuery({
 		queryKey: ["notifications"],
@@ -72,7 +73,7 @@ export const Notification = () => {
 	const unread = items.filter((item) => !item.readAt).length;
 
 	return (
-		<Sheet>
+		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetTrigger asChild>
 				<Button
 					variant="outline"
@@ -121,6 +122,7 @@ export const Notification = () => {
 							key={item.id}
 							onClick={() => {
 								if (!item.readAt) markRead.mutate(item.id);
+								setOpen(false);
 								if (item.targetUrl) router.push(item.targetUrl);
 							}}
 							className={cn(

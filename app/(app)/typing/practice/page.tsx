@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
 	ControlPanel,
@@ -22,11 +21,13 @@ import {
 	useCountdown,
 	useTypingSession,
 } from "@/features/practice/hooks/use-typing-session";
+import { stashPendingResult } from "@/features/practice/lib/pending-result";
+import { submitResult } from "@/features/practice/lib/submit-result";
 import type { PracticeParams } from "@/features/practice/search-params";
 import { ProgressBar } from "@/features/shared/components";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { analyzer, keySpacing } from "@/lib/analyzer";
-import { get, post } from "@/lib/api-client";
+import { get } from "@/lib/api-client";
 import { getWords } from "@/lib/word-reader";
 import { useAuthStore, useUIStore } from "@/store";
 
@@ -34,13 +35,13 @@ import { useAuthStore, useUIStore } from "@/store";
 const initialWordCount = (params: PracticeParams) =>
 	params.mode === "time" ? Math.max(60, params.subMode * 3) : params.subMode;
 
-function saveResult(
+function buildResultPayload(
 	params: PracticeParams,
 	state: EngineState,
 	durationMs: number,
 	analysis: ReturnType<typeof analyzer>,
-): Promise<SaveState> {
-	return post("/result", {
+) {
+	return {
 		attemptId: crypto.randomUUID(),
 		wpm: analysis.wpm,
 		rawWpm: analysis.rawWpm,
@@ -54,24 +55,7 @@ function saveResult(
 		keySpacing: keySpacing(state.keystrokes),
 		keyDuration: [],
 		duration: durationMs,
-	}).then(
-		(saved) => {
-			for (const badge of (
-				saved as { newBadges?: { name: string; xp: number }[] }
-			).newBadges ?? []) {
-				toast.success(`Badge unlocked: ${badge.name}`, {
-					description: `+${badge.xp} XP`,
-				});
-			}
-			return "saved" as const;
-		},
-		() => {
-			toast.error("Could not save your result", {
-				description: "Check your connection and try again.",
-			});
-			return "failed" as const;
-		},
-	);
+	};
 }
 
 type PracticeDefaults = { mode: "TIME" | "WORDS"; time: number; words: number };
@@ -145,12 +129,16 @@ function PracticeContent() {
 			state.keystrokes.filter((k) => k.t <= deadline),
 		);
 
-		const save: Promise<SaveState> | SaveState = isAuthenticated
-			? saveResult(params, state, durationMs, analysis).then((status) => {
-					void queryClient.invalidateQueries({ queryKey: ["me"] });
-					return status;
-				})
-			: "guest";
+		const payload = buildResultPayload(params, state, durationMs, analysis);
+		let save: Promise<SaveState> | SaveState = "guest";
+		if (isAuthenticated) {
+			save = submitResult(payload).then((status) => {
+				void queryClient.invalidateQueries({ queryKey: ["me"] });
+				return status;
+			});
+		} else {
+			stashPendingResult(payload);
+		}
 
 		openModal(
 			"Test complete",

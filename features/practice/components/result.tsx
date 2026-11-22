@@ -91,7 +91,14 @@ function SaveStatus({ save }: { save: Props["save"] }) {
 					>
 						Log in
 					</Link>{" "}
-					to save results and climb the leaderboard.
+					or{" "}
+					<Link
+						href="/signup?callbackURL=/typing/practice"
+						className="underline text-foreground"
+					>
+						sign up
+					</Link>{" "}
+					to save this result.
 				</span>
 			) : (
 				content[1]
