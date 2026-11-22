@@ -29,8 +29,6 @@ type PracticeEntry = Entry & {
 	createdAt: string;
 };
 
-type RaceEntry = Entry & { wins: number; completedRaces: number };
-
 type Row = Entry & {
 	value: number;
 	unit: string;
@@ -253,50 +251,16 @@ function PracticeBoard() {
 	);
 }
 
-function RaceBoard() {
-	const query = useQuery({
-		queryKey: ["leaderboard", "race"],
-		queryFn: () => get<RaceEntry[]>("/race/leaderboard?limit=50"),
-	});
-	return (
-		<Board
-			isLoading={query.isLoading}
-			error={query.error}
-			empty="No races finished yet."
-			rows={query.data?.map((entry) => ({
-				...entry,
-				value: entry.wins,
-				unit: entry.wins === 1 ? "win" : "wins",
-				details: [`${entry.completedRaces} races finished`],
-			}))}
-		/>
-	);
-}
-
 export default function LeaderboardPage() {
-	const [board, setBoard] = useState<"practice" | "racing">("practice");
 	return (
 		<main className="container max-w-4xl space-y-8 py-10">
-			<header className="flex flex-wrap items-end justify-between gap-4">
-				<div>
-					<h1 className="text-2xl font-semibold tracking-tight">Leaderboard</h1>
-					<p className="mt-1 text-sm text-muted-foreground">
-						{board === "practice"
-							? "Each racer's best result for the chosen test."
-							: "Most race wins."}
-					</p>
-				</div>
-				<Segmented
-					label="Board"
-					value={board}
-					options={[
-						{ value: "practice" as const, label: "Practice" },
-						{ value: "racing" as const, label: "Racing" },
-					]}
-					onChange={setBoard}
-				/>
+			<header>
+				<h1 className="text-2xl font-semibold tracking-tight">Leaderboard</h1>
+				<p className="mt-1 text-sm text-muted-foreground">
+					Each typist&apos;s best result for the chosen test.
+				</p>
 			</header>
-			{board === "practice" ? <PracticeBoard /> : <RaceBoard />}
+			<PracticeBoard />
 		</main>
 	);
 }

@@ -21,9 +21,17 @@ export type EngineState = {
 	keystrokes: Keystroke[];
 	/** Timestamps of backspaces that removed a character. */
 	backspaces: number[];
+	/**
+	 * Stop on errors (races): a wrong key is recorded as a mistake but the
+	 * caret stays until the right key is pressed, so the text is always right.
+	 */
+	strict: boolean;
 };
 
-export function createEngine(text: string[]): EngineState {
+export function createEngine(
+	text: string[],
+	{ strict = false }: { strict?: boolean } = {},
+): EngineState {
 	return {
 		words: parseText(text),
 		wordIndex: 0,
@@ -32,6 +40,7 @@ export function createEngine(text: string[]): EngineState {
 		finishedAt: null,
 		keystrokes: [],
 		backspaces: [],
+		strict,
 	};
 }
 
@@ -72,6 +81,26 @@ export function typeChar(
 	if (!letter) return state;
 
 	const correct = letter.char === char;
+	if (state.strict && !correct) {
+		return {
+			...state,
+			words: updateLetter(state.words, state.wordIndex, state.letterIndex, {
+				status: "incorrect",
+				typed: char,
+			}),
+			startedAt: state.startedAt ?? now,
+			keystrokes: [
+				...state.keystrokes,
+				{
+					t: now,
+					correct,
+					expected: letter.char,
+					typed: char,
+					word: state.wordIndex,
+				},
+			],
+		};
+	}
 	const words = updateLetter(state.words, state.wordIndex, state.letterIndex, {
 		status: correct ? "correct" : "incorrect",
 		typed: char,
@@ -83,6 +112,7 @@ export function typeChar(
 	const done = wordIndex >= words.length;
 
 	return {
+		...state,
 		words,
 		wordIndex: done ? state.wordIndex : wordIndex,
 		letterIndex: done ? state.letterIndex + 1 : letterIndex,

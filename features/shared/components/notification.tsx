@@ -292,7 +292,7 @@ export const Notification = () => {
 															className="relative z-10 h-6 px-2 text-xs"
 															onClick={() => go(item)}
 														>
-															Join race
+															View invite
 														</Button>
 													)}
 												</span>

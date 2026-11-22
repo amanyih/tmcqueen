@@ -60,10 +60,11 @@ export function useRace(raceId: string) {
 
 		socket.on("connect", async () => {
 			setConnection("connected");
+			// Watch only: opening a race (e.g. from an invite) never joins it.
 			const ack: Ack<RaceState> = await socket
 				.timeout(5000)
-				.emitWithAck("race:join", { raceId })
-				.catch(() => ({ ok: false, error: "Could not join the race." }));
+				.emitWithAck("race:watch", { raceId })
+				.catch(() => ({ ok: false, error: "Could not load the race." }));
 			if (!active) return;
 			if (ack.ok) {
 				setError(null);
@@ -141,10 +142,16 @@ export function useRace(raceId: string) {
 		[],
 	);
 
+	const join = useCallback(async () => {
+		const ack = await emit<RaceState>("race:join", {});
+		if (ack.ok) applyState(ack.data);
+		return ack;
+	}, [emit, applyState]);
 	const start = useCallback(() => emit<RaceState>("race:start", {}), [emit]);
 	const leave = useCallback(() => emit<boolean>("race:leave", {}), [emit]);
 	const finish = useCallback(
-		(typedText: string) => emit<RaceState>("race:finish", { typedText }),
+		(typedText: string, mistakes: number) =>
+			emit<RaceState>("race:finish", { typedText, mistakes }),
 		[emit],
 	);
 	const sendMessage = useCallback(
@@ -159,6 +166,7 @@ export function useRace(raceId: string) {
 		connection,
 		error,
 		clockOffset,
+		join,
 		start,
 		leave,
 		finish,

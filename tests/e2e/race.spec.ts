@@ -59,6 +59,12 @@ test("two players race in real time", async ({ browser }) => {
 	await guest.goto("/typing/race");
 	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
 	await expect(guest).toHaveURL(raceUrl);
+	// Opening a lobby never joins it: the guest is asked first.
+	await expect(
+		guest.getByRole("heading", { name: `Join ${raceName}?` }),
+	).toBeVisible();
+	await expect(host.getByText("Racers (1)")).toBeVisible();
+	await guest.getByRole("button", { name: "Join race" }).click();
 	await expect(guest.getByText("Racers (2)")).toBeVisible();
 	await expect(host.getByText("Racers (2)")).toBeVisible();
 	await expect(guest.getByRole("button", { name: "Start race" })).toHaveCount(
@@ -102,8 +108,8 @@ test("two players race in real time", async ({ browser }) => {
 	// The guest sees the host has crossed the line while still racing.
 	await expect(guest.getByTestId("lane-Hosty")).toContainText("1st");
 
-	// Guest finishes with one mistake.
-	await typeRace(guest, `#${text.slice(1)}`);
+	// Guest makes one mistake; races stop on errors, so it must be fixed.
+	await typeRace(guest, `#${text}`);
 
 	for (const page of [host, guest]) {
 		await expect(page.getByTestId("race-status")).toHaveText("Finished");
@@ -130,6 +136,7 @@ test("two players race in real time", async ({ browser }) => {
 	const rematchUrl = guest.url();
 	await host.getByRole("link", { name: "Join the rematch" }).click();
 	await expect(host).toHaveURL(rematchUrl);
+	await host.getByRole("button", { name: "Join race" }).click();
 	await expect(host.getByText("Racers (2)")).toBeVisible();
 	await expect(guest.getByText("Racers (2)")).toBeVisible();
 

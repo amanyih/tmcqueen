@@ -57,7 +57,7 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Which languages can I practice in?",
 		answer:
-			"English and Amharic, for both practice tests and races. Amharic works with your system's Amharic keyboard (input method).",
+			"English and Amharic today, for both practice and races, with more on the way. Non-Latin scripts work with your system's keyboard input method.",
 		value: "item-8",
 	},
 ];

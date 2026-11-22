@@ -167,6 +167,74 @@ function Lobby({
 	);
 }
 
+/** Shown to someone who opened a lobby (e.g. from an invite) but isn't in it. */
+function JoinPrompt({
+	race,
+	onJoin,
+}: {
+	race: RaceState;
+	onJoin: () => Promise<void>;
+}) {
+	const [joining, setJoining] = useState(false);
+	const invited = race.invitedUsers.length > 0;
+	return (
+		<section
+			className="relative overflow-hidden rounded-2xl border bg-card p-6 animate-fade-up md:p-8"
+			aria-label="Join this race"
+		>
+			<div
+				aria-hidden
+				className="pointer-events-none absolute -right-8 top-0 h-full w-40 -skew-x-12 bg-[repeating-linear-gradient(90deg,hsl(var(--primary)/0.12)_0_10px,transparent_10px_24px)]"
+			/>
+			<div className="relative space-y-5">
+				<div>
+					<p className="text-sm text-muted-foreground">
+						{invited ? "You've been invited to line up" : "Open lobby"}
+					</p>
+					<h2 className="mt-1 text-2xl font-semibold tracking-tight">
+						Join {race.name}?
+					</h2>
+					<p className="mt-1 text-sm text-muted-foreground">
+						Hosted by {race.host.displayName} · {race.subMode} words ·{" "}
+						<span className="capitalize">{race.language}</span> ·{" "}
+						{race.participants.length} on the grid
+					</p>
+				</div>
+				<div className="flex -space-x-2">
+					{race.participants.slice(0, 8).map((racer) => (
+						<RacerAvatar
+							key={racer.id}
+							racer={racer}
+							className="h-9 w-9 ring-2 ring-card"
+						/>
+					))}
+				</div>
+				<div className="flex flex-wrap gap-2">
+					<Button
+						size="lg"
+						disabled={joining}
+						onClick={async () => {
+							setJoining(true);
+							await onJoin();
+							setJoining(false);
+						}}
+					>
+						{joining ? (
+							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						) : (
+							<Play className="mr-2 h-4 w-4" />
+						)}
+						Join race
+					</Button>
+					<Button size="lg" variant="ghost" asChild>
+						<Link href="/typing/race">Not now</Link>
+					</Button>
+				</div>
+			</div>
+		</section>
+	);
+}
+
 export default function RacePage() {
 	const { id: raceId } = useParams<{ id: string }>();
 	const router = useRouter();
@@ -178,6 +246,7 @@ export default function RacePage() {
 		connection,
 		error,
 		clockOffset,
+		join,
 		start,
 		leave,
 		finish,
@@ -196,6 +265,8 @@ export default function RacePage() {
 	} = useTypingSession({
 		resetKey: race?.text ?? "",
 		loadText: () => words,
+		// Races stop on errors: you fix each mistake before moving on.
+		strict: true,
 	});
 
 	const sound = useRaceSound();
@@ -228,7 +299,8 @@ export default function RacePage() {
 			return;
 		submitted.current = race.id;
 		setSubmitting(true);
-		void finish(typedText(typing)).then((ack) => {
+		const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
+		void finish(typedText(typing), mistakes).then((ack) => {
 			setSubmitting(false);
 			if (!ack.ok) {
 				toast.error("Your finish was not accepted", { description: ack.error });
@@ -375,7 +447,18 @@ export default function RacePage() {
 				)}
 				{error && <p className="text-sm text-destructive">{error}</p>}
 
-				{race.status === "WAITING" && (
+				{race.status === "WAITING" && !me && (
+					<JoinPrompt
+						race={race}
+						onJoin={async () => {
+							const ack = await join();
+							if (!ack.ok)
+								toast.error("Could not join", { description: ack.error });
+						}}
+					/>
+				)}
+
+				{race.status === "WAITING" && me && (
 					<Lobby
 						race={race}
 						meId={meId}

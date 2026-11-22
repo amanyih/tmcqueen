@@ -70,3 +70,20 @@ describe("caretPosition", () => {
 		expect(caretPosition(typeAll("hi yo"))).toBe(5);
 	});
 });
+
+describe("strict mode (races)", () => {
+	it("records mistakes but waits for the right key", () => {
+		let state = createEngine(["hi"], { strict: true });
+		state = typeChar(state, "x", 1000);
+		expect(state.letterIndex).toBe(0);
+		expect(state.words[0].letters[0]).toMatchObject({
+			status: "incorrect",
+			typed: "x",
+		});
+		state = typeChar(state, "h", 1100);
+		state = typeChar(state, "i", 1200);
+		expect(state.finishedAt).toBe(1200);
+		expect(typedText(state)).toBe("hi");
+		expect(state.keystrokes.filter((k) => !k.correct)).toHaveLength(1);
+	});
+});

@@ -93,8 +93,8 @@ export function AuthShowcase() {
 
 			<p className="relative text-sm text-white/50">
 				{stats.data
-					? `${stats.data.racers.toLocaleString()} racers · ${stats.data.testsCompleted.toLocaleString()} tests typed · English and Amharic`
-					: "Practice in English and Amharic, then race friends."}
+					? `${stats.data.racers.toLocaleString()} racers · ${stats.data.testsCompleted.toLocaleString()} tests typed`
+					: "Practice solo, then race your friends."}
 			</p>
 		</aside>
 	);

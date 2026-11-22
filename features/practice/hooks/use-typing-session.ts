@@ -10,7 +10,7 @@ import {
 } from "../engine/typing-engine";
 
 type Action =
-	| { type: "load"; text: string[] }
+	| { type: "load"; text: string[]; strict: boolean }
 	| { type: "append"; text: string[] }
 	| { type: "char"; char: string; now: number }
 	| { type: "backspace"; now: number };
@@ -18,7 +18,7 @@ type Action =
 function reducer(state: EngineState, action: Action): EngineState {
 	switch (action.type) {
 		case "load":
-			return createEngine(action.text);
+			return createEngine(action.text, { strict: action.strict });
 		case "append":
 			return appendWords(state, action.text);
 		case "char":
@@ -37,9 +37,16 @@ type Options = {
 	/** Optional: endless text (time mode). Called when the caret nears the end. */
 	loadMore?: () => Promise<string[]> | string[];
 	resetKey: string;
+	/** Stop on errors: the caret waits for the right key (races). */
+	strict?: boolean;
 };
 
-export function useTypingSession({ loadText, loadMore, resetKey }: Options) {
+export function useTypingSession({
+	loadText,
+	loadMore,
+	resetKey,
+	strict = false,
+}: Options) {
 	const [state, dispatch] = useReducer(reducer, createEngine([]));
 	const [ready, setReady] = useState(false);
 	const [generation, setGeneration] = useState(0);
@@ -63,13 +70,13 @@ export function useTypingSession({ loadText, loadMore, resetKey }: Options) {
 		nextText.current = null;
 		Promise.resolve(source).then((text) => {
 			if (cancelled) return;
-			dispatch({ type: "load", text });
+			dispatch({ type: "load", text, strict });
 			setReady(true);
 		});
 		return () => {
 			cancelled = true;
 		};
-	}, [resetKey, generation]);
+	}, [resetKey, generation, strict]);
 
 	useEffect(() => {
 		const more = loadMoreRef.current;

@@ -1,4 +1,4 @@
-import { BarChart3, Flag, Languages, UserPlus } from "lucide-react";
+import { Award, BarChart3, Flag, UserPlus } from "lucide-react";
 
 const features = [
 	{
@@ -20,10 +20,10 @@ const features = [
 			"Add friends by @username and invite them straight into a race. Strangers never show up in search.",
 	},
 	{
-		icon: Languages,
-		title: "English and Amharic",
+		icon: Award,
+		title: "Badges and levels",
 		description:
-			"Both languages for practice and races. Amharic works with your system's input method.",
+			"Over fifty badges for speed, accuracy, streaks, endurance and racing — and XP that levels you up as you go.",
 	},
 ];
 
