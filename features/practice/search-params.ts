@@ -15,6 +15,27 @@ export const subModesByMode: Record<ModeType, SubModeType[]> = {
 	words: [25, 50, 100],
 };
 
+/** Custom lengths allowed beyond the presets (matches the API). */
+export const subModeRange: Record<ModeType, { min: number; max: number }> = {
+	time: { min: 5, max: 3600 },
+	words: { min: 5, max: 1000 },
+};
+
+export function isValidSubMode(mode: ModeType, value: number) {
+	const { min, max } = subModeRange[mode];
+	return Number.isInteger(value) && value >= min && value <= max;
+}
+
+/** "30 seconds", "5 minutes", "2m 30s", "250 words". */
+export function formatLength(mode: ModeType, value: number) {
+	if (mode === "words") return `${value} words`;
+	if (value < 60) return `${value} seconds`;
+	const minutes = Math.floor(value / 60);
+	const seconds = value % 60;
+	if (!seconds) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+	return `${minutes}m ${seconds}s`;
+}
+
 export const defaultSubMode: Record<ModeType, SubModeType> = {
 	time: 30,
 	words: 25,
@@ -39,8 +60,8 @@ type Readable = { get(name: string): string | null };
 export function parsePracticeParams(search: Readable): PracticeParams {
 	const mode: ModeType = search.get("mode") === "words" ? "words" : "time";
 	const subModeRaw = Number.parseInt(search.get("subMode") ?? "", 10);
-	const subMode = subModesByMode[mode].includes(subModeRaw as SubModeType)
-		? (subModeRaw as SubModeType)
+	const subMode = isValidSubMode(mode, subModeRaw)
+		? subModeRaw
 		: defaultSubMode[mode];
 	const language = languages.some((l) => l.value === search.get("language"))
 		? (search.get("language") as Language)
@@ -67,7 +88,7 @@ export function mergePracticeParams(
 	if (update.mode && update.mode !== current.mode && !update.subMode) {
 		next.subMode = defaultSubMode[next.mode];
 	}
-	if (!subModesByMode[next.mode].includes(next.subMode)) {
+	if (!isValidSubMode(next.mode, next.subMode)) {
 		next.subMode = defaultSubMode[next.mode];
 	}
 	return next;

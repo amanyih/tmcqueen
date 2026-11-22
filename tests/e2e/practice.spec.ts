@@ -61,6 +61,33 @@ test.describe("practice", () => {
 		expect(errors).toEqual([]);
 	});
 
+	test("custom lengths beyond the presets", async ({ page }) => {
+		await page.goto("/typing/practice");
+		const length = page.getByRole("button", { name: "Test length" });
+		await length.click();
+		await page.getByRole("menuitem", { name: "Custom length…" }).click();
+		const dialog = page.getByRole("dialog");
+		await dialog.getByRole("button", { name: "60 minutes" }).click();
+		await expect(dialog.getByText("That's 60 minutes.")).toBeVisible();
+		await dialog.getByLabel("Duration").fill("7");
+		await dialog.getByRole("button", { name: "Use this length" }).click();
+		await expect(page).toHaveURL(/subMode=420/);
+		await expect(length).toHaveText(/for 7 minutes/);
+		await expect(page.getByText("7:00")).toBeVisible();
+
+		await length.click();
+		await page.getByRole("menuitem", { name: "Custom length…" }).click();
+		await dialog.getByRole("radio", { name: "Fixed distance" }).click();
+		await dialog.getByLabel("Words").fill("2000");
+		await expect(
+			dialog.getByRole("button", { name: "Use this length" }),
+		).toBeDisabled();
+		await dialog.getByLabel("Words").fill("333");
+		await dialog.getByRole("button", { name: "Use this length" }).click();
+		await expect(page).toHaveURL(/mode=words&subMode=333/);
+		await expect(page.getByText("0/333")).toBeVisible();
+	});
+
 	test("a words test shows results when the last word is typed", async ({
 		page,
 	}) => {

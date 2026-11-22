@@ -49,9 +49,16 @@ type Props = {
 	onDrill: (keys: string[]) => void;
 };
 
+/** 45 → "45s", 300 → "5 min", 150 → "2:30". */
+export function clock(seconds: number) {
+	if (seconds < 60) return `${seconds}s`;
+	if (seconds % 60 === 0 && seconds >= 300) return `${seconds / 60} min`;
+	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 export function describeTest(test: TestLabel) {
 	return [
-		test.mode === "time" ? `${test.subMode}s` : `${test.subMode} words`,
+		test.mode === "time" ? clock(test.subMode) : `${test.subMode} words`,
 		test.language,
 		test.punctuation && "punctuation",
 		test.numbers && "numbers",

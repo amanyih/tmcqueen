@@ -41,7 +41,9 @@ import { useAuthStore } from "@/store";
 
 /** Enough words that fast typists rarely reach the end before a refill. */
 const initialWordCount = (params: PracticeParams) =>
-	params.mode === "time" ? Math.max(60, params.subMode * 3) : params.subMode;
+	params.mode === "time"
+		? Math.min(300, Math.max(60, params.subMode * 3))
+		: params.subMode;
 
 function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
 	return {
@@ -55,7 +57,7 @@ function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
 		punctuation: params.punctuation,
 		numbers: params.numbers,
 		testLanguage: params.language,
-		keySpacing: metrics.keySpacing,
+		keySpacing: metrics.keySpacing.slice(0, 20_000),
 		duration: metrics.durationMs,
 		consistency: metrics.consistency,
 		burst: metrics.burst,
@@ -84,6 +86,12 @@ async function drillWords(params: PracticeParams, keys: string[]) {
 		{ length: count },
 		() => source[Math.floor(Math.random() * source.length)],
 	);
+}
+
+/** 45 → "45s", 299 → "4:59" (a ticking clock, not a description). */
+function countdownLabel(seconds: number) {
+	if (seconds < 60) return `${seconds}s`;
+	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 type Finished = {
@@ -311,7 +319,7 @@ function PracticeContent() {
 								leftLabel={timeLimit !== null ? "time" : "words"}
 								leftValue={
 									timeLimit !== null
-										? `${remaining}s`
+										? countdownLabel(remaining ?? 0)
 										: `${wordsDone}/${subMode}`
 								}
 								progress={progress}

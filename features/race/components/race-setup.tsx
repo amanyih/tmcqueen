@@ -48,7 +48,24 @@ export function RaceSetup({
 }) {
 	const [name, setName] = useState(race.name);
 	const [saving, setSaving] = useState(false);
+	const preset = [25, 50, 100].includes(race.subMode);
+	const [words, setWords] = useState(preset ? "" : String(race.subMode));
 	useEffect(() => setName(race.name), [race.name]);
+	useEffect(
+		() => setWords(preset ? "" : String(race.subMode)),
+		[preset, race.subMode],
+	);
+
+	const commitWords = () => {
+		const n = Number(words);
+		if (!words || n === race.subMode) return;
+		if (!Number.isInteger(n) || n < 10 || n > 300) {
+			toast.error("Races are 10–300 words");
+			setWords(preset ? "" : String(race.subMode));
+			return;
+		}
+		void save({ subMode: n });
+	};
 
 	const save = async (settings: Settings) => {
 		setSaving(true);
@@ -100,16 +117,33 @@ export function RaceSetup({
 				/>
 			</div>
 			<Row label="Length">
-				<Segmented
-					label="Race length"
-					value={race.subMode}
-					disabled={disabled}
-					options={[25, 50, 100].map((n) => ({
-						value: n,
-						label: `${n} words`,
-					}))}
-					onChange={(subMode) => save({ subMode })}
-				/>
+				<div className="flex items-center gap-2">
+					<Segmented
+						label="Race length"
+						value={race.subMode}
+						disabled={disabled}
+						options={[25, 50, 100].map((n) => ({
+							value: n,
+							label: `${n} words`,
+						}))}
+						onChange={(subMode) => save({ subMode })}
+					/>
+					<Input
+						aria-label="Custom word count"
+						type="number"
+						min={10}
+						max={300}
+						placeholder="Custom"
+						disabled={disabled}
+						className="h-8 w-20"
+						value={words}
+						onChange={(e) => setWords(e.target.value)}
+						onBlur={commitWords}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") e.currentTarget.blur();
+						}}
+					/>
+				</div>
 			</Row>
 			<Row label="Language">
 				<Segmented

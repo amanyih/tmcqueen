@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	formatLength,
 	mergePracticeParams,
 	parsePracticeParams,
 	practiceDefaults,
@@ -17,15 +18,25 @@ const parse = (query: string) =>
 describe("practice params", () => {
 	it("falls back to defaults for missing or invalid values", () => {
 		expect(parse("")).toEqual(practiceDefaults);
-		expect(parse("mode=bogus&subMode=7&language=klingon")).toEqual(
+		expect(parse("mode=bogus&subMode=2&language=klingon")).toEqual(
 			practiceDefaults,
 		);
 	});
 
-	it("rejects sub-modes that belong to the other mode", () => {
-		expect(parse("mode=words&subMode=30").subMode).toBe(25);
-		expect(parse("subMode=50").subMode).toBe(30);
-		expect(parse("mode=words&subMode=100").subMode).toBe(100);
+	it("accepts custom lengths within each mode's range", () => {
+		expect(parse("subMode=3600").subMode).toBe(3600);
+		expect(parse("subMode=3601").subMode).toBe(30);
+		expect(parse("mode=words&subMode=1000").subMode).toBe(1000);
+		expect(parse("mode=words&subMode=1500").subMode).toBe(25);
+		expect(parse("subMode=4.5").subMode).toBe(30);
+	});
+
+	it("formats lengths for people", () => {
+		expect(formatLength("time", 30)).toBe("30 seconds");
+		expect(formatLength("time", 60)).toBe("1 minute");
+		expect(formatLength("time", 3600)).toBe("60 minutes");
+		expect(formatLength("time", 150)).toBe("2m 30s");
+		expect(formatLength("words", 250)).toBe("250 words");
 	});
 
 	it("applies several changes in one update", () => {

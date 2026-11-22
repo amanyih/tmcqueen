@@ -1,9 +1,11 @@
 "use client";
 
-import { ChevronDown, Hash, Quote } from "lucide-react";
+import { ChevronDown, Hash, Quote, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
@@ -14,10 +16,18 @@ import { ChipSwitch } from "@/features/shared/components/choice";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { cn } from "@/lib/utils";
 import type { ModeType, SubModeType } from "@/types";
-import { type Language, languages, subModesByMode } from "../search-params";
+import {
+	formatLength,
+	type Language,
+	languages,
+	subModesByMode,
+} from "../search-params";
+import { CustomLengthDialog } from "./custom-length-dialog";
 
 export function describeLength(mode: ModeType, subMode: number) {
-	return mode === "time" ? `for ${subMode} seconds` : `${subMode} words`;
+	return mode === "time"
+		? `for ${formatLength(mode, subMode)}`
+		: formatLength(mode, subMode);
 }
 
 /** An inline, underlined choice inside the setup sentence. */
@@ -45,6 +55,8 @@ function Token({
  */
 export function ControlPanel({ className }: { className?: string }) {
 	const [params, setParams] = usePracticeParams();
+	const [custom, setCustom] = useState(false);
+	const isPreset = subModesByMode[params.mode].includes(params.subMode);
 	const language = languages.find((l) => l.value === params.language);
 
 	return (
@@ -90,7 +102,22 @@ export function ControlPanel({ className }: { className?: string }) {
 									{s} words
 								</DropdownMenuRadioItem>
 							))}
+							{!isPreset && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuRadioItem
+										value={`${params.mode}:${params.subMode}`}
+									>
+										{formatLength(params.mode, params.subMode)}
+									</DropdownMenuRadioItem>
+								</>
+							)}
 						</DropdownMenuRadioGroup>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem onSelect={() => setCustom(true)}>
+							<SlidersHorizontal className="mr-2 h-4 w-4" />
+							Custom length…
+						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
 				<span>in</span>
@@ -128,6 +155,13 @@ export function ControlPanel({ className }: { className?: string }) {
 					onToggle={() => setParams({ numbers: !params.numbers })}
 				/>
 			</div>
+			<CustomLengthDialog
+				open={custom}
+				onOpenChange={setCustom}
+				mode={params.mode}
+				value={params.subMode}
+				onSave={(mode, subMode) => setParams({ mode, subMode })}
+			/>
 		</div>
 	);
 }
