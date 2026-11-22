@@ -48,16 +48,33 @@ export function TypingArea({
 				className="relative font-mono text-xl md:text-3xl tracking-wide text-foreground select-none transition-transform duration-150"
 				style={{ transform: `translateY(-${offset}px)` }}
 			>
-				{words.map((word, wordIndex) => (
-					<TypingWord
-						key={wordIndex}
-						word={word}
-						wordIndex={wordIndex}
-						currentWordIndex={currentWordIndex}
-						currentLetterIndex={currentLetterIndex}
-					/>
+				{groupWords(words).map((group) => (
+					// A word and its trailing space wrap together, so lines never
+					// start with a space.
+					<span key={group[0]} className="inline-block whitespace-nowrap">
+						{group.map((wordIndex) => (
+							<TypingWord
+								key={wordIndex}
+								word={words[wordIndex]}
+								wordIndex={wordIndex}
+								currentWordIndex={currentWordIndex}
+								currentLetterIndex={currentLetterIndex}
+							/>
+						))}
+					</span>
 				))}
 			</div>
 		</div>
 	);
+}
+
+/** Index groups: each word followed by its separating space(s). */
+function groupWords(words: WordType[]): number[][] {
+	const groups: number[][] = [];
+	words.forEach((word, index) => {
+		const isSpace = word.letters.length === 1 && word.letters[0].char === " ";
+		if (isSpace && groups.length) groups[groups.length - 1].push(index);
+		else groups.push([index]);
+	});
+	return groups;
 }

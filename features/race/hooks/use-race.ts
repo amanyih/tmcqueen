@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import { get } from "@/lib/api-client";
-import { createRaceSocket } from "../lib/race-socket";
+import { createHudsonSocket } from "@/lib/hudson-socket";
 import type { Ack, RaceMessage, RaceProgressEvent, RaceState } from "../types";
 
 export type ConnectionStatus =
@@ -44,7 +44,7 @@ export function useRace(raceId: string) {
 
 	useEffect(() => {
 		let active = true;
-		const socket = createRaceSocket();
+		const socket = createHudsonSocket("race");
 		socketRef.current = socket;
 
 		get<RaceState>(`/race/${raceId}`)

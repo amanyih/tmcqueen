@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { useEffect } from "react";
 import { clearApiToken, get } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
@@ -17,6 +18,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const logout = useAuthStore((state) => state.logout);
 	const setLoading = useAuthStore((state) => state.setLoading);
 	const sessionUser = session?.user;
+	const { setTheme } = useTheme();
 
 	useEffect(() => {
 		if (isPending) {
@@ -49,12 +51,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 				if (cancelled) return;
 				login(user);
 				setLoading(false);
+				// The account's saved theme wins on sign-in.
+				const saved = user.Config?.theme;
+				if (saved) setTheme(saved.toLowerCase());
 			});
 
 		return () => {
 			cancelled = true;
 		};
-	}, [sessionUser, isPending, login, logout, setLoading]);
+	}, [sessionUser, isPending, login, logout, setLoading, setTheme]);
 
 	return <>{children}</>;
 }

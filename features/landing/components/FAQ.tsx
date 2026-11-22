@@ -51,8 +51,14 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Can I see my typing statistics?",
 		answer:
-			"Absolutely! Your typing speed (WPM), accuracy, and progress are tracked in real time. View them at the end of each test.",
+			"Yes. Every test shows your WPM, accuracy and consistency. Signed-in racers also get a profile with progress charts, personal bests and badges.",
 		value: "item-7",
+	},
+	{
+		question: "Which languages can I practice in?",
+		answer:
+			"English and Amharic, for both practice tests and races. Amharic works with your system's Amharic keyboard (input method).",
+		value: "item-8",
 	},
 ];
 

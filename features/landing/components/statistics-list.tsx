@@ -1,15 +1,28 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { usePublicStats } from "../hooks/use-public-stats";
 import { CountUp } from "./count-up";
 
-const STATS = [
-	{ label: "Active Racers", value: 824, suffix: "" },
-	{ label: "Top Velocity", value: 248, suffix: " WPM" },
-	{ label: "World Grid", value: 1.2, suffix: "M+", decimals: 1 },
-];
-
 export const StatisticsList = () => {
+	const { data } = usePublicStats();
+	if (!data) return null;
+	const STATS = [
+		{ label: "Racers", value: data.racers, suffix: "", decimals: 0 },
+		{
+			label: "Top Velocity",
+			value: Math.round(data.topWpm),
+			suffix: " WPM",
+			decimals: 0,
+		},
+		{
+			label: "Tests Typed",
+			value: data.testsCompleted,
+			suffix: "",
+			decimals: 0,
+		},
+	];
+
 	return (
 		<div className="absolute bottom-16 right-10 md:bottom-20 md:right-20 z-10 hidden lg:block">
 			<div className="flex flex-col gap-14 text-right">

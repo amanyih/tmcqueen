@@ -1,7 +1,7 @@
 import { io, type Socket } from "socket.io-client";
 import { getHudsonToken } from "@/lib/api-client";
 
-/** Hudson's origin; the race namespace is not under the /api prefix. */
+/** Hudson's origin; socket namespaces are not under the /api prefix. */
 function socketOrigin() {
 	if (process.env.NEXT_PUBLIC_SOCKET_URL) {
 		return process.env.NEXT_PUBLIC_SOCKET_URL;
@@ -11,9 +11,11 @@ function socketOrigin() {
 	return new URL(backend, window.location.href).origin;
 }
 
-/** Creates (but does not connect) an authenticated `/race` socket. */
-export function createRaceSocket(): Socket {
-	return io(`${socketOrigin()}/race`, {
+/** Creates (but does not connect) an authenticated socket for a namespace. */
+export function createHudsonSocket(
+	namespace: "race" | "notifications",
+): Socket {
+	return io(`${socketOrigin()}/${namespace}`, {
 		transports: ["websocket"],
 		autoConnect: false,
 		// Called on every (re)connect, so expired tokens are refreshed.

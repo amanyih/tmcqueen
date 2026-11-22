@@ -30,7 +30,7 @@ const features: FeatureProps[] = [
 		icon: <Trophy className="w-12 h-12 text-primary" />,
 		title: "Achieve Milestones",
 		description:
-			"Unlock achievements, complete challenges, and compete for top positions on the leaderboard.",
+			"Unlock badges, earn XP, and compete for top positions on the leaderboard.",
 	},
 ];
 

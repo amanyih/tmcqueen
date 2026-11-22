@@ -1,9 +1,10 @@
 "use client";
 
-import { Bell, CheckCircle, XCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bell, CheckCircle, Info, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
 	Sheet,
 	SheetContent,
@@ -13,115 +14,144 @@ import {
 	SheetTrigger,
 } from "@/components/ui/sheet";
 import { get, patch } from "@/lib/api-client";
+import { createHudsonSocket } from "@/lib/hudson-socket";
+import { cn } from "@/lib/utils";
 
 type NotificationItem = {
 	id: string;
 	title: string;
 	description: string;
 	type: "INFO" | "SUCCESS" | "ALERT";
+	targetUrl: string | null;
 	readAt: string | null;
+	createdAt: string;
 };
 
-const Notification = () => {
-	const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-	const [loading, setLoading] = useState(false);
+const icon = {
+	INFO: <Info className="h-5 w-5 text-primary" />,
+	SUCCESS: <CheckCircle className="h-5 w-5 text-success" />,
+	ALERT: <TriangleAlert className="h-5 w-5 text-destructive" />,
+};
 
-	const loadNotifications = useCallback(async () => {
-		setLoading(true);
-		try {
-			const items = await get<NotificationItem[]>("/notification");
-			setNotifications(items);
-		} catch (_error) {
-			setNotifications([]);
-		} finally {
-			setLoading(false);
-		}
-	}, []);
+/** Bell with live unread count; only rendered for signed-in users. */
+export const Notification = () => {
+	const router = useRouter();
+	const queryClient = useQueryClient();
+	const list = useQuery({
+		queryKey: ["notifications"],
+		queryFn: () => get<NotificationItem[]>("/notification?limit=30"),
+		refetchOnWindowFocus: true,
+	});
 
+	// Server pushes a ping whenever our notifications change.
 	useEffect(() => {
-		void loadNotifications();
-	}, [loadNotifications]);
+		const socket = createHudsonSocket("notifications");
+		socket.on("notification:changed", () => {
+			void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+			void queryClient.invalidateQueries({ queryKey: ["me"] });
+		});
+		socket.connect();
+		return () => {
+			socket.removeAllListeners();
+			socket.disconnect();
+		};
+	}, [queryClient]);
 
-	const unreadCount = notifications.filter((item) => !item.readAt).length;
+	const markRead = useMutation({
+		mutationFn: (id: string) => patch(`/notification/${id}/read`, {}),
+		onSettled: () =>
+			queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+	});
+	const markAll = useMutation({
+		mutationFn: () => patch("/notification/read-all", {}),
+		onSettled: () =>
+			queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+	});
+
+	const items = list.data ?? [];
+	const unread = items.filter((item) => !item.readAt).length;
 
 	return (
 		<Sheet>
 			<SheetTrigger asChild>
-				<Button variant="outline" size="icon" className="relative">
-					<Bell
-						className="cursor-pointer text-primary hover:text-primary/80 transition duration-200 ease-in-out"
-						size={24}
-					/>
-
-					{unreadCount > 0 && (
-						<span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-xs font-bold text-white">
-							{unreadCount}
+				<Button
+					variant="outline"
+					size="icon"
+					className="relative"
+					aria-label={
+						unread ? `Notifications (${unread} unread)` : "Notifications"
+					}
+				>
+					<Bell className="h-5 w-5 text-primary" />
+					{unread > 0 && (
+						<span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-white">
+							{unread > 9 ? "9+" : unread}
 						</span>
 					)}
 				</Button>
 			</SheetTrigger>
 
-			<SheetContent className="w-[400px] sm:w-[450px]">
+			<SheetContent className="flex w-full flex-col sm:max-w-md">
 				<SheetHeader>
-					<SheetTitle className="text-2xl font-bold text-primary">
+					<SheetTitle className="text-2xl text-primary">
 						Notifications
 					</SheetTitle>
-					<SheetDescription className="text-muted-foreground">
-						Stay updated with your latest race activities and stats.
-					</SheetDescription>
+					<SheetDescription>Race invites, badges and results.</SheetDescription>
 				</SheetHeader>
 
-				<div className="mt-4 space-y-4">
-					{loading && (
-						<p className="text-muted-foreground text-center text-sm">
-							Loading notifications...
+				<div className="mt-4 flex-1 space-y-2 overflow-y-auto">
+					{list.isLoading && (
+						<p className="text-center text-sm text-muted-foreground">
+							Loading...
 						</p>
 					)}
-					{notifications.map((notification) => (
-						<div
-							key={notification.id}
-							className="flex items-start justify-between p-3 rounded-lg bg-muted hover:bg-muted/80 transition-all duration-200"
+					{list.error && (
+						<p className="text-center text-sm text-destructive">
+							Couldn&apos;t load notifications.
+						</p>
+					)}
+					{!list.isLoading && items.length === 0 && (
+						<p className="text-center text-sm text-muted-foreground">
+							You&apos;re all caught up.
+						</p>
+					)}
+					{items.map((item) => (
+						<button
+							type="button"
+							key={item.id}
+							onClick={() => {
+								if (!item.readAt) markRead.mutate(item.id);
+								if (item.targetUrl) router.push(item.targetUrl);
+							}}
+							className={cn(
+								"flex w-full items-start gap-3 rounded-lg p-3 text-left transition hover:bg-muted",
+								!item.readAt && "bg-muted/60",
+							)}
 						>
-							<div className="flex items-start gap-3">
-								{notification.type === "INFO" && (
-									<Bell className="text-blue-500 h-6 w-6" />
-								)}
-								{notification.type === "SUCCESS" && (
-									<CheckCircle className="text-green-500 h-6 w-6" />
-								)}
-								{notification.type === "ALERT" && (
-									<XCircle className="text-red-500 h-6 w-6" />
-								)}
-
-								<div>
-									<p className="font-semibold text-foreground">
-										{notification.title}
-									</p>
-									<p className="text-sm text-muted-foreground">
-										{notification.description}
-									</p>
-								</div>
-							</div>
-						</div>
+							{icon[item.type]}
+							<span className="flex-1">
+								<span className="block font-semibold">{item.title}</span>
+								<span className="block text-sm text-muted-foreground">
+									{item.description}
+								</span>
+								<span className="block text-xs text-muted-foreground">
+									{new Date(item.createdAt).toLocaleString()}
+								</span>
+							</span>
+							{!item.readAt && (
+								<span className="mt-1 h-2 w-2 rounded-full bg-primary">
+									<span className="sr-only">unread</span>
+								</span>
+							)}
+						</button>
 					))}
-
-					{!loading && notifications.length === 0 && (
-						<p className="text-muted-foreground text-center text-sm">
-							No new notifications
-						</p>
-					)}
 				</div>
 
-				<Separator className="my-4" />
-
-				<div className="flex justify-end">
+				<div className="flex justify-end border-t border-border pt-4">
 					<Button
 						variant="secondary"
-						className="hover:bg-primary hover:text-white transition"
-						onClick={async () => {
-							await patch("/notification/read-all", {});
-							await loadNotifications();
-						}}
+						disabled={unread === 0 || markAll.isPending}
+						onClick={() => markAll.mutate()}
 					>
 						Mark all as read
 					</Button>
@@ -130,5 +160,3 @@ const Notification = () => {
 		</Sheet>
 	);
 };
-
-export { Notification };

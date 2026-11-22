@@ -9,98 +9,67 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import {
+	applyColorScheme,
+	COLOR_SCHEMES,
+	type ColorScheme,
+	readColorScheme,
+} from "../theme/color-schemes";
 
+export function Swatches({ colors }: { colors: readonly string[] }) {
+	return (
+		<span className="flex gap-1" aria-hidden>
+			{colors.map((color) => (
+				<span
+					key={color}
+					className="h-4 w-4 rounded"
+					style={{ backgroundColor: color }}
+				/>
+			))}
+		</span>
+	);
+}
+
+/** Picks the color scheme (independent of light/dark mode). */
 export const ThemeSwitcher = () => {
-	const [colorScheme, setColorScheme] = useState<string>("lightning-mcqueen");
-	const [mounted, setMounted] = useState(false);
+	const [scheme, setScheme] = useState<ColorScheme | null>(null);
 
-	useEffect(() => {
-		const savedTheme = localStorage.getItem("theme") || "lightning-mcqueen";
-		setColorScheme(savedTheme);
-		document.documentElement.dataset.theme = savedTheme;
-		setMounted(true);
-	}, []);
+	useEffect(() => setScheme(readColorScheme()), []);
 
-	const colorSchemes = [
-		{
-			name: "lightning-mcqueen",
-			colors: {
-				primary: "hsl(12, 90%, 55%)", // Red
-				secondary: "hsl(40, 100%, 50%)", // Yellow
-				accent: "hsl(28, 90%, 60%)", // Orange
-			},
-		},
-		{
-			name: "chick-hicks",
-			colors: {
-				primary: "hsl(150, 90%, 40%)", // Phthalo Green
-				secondary: "hsl(150, 70%, 50%)", // Lighter Green
-				accent: "hsl(110, 90%, 55%)", // Vibrant Green
-			},
-		},
-		{
-			name: "strip-weathers",
-			colors: {
-				primary: "hsl(220, 85%, 55%)", // Blue
-				secondary: "hsl(200, 70%, 45%)", // Light Blue
-				accent: "hsl(240, 80%, 60%)", // Sky Blue
-			},
-		},
-	];
-
-	const handleColorSchemeChange = (scheme: string) => {
-		setColorScheme(scheme);
-		document.documentElement.dataset.theme = scheme;
-		localStorage.setItem("theme", scheme);
-	};
-
-	if (!mounted) return null;
+	const current = COLOR_SCHEMES.find((s) => s.name === scheme);
 
 	return (
-		<div className="relative w-10 h-10">
-			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						aria-label="Change theme"
-						size={"sm"}
-						className="flex items-center space-x-2 text-sm"
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label="Change color scheme"
+					className="gap-2"
+				>
+					<Palette size={16} />
+					<span>{current?.label ?? "Colors"}</span>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end">
+				{COLOR_SCHEMES.map((option) => (
+					<DropdownMenuItem
+						key={option.name}
+						onClick={() => {
+							applyColorScheme(option.name);
+							setScheme(option.name);
+						}}
+						className={cn(
+							"flex cursor-pointer items-center justify-between gap-4",
+							scheme === option.name && "font-bold text-primary",
+						)}
 					>
-						<Palette size={16} />
-						<span>{colorScheme.replace("-", " ").toUpperCase()}</span>
-					</Button>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent className="">
-					{colorSchemes.map((scheme) => (
-						<DropdownMenuItem
-							key={scheme.name}
-							onClick={() => handleColorSchemeChange(scheme.name)}
-							className={`flex items-center cursor-pointer space-x-2  justify-between ${
-								colorScheme === scheme.name ? "font-bold text-primary" : ""
-							}`}
-						>
-							<span>{scheme.name.replace("-", " ").toUpperCase()}</span>
-							<div className="flex space-x-1">
-								<div
-									className="w-4 h-4 rounded"
-									style={{ backgroundColor: scheme.colors.primary }}
-									title="Primary Color"
-								></div>
-								<div
-									className="w-4 h-4 rounded"
-									style={{ backgroundColor: scheme.colors.secondary }}
-									title="Secondary Color"
-								></div>
-								<div
-									className="w-4 h-4 rounded"
-									style={{ backgroundColor: scheme.colors.accent }}
-									title="Accent Color"
-								></div>
-							</div>
-						</DropdownMenuItem>
-					))}
-				</DropdownMenuContent>
-			</DropdownMenu>
-		</div>
+						{option.label}
+						<Swatches colors={option.swatches} />
+					</DropdownMenuItem>
+				))}
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 };

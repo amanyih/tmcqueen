@@ -1,5 +1,7 @@
 "use client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,7 @@ import type { PracticeParams } from "@/features/practice/search-params";
 import { ProgressBar } from "@/features/shared/components";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { analyzer, keySpacing } from "@/lib/analyzer";
-import { post } from "@/lib/api-client";
+import { get, post } from "@/lib/api-client";
 import { getWords } from "@/lib/word-reader";
 import { useAuthStore, useUIStore } from "@/store";
 
@@ -72,10 +74,40 @@ function saveResult(
 	);
 }
 
+type PracticeDefaults = { mode: "TIME" | "WORDS"; time: number; words: number };
+
+/** Applies the signed-in user's default test when the URL doesn't pick one. */
+function useSavedDefaults(
+	signedIn: boolean,
+	setParams: ReturnType<typeof usePracticeParams>[1],
+) {
+	const searchParams = useSearchParams();
+	const config = useQuery({
+		queryKey: ["configuration"],
+		queryFn: () => get<PracticeDefaults>("/configuration/me"),
+		enabled: signedIn,
+	});
+	const applied = useRef(false);
+	useEffect(() => {
+		if (applied.current || !config.data) return;
+		applied.current = true;
+		if (searchParams.has("mode") || searchParams.has("subMode")) return;
+		const mode = config.data.mode === "WORDS" ? "words" : "time";
+		setParams({
+			mode,
+			subMode: (mode === "words"
+				? config.data.words
+				: config.data.time) as PracticeParams["subMode"],
+		});
+	}, [config.data, searchParams, setParams]);
+}
+
 function PracticeContent() {
-	const [params] = usePracticeParams();
+	const [params, setParams] = usePracticeParams();
 	const { mode, subMode, language, punctuation, numbers } = params;
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+	const queryClient = useQueryClient();
+	useSavedDefaults(isAuthenticated, setParams);
 	const modalOpen = useUIStore((s) => s.modal.isOpen);
 	const openModal = useUIStore((s) => s.openModal);
 	const inputRef = useRef<TypingInputHandle>(null);
@@ -114,7 +146,10 @@ function PracticeContent() {
 		);
 
 		const save: Promise<SaveState> | SaveState = isAuthenticated
-			? saveResult(params, state, durationMs, analysis)
+			? saveResult(params, state, durationMs, analysis).then((status) => {
+					void queryClient.invalidateQueries({ queryKey: ["me"] });
+					return status;
+				})
 			: "guest";
 
 		openModal(
@@ -128,6 +163,7 @@ function PracticeContent() {
 		mode,
 		openModal,
 		params,
+		queryClient,
 		restart,
 		state,
 		subMode,
