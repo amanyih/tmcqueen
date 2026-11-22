@@ -403,11 +403,23 @@ function PracticeContent() {
 		[setParams],
 	);
 
-	// Esc on the results screen moves on, like it restarts during a test.
+	// On the results screen Enter or Esc moves on. Nothing is focused, so a
+	// stray space (the last key of a test) can't press a button.
 	useEffect(() => {
 		if (!finished) return;
 		const onKey = (event: KeyboardEvent) => {
+			const target = event.target as HTMLElement | null;
+			if (
+				target?.closest("input, textarea, select, [role=dialog], [role=menu]")
+			)
+				return;
 			if (event.key === "Escape") startNew();
+			else if (event.key === "Enter") {
+				// A focused button handles its own Enter.
+				if (target?.closest("button, a")) return;
+				event.preventDefault();
+				startNew();
+			}
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);

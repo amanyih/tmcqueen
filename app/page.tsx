@@ -9,6 +9,7 @@ import { LiveBento } from "@/features/landing/components/live-bento";
 import { WinnersStrip } from "@/features/landing/components/winners-strip";
 import { useLandingVideo } from "@/features/landing/hooks/use-landing-video";
 import { usePublicStats } from "@/features/landing/hooks/use-public-stats";
+import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
 
 /**
  * One screen, no scrolling (on desktop): hero on the left, live tiles on the
@@ -18,7 +19,7 @@ export default function LandingPage() {
 	const video = useLandingVideo();
 	const stats = usePublicStats();
 	return (
-		<main className="dark relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-[#0b0a0a] text-white selection:bg-primary selection:text-primary-foreground lg:h-[100dvh] lg:overflow-hidden">
+		<main className="relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-background text-foreground selection:bg-primary selection:text-primary-foreground lg:h-[100dvh] lg:overflow-hidden">
 			<HeroBackground video={video.on} />
 			<LandingHeader video={video.on} onToggleVideo={video.toggle} />
 
@@ -28,14 +29,17 @@ export default function LandingPage() {
 					{stats.data ? (
 						<LiveBento data={stats.data} />
 					) : (
-						<div className="h-full min-h-64 animate-pulse rounded-2xl bg-white/5" />
+						<div className="h-full min-h-64 animate-pulse rounded-2xl bg-foreground/5" />
 					)}
 				</div>
 			</div>
 
-			<footer className="relative z-10 flex items-center gap-6 border-t border-white/10 px-4 py-3 sm:px-8 lg:px-12">
+			<footer className="relative z-10 flex items-center gap-6 border-t border-foreground/10 px-4 py-3 sm:px-8 lg:px-12">
 				<WinnersStrip />
-				<p className="ml-auto shrink-0 text-xs text-white/45">
+				<div className="ml-auto shrink-0">
+					<ThemeSwitcher />
+				</div>
+				<p className="shrink-0 text-xs text-foreground/45">
 					&copy; {new Date().getFullYear()} Keys
 				</p>
 			</footer>

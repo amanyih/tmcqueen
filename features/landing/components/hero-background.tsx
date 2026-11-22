@@ -31,7 +31,7 @@ export const HeroBackground = ({ video }: { video: boolean }) => {
 			) : (
 				<div className="h-full w-full bg-[radial-gradient(60rem_40rem_at_20%_10%,hsl(var(--primary)/0.25),transparent_60%),radial-gradient(50rem_30rem_at_90%_80%,hsl(var(--primary)/0.15),transparent_60%)]" />
 			)}
-			<div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/95" />
+			<div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/65 to-background/95" />
 			<div className="absolute inset-0 animate-speed-lines opacity-25 [animation-duration:3s] [background-image:repeating-linear-gradient(90deg,transparent_0_60px,hsl(var(--primary)/0.2)_60px_61px,transparent_61px_140px)]" />
 		</div>
 	);

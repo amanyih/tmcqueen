@@ -11,7 +11,7 @@ import {
 	tabClass,
 	tabListClass,
 } from "@/features/profile/components";
-import { ProfileDashboard } from "@/features/profile/components/dashboard/profile-dashboard";
+import { PublicDashboard } from "@/features/profile/components/dashboard/public-dashboard";
 import { IdentityCard } from "@/features/profile/components/identity-card";
 import type { Profile } from "@/features/profile/types";
 import { get } from "@/lib/api-client";
@@ -39,7 +39,6 @@ export default function PublicProfilePage() {
 
 	const data = profile.data;
 	const isMe = !!data && myId === data.id;
-	const slug = data?.username ?? key;
 	return (
 		<main className="container flex-grow py-6 md:py-8">
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
@@ -47,7 +46,6 @@ export default function PublicProfilePage() {
 					{data ? (
 						<IdentityCard
 							profile={data}
-							historyHref={`/u/${slug}/history`}
 							onBadges={() => setTab("badges")}
 							action={
 								signedIn && !isMe ? (
@@ -69,11 +67,7 @@ export default function PublicProfilePage() {
 						</TabsTrigger>
 					</TabsList>
 					<TabsContent value="dashboard" className="mt-0">
-						<ProfileDashboard
-							who={{ handle: key }}
-							canDrill={false}
-							racesHref={`/u/${slug}/history?tab=races`}
-						/>
+						<PublicDashboard handle={key} />
 					</TabsContent>
 					<TabsContent value="badges" className="mt-0">
 						{data && <BadgeGrid profile={data} />}

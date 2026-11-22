@@ -336,7 +336,7 @@ export function RaceSummary({
 					</div>
 				))}
 			</dl>
-			{r.entered > 0 && (
+			{r.entered > 0 && racesHref && (
 				<Link
 					href={racesHref}
 					className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

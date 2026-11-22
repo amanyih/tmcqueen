@@ -45,11 +45,11 @@ function Tile({
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ delay: 0.35 + 0.05 * index, duration: 0.5 }}
 			className={cn(
-				"flex min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-white/10 bg-black/45 p-4 backdrop-blur-md",
+				"flex min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-foreground/10 bg-background/60 p-4 backdrop-blur-md",
 				className,
 			)}
 		>
-			<p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-white/55">
+			<p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-foreground/55">
 				{live && <Live />}
 				{label}
 			</p>
@@ -70,7 +70,7 @@ function Big({
 	return (
 		<p
 			className={cn(
-				"font-mono text-3xl tabular-nums leading-none text-white xl:text-4xl",
+				"font-mono text-3xl tabular-nums leading-none text-foreground xl:text-4xl",
 				className,
 			)}
 		>
@@ -88,7 +88,7 @@ function Sparkline({ values }: { values: number[] }) {
 					key={`h${23 - i}`}
 					className={cn(
 						"flex-1 rounded-t-sm",
-						i === values.length - 1 ? "bg-primary" : "bg-white/25",
+						i === values.length - 1 ? "bg-primary" : "bg-foreground/25",
 					)}
 					style={{ height: `${Math.max(8, (v / max) * 100)}%` }}
 				/>
@@ -113,19 +113,19 @@ export function LiveBento({ data }: { data: PublicStats }) {
 				index={0}
 				className="col-span-2 border-primary/30 bg-primary/[0.12] sm:row-span-2"
 			>
-				<p className="font-mono text-6xl tabular-nums leading-none text-white xl:text-7xl">
+				<p className="font-mono text-6xl tabular-nums leading-none text-foreground xl:text-7xl">
 					{data.live.racing}
 				</p>
-				<div className="flex gap-5 text-sm text-white/70">
+				<div className="flex gap-5 text-sm text-foreground/70">
 					<span>
-						<span className="font-mono text-white">
+						<span className="font-mono text-foreground">
 							{data.live.racersOnline}
 						</span>{" "}
 						racers in
 					</span>
 					<span>
-						<span className="font-mono text-white">{data.live.open}</span> open
-						grids
+						<span className="font-mono text-foreground">{data.live.open}</span>{" "}
+						open grids
 					</span>
 				</div>
 				<Link
@@ -150,17 +150,19 @@ export function LiveBento({ data }: { data: PublicStats }) {
 					<div className="flex items-end justify-between gap-3">
 						<Link
 							href={`/u/${data.fastestToday.username || data.fastestToday.userId}`}
-							className="truncate font-medium text-white hover:underline"
+							className="truncate font-medium text-foreground hover:underline"
 						>
 							{data.fastestToday.displayName}
 						</Link>
-						<p className="font-mono text-3xl tabular-nums leading-none text-white">
+						<p className="font-mono text-3xl tabular-nums leading-none text-foreground">
 							{Math.round(data.fastestToday.wpm)}
-							<span className="ml-1 text-xs text-white/50">wpm</span>
+							<span className="ml-1 text-xs text-foreground/50">wpm</span>
 						</p>
 					</div>
 				) : (
-					<p className="text-sm text-white/60">Nobody yet — set the pace.</p>
+					<p className="text-sm text-foreground/60">
+						Nobody yet — set the pace.
+					</p>
 				)}
 			</Tile>
 
@@ -186,20 +188,20 @@ export function LiveBento({ data }: { data: PublicStats }) {
 								className="flex items-center gap-2.5 text-sm"
 							>
 								<Zap className="h-3 w-3 shrink-0 text-primary" />
-								<span className="flex-1 truncate text-white">
+								<span className="flex-1 truncate text-foreground">
 									{pb.displayName}
 								</span>
-								<span className="font-mono text-white/80">
+								<span className="font-mono text-foreground/80">
 									{Math.round(pb.wpm)}
 								</span>
-								<span className="w-14 shrink-0 whitespace-nowrap text-right text-xs text-white/45">
+								<span className="w-14 shrink-0 whitespace-nowrap text-right text-xs text-foreground/45">
 									{shortAgo(pb.at)}
 								</span>
 							</li>
 						))}
 					</ul>
 				) : (
-					<p className="text-sm text-white/60">
+					<p className="text-sm text-foreground/60">
 						The first PB of the day is up for grabs.
 					</p>
 				)}
@@ -217,10 +219,10 @@ export function LiveBento({ data }: { data: PublicStats }) {
 							>
 								{i + 1}
 							</span>
-							<span className="flex-1 truncate text-white">
+							<span className="flex-1 truncate text-foreground">
 								{p.displayName}
 							</span>
-							<span className="font-mono text-white/80">
+							<span className="font-mono text-foreground/80">
 								{Math.round(p.wpm)} wpm
 							</span>
 						</li>

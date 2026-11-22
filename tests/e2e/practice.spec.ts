@@ -155,7 +155,7 @@ test.describe("practice", () => {
 
 		await typeText(page, text);
 		await expect(results(page)).toBeVisible();
-		// Enter activates the focused "Next test" button.
+		// Enter moves on from the report.
 		await page.keyboard.press("Enter");
 		await expect(results(page)).toBeHidden();
 		await expect.poll(() => displayedText(page)).not.toBe(text);
@@ -165,6 +165,22 @@ test.describe("practice", () => {
 		await expect(results(page)).toBeVisible();
 		await page.keyboard.press("Escape");
 		await expect(results(page)).toBeHidden();
+	});
+
+	test("a stray space on the report does nothing; enter moves on", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words&subMode=10");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		await typeText(page, `${await displayedText(page)} `);
+		await expect(results(page)).toBeVisible();
+		// Nothing is focused, so space can't press "Next lap".
+		await page.keyboard.press("Space");
+		await page.waitForTimeout(400);
+		await expect(results(page)).toBeVisible();
+		await page.keyboard.press("Enter");
+		await expect(results(page)).toBeHidden();
+		await expect(input(page)).toBeFocused();
 	});
 
 	test("backspace corrects mistakes", async ({ page }) => {

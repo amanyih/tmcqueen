@@ -21,7 +21,8 @@ export function IdentityCard({
 }: {
 	profile: Profile;
 	action?: ReactNode;
-	historyHref: string;
+	/** Shown only on your own profile. */
+	historyHref?: string;
 	onBadges?: () => void;
 }) {
 	const data = profile.UserData;
@@ -151,13 +152,15 @@ export function IdentityCard({
 					)}
 				</div>
 
-				<Link
-					href={historyHref}
-					className="flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
-				>
-					<History className="h-4 w-4" />
-					Full history
-				</Link>
+				{historyHref && (
+					<Link
+						href={historyHref}
+						className="flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+					>
+						<History className="h-4 w-4" />
+						Full history
+					</Link>
+				)}
 			</div>
 		</section>
 	);

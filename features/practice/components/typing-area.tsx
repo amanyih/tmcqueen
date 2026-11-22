@@ -17,6 +17,8 @@ type TypingAreaProps = {
 	language?: string;
 	/** Letters to underline while still to be typed (adaptive focus). */
 	targets?: string[];
+	/** Overrides the text size preference (e.g. the full-screen race). */
+	size?: "sm" | "md" | "lg" | "xl";
 };
 
 /** Letters only, so they're safe inside an attribute selector. */
@@ -38,6 +40,7 @@ export function TypingArea({
 	lines,
 	language,
 	targets,
+	size,
 }: TypingAreaProps) {
 	const info = language ? languageInfo(language) : undefined;
 	const prefs = usePreferences();
@@ -59,7 +62,7 @@ export function TypingArea({
 		const height = active.offsetHeight;
 		setLineHeight(height);
 		setOffset(Math.max(0, active.offsetTop - height));
-	}, [currentWordIndex, words.length, prefs.textSize, prefs.typingFont]);
+	}, [currentWordIndex, words.length, prefs.textSize, prefs.typingFont, size]);
 
 	return (
 		<div
@@ -80,7 +83,7 @@ export function TypingArea({
 				className={cn(
 					"relative select-none font-normal tracking-[-0.01em] text-foreground transition-transform duration-200 ease-out",
 					fontClass[prefs.typingFont],
-					sizeClass[prefs.textSize],
+					sizeClass[size ?? prefs.textSize],
 				)}
 				style={{ transform: `translateY(-${offset}px)` }}
 			>

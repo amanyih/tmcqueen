@@ -18,10 +18,10 @@ export function WinnersStrip() {
 	const items = winners.map((w) => (
 		<span
 			key={w.raceId}
-			className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-white/70"
+			className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-foreground/70"
 		>
 			<Trophy className="h-3.5 w-3.5 text-gold" />
-			<span className="font-medium text-white">
+			<span className="font-medium text-foreground">
 				{w.winner?.displayName ?? "Someone"}
 			</span>
 			won {w.name}
@@ -35,7 +35,7 @@ export function WinnersStrip() {
 			aria-label="Latest winners"
 			className="flex min-w-0 flex-1 items-center gap-4 overflow-hidden"
 		>
-			<span className="flex shrink-0 items-center gap-2 text-[11px] uppercase tracking-wider text-white/55">
+			<span className="flex shrink-0 items-center gap-2 text-[11px] uppercase tracking-wider text-foreground/55">
 				<span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
 				Latest winners
 			</span>

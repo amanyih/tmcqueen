@@ -74,18 +74,28 @@ test("leaderboard filters by test and links to public profiles", async ({
 
 	await page.goto("/leaderboard");
 	await page.getByRole("radio", { name: "Words", exact: true }).click();
-	await page.getByRole("radio", { name: "50 words" }).click();
+	await page.getByRole("button", { name: "50 words" }).click();
 	await page.getByRole("button", { name: "Language" }).click();
 	await page.getByRole("option", { name: /Amharic/ }).click();
-	const row = page.getByRole("listitem").filter({ hasText: name });
-	await expect(row).toContainText(/88\s*wpm/);
+	const row = page
+		.getByRole("table", { name: "Leaderboard" })
+		.getByRole("row")
+		.filter({ hasText: name });
+	await expect(row).toContainText("88");
 	await expect(row).toContainText("you");
+	// Your standing on this board.
+	await expect(
+		page.getByRole("region", { name: "Your standing" }),
+	).toContainText(/#\d+/);
 
 	await row.getByRole("link", { name }).click();
 	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
-	// Public profiles show the same dashboard.
-	await expect(page.getByText("avg speed")).toBeVisible();
+	// Public profiles show headline numbers, not private typing data.
+	await expect(page.getByText("best speed")).toBeVisible();
+	await expect(page.getByText(/only visible to their owner/)).toBeVisible();
+	await expect(page.getByText(/^Keyboard · /)).toHaveCount(0);
+	await expect(page.getByRole("link", { name: "Full history" })).toHaveCount(0);
 	await page.getByRole("tab", { name: "Badges" }).click();
 	await expect(
 		page.getByRole("tabpanel").getByText("Accuracy Master"),
@@ -189,12 +199,12 @@ test("full history sorts, filters and opens a saved lap report", async ({
 	await expect(report.getByText(/Lap report · /)).toBeVisible();
 	await expect(report.getByRole("button", { name: /Next lap/ })).toHaveCount(0);
 
-	// The public history (no row links) has the same rows.
+	// History is private: the API refuses it for anyone else.
 	const me = await (
 		await page.request.get(`${HUDSON_URL}/user/me`, { headers })
 	).json();
-	await page.goto(`/u/${me.data.username}/history`);
-	await expect(
-		page.getByRole("table", { name: "Practice history" }).locator("tbody tr"),
-	).toHaveCount(3);
+	const pub = await page.request.get(
+		`${HUDSON_URL}/dashboard/user/${me.data.username}/history`,
+	);
+	expect(pub.status()).toBe(404);
 });

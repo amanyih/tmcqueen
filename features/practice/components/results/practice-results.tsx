@@ -13,7 +13,7 @@ import {
 	Trophy,
 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -245,12 +245,7 @@ export function PracticeResults({
 	saved,
 }: Props) {
 	const saveState = useSaveState(save);
-	const nextRef = useRef<HTMLButtonElement>(null);
 	const weakKeys = metrics.worstKeys.map((k) => k.key);
-
-	useEffect(() => {
-		nextRef.current?.focus({ preventScroll: true });
-	}, []);
 
 	const copy = () => {
 		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Keys`;
@@ -360,7 +355,7 @@ export function PracticeResults({
 					{!saved && onNext && onRetry && onDrill && (
 						<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
 							<div className="flex flex-wrap items-center gap-2">
-								<Button ref={nextRef} onClick={onNext} className="gap-2">
+								<Button onClick={onNext} className="gap-2">
 									Next lap <ArrowRight className="h-4 w-4" />
 								</Button>
 								<Button variant="outline" onClick={onRetry} className="gap-2">

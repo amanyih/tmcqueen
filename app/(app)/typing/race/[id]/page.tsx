@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeft, Flag, Loader2, Play, WifiOff } from "lucide-react";
+import {
+	ArrowLeft,
+	Flag,
+	Loader2,
+	Maximize2,
+	Play,
+	WifiOff,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,6 +30,7 @@ import {
 	RaceTrack,
 } from "@/features/race/components";
 import { LobbySeats } from "@/features/race/components/lobby-seats";
+import { RaceCockpit } from "@/features/race/components/race-cockpit";
 import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
 import { RaceSummary } from "@/features/race/components/race-summary";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
@@ -206,6 +214,19 @@ export default function RacePage() {
 		[race?.participants, rows],
 	);
 
+	// The full-screen race view: on by default, the racer can leave it.
+	const [cockpit, setCockpit] = useState(true);
+	const inCockpit =
+		cockpit &&
+		!!me &&
+		!doneTyping &&
+		(race?.status === "COUNTDOWN" || race?.status === "RUNNING");
+	const [banner, setBanner] = useState<{
+		text: string;
+		tone: "up" | "down";
+		at: number;
+	} | null>(null);
+
 	// Overtakes: tell racers when they gain or lose a place.
 	const myRank = rows.find((r) => r.racer.id === meId)?.rank;
 	const lastRank = useRef<number | undefined>(undefined);
@@ -216,7 +237,20 @@ export default function RacePage() {
 		if (!running || previous === undefined || myRank === undefined) return;
 		if (myRank === previous || Date.now() - lastToast.current < 1200) return;
 		lastToast.current = Date.now();
-		if (myRank < previous) {
+		if (inCockpit) {
+			const other =
+				myRank < previous
+					? rows[myRank]?.racer.displayName
+					: rows[myRank - 2]?.racer.displayName;
+			setBanner({
+				text:
+					myRank < previous
+						? `Up to P${myRank}${other ? ` · passed ${other}` : ""}`
+						: `Down to P${myRank}${other ? ` · ${other} got past` : ""}`,
+				tone: myRank < previous ? "up" : "down",
+				at: Date.now(),
+			});
+		} else if (myRank < previous) {
 			const passed = rows[myRank]?.racer.displayName;
 			toast.success(`Up to P${myRank}`, {
 				description: passed ? `You passed ${passed}` : undefined,
@@ -229,7 +263,7 @@ export default function RacePage() {
 				duration: 1500,
 			});
 		}
-	}, [myRank, running, rows]);
+	}, [myRank, running, rows, inCockpit]);
 
 	const handleRematch = async () => {
 		setRematching(true);
@@ -285,6 +319,39 @@ export default function RacePage() {
 	}
 
 	const myPlace = me?.place ?? null;
+	const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
+	const typingBlock = (size: "md" | "xl") => (
+		<>
+			<TypingInput
+				label="Typing race input"
+				onChar={(char, code) => {
+					if (keySound) {
+						const expected =
+							typing.words[typing.wordIndex]?.letters[typing.letterIndex]?.char;
+						keyTick(expected === char);
+					}
+					type(char, code);
+				}}
+				onBackspace={backspace}
+				onDeleteWord={deleteWord}
+				disabled={!canType}
+			>
+				<TypingArea
+					size={size}
+					language={race.language}
+					words={typing.words}
+					currentWordIndex={typing.wordIndex}
+					currentLetterIndex={typing.letterIndex}
+				/>
+			</TypingInput>
+			<RaceCountdown
+				msToStart={race.status === "COUNTDOWN" ? toStart : null}
+				running={running}
+				onTick={sound.tick}
+				onGo={sound.go}
+			/>
+		</>
+	);
 	const racingNow = race.status === "COUNTDOWN" || race.status === "RUNNING";
 	const typed = typing.keystrokes.length;
 	const liveAccuracy = typed
@@ -337,7 +404,17 @@ export default function RacePage() {
 						</div>
 					)}
 
-					{racingNow && (
+					{racingNow && inCockpit && (
+						<button
+							type="button"
+							onClick={() => setCockpit(true)}
+							className="w-full rounded-2xl border border-dashed p-6 text-sm text-muted-foreground"
+						>
+							Racing in full screen
+						</button>
+					)}
+
+					{racingNow && !inCockpit && (
 						<>
 							<RaceHud
 								rows={rows}
@@ -384,35 +461,16 @@ export default function RacePage() {
 									aria-label="Race text"
 									className="relative overflow-hidden rounded-2xl border bg-card px-6 py-7 md:px-10"
 								>
-									<TypingInput
-										label="Typing race input"
-										onChar={(char, code) => {
-											if (keySound) {
-												const expected =
-													typing.words[typing.wordIndex]?.letters[
-														typing.letterIndex
-													]?.char;
-												keyTick(expected === char);
-											}
-											type(char, code);
-										}}
-										onBackspace={backspace}
-										onDeleteWord={deleteWord}
-										disabled={!canType}
-									>
-										<TypingArea
-											language={race.language}
-											words={typing.words}
-											currentWordIndex={typing.wordIndex}
-											currentLetterIndex={typing.letterIndex}
-										/>
-									</TypingInput>
-									<RaceCountdown
-										msToStart={race.status === "COUNTDOWN" ? toStart : null}
-										running={running}
-										onTick={sound.tick}
-										onGo={sound.go}
-									/>
+									<div className="mb-3 flex justify-end">
+										<button
+											type="button"
+											onClick={() => setCockpit(true)}
+											className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+										>
+											<Maximize2 className="h-3.5 w-3.5" /> Full screen
+										</button>
+									</div>
+									{typingBlock("md")}
 								</section>
 							) : (
 								<p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
@@ -461,6 +519,31 @@ export default function RacePage() {
 					/>
 				</aside>
 			</div>
+			{inCockpit && (
+				<RaceCockpit
+					race={race}
+					rows={rows}
+					lanes={lanes}
+					meId={meId}
+					started={running}
+					msLeft={toEnd}
+					accuracy={liveAccuracy}
+					mistakes={mistakes}
+					banner={banner}
+					sound={sound}
+					onExit={() => setCockpit(false)}
+					chat={
+						<LiveChat
+							messages={messages}
+							meId={meId}
+							canChat={connection === "connected"}
+							onSend={sendMessage}
+						/>
+					}
+				>
+					{typingBlock("xl")}
+				</RaceCockpit>
+			)}
 		</main>
 	);
 }

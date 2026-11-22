@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../../dashboard-types";
 
@@ -51,7 +53,13 @@ export function ActivityCalendar({ data }: { data: Dashboard }) {
 
 	return (
 		<div className="space-y-3">
-			<div className="overflow-x-auto pb-1">
+			<div
+				className="overflow-x-auto pb-1"
+				// Open at today's end of the year when it doesn't fit.
+				ref={(el) => {
+					if (el) el.scrollLeft = el.scrollWidth;
+				}}
+			>
 				<div className="inline-flex flex-col gap-1">
 					<div className="flex gap-[3px] pl-0 text-[10px] text-muted-foreground">
 						{weeks.map((w, i) => {
