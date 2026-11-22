@@ -43,7 +43,7 @@ export const auth = betterAuth({
 		sendResetPassword: async ({ user, url }) => {
 			await sendMail({
 				to: user.email,
-				subject: "Reset your TMQueen password",
+				subject: "Reset your Keys password",
 				...linkEmail("Reset your password:", url),
 			});
 		},
@@ -55,7 +55,7 @@ export const auth = betterAuth({
 		sendVerificationEmail: async ({ user, url }) => {
 			await sendMail({
 				to: user.email,
-				subject: "Verify your TMQueen email",
+				subject: "Verify your Keys email",
 				...linkEmail("Confirm your email address:", url),
 			});
 		},

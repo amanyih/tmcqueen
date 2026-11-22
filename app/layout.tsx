@@ -9,9 +9,9 @@ import {
 import "./globals.css";
 
 export const metadata: Metadata = {
-	title: { default: "Typing McQueen", template: "%s · Typing McQueen" },
+	title: { default: "Keys", template: "%s · Keys" },
 	description:
-		"Practice touch typing in English or Amharic and race friends in real time.",
+		"Type fast, see exactly where you lose speed, and race your friends live in Typing McQueen.",
 };
 
 export const viewport: Viewport = {

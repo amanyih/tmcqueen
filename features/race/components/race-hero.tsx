@@ -94,7 +94,8 @@ export function RaceHero({
 				<div className="space-y-6">
 					<div className="space-y-3">
 						<p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs uppercase tracking-wider text-white/70">
-							<Zap className="h-3.5 w-3.5 text-primary" /> Pit lane
+							<Zap className="h-3.5 w-3.5 text-primary" /> Typing McQueen · live
+							races
 						</p>
 						<h1 className="text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">
 							Lights out

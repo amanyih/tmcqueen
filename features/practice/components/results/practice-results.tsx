@@ -243,7 +243,7 @@ export function PracticeResults({
 	}, []);
 
 	const copy = () => {
-		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Typing McQueen`;
+		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Keys`;
 		navigator.clipboard
 			.writeText(summary)
 			.then(() => toast.success("Result copied"))

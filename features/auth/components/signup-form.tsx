@@ -44,7 +44,7 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 			{ email, password, name, callbackURL },
 			{
 				onSuccess: () => {
-					toast.success("Welcome to TMQueen!", {
+					toast.success("Welcome to Keys!", {
 						description: `We sent a verification link to ${email}.`,
 					});
 					router.replace(callbackURL);

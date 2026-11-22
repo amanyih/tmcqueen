@@ -17,9 +17,9 @@ export const About = () => (
 				Typing, treated like a race.
 			</h1>
 			<p className="text-lg leading-relaxed text-muted-foreground">
-				Typing McQueen helps you get faster and cleaner at the keyboard.
-				Practice on your own with a detailed lap report after every test, then
-				line up against friends in real-time races.
+				Keys helps you get faster and cleaner at the keyboard. Practice on your
+				own with a detailed lap report after every test, then line up against
+				friends in real-time races.
 			</p>
 			<div className="flex flex-wrap gap-3">
 				<Button asChild size="lg">

@@ -1,7 +1,7 @@
-# TMQueen — Typing McQueen
+# Keys
 
-The web app for **Typing McQueen**: practice touch typing, read a detailed lap
-report after every test, and race friends in real time. Next.js 16 · React 19 ·
+The web app for **Keys**: practice touch typing, read a detailed lap
+report after every test, and race friends in real time in **Typing McQueen**, the live race mode. Next.js 16 · React 19 ·
 Better Auth · Drizzle · TanStack Query · Socket.IO client · Tailwind/shadcn ·
 Geist.
 

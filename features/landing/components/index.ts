@@ -8,5 +8,3 @@ export * from "./HowItWorks";
 export * from "./hero-background";
 export * from "./landing-footer";
 export * from "./landing-header";
-export * from "./podium-list";
-export * from "./statistics-list";
