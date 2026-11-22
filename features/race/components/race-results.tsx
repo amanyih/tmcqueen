@@ -28,6 +28,7 @@ export function RaceResults({
 						<th className="py-2 text-right font-normal">Score</th>
 						<th className="py-2 text-right font-normal">WPM</th>
 						<th className="py-2 text-right font-normal">Accuracy</th>
+						<th className="py-2 text-right font-normal">Mistakes</th>
 						<th className="py-2 text-right font-normal">Time</th>
 					</tr>
 				</thead>
@@ -73,6 +74,9 @@ export function RaceResults({
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums">
 									{dnf ? "–" : formatAccuracy(result.accuracy)}
+								</td>
+								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
+									{dnf ? "–" : result.mistakes}
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
 									{result.completionTime === null

@@ -37,7 +37,7 @@ test("two players race in real time", async ({ browser }) => {
 
 	// Host creates a race.
 	await host.goto("/typing/race");
-	await host.getByRole("button", { name: "New race" }).click();
+	await host.getByRole("button", { name: "New Classic race" }).click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
 	// The lobby comes pre-named; the host renames it in place.
 	await expect(host.getByLabel("Race name")).not.toHaveValue("");
@@ -45,7 +45,9 @@ test("two players race in real time", async ({ browser }) => {
 	await host.getByLabel("Race name").press("Enter");
 	await expect(host.getByRole("heading", { name: raceName })).toBeVisible();
 	const raceUrl = host.url();
-	await expect(host.getByText("Racers (1)")).toBeVisible();
+	await expect(
+		host.getByRole("heading", { name: /Starting grid\s*1 racers?$/ }),
+	).toBeVisible();
 	await expect(host.getByRole("button", { name: "Start race" })).toBeDisabled();
 	// Settings changes reach everyone.
 	await host.getByRole("radio", { name: "50 words" }).click();
@@ -63,10 +65,16 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(
 		guest.getByRole("heading", { name: `Join ${raceName}?` }),
 	).toBeVisible();
-	await expect(host.getByText("Racers (1)")).toBeVisible();
+	await expect(
+		host.getByRole("heading", { name: /Starting grid\s*1 racers?$/ }),
+	).toBeVisible();
 	await guest.getByRole("button", { name: "Join race" }).click();
-	await expect(guest.getByText("Racers (2)")).toBeVisible();
-	await expect(host.getByText("Racers (2)")).toBeVisible();
+	await expect(
+		guest.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
+	).toBeVisible();
+	await expect(
+		host.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
+	).toBeVisible();
 	await expect(guest.getByRole("button", { name: "Start race" })).toHaveCount(
 		0,
 	);
@@ -104,7 +112,7 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(host.getByTestId("finish-banner")).toContainText(
 		"You finished 1st!",
 	);
-	await expect(host.getByText(/waiting for the others/)).toBeVisible();
+	await expect(host.getByText(/when everyone is in/)).toBeVisible();
 	// The guest sees the host has crossed the line while still racing.
 	await expect(guest.getByTestId("lane-Hosty")).toContainText("1st");
 
@@ -137,33 +145,44 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(guest.getByTestId("winner")).toHaveText(/Hosty wins/);
 	await expect(guest.getByTestId("my-placement")).toContainText("2nd of 2");
 
-	// Rematch: the guest starts it, the host follows the link into the lobby.
-	await guest.getByRole("button", { name: "Rematch" }).click();
-	await expect(guest).not.toHaveURL(raceUrl);
-	await expect(guest).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
-	const rematchUrl = guest.url();
-	await host.getByRole("link", { name: "Join the rematch" }).click();
-	await expect(host).toHaveURL(rematchUrl);
-	await host.getByRole("button", { name: "Join race" }).click();
-	await expect(host.getByText("Racers (2)")).toBeVisible();
-	await expect(guest.getByText("Racers (2)")).toBeVisible();
+	// Rematch: only the host can start it; the guest waits, then follows.
+	await expect(guest.getByRole("button", { name: "Rematch" })).toHaveCount(0);
+	await expect(
+		guest.getByText(/Waiting for the host to start a rematch/),
+	).toBeVisible();
+	await host.getByRole("button", { name: "Rematch" }).click();
+	await expect(host).not.toHaveURL(raceUrl);
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const rematchUrl = host.url();
+	await guest.getByRole("link", { name: "Join the rematch" }).click();
+	await expect(guest).toHaveURL(rematchUrl);
+	await guest.getByRole("button", { name: "Join race" }).click();
+	await expect(
+		host.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
+	).toBeVisible();
+	await expect(
+		guest.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
+	).toBeVisible();
 
-	// The win shows up in the arena sidebar for the host.
+	// The win shows on the races page: latest winners and your racing.
 	await host.goto("/typing/race");
-	// The win is on the winners ticker and in the host's recent races.
 	await expect(
 		host
-			.getByRole("link", { name: new RegExp(`Hosty won ${raceName} \\d`) })
-			.first(),
-	).toBeVisible();
-	await expect(host.getByText(/#1\/2/)).toBeVisible();
+			.getByRole("region", { name: "Latest winners" })
+			.getByRole("link", { name: new RegExp(raceName) }),
+	).toContainText("Hosty");
+	const mine = host.getByRole("region", { name: "Your racing" });
+	await expect(mine).toContainText(raceName);
+	await expect(
+		mine.getByRole("link", { name: new RegExp(raceName) }),
+	).toContainText("1/2");
 });
 
 test("guests can browse races but sign in to join", async ({ browser }) => {
 	const host = await signedInPage(browser, "Lister");
 	const raceName = `Open Lobby ${crypto.randomUUID().slice(0, 8)}`;
 	await host.goto("/typing/race");
-	await host.getByRole("button", { name: "New race" }).click();
+	await host.getByRole("button", { name: "New Classic race" }).click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
 	// The lobby comes pre-named; the host renames it in place.
 	await expect(host.getByLabel("Race name")).not.toHaveValue("");
@@ -175,7 +194,9 @@ test("guests can browse races but sign in to join", async ({ browser }) => {
 	await guest.goto("/typing/race");
 	await expect(guest).toHaveURL(/\/typing\/race$/);
 	await expect(
-		guest.getByRole("link", { name: "Sign in to race" }),
+		guest
+			.getByRole("region", { name: "Start a race" })
+			.getByRole("link", { name: "Sign in" }),
 	).toBeVisible();
 	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
 	await expect(guest).toHaveURL(/\/login\?callbackURL=%2Ftyping%2Frace%2F/);
@@ -184,7 +205,7 @@ test("guests can browse races but sign in to join", async ({ browser }) => {
 test("racers pick their car in the lobby", async ({ browser }) => {
 	const host = await signedInPage(browser, "Carpicker");
 	await host.goto("/typing/race");
-	await host.getByRole("button", { name: "New race" }).click();
+	await host.getByRole("button", { name: "New Classic race" }).click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
 	const seat = host.getByRole("listitem").filter({ hasText: "you" });
 	// The button has a car icon; the avatar adds a second one once picked.
@@ -196,4 +217,48 @@ test("racers pick their car in the lobby", async ({ browser }) => {
 	await expect(cars).toHaveCount(2);
 	await host.reload();
 	await expect(cars).toHaveCount(2);
+});
+
+test("search and filter races; templates set the rule", async ({ browser }) => {
+	const host = await signedInPage(browser, "Finder");
+	const raceName = `Needle ${crypto.randomUUID().slice(0, 8)}`;
+	await host.goto("/typing/race");
+	await host.getByRole("button", { name: "New Photo Finish race" }).click();
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const summary = host.getByRole("region", { name: "Race", exact: true });
+	await expect(summary).toContainText("Photo Finish");
+	await expect(summary).toContainText("First past the post");
+	await expect(summary).toContainText("30 words");
+	await host.getByLabel("Race name").fill(raceName);
+	await host.getByLabel("Race name").press("Enter");
+	await expect(host.getByRole("heading", { name: raceName })).toBeVisible();
+	// Changing a setting by hand makes the race custom.
+	await host.getByRole("radio", { name: "Speed" }).click();
+	await expect(summary).toContainText("Custom");
+	await expect(summary).toContainText("Pure speed");
+
+	const viewer = await signedInPage(browser, "Seeker");
+	await viewer.goto("/typing/race");
+	await viewer.getByLabel("Search races").fill(raceName);
+	const rows = viewer
+		.getByRole("region", { name: "Open lobbies" })
+		.getByRole("listitem");
+	await expect(rows).toHaveCount(1);
+	await expect(rows.first()).toContainText(raceName);
+	await expect(rows.first()).toContainText("Speed");
+	// A rule filter that doesn't match hides it.
+	await viewer
+		.getByRole("group", { name: "Winner" })
+		.getByRole("button", { name: "Precision" })
+		.click();
+	await expect(viewer.getByText("No lobbies match")).toBeVisible();
+	await viewer
+		.getByRole("group", { name: "Winner" })
+		.getByRole("button", { name: "Precision" })
+		.click();
+	await viewer
+		.getByRole("group", { name: "Winner" })
+		.getByRole("button", { name: "Speed" })
+		.click();
+	await expect(rows).toHaveCount(1);
 });

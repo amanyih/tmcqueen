@@ -8,6 +8,8 @@ import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
 import { patch } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+import { RACE_TEMPLATES, RULE_ORDER, WIN_RULES } from "../rules";
 import type { RaceState } from "../types";
 
 type Settings = Partial<
@@ -19,8 +21,10 @@ type Settings = Partial<
 		| "hasPunctuation"
 		| "hasNumbers"
 		| "isPublic"
+		| "winRule"
+		| "minAccuracy"
 	>
->;
+> & { template?: string | null };
 
 function Row({
 	label,
@@ -102,6 +106,39 @@ export function RaceSetup({
 					{editable ? "Changes apply for everyone" : "Set by the host"}
 				</span>
 			</div>
+			<div className="space-y-2">
+				<span className="text-sm text-muted-foreground">Template</span>
+				<fieldset className="flex flex-wrap gap-1.5" aria-label="Race template">
+					{RACE_TEMPLATES.map((t) => (
+						<button
+							key={t.id}
+							type="button"
+							disabled={disabled}
+							aria-pressed={race.template === t.id}
+							onClick={() => save({ template: t.id })}
+							title={`${t.subMode} words · ${WIN_RULES[t.winRule].label}`}
+							className={cn(
+								"rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+								race.template === t.id
+									? "bg-primary/10 text-foreground ring-1 ring-primary/40"
+									: "bg-muted text-muted-foreground hover:text-foreground",
+							)}
+						>
+							{t.name}
+						</button>
+					))}
+					<span
+						className={cn(
+							"rounded-lg px-2.5 py-1.5 text-xs",
+							race.template
+								? "text-subtle"
+								: "bg-primary/10 font-medium ring-1 ring-primary/40",
+						)}
+					>
+						Custom
+					</span>
+				</fieldset>
+			</div>
 			<div className="space-y-1.5">
 				<label htmlFor="race-name" className="text-sm text-muted-foreground">
 					Race name
@@ -164,6 +201,35 @@ export function RaceSetup({
 					</LanguageSelect>
 				)}
 			</Row>
+			<Row label="Winner">
+				<Segmented
+					label="Win rule"
+					value={race.winRule}
+					disabled={disabled}
+					options={RULE_ORDER.map((r) => ({
+						value: r,
+						label: WIN_RULES[r].short,
+					}))}
+					onChange={(winRule) => save({ winRule })}
+				/>
+			</Row>
+			{race.winRule === "FIRST_PAST_POST" && (
+				<Row label="Minimum accuracy">
+					<Segmented
+						label="Minimum accuracy"
+						value={race.minAccuracy}
+						disabled={disabled}
+						options={[85, 90, 95, 98].map((n) => ({
+							value: n,
+							label: `${n}%`,
+						}))}
+						onChange={(minAccuracy) => save({ minAccuracy })}
+					/>
+				</Row>
+			)}
+			<p className="text-xs text-muted-foreground">
+				{WIN_RULES[race.winRule].explain}
+			</p>
 			<div className="flex flex-wrap gap-2 pt-1">
 				<ChipSwitch
 					label="Punctuation"

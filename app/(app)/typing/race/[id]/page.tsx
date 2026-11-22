@@ -1,17 +1,6 @@
 "use client";
 
-import {
-	ArrowLeft,
-	Crown,
-	Flag,
-	Loader2,
-	LogOut,
-	Play,
-	Volume2,
-	VolumeX,
-	WifiOff,
-	XCircle,
-} from "lucide-react";
+import { ArrowLeft, Flag, Loader2, Play, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -25,197 +14,26 @@ import {
 import { useTypingSession } from "@/features/practice/hooks/use-typing-session";
 import {
 	LiveChat,
-	LivePosition,
 	LobbyInvite,
-	PitPanel,
 	RaceCountdown,
 	RaceFinish,
 	RacerAvatar,
+	RaceScoring,
 	RaceSetup,
 	RaceTrack,
 } from "@/features/race/components";
+import { LobbySeats } from "@/features/race/components/lobby-seats";
+import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
+import { RaceSummary } from "@/features/race/components/race-summary";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
 import { useRaceSound } from "@/features/race/lib/sound";
 import { ordinal, standings } from "@/features/race/lib/standings";
+import { describeRace } from "@/features/race/rules";
 import type { RaceState } from "@/features/race/types";
-import { PickYourCar } from "@/features/shared/components/avatar-picker";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
-
-const statusText: Record<RaceState["status"], string> = {
-	WAITING: "Waiting for racers",
-	COUNTDOWN: "Get ready",
-	RUNNING: "Racing",
-	FINISHED: "Finished",
-	CANCELLED: "Cancelled",
-};
-
-const statusDot: Record<RaceState["status"], string> = {
-	WAITING: "bg-success",
-	COUNTDOWN: "bg-gold animate-pulse",
-	RUNNING: "bg-primary animate-pulse",
-	FINISHED: "bg-subtle",
-	CANCELLED: "bg-subtle",
-};
-
-/** The starting grid: racers in their seats, open seats, and the start bar. */
-function LobbyGrid({
-	race,
-	meId,
-	onStart,
-	onLeave,
-	onCancel,
-}: {
-	race: RaceState;
-	meId?: string;
-	onStart: () => void;
-	onLeave: () => void;
-	onCancel: () => void;
-}) {
-	const isHost = race.host.id === meId;
-	const isParticipant = race.participants.some((p) => p.id === meId);
-	const enough = race.participants.length >= 2;
-	const seats = Math.max(4, Math.min(8, race.participants.length + 2));
-
-	return (
-		<section className="mt-8 space-y-6 animate-fade-up" aria-label="Lobby">
-			<div className="flex items-baseline justify-between">
-				<h2 className="text-sm font-medium uppercase tracking-wider text-white/70">
-					Racers ({race.participants.length})
-				</h2>
-				<p className="text-xs text-white/50">
-					{enough
-						? "Engines warm — ready when the host is"
-						: "Need at least 2 racers"}
-				</p>
-			</div>
-			<ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
-				{Array.from({ length: seats }, (_, i) => {
-					const racer = race.participants[i];
-					if (!racer)
-						return (
-							<li
-								key={`seat-${i}`}
-								className="flex h-24 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-white/15 text-white/35"
-							>
-								<span className="font-mono text-xs">P{i + 1}</span>
-								<span className="text-xs animate-pulse">Open seat</span>
-							</li>
-						);
-					const me = racer.id === meId;
-					return (
-						<li
-							key={racer.id}
-							className={cn(
-								"relative flex h-24 flex-col justify-between overflow-hidden rounded-2xl border bg-white/[0.04] p-3 animate-pop-in",
-								me
-									? "border-primary/60 shadow-[0_0_24px_-8px_hsl(var(--primary))]"
-									: "border-white/10",
-							)}
-						>
-							<div className="flex items-center justify-between">
-								{me && race.status === "WAITING" ? (
-									<PickYourCar
-										name={racer.displayName}
-										avatar={racer.avatar}
-										className="-ml-1.5 text-white/60 hover:text-white"
-									/>
-								) : (
-									<span className="font-mono text-xs text-white/40">
-										P{i + 1}
-									</span>
-								)}
-								<span className="flex items-center gap-1.5">
-									{racer.id === race.host.id && (
-										<Crown
-											className="h-3.5 w-3.5 text-gold"
-											aria-label="host"
-										/>
-									)}
-									<span
-										className={cn(
-											"h-2 w-2 rounded-full",
-											racer.connected
-												? "bg-success shadow-[0_0_8px_hsl(var(--success))]"
-												: "bg-white/30",
-										)}
-									>
-										<span className="sr-only">
-											{racer.connected ? "online" : "offline"}
-										</span>
-									</span>
-								</span>
-							</div>
-							<div className="flex items-center gap-2">
-								<RacerAvatar racer={racer} className="h-8 w-8" />
-								<span className="min-w-0">
-									<span className="block truncate text-sm font-medium">
-										{racer.displayName}
-										{me && (
-											<span className="ml-1 text-xs font-normal text-primary">
-												you
-											</span>
-										)}
-									</span>
-									{racer.username && (
-										<span className="block truncate text-xs text-white/45">
-											@{racer.username}
-										</span>
-									)}
-								</span>
-							</div>
-						</li>
-					);
-				})}
-			</ol>
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-				<p className="text-sm text-white/65">
-					{isHost
-						? enough
-							? "Everyone in? Lights out when you say."
-							: "Invite a friend or share the link, then start when they're in."
-						: "Waiting for the host to start the race."}
-				</p>
-				<div className="flex items-center gap-2">
-					{isHost && (
-						<>
-							<Button
-								variant="ghost"
-								onClick={onCancel}
-								className="text-white/70 hover:bg-white/10 hover:text-white"
-							>
-								<XCircle className="mr-2 h-4 w-4" /> Cancel race
-							</Button>
-							<Button
-								onClick={onStart}
-								disabled={!enough}
-								size="lg"
-								className={cn(
-									enough &&
-										"shadow-[0_0_32px_-4px_hsl(var(--primary))] animate-[pulse_2.4s_ease-in-out_infinite]",
-								)}
-							>
-								<Play className="mr-2 h-4 w-4" /> Start race
-							</Button>
-						</>
-					)}
-					{isParticipant && !isHost && (
-						<Button
-							variant="outline"
-							onClick={onLeave}
-							className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-						>
-							<LogOut className="mr-2 h-4 w-4" /> Leave
-						</Button>
-					)}
-				</div>
-			</div>
-		</section>
-	);
-}
 
 /** Shown to someone who opened a lobby (e.g. from an invite) but isn't in it. */
 function JoinPrompt({
@@ -245,8 +63,7 @@ function JoinPrompt({
 						Join {race.name}?
 					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						Hosted by {race.host.displayName} · {race.subMode} words ·{" "}
-						<span className="capitalize">{race.language}</span> ·{" "}
+						Hosted by {race.host.displayName} · {describeRace(race)} ·{" "}
 						{race.participants.length} on the grid
 					</p>
 				</div>
@@ -468,79 +285,43 @@ export default function RacePage() {
 	}
 
 	const myPlace = me?.place ?? null;
+	const racingNow = race.status === "COUNTDOWN" || race.status === "RUNNING";
+	const typed = typing.keystrokes.length;
+	const liveAccuracy = typed
+		? (typing.keystrokes.filter((k) => k.correct).length / typed) * 100
+		: null;
 
 	return (
-		<main className="container grid grid-cols-1 gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-			<section className="min-w-0 space-y-8">
-				<PitPanel
-					pace={running ? "racing" : "idle"}
-					className="p-6 md:p-8"
-					label="Race"
-				>
-					<header className="space-y-3">
-						<Link
-							href="/typing/race"
-							className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-						>
-							<ArrowLeft className="h-3.5 w-3.5" /> Races
-						</Link>
-						<div className="flex flex-wrap items-start justify-between gap-4">
-							<div className="min-w-0">
-								<h1 className="truncate text-3xl font-semibold tracking-tight md:text-4xl">
-									{race.name}
-								</h1>
-								<p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-									<span>Hosted by {race.host.displayName}</span>
-									<span className="text-subtle">·</span>
-									<span>{race.subMode} words</span>
-									<span className="text-subtle">·</span>
-									<span className="capitalize">{race.language}</span>
-									{race.hasPunctuation && (
-										<>
-											<span className="text-subtle">·</span>punctuation
-										</>
-									)}
-									{race.hasNumbers && (
-										<>
-											<span className="text-subtle">·</span>numbers
-										</>
-									)}
-								</p>
-							</div>
-							<div className="flex items-center gap-1">
-								<Button
-									variant="ghost"
-									size="icon"
-									onClick={sound.toggle}
-									aria-label={
-										sound.enabled ? "Mute countdown" : "Unmute countdown"
-									}
-									aria-pressed={sound.enabled}
-								>
-									{sound.enabled ? (
-										<Volume2 className="h-4 w-4" />
-									) : (
-										<VolumeX className="h-4 w-4" />
-									)}
-								</Button>
-								<span className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm">
-									<span
-										className={cn(
-											"h-2 w-2 rounded-full",
-											statusDot[race.status],
-										)}
-										aria-hidden
-									/>
-									<span data-testid="race-status">
-										{statusText[race.status]}
-									</span>
-								</span>
-							</div>
-						</div>
-					</header>
+		<main className="container flex-grow py-6 md:py-8">
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_19rem]">
+				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
+					<RaceSummary race={race} sound={sound} />
+					{connection !== "connected" && (
+						<p className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground">
+							<WifiOff className="h-4 w-4" />
+							{connection === "connecting"
+								? "Connecting to the race server..."
+								: "Connection lost — reconnecting..."}
+						</p>
+					)}
+				</aside>
 
-					{race.status === "WAITING" && me && (
-						<LobbyGrid
+				<div className="order-1 min-w-0 space-y-5 lg:order-none">
+					{error && <p className="text-sm text-destructive">{error}</p>}
+
+					{race.status === "WAITING" && !me && (
+						<JoinPrompt
+							race={race}
+							onJoin={async () => {
+								const ack = await join();
+								if (!ack.ok)
+									toast.error("Could not join", { description: ack.error });
+							}}
+						/>
+					)}
+
+					{race.status === "WAITING" && (
+						<LobbySeats
 							race={race}
 							meId={meId}
 							onStart={handleStart}
@@ -549,76 +330,34 @@ export default function RacePage() {
 						/>
 					)}
 
-					{(race.status === "COUNTDOWN" || race.status === "RUNNING") && (
-						<div className="mt-8 space-y-6">
-							<div className="flex flex-wrap items-end justify-between gap-4">
-								{me ? (
-									<LivePosition rows={rows} meId={meId} started={running} />
-								) : (
-									<p className="text-sm text-white/60">
-										You&apos;re watching this race.
-									</p>
-								)}
-								{toEnd !== null && (
-									<span
-										className="font-mono text-3xl tabular-nums text-white/70"
-										title="Time left"
-									>
-										{Math.ceil(toEnd / 1000)}s
-									</span>
-								)}
-							</div>
-							<RaceTrack lanes={lanes} meId={meId} started={running} />
+					{race.status === "WAITING" && me && (
+						<div className="grid gap-4 2xl:grid-cols-2">
+							<RaceSetup race={race} editable={race.host.id === meId} />
+							<LobbyInvite race={race} />
 						</div>
 					)}
-				</PitPanel>
 
-				{connection !== "connected" && (
-					<p className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-muted-foreground">
-						<WifiOff className="h-4 w-4" />
-						{connection === "connecting"
-							? "Connecting to the race server..."
-							: "Connection lost — reconnecting..."}
-					</p>
-				)}
-				{error && <p className="text-sm text-destructive">{error}</p>}
-
-				{race.status === "WAITING" && !me && (
-					<JoinPrompt
-						race={race}
-						onJoin={async () => {
-							const ack = await join();
-							if (!ack.ok)
-								toast.error("Could not join", { description: ack.error });
-						}}
-					/>
-				)}
-
-				{race.status === "WAITING" && me && (
-					<div className="grid gap-4 md:grid-cols-2">
-						<RaceSetup race={race} editable={race.host.id === meId} />
-						<LobbyInvite race={race} />
-					</div>
-				)}
-
-				{race.status === "CANCELLED" && (
-					<div className="space-y-4 rounded-xl border p-6">
-						<p>The host cancelled this race.</p>
-						<Button asChild>
-							<Link href="/typing/race">Find another race</Link>
-						</Button>
-					</div>
-				)}
-
-				{(race.status === "COUNTDOWN" || race.status === "RUNNING") && (
-					<div className="space-y-6">
-						{me && doneTyping ? (
-							<div
-								className="flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-primary/[0.05] px-5 py-4 animate-pop-in"
-								data-testid="finish-banner"
-								aria-live="polite"
+					{racingNow && (
+						<>
+							<RaceHud
+								rows={rows}
+								meId={me ? meId : undefined}
+								accuracy={liveAccuracy}
+								msLeft={toEnd}
+								started={running}
+							/>
+							<section
+								aria-label="Track"
+								className="rounded-2xl border bg-card p-4"
 							>
-								<div className="flex items-center gap-3">
+								<RaceTrack lanes={lanes} meId={meId} started={running} />
+							</section>
+							{me && doneTyping ? (
+								<div
+									className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/[0.05] px-5 py-4 animate-pop-in"
+									data-testid="finish-banner"
+									aria-live="polite"
+								>
 									<Flag className="h-5 w-5 text-primary" />
 									<div>
 										<p className="text-lg font-semibold">
@@ -635,65 +374,93 @@ export default function RacePage() {
 											)}
 										</p>
 										<p className="text-sm text-muted-foreground">
-											{Math.round(me.wpm)} wpm — waiting for the others
+											{Math.round(me.wpm)} wpm — the winner is decided when
+											everyone is in.
 										</p>
 									</div>
 								</div>
-							</div>
-						) : (
-							<div className="relative overflow-hidden rounded-2xl border bg-card px-6 py-6 md:px-8">
-								<TypingInput
-									label="Typing race input"
-									onChar={(char, code) => {
-										if (keySound) {
-											const expected =
-												typing.words[typing.wordIndex]?.letters[
-													typing.letterIndex
-												]?.char;
-											keyTick(expected === char);
-										}
-										type(char, code);
-									}}
-									onBackspace={backspace}
-									onDeleteWord={deleteWord}
-									disabled={!canType}
+							) : me ? (
+								<section
+									aria-label="Race text"
+									className="relative overflow-hidden rounded-2xl border bg-card px-6 py-7 md:px-10"
 								>
-									<TypingArea
-										language={race.language}
-										words={typing.words}
-										currentWordIndex={typing.wordIndex}
-										currentLetterIndex={typing.letterIndex}
+									<TypingInput
+										label="Typing race input"
+										onChar={(char, code) => {
+											if (keySound) {
+												const expected =
+													typing.words[typing.wordIndex]?.letters[
+														typing.letterIndex
+													]?.char;
+												keyTick(expected === char);
+											}
+											type(char, code);
+										}}
+										onBackspace={backspace}
+										onDeleteWord={deleteWord}
+										disabled={!canType}
+									>
+										<TypingArea
+											language={race.language}
+											words={typing.words}
+											currentWordIndex={typing.wordIndex}
+											currentLetterIndex={typing.letterIndex}
+										/>
+									</TypingInput>
+									<RaceCountdown
+										msToStart={race.status === "COUNTDOWN" ? toStart : null}
+										running={running}
+										onTick={sound.tick}
+										onGo={sound.go}
 									/>
-								</TypingInput>
-								<RaceCountdown
-									msToStart={race.status === "COUNTDOWN" ? toStart : null}
-									running={running}
-									onTick={sound.tick}
-									onGo={sound.go}
-								/>
-							</div>
-						)}
-					</div>
-				)}
+								</section>
+							) : (
+								<p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
+									You&apos;re watching this race. Standings update live.
+								</p>
+							)}
+						</>
+					)}
 
-				{race.status === "FINISHED" && (
-					<RaceFinish
-						race={race}
+					{race.status === "FINISHED" && (
+						<RaceFinish
+							race={race}
+							meId={meId}
+							onRematch={handleRematch}
+							rematching={rematching}
+						/>
+					)}
+
+					{race.status === "CANCELLED" && (
+						<div className="space-y-4 rounded-2xl border bg-card p-6">
+							<p>The host cancelled this race.</p>
+							<Button asChild>
+								<Link href="/typing/race">Find another race</Link>
+							</Button>
+						</div>
+					)}
+				</div>
+
+				<aside className="order-3 space-y-4 lg:order-none lg:col-start-2 xl:col-start-auto xl:sticky xl:top-20 xl:self-start">
+					{racingNow && (
+						<LiveStandings rows={rows} meId={meId} started={running} />
+					)}
+					{race.status === "FINISHED" && (
+						<RaceScoring
+							results={race.results}
+							meId={meId}
+							rule={race.winRule}
+							minAccuracy={race.minAccuracy}
+						/>
+					)}
+					<LiveChat
+						messages={messages}
 						meId={meId}
-						onRematch={handleRematch}
-						rematching={rematching}
+						canChat={!!me && connection === "connected"}
+						onSend={sendMessage}
 					/>
-				)}
-			</section>
-
-			<aside className="lg:sticky lg:top-20 lg:self-start">
-				<LiveChat
-					messages={messages}
-					meId={meId}
-					canChat={!!me && connection === "connected"}
-					onSend={sendMessage}
-				/>
-			</aside>
+				</aside>
+			</div>
 		</main>
 	);
 }
