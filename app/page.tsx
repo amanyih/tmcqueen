@@ -22,7 +22,7 @@ export default function LandingPage() {
 			<HeroBackground video={video.on} />
 			<LandingHeader video={video.on} onToggleVideo={video.toggle} />
 
-			<div className="relative z-10 grid min-h-0 flex-1 gap-8 px-4 pb-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12 lg:px-12">
+			<div className="relative z-10 grid min-h-0 flex-1 gap-8 px-4 pb-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10 2xl:gap-16 lg:px-12">
 				<CallToAction />
 				<div className="min-h-0 lg:h-full lg:max-h-[38rem] lg:py-2 2xl:max-h-[46rem]">
 					{stats.data ? (

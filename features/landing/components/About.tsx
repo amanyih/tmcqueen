@@ -23,7 +23,7 @@ export const About = () => (
 			</p>
 			<div className="flex flex-wrap gap-3">
 				<Button asChild size="lg">
-					<Link href="/typing/practice">Start typing</Link>
+					<Link href="/typing/practice">Hit the keys</Link>
 				</Button>
 				<Button asChild size="lg" variant="outline">
 					<Link href="/typing/race">See open races</Link>
