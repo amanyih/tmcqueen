@@ -195,6 +195,34 @@ test.describe("practice", () => {
 		).toHaveCount(1);
 	});
 
+	test("ctrl+backspace deletes a word; tab then enter restarts", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		const text = await displayedText(page);
+		const [first, second] = text.split(" ");
+		await typeText(page, `${first} ${second.slice(0, 2)}x`);
+		await page.keyboard.press("Control+Backspace");
+		// The partial second word is gone; the first word stays.
+		await expect(
+			page.locator("[data-word='2'] [data-status=pending]"),
+		).toHaveCount(Array.from(second).length);
+		await expect(
+			page.locator("[data-word='0'] [data-status=correct]"),
+		).toHaveCount(Array.from(first).length);
+		// At a word start it removes the previous word too.
+		await page.keyboard.press("Control+Backspace");
+		await expect(page.locator("[data-word] [data-status=correct]")).toHaveCount(
+			0,
+		);
+
+		await typeText(page, first.slice(0, 2));
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await expect.poll(() => displayedText(page)).not.toBe(text);
+	});
+
 	test("escape restarts with fresh words", async ({ page }) => {
 		await page.goto("/typing/practice?mode=words");
 		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
@@ -243,6 +271,21 @@ test.describe("with hudson", () => {
 		expect(saved.data[0].accuracy).toBe(100);
 		expect(saved.data[0].wpmSeries.length).toBeGreaterThan(0);
 		expect(saved.data[0].charStats).toMatchObject({ incorrect: 0 });
+
+		// Per-key stats were stored and summed for Smart practice.
+		const keys = await (
+			await page.request.get(`${HUDSON_URL}/stats/me/keys`, {
+				headers: { Authorization: `Bearer ${token}` },
+			})
+		).json();
+		expect(keys.data.length).toBeGreaterThan(5);
+		expect(
+			keys.data.reduce(
+				(sum: number, k: { attempts: number }) => sum + k.attempts,
+				0,
+			),
+		).toBeGreaterThan(50);
+		await expect(results(page).getByText("slowest letter pairs")).toBeVisible();
 	});
 
 	test("a guest's result is saved after logging in from the result", async ({

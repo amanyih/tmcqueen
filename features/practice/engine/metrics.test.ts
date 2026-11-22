@@ -105,6 +105,35 @@ describe("practice metrics", () => {
 	});
 });
 
+describe("deep metrics", () => {
+	it("times keys and bigrams from the previous keystroke", () => {
+		const m = score(play(["hi", "yo"], keys("hi yo"), 200));
+		const key = (k: string) => m.keys.find((s) => s.key === k);
+		expect(key("h")).toMatchObject({ attempts: 1, latencyCount: 0 });
+		expect(key("i")).toMatchObject({ avgLatency: 200, latencyCount: 1 });
+		expect(m.bigrams.map((b) => [b.bigram, b.avgLatency])).toEqual([
+			["hi", 200],
+			["yo", 200],
+		]);
+	});
+
+	it("ignores long pauses when timing", () => {
+		const m = score(play(["ab"], keys("ab"), 4000));
+		expect(m.keys.find((k) => k.key === "b")?.avgLatency).toBeNull();
+		expect(m.rhythm.longestPause).toBe(4000);
+	});
+
+	it("reports mix-ups, fingers, hands and where errors happen", () => {
+		const m = score(play(["hi", "yo"], keys("hx yo")));
+		expect(m.confusions).toEqual([{ expected: "i", typed: "x", count: 1 }]);
+		expect(m.errorPositions).toEqual({ start: 0, middle: 0, end: 1 });
+		const finger = (f: string) => m.fingers.find((x) => x.finger === f);
+		expect(finger("R-index")).toMatchObject({ attempts: 2 }); // h, y
+		expect(finger("R-middle")).toMatchObject({ attempts: 1, misses: 1 }); // i
+		expect(m.hands).toMatchObject({ right: 4, rightMisses: 1, left: 0 });
+	});
+});
+
 describe("per-second series", () => {
 	it("buckets keystrokes and scales a partial last second", () => {
 		const k = (t: number, correct = true) => ({
@@ -113,6 +142,8 @@ describe("per-second series", () => {
 			expected: "a",
 			typed: correct ? "a" : "b",
 			word: 0,
+			index: 0,
+			latency: null,
 		});
 		const series = perSecond(
 			[k(0), k(100), k(900, false), k(1500), k(2100), k(2200)],

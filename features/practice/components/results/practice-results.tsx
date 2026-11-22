@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { PracticeMetrics } from "../../engine/metrics";
+import { DeepInsights } from "./deep-insights";
 import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
@@ -334,6 +335,8 @@ export function PracticeResults({
 							</div>
 						</div>
 					</div>
+
+					<DeepInsights metrics={metrics} />
 
 					<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
 						<div className="flex flex-wrap items-center gap-2">

@@ -303,6 +303,7 @@ export default function RacePage() {
 		state: typing,
 		type,
 		backspace,
+		deleteWord,
 	} = useTypingSession({
 		resetKey: race?.text ?? "",
 		loadText: () => words,
@@ -634,7 +635,7 @@ export default function RacePage() {
 							<div className="relative overflow-hidden rounded-2xl border bg-card px-6 py-6 md:px-8">
 								<TypingInput
 									label="Typing race input"
-									onChar={(char) => {
+									onChar={(char, code) => {
 										if (keySound) {
 											const expected =
 												typing.words[typing.wordIndex]?.letters[
@@ -642,9 +643,10 @@ export default function RacePage() {
 												]?.char;
 											keyTick(expected === char);
 										}
-										type(char);
+										type(char, code);
 									}}
 									onBackspace={backspace}
+									onDeleteWord={deleteWord}
 									disabled={!canType}
 								>
 									<TypingArea

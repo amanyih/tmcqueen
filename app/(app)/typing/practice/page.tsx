@@ -30,6 +30,8 @@ import {
 	useCountdown,
 	useTypingSession,
 } from "@/features/practice/hooks/use-typing-session";
+import { statMaps } from "@/features/practice/lib/key-stat-maps";
+import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import { stashPendingResult } from "@/features/practice/lib/pending-result";
 import { submitResult } from "@/features/practice/lib/submit-result";
 import type { PracticeParams } from "@/features/practice/search-params";
@@ -71,6 +73,7 @@ function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
 		wpmSeries: metrics.series.map((s) => s.wpm),
 		rawSeries: metrics.series.map((s) => s.raw),
 		errorSeries: metrics.series.map((s) => s.errors),
+		...statMaps(metrics),
 	};
 }
 
@@ -160,6 +163,7 @@ function PracticeContent() {
 		ready,
 		type: typeChar,
 		backspace,
+		deleteWord,
 		restart,
 	} = useTypingSession({
 		strict: prefs.stopOnError,
@@ -175,13 +179,13 @@ function PracticeContent() {
 
 	// Key sound: compare with the expected letter before the engine moves on.
 	const type = useCallback(
-		(char: string) => {
+		(char: string, code?: string) => {
 			if (prefs.keySound) {
 				const expected =
 					state.words[state.wordIndex]?.letters[state.letterIndex]?.char;
 				keyTick(expected === char);
 			}
-			typeChar(char);
+			typeChar(char, code);
 		},
 		[prefs.keySound, state.words, state.wordIndex, state.letterIndex, typeChar],
 	);
@@ -236,7 +240,11 @@ function PracticeContent() {
 				return status;
 			});
 		} else {
-			stashPendingResult(payload);
+			// Guests keep key stats locally (merged on sign-in), so the pending
+			// result is saved without them to avoid counting this test twice.
+			const { keyStats, bigramStats, ...rest } = payload;
+			addLocalStats(language, { keyStats, bigramStats });
+			stashPendingResult(rest);
 		}
 
 		session.add(
@@ -346,6 +354,7 @@ function PracticeContent() {
 									label="Typing practice input"
 									onChar={type}
 									onBackspace={backspace}
+									onDeleteWord={deleteWord}
 									onEscape={() => startNew()}
 									disabled={!ready || done}
 								>

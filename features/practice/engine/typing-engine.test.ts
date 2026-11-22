@@ -4,6 +4,7 @@ import {
 	backspace,
 	completedWordCount,
 	createEngine,
+	deleteWord,
 	typeChar,
 	typedText,
 } from "./typing-engine";
@@ -85,5 +86,43 @@ describe("strict mode (races)", () => {
 		expect(state.finishedAt).toBe(1200);
 		expect(typedText(state)).toBe("hi");
 		expect(state.keystrokes.filter((k) => !k.correct)).toHaveLength(1);
+	});
+});
+
+describe("ctrl+backspace (delete word)", () => {
+	const at = (text: string) =>
+		Array.from(text).reduce(
+			(s, ch, i) => typeChar(s, ch, 1000 + i * 100),
+			createEngine(["hello", "big", "world"]),
+		);
+
+	it("deletes back to the start of the current word", () => {
+		const state = deleteWord(at("hello bi"));
+		expect(state.wordIndex).toBe(2);
+		expect(state.letterIndex).toBe(0);
+		expect(state.words[2].letters.every((l) => l.status === "pending")).toBe(
+			true,
+		);
+		expect(typedText(state)).toBe("hello ");
+	});
+
+	it("at a word start, deletes the previous word and its space", () => {
+		const state = deleteWord(at("hello "));
+		expect([state.wordIndex, state.letterIndex]).toEqual([0, 0]);
+		expect(typedText(state)).toBe("");
+	});
+
+	it("does nothing at the very beginning", () => {
+		const start = createEngine(["hi"]);
+		expect(deleteWord(start)).toBe(start);
+	});
+
+	it("records the latency and position of each keystroke", () => {
+		const state = at("hel");
+		expect(state.keystrokes.map((k) => [k.index, k.latency])).toEqual([
+			[0, null],
+			[1, 100],
+			[2, 100],
+		]);
 	});
 });

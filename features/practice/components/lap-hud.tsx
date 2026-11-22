@@ -1,8 +1,13 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { Keyboard, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
 import type { Keystroke } from "../engine/typing-engine";
 
 /** Re-renders every `ms` while active, for live readouts. */
@@ -15,6 +20,15 @@ function useNow(active: boolean, ms = 250) {
 	}, [active, ms]);
 	return now;
 }
+
+const SHORTCUTS: [string[], string][] = [
+	[["Backspace"], "Delete a letter"],
+	[["Ctrl", "⌫"], "Delete a word"],
+	[["⌥ / ⌘", "⌫"], "Delete a word (Mac)"],
+	[["Esc"], "Restart"],
+	[["Tab", "Enter"], "Restart"],
+	[["Enter"], "Next lap (on results)"],
+];
 
 function Readout({ label, value }: { label: string; value: string }) {
 	return (
@@ -87,6 +101,36 @@ export function LapHud({
 				/>
 				<div className="absolute right-0 top-1/2 h-3 w-1.5 -translate-y-1/2 bg-[repeating-linear-gradient(180deg,hsl(var(--foreground))_0_3px,transparent_3px_6px)] opacity-50" />
 			</div>
+			<Popover>
+				<PopoverTrigger asChild>
+					<Button variant="ghost" size="icon" aria-label="Keyboard shortcuts">
+						<Keyboard className="h-4 w-4" />
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent align="end" className="w-72 text-sm">
+					<p className="mb-2 font-medium">Shortcuts</p>
+					<dl className="space-y-1.5">
+						{SHORTCUTS.map(([keys, what]) => (
+							<div
+								key={what}
+								className="flex items-center justify-between gap-3"
+							>
+								<dt className="text-muted-foreground">{what}</dt>
+								<dd className="flex gap-1">
+									{keys.map((k) => (
+										<kbd
+											key={k}
+											className="rounded border bg-muted px-1.5 font-mono text-[11px]"
+										>
+											{k}
+										</kbd>
+									))}
+								</dd>
+							</div>
+						))}
+					</dl>
+				</PopoverContent>
+			</Popover>
 			<Button
 				variant="ghost"
 				size="icon"
