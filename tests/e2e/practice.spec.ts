@@ -135,7 +135,9 @@ test("signed-in results are saved to hudson", async ({ page }) => {
 		page.getByRole("button", { name: "Account menu" }),
 	).toBeVisible();
 	await expect(page.locator("[data-word]").first()).not.toBeEmpty();
-	await typeText(page, await displayedText(page));
+	// Human pace: hudson rejects implausible (>350 WPM) results.
+	await input(page).focus();
+	await page.keyboard.type(await displayedText(page), { delay: 45 });
 
 	const dialog = page.getByRole("dialog");
 	await expect(dialog.getByText("Saved to your profile.")).toBeVisible();

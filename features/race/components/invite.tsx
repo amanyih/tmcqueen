@@ -1,85 +1,104 @@
 "use client";
 
-import { Check, ChevronsUpDown } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from "@/components/ui/command";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { Loader2, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { get } from "@/lib/api-client";
+import type { RaceProfile } from "../types";
+import { RacerAvatar } from "./racer-avatar";
 
-const Invite = () => {
-	const users = [
-		{ label: "Amanuel Yihune", value: "amnlyih" },
-		{ label: "Shad Mirza", value: "shadcn" },
-		{ label: "John Doe", value: "johndoe" },
-		{ label: "Jane Doe", value: "janedoe" },
-	];
-	const [open, setOpen] = useState(false);
-	const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-
-	const handleSelect = (currentValue: string) => {
-		setSelectedUsers((prev) =>
-			prev.includes(currentValue)
-				? prev.filter((user) => user !== currentValue)
-				: [...prev, currentValue],
-		);
-	};
-
-	return (
-		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
-				<Button
-					variant="outline"
-					role="combobox"
-					aria-expanded={open}
-					className="w-[300px] justify-between"
-				>
-					{selectedUsers.length > 0
-						? `${selectedUsers.length} user(s) selected`
-						: "Invite Friends"}
-					<ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-				</Button>
-			</PopoverTrigger>
-			<PopoverContent className="w-[300px] p-0">
-				<Command>
-					<CommandInput placeholder="Search user..." className="h-9" />
-					<CommandEmpty>No users found.</CommandEmpty>
-					<CommandGroup>
-						{
-							<CommandList>
-								{users.map((user) => (
-									<CommandItem
-										key={user.value}
-										onClick={() => handleSelect(user.value)}
-										className={cn(
-											"flex items-center justify-between",
-											selectedUsers.includes(user.value) && "bg-primary/10",
-										)}
-									>
-										<span>{user.label}</span>
-										{selectedUsers.includes(user.value) ? (
-											<Check className="h-5 w-5 text-primary" />
-										) : null}
-									</CommandItem>
-								))}
-							</CommandList>
-						}
-					</CommandGroup>
-				</Command>
-			</PopoverContent>
-		</Popover>
-	);
+type Props = {
+	value: RaceProfile[];
+	onChange: (users: RaceProfile[]) => void;
+	max?: number;
 };
 
-export default Invite;
+/** Search players by display name and pick who to invite. */
+export function Invite({ value, onChange, max = 20 }: Props) {
+	const [query, setQuery] = useState("");
+	const [results, setResults] = useState<RaceProfile[]>([]);
+	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		const q = query.trim();
+		if (!q) {
+			setResults([]);
+			return;
+		}
+		setLoading(true);
+		const timer = setTimeout(() => {
+			get<RaceProfile[]>(`/user/search?q=${encodeURIComponent(q)}&limit=8`)
+				.then(setResults)
+				.catch(() => setResults([]))
+				.finally(() => setLoading(false));
+		}, 250);
+		return () => clearTimeout(timer);
+	}, [query]);
+
+	const selected = new Set(value.map((user) => user.id));
+
+	return (
+		<div className="space-y-2">
+			<div className="relative">
+				<Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+				<Input
+					className="pl-8"
+					placeholder="Search players by name"
+					aria-label="Search players to invite"
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+				/>
+				{loading && (
+					<Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
+				)}
+			</div>
+			{query.trim() && !loading && (
+				<ul className="max-h-40 overflow-y-auto rounded-md border border-border">
+					{results.length === 0 && (
+						<li className="p-2 text-sm text-muted-foreground">
+							No players found.
+						</li>
+					)}
+					{results.map((user) => (
+						<li key={user.id}>
+							<button
+								type="button"
+								className="flex w-full items-center gap-2 p-2 text-left text-sm hover:bg-muted disabled:opacity-50"
+								disabled={selected.has(user.id) || value.length >= max}
+								onClick={() => {
+									onChange([...value, user]);
+									setQuery("");
+								}}
+							>
+								<RacerAvatar racer={user} className="h-6 w-6" />
+								{user.displayName}
+								{selected.has(user.id) && (
+									<span className="ml-auto text-xs text-muted-foreground">
+										invited
+									</span>
+								)}
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
+			{value.length > 0 && (
+				<div className="flex flex-wrap gap-2">
+					{value.map((user) => (
+						<Badge key={user.id} variant="secondary" className="gap-1">
+							{user.displayName}
+							<button
+								type="button"
+								aria-label={`Remove ${user.displayName}`}
+								onClick={() => onChange(value.filter((u) => u.id !== user.id))}
+							>
+								<X className="h-3 w-3" />
+							</button>
+						</Badge>
+					))}
+				</div>
+			)}
+		</div>
+	);
+}

@@ -1,94 +1,70 @@
+import { Globe, Lock, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
-	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { RaceListItem } from "../types";
+import { RacerAvatar } from "./racer-avatar";
 
-type RaceCardProps = {
-	race: {
-		id: string;
-		name: string;
-		subMode: number;
-		language: string;
-		status?: string;
-		isPublic: boolean;
-		participants: string[];
-		createdAt: string;
-		User?: {
-			UserData?: {
-				displayName?: string;
-				avatar?: string;
-			};
-		};
-	};
+const statusLabel: Record<RaceListItem["status"], string> = {
+	WAITING: "Open",
+	COUNTDOWN: "Starting",
+	RUNNING: "Racing",
+	FINISHED: "Finished",
+	CANCELLED: "Cancelled",
 };
 
-const RaceCard = ({ race }: RaceCardProps) => {
-	const hostName = race.User?.UserData?.displayName || "Host";
-
+export const RaceCard = ({ race }: { race: RaceListItem }) => {
+	const open = race.status === "WAITING";
 	return (
-		<Link href={`/typing/race/${race.id}`} className="block">
-			<Card className="group hover:shadow-lg hover:-translate-y-1 transition-transform duration-300 border border-border bg-card/90">
+		<Link
+			href={`/typing/race/${race.id}`}
+			className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+		>
+			<Card className="h-full transition hover:-translate-y-0.5 hover:shadow-lg">
 				<CardHeader className="pb-2">
-					<CardTitle className="flex justify-between items-center text-lg font-semibold text-primary">
-						{race.name}
-						<div className="text-sm bg-secondary/20 text-secondary px-2 py-1 rounded-full">
-							{race.status || "WAITING"}
-						</div>
+					<CardTitle className="flex items-start justify-between gap-2 text-lg text-primary">
+						<span className="truncate">{race.name}</span>
+						<span
+							className={cn(
+								"shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+								open
+									? "bg-success/15 text-success"
+									: "bg-muted text-muted-foreground",
+							)}
+						>
+							{statusLabel[race.status]}
+						</span>
 					</CardTitle>
-
-					<CardDescription className="flex items-center gap-3 text-sm text-muted-foreground mt-1">
-						<Avatar className="rounded-full h-7 w-7 border border-border">
-							<AvatarImage
-								src={race.User?.UserData?.avatar || ""}
-								alt={hostName}
-							/>
-							<AvatarFallback>
-								{hostName.charAt(0).toUpperCase()}
-							</AvatarFallback>
-						</Avatar>
-						<span className="font-medium text-foreground">{hostName}</span>
+					<CardDescription className="flex items-center gap-2">
+						<RacerAvatar racer={race.host} className="h-6 w-6" />
+						<span className="text-foreground">{race.host.displayName}</span>
 					</CardDescription>
 				</CardHeader>
-
-				<CardContent className="pt-2">
-					<div className="grid grid-cols-2 text-sm text-muted-foreground gap-y-2">
-						<div>
-							<span className="font-medium text-foreground">People</span>
-							<p>{race.participants.length} participants</p>
-						</div>
-						<div>
-							<span className="font-medium text-foreground">Date</span>
-							<p>{new Date(race.createdAt).toLocaleDateString()}</p>
-						</div>
-						<div>
-							<span className="font-medium text-foreground">Time</span>
-							<p>{race.subMode} words</p>
-						</div>
-						<div>
-							<span className="font-medium text-foreground">Difficulty</span>
-							<p>{race.language}</p>
-						</div>
-					</div>
+				<CardContent className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+					<span className="flex items-center gap-1">
+						<Users className="h-4 w-4" />
+						{race.participantCount}
+					</span>
+					<span>{race.subMode} words</span>
+					<span className="capitalize">{race.language}</span>
+					{race.hasPunctuation && <span>punctuation</span>}
+					{race.hasNumbers && <span>numbers</span>}
+					<span className="flex items-center gap-1">
+						{race.isPublic ? (
+							<Globe className="h-4 w-4" />
+						) : (
+							<Lock className="h-4 w-4" />
+						)}
+						{race.isPublic ? "Public" : "Invite only"}
+					</span>
 				</CardContent>
-
-				<CardFooter>
-					<Button
-						variant="default"
-						className="w-full group-hover:bg-primary/90 transition-colors"
-					>
-						Join Race
-					</Button>
-				</CardFooter>
 			</Card>
 		</Link>
 	);
 };
-
-export { RaceCard };

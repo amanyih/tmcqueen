@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +40,9 @@ type RaceResult = {
 	id: string;
 	rank: number;
 	isWinner: boolean;
+	wpm: number;
 	completionTime: number | null;
+	race: { id: string; name: string; racers: number };
 };
 
 export default function ProfilePage() {
@@ -148,16 +151,18 @@ export default function ProfilePage() {
 							</p>
 						)}
 						{races.map((race) => (
-							<div key={race.id} className="flex items-center justify-between">
-								<p className="font-medium">
-									{race.isWinner ? "Winner" : `Rank ${race.rank || "DNF"}`}
-								</p>
-								<Badge variant="outline">
-									{race.completionTime
-										? `${Math.round(race.completionTime / 1000)}s`
-										: "DNF"}
+							<Link
+								key={race.id}
+								href={`/typing/race/${race.race.id}`}
+								className="flex items-center justify-between gap-2 hover:underline"
+							>
+								<p className="truncate font-medium">{race.race.name}</p>
+								<Badge variant="outline" className="shrink-0">
+									{race.completionTime === null
+										? "DNF"
+										: `${race.isWinner ? "🏆 " : ""}#${race.rank}/${race.race.racers} · ${Math.round(race.wpm)} wpm`}
 								</Badge>
-							</div>
+							</Link>
 						))}
 					</CardContent>
 				</Card>

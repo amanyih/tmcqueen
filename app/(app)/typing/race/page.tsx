@@ -1,169 +1,159 @@
 "use client";
 
+import { RefreshCw, Trophy } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
-import { Leaderboard as LeaderBoard } from "@/features/leaderboard/components";
-import { CreateRace, RaceCard } from "@/features/race/components";
+import { CreateRace, RaceCard, RacerAvatar } from "@/features/race/components";
+import type { RaceListItem } from "@/features/race/types";
 import { get } from "@/lib/api-client";
 
-type Race = {
-	id: string;
-	name: string;
-	subMode: number;
-	language: string;
-	status?: string;
-	isPublic: boolean;
-	participants: string[];
-	createdAt: string;
-	User?: {
-		UserData?: {
-			displayName?: string;
-			avatar?: string;
-		};
-	};
+type RaceBoardEntry = {
+	rank: number;
+	userId: string;
+	displayName: string;
+	avatar: string;
+	wins: number;
+	completedRaces: number;
 };
 
-const RacePage = () => {
-	const [races, setRaces] = useState<Race[]>([]);
-	const [loading, setLoading] = useState(true);
+type MyRaceResult = {
+	id: string;
+	rank: number;
+	isWinner: boolean;
+	wpm: number;
+	completionTime: number | null;
+	race: { id: string; name: string; racers: number; createdAt: string };
+};
+
+export default function RaceArenaPage() {
+	const [races, setRaces] = useState<RaceListItem[] | null>(null);
+	const [board, setBoard] = useState<RaceBoardEntry[]>([]);
+	const [history, setHistory] = useState<MyRaceResult[]>([]);
 	const [error, setError] = useState<string | null>(null);
 
-	useEffect(() => {
-		get<Race[]>("/race?page=0&limit=50")
+	const loadRaces = useCallback(() => {
+		setError(null);
+		get<RaceListItem[]>("/race?page=0&limit=50")
 			.then(setRaces)
-			.catch((err) => setError(err instanceof Error ? err.message : "Error"))
-			.finally(() => setLoading(false));
+			.catch((err) =>
+				setError(err instanceof Error ? err.message : "Could not load races."),
+			);
 	}, []);
 
-	const publicRaces = races.filter((race) => race.isPublic);
-	const privateRaces = races.filter((race) => !race.isPublic);
+	useEffect(() => {
+		loadRaces();
+		const id = setInterval(loadRaces, 10_000);
+		get<RaceBoardEntry[]>("/race/leaderboard?limit=5")
+			.then(setBoard)
+			.catch(() => undefined);
+		get<MyRaceResult[]>("/race/results/me?limit=5")
+			.then(setHistory)
+			.catch(() => undefined);
+		return () => clearInterval(id);
+	}, [loadRaces]);
 
 	return (
-		<div className="container mx-auto grid grid-cols-1 lg:grid-cols-7 gap-8 py-8 px-4 lg:px-8">
-			<div className="col-span-5 space-y-8">
-				<header className="flex justify-between items-center bg-background p-4 rounded-lg ">
-					<h1 className="text-4xl font-bold text-primary tracking-tight">
+		<main className="container mx-auto grid grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-7 lg:px-8">
+			<div className="space-y-6 lg:col-span-5">
+				<header className="flex flex-wrap items-center justify-between gap-4">
+					<h1 className="text-4xl font-bold tracking-tight text-primary">
 						Race Arena
 					</h1>
-					<div className="flex gap-4">
+					<div className="flex gap-2">
 						<Button
-							variant="secondary"
-							size="lg"
-							className="hover:bg-primary/10 transition-colors text-white"
-							asChild
+							variant="outline"
+							size="icon"
+							onClick={loadRaces}
+							aria-label="Refresh races"
 						>
-							<Link href="/typing/practice">Practice</Link>
+							<RefreshCw className="h-4 w-4" />
 						</Button>
 						<CreateRace />
 					</div>
 				</header>
-				<section>
-					<h2 className="text-3xl font-bold mb-6 text-primary tracking-wide">
-						Private Races
+
+				<section aria-labelledby="open-races">
+					<h2 id="open-races" className="mb-4 text-2xl font-semibold">
+						Open races
 					</h2>
-					{privateRaces.length === 0 ? (
-						<div className="flex justify-center items-center h-32 bg-muted rounded-lg">
-							<p className="text-muted-foreground text-lg">
-								You don&apos;t have any private races yet.
-							</p>
-						</div>
-					) : (
-						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-							{privateRaces.map((race) => (
-								<RaceCard key={race.id} race={race} />
-							))}
+					{error && <p className="text-destructive">{error}</p>}
+					{races === null && !error && (
+						<p className="text-muted-foreground">Loading races...</p>
+					)}
+					{races?.length === 0 && (
+						<div className="rounded-lg bg-muted p-8 text-center text-muted-foreground">
+							No open races right now. Create one and invite your friends!
 						</div>
 					)}
-				</section>
-
-				<section>
-					<h2 className="text-3xl font-bold mb-6 text-primary tracking-wide">
-						Public Races
-					</h2>
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-						{loading && (
-							<p className="text-muted-foreground">Loading races...</p>
-						)}
-						{error && <p className="text-destructive">{error}</p>}
-						{!loading && publicRaces.length === 0 && (
-							<p className="text-muted-foreground">No public races are open.</p>
-						)}
-						{publicRaces.map((race) => (
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+						{races?.map((race) => (
 							<RaceCard key={race.id} race={race} />
 						))}
 					</div>
 				</section>
 			</div>
-			<aside className="col-span-2 space-y-8">
-				<h2 className="text-2xl font-bold text-primary text-center">
-					Leaderboard
-				</h2>
-				<div className="bg-card rounded-lg shadow-md p-4">
-					<LeaderBoard />
-				</div>
-				<div className="text-center">
-					<Button
-						variant="secondary"
-						size="lg"
-						className="w-full hover:bg-primary/10 transition-colors"
-						asChild
-					>
-						<Link href="/leaderboard">View Full Leaderboard</Link>
-					</Button>
-				</div>
 
-				<section>
-					<h2 className="text-3xl font-bold mb-6 text-primary tracking-wide">
-						Previous Races
+			<aside className="space-y-8 lg:col-span-2">
+				<section className="rounded-lg border border-border bg-card p-4">
+					<h2 className="mb-3 flex items-center gap-2 text-xl font-semibold text-primary">
+						<Trophy className="h-5 w-5" /> Top racers
 					</h2>
-					<div className="grid grid-cols-1 gap-6">
-						<Card className="bg-card hover:shadow-lg transition-transform transform hover:-translate-y-1 duration-300">
-							<CardHeader>
-								<CardTitle className="text-xl font-semibold text-secondary">
-									Piston Cup
-								</CardTitle>
-								<CardDescription className="text-muted-foreground">
-									Completed on June 1, 2024
-								</CardDescription>
-							</CardHeader>
-							<CardContent>
-								<p>Raced by 8 participants | 1 min | Medium Difficulty</p>
-							</CardContent>
-							<CardFooter>
-								<Button variant="outline">View Details</Button>
-							</CardFooter>
-						</Card>
+					{board.length === 0 ? (
+						<p className="text-sm text-muted-foreground">
+							No races finished yet.
+						</p>
+					) : (
+						<ol className="space-y-2">
+							{board.map((entry) => (
+								<li
+									key={entry.userId}
+									className="flex items-center gap-2 text-sm"
+								>
+									<span className="w-5 tabular-nums text-muted-foreground">
+										{entry.rank}
+									</span>
+									<RacerAvatar racer={entry} className="h-6 w-6" />
+									<span className="flex-1 truncate">{entry.displayName}</span>
+									<span className="tabular-nums">{entry.wins} wins</span>
+								</li>
+							))}
+						</ol>
+					)}
+					<Button variant="link" className="mt-2 px-0" asChild>
+						<Link href="/leaderboard">Full leaderboard</Link>
+					</Button>
+				</section>
 
-						<Card className="bg-card hover:shadow-lg transition-transform transform hover:-translate-y-1 duration-300">
-							<CardHeader>
-								<CardTitle className="text-xl font-semibold text-secondary">
-									Lightning Match
-								</CardTitle>
-								<CardDescription className="text-muted-foreground">
-									Completed on May 28, 2024
-								</CardDescription>
-							</CardHeader>
-							<CardContent>
-								<p>Raced by 12 participants | 2 min | Hard Difficulty</p>
-							</CardContent>
-							<CardFooter>
-								<Button variant="outline">View Details</Button>
-							</CardFooter>
-						</Card>
-					</div>
+				<section className="rounded-lg border border-border bg-card p-4">
+					<h2 className="mb-3 text-xl font-semibold text-primary">
+						Your recent races
+					</h2>
+					{history.length === 0 ? (
+						<p className="text-sm text-muted-foreground">
+							You haven&apos;t raced yet.
+						</p>
+					) : (
+						<ul className="space-y-2 text-sm">
+							{history.map((result) => (
+								<li key={result.id}>
+									<Link
+										href={`/typing/race/${result.race.id}`}
+										className="flex items-center justify-between gap-2 hover:underline"
+									>
+										<span className="truncate">{result.race.name}</span>
+										<span className="shrink-0 tabular-nums text-muted-foreground">
+											{result.completionTime === null
+												? "DNF"
+												: `#${result.rank}/${result.race.racers} · ${Math.round(result.wpm)} wpm`}
+										</span>
+									</Link>
+								</li>
+							))}
+						</ul>
+					)}
 				</section>
 			</aside>
-		</div>
+		</main>
 	);
-};
-
-export default RacePage;
+}

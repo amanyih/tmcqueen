@@ -1,94 +1,89 @@
 "use client";
 
 import { Send } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { get, post } from "@/lib/api-client";
+import type { Ack, RaceMessage } from "../types";
 
-type Message = {
-	id: string;
-	content: string;
-	senderId: string;
-	createdAt: string;
+type Props = {
+	messages: RaceMessage[];
+	meId?: string;
+	canChat: boolean;
+	onSend: (content: string) => Promise<Ack<RaceMessage>>;
 };
 
-export const LiveChat = ({ raceId }: { raceId: string }) => {
-	const [messages, setMessages] = useState<Message[]>([]);
+export const LiveChat = ({ messages, meId, canChat, onSend }: Props) => {
 	const [content, setContent] = useState("");
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const [sending, setSending] = useState(false);
+	const listRef = useRef<HTMLDivElement>(null);
 
-	const loadMessages = useCallback(async () => {
-		setLoading(true);
-		try {
-			setMessages(await get<Message[]>(`/race/${raceId}/messages`));
-			setError(null);
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Could not load chat.");
-		} finally {
-			setLoading(false);
-		}
-	}, [raceId]);
-
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll when messages change
 	useEffect(() => {
-		void loadMessages();
-	}, [loadMessages]);
+		listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+	}, [messages.length]);
 
-	const sendMessage = async () => {
-		if (!content.trim()) {
-			return;
-		}
-
-		try {
-			await post(`/race/${raceId}/messages`, { content });
-			setContent("");
-			await loadMessages();
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Could not send message.");
-		}
+	const send = async () => {
+		const text = content.trim();
+		if (!text || sending) return;
+		setSending(true);
+		const ack = await onSend(text);
+		setSending(false);
+		if (ack.ok) setContent("");
+		else toast.error("Message not sent", { description: ack.error });
 	};
 
 	return (
-		<aside className="col-span-2">
-			<h2 className="text-2xl font-bold text-primary mb-4">Live Chat</h2>
-			<div className="bg-card rounded-lg shadow p-4 flex flex-col gap-2 h-[400px]">
-				<ScrollArea className="flex-1 border p-2 rounded-md">
-					<div className="space-y-2">
-						{loading && (
-							<p className="text-sm text-muted-foreground">Loading chat...</p>
-						)}
-						{!loading && messages.length === 0 && (
-							<p className="text-sm text-muted-foreground">No messages yet.</p>
-						)}
-						{messages.map((message) => (
-							<p key={message.id} className="text-sm">
-								<span className="font-semibold">
-									{message.senderId.slice(0, 8)}:
-								</span>{" "}
-								{message.content}
-							</p>
-						))}
-					</div>
-				</ScrollArea>
-				{error && <p className="text-xs text-destructive">{error}</p>}
-				<div className="flex gap-2">
-					<Input
-						placeholder="Type a message..."
-						value={content}
-						onChange={(event) => setContent(event.target.value)}
-						onKeyDown={(event) => {
-							if (event.key === "Enter") {
-								void sendMessage();
+		<section className="flex h-[420px] flex-col gap-2 rounded-lg border border-border bg-card p-4">
+			<h2 className="text-lg font-semibold text-primary">Live chat</h2>
+			<div
+				ref={listRef}
+				className="flex-1 space-y-2 overflow-y-auto rounded-md border border-border p-2"
+				aria-live="polite"
+			>
+				{messages.length === 0 && (
+					<p className="text-sm text-muted-foreground">No messages yet.</p>
+				)}
+				{messages.map((message) => (
+					<p key={message.id} className="text-sm break-words">
+						<span
+							className={
+								message.senderId === meId
+									? "font-semibold text-primary"
+									: "font-semibold"
 							}
-						}}
-					/>
-					<Button onClick={sendMessage} size="icon" aria-label="Send message">
-						<Send className="h-4 w-4" />
-					</Button>
-				</div>
+						>
+							{message.displayName}:
+						</span>{" "}
+						{message.content}
+					</p>
+				))}
 			</div>
-		</aside>
+			<form
+				className="flex gap-2"
+				onSubmit={(event) => {
+					event.preventDefault();
+					void send();
+				}}
+			>
+				<Input
+					placeholder={canChat ? "Say something..." : "Join the race to chat"}
+					value={content}
+					maxLength={500}
+					disabled={!canChat}
+					aria-label="Chat message"
+					onChange={(event) => setContent(event.target.value)}
+				/>
+				<Button
+					type="submit"
+					size="icon"
+					aria-label="Send message"
+					disabled={!canChat || sending || !content.trim()}
+				>
+					<Send className="h-4 w-4" />
+				</Button>
+			</form>
+		</section>
 	);
 };

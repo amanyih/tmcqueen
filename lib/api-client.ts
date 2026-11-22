@@ -27,7 +27,8 @@ apiClient.interceptors.request.use(async (config) => {
 	return config;
 });
 
-async function getHudsonToken() {
+/** Short-lived Better Auth JWT for hudson (cached ~4 minutes). */
+export async function getHudsonToken() {
 	if (typeof window === "undefined") {
 		return null;
 	}

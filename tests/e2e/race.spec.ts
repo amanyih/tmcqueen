@@ -1,0 +1,109 @@
+import { type Browser, expect, type Page, test } from "@playwright/test";
+
+// Requires tmcqueen + hudson dev servers (default race timing: 5s countdown,
+// 350 WPM plausibility cap — so typing below is deliberately human-paced).
+test.describe.configure({ timeout: 120_000 });
+
+async function signedInPage(browser: Browser, name: string) {
+	const context = await browser.newContext();
+	const page = await context.newPage();
+	const email = `e2e-race-${name.toLowerCase()}-${crypto.randomUUID()}@example.test`;
+	const res = await page.request.post("/api/auth/sign-up/email", {
+		data: { email, password: "password123", name },
+		headers: { Origin: "http://localhost:3000" },
+	});
+	expect(res.ok(), await res.text()).toBe(true);
+	return page;
+}
+
+async function raceText(page: Page) {
+	const words = await page.locator("[data-word]").allTextContents();
+	return words.join("").replace(/ /g, " ");
+}
+
+async function typeRace(page: Page, text: string) {
+	await page.getByLabel("Typing race input").focus();
+	// ~250 WPM: fast, but under the server's plausibility cap.
+	await page.keyboard.type(text, { delay: 45 });
+}
+
+test("two players race in real time", async ({ browser }) => {
+	const host = await signedInPage(browser, "Hosty");
+	const guest = await signedInPage(browser, "Guesty");
+	const raceName = `E2E Grand Prix ${crypto.randomUUID().slice(0, 8)}`;
+
+	// Host creates a race.
+	await host.goto("/typing/race");
+	await host.getByRole("button", { name: "Create race" }).click();
+	await host.getByLabel("Name").fill(raceName);
+	await host
+		.getByRole("dialog")
+		.getByRole("button", { name: "Create race" })
+		.click();
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const raceUrl = host.url();
+	await expect(host.getByText("Racers (1)")).toBeVisible();
+	await expect(host.getByRole("button", { name: "Start race" })).toBeDisabled();
+
+	// Guest finds it in the arena and joins; the host sees them arrive live.
+	await guest.goto("/typing/race");
+	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
+	await expect(guest).toHaveURL(raceUrl);
+	await expect(guest.getByText("Racers (2)")).toBeVisible();
+	await expect(host.getByText("Racers (2)")).toBeVisible();
+	await expect(guest.getByRole("button", { name: "Start race" })).toHaveCount(
+		0,
+	);
+
+	// Chat is live in both directions.
+	await guest.getByLabel("Chat message").fill("good luck!");
+	await guest.getByRole("button", { name: "Send message" }).click();
+	await expect(host.getByText("Guesty:")).toBeVisible();
+	await expect(host.getByText("good luck!")).toBeVisible();
+
+	// Start: both see the countdown, then the race opens.
+	await host.getByRole("button", { name: "Start race" }).click();
+	await expect(guest.getByTestId("countdown")).toBeVisible();
+	await expect(host.getByTestId("race-status")).toHaveText("Racing", {
+		timeout: 10_000,
+	});
+	await expect(guest.getByTestId("race-status")).toHaveText("Racing");
+
+	const text = await raceText(host);
+	expect(text.split(" ")).toHaveLength(25);
+	expect(await raceText(guest)).toBe(text);
+
+	// Host types first: the guest watches the host's lane move.
+	const hostTyping = typeRace(host, text);
+	await expect
+		.poll(async () =>
+			Number(
+				await guest
+					.getByRole("progressbar", { name: "Hosty progress" })
+					.getAttribute("aria-valuenow"),
+			),
+		)
+		.toBeGreaterThan(10);
+	await hostTyping;
+	await expect(host.getByText(/waiting for the others/)).toBeVisible();
+
+	// Guest finishes with one mistake.
+	await typeRace(guest, `#${text.slice(1)}`);
+
+	for (const page of [host, guest]) {
+		await expect(page.getByTestId("race-status")).toHaveText("Finished");
+		const rows = page
+			.getByRole("table", { name: "Race results" })
+			.locator("tbody tr");
+		await expect(rows).toHaveCount(2);
+		await expect(rows.nth(0)).toContainText("Hosty");
+		await expect(rows.nth(0)).toContainText("100%");
+		await expect(rows.nth(1)).toContainText("Guesty");
+		await expect(rows.nth(1)).toContainText(/9\d\.\d%/);
+	}
+
+	// The win shows up in the arena sidebar for the host.
+	await host.goto("/typing/race");
+	await expect(host.getByText(raceName)).toBeVisible();
+	await expect(host.getByText(/#1\/2/)).toBeVisible();
+});

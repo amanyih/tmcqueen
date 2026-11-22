@@ -61,3 +61,12 @@ describe("typing engine", () => {
 		expect(state.keystrokes).toHaveLength(3);
 	});
 });
+
+describe("caretPosition", () => {
+	it("counts characters before the caret, including spaces", async () => {
+		const { caretPosition } = await import("./typing-engine");
+		expect(caretPosition(createEngine(["hi", "yo"]))).toBe(0);
+		expect(caretPosition(typeAll("hi y"))).toBe(4);
+		expect(caretPosition(typeAll("hi yo"))).toBe(5);
+	});
+});

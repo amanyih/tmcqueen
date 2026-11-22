@@ -124,6 +124,18 @@ export function attemptedWords(state: EngineState): WordType[] {
 	return state.words.slice(0, state.wordIndex + 1);
 }
 
+/** Number of characters before the caret (progress through the text). */
+export function caretPosition(state: EngineState): number {
+	if (state.finishedAt !== null) {
+		return state.words.reduce((sum, word) => sum + word.letters.length, 0);
+	}
+	let position = state.letterIndex;
+	for (let i = 0; i < state.wordIndex; i++) {
+		position += state.words[i].letters.length;
+	}
+	return position;
+}
+
 /** The text the user actually typed, in order. */
 export function typedText(state: EngineState): string {
 	return state.words

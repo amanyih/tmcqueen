@@ -53,7 +53,16 @@ function saveResult(
 		keyDuration: [],
 		duration: durationMs,
 	}).then(
-		() => "saved" as const,
+		(saved) => {
+			for (const badge of (
+				saved as { newBadges?: { name: string; xp: number }[] }
+			).newBadges ?? []) {
+				toast.success(`Badge unlocked: ${badge.name}`, {
+					description: `+${badge.xp} XP`,
+				});
+			}
+			return "saved" as const;
+		},
 		() => {
 			toast.error("Could not save your result", {
 				description: "Check your connection and try again.",

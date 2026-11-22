@@ -30,6 +30,8 @@ async function open(page: Page, path: string) {
 async function signOut(page: Page) {
 	await page.getByRole("button", { name: "Account menu" }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
+	await expect(page).toHaveURL(/localhost:3000\/$/);
+	await page.goto("/typing/practice");
 	await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
 }
 
