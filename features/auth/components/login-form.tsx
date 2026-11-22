@@ -62,6 +62,33 @@ export function LoginForm() {
 		);
 	};
 
+	const handlePasswordReset = async () => {
+		if (!email) {
+			setError("Enter your email first.");
+			return;
+		}
+
+		setLoading(true);
+		setError(null);
+		const response = await fetch("/api/auth/request-password-reset", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				email,
+				redirectTo: "/reset-password",
+			}),
+		});
+
+		setLoading(false);
+		setError(
+			response.ok
+				? "Check your email for a reset link."
+				: "Password reset could not be sent.",
+		);
+	};
+
 	return (
 		<Card className="mx-auto max-w-sm ">
 			<CardHeader>
@@ -89,12 +116,13 @@ export function LoginForm() {
 						<div className="grid gap-2">
 							<div className="flex items-center">
 								<Label htmlFor="password">Password</Label>
-								<Link
-									href="#"
+								<button
+									type="button"
+									onClick={handlePasswordReset}
 									className="ml-auto inline-block text-sm underline"
 								>
 									Forgot your password?
-								</Link>
+								</button>
 							</div>
 							<Input
 								id="password"

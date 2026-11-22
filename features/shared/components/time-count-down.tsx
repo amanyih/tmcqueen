@@ -25,14 +25,13 @@ export function TimeCountDown() {
 	}, [isTyping, mode, decrementCountdown]);
 
 	useEffect(() => {
-		if (isTyping && mode === "text") {
+		if (isTyping && mode === "words") {
 			// Logic for word count mode
 			// If correct logic is: subMode - currentWordIndex
 			// But the original code had: index = currentWordIndex - Math.floor(currentWordIndex / 2);
 			// Probably accounting for something specific? Or maybe just currentWordIndex is enough if simple mode.
 			// Replicating original logic:
-			const index = currentWordIndex - Math.floor(currentWordIndex / 2);
-			setCountdown(subMode - index);
+			setCountdown(Math.max(subMode - currentWordIndex, 0));
 		}
 	}, [isTyping, mode, currentWordIndex, subMode, setCountdown]);
 

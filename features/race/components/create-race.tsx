@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { post } from "@/lib/api-client";
 import { SUBMODE } from "@/types";
 import Invite from "./invite"; // Invite component
 
@@ -22,12 +24,16 @@ const subModeOptions = Object.entries(SUBMODE).filter(([key]) =>
 );
 
 const CreateRace = () => {
+	const router = useRouter();
+	const [open, setOpen] = useState(false);
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 	const [formData, setFormData] = useState({
 		name: "",
 		description: "",
 		subMode: SUBMODE.TWENTY_FIVE,
-		startTime: null as Date | null,
-		language: "",
+		startTime: new Date(Date.now() + 5_000),
+		language: "english",
 		hasNumbers: false,
 		hasPunctuation: false,
 		isPublic: true,
@@ -48,10 +54,27 @@ const CreateRace = () => {
 		setFormData((prev) => ({ ...prev, [field]: !prev[field] }));
 	};
 
-	const handleSubmit = () => {};
+	const handleSubmit = async () => {
+		setLoading(true);
+		setError(null);
+
+		try {
+			const race = await post<typeof formData, { id: string }>("/race", {
+				...formData,
+				subMode: Number(formData.subMode),
+				startTime: formData.startTime,
+			});
+			setOpen(false);
+			router.push(`/typing/race/${race.id}`);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not create race.");
+		} finally {
+			setLoading(false);
+		}
+	};
 
 	return (
-		<Dialog>
+		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				<Button
 					size="lg"
@@ -114,7 +137,7 @@ const CreateRace = () => {
 							name="language"
 							value={formData.language}
 							onChange={handleChange}
-							placeholder="E.g., English"
+							placeholder="english or amharic"
 						/>
 					</div>
 
@@ -145,6 +168,8 @@ const CreateRace = () => {
 						</div>
 					</div>
 
+					{error && <p className="text-sm text-destructive">{error}</p>}
+
 					<div className="flex flex-col gap-2">
 						<Label>Invite Friends</Label>
 						<Invite />
@@ -152,8 +177,13 @@ const CreateRace = () => {
 				</div>
 
 				<DialogFooter className="mt-6">
-					<Button type="button" onClick={handleSubmit} className="bg-primary">
-						Create Race
+					<Button
+						type="button"
+						onClick={handleSubmit}
+						className="bg-primary"
+						disabled={loading || !formData.name}
+					>
+						{loading ? "Creating..." : "Create Race"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

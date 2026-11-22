@@ -1,16 +1,30 @@
 import type { WordsRequest } from "@/types";
 
 function getRandomIndices(wordCount: number, count: number): number[] {
+	if (wordCount <= 0 || count <= 0) {
+		return [];
+	}
+
 	const indices = new Set<number>();
-	while (indices.size < count) {
+	const targetCount = Math.min(Math.floor(count), wordCount);
+
+	while (indices.size < targetCount) {
 		indices.add(Math.floor(Math.random() * wordCount));
 	}
 	return Array.from(indices);
 }
 
+const languageFiles: Record<string, string> = {
+	amharic: "amharic.json",
+	english: "english_10k.json",
+	english_10k: "english_10k.json",
+};
+
 async function readJson(filename: string) {
 	try {
-		const response = await fetch(`/static/${filename}`);
+		const response = await fetch(
+			`/static/${languageFiles[filename] || filename}`,
+		);
 		if (!response.ok) {
 			throw new Error(`Failed to fetch language data: ${response.statusText}`);
 		}
@@ -56,9 +70,21 @@ function insertNumbersIntoWords(words: string[], count: number): string[] {
 export async function getWords(req: WordsRequest): Promise<string[]> {
 	const jsonData = await readJson(req.language);
 
-	const words = jsonData.words as string[];
+	const words = ((jsonData.words as string[]) || []).filter(Boolean);
 
-	let random_words = words.sort(() => 0.5 - Math.random()).slice(0, req.count);
+	if (words.length === 0) {
+		return ["ready", "set", "type"];
+	}
+
+	let random_words = [...words]
+		.sort(() => 0.5 - Math.random())
+		.slice(0, req.count);
+
+	while (random_words.length < req.count) {
+		random_words.push(
+			...random_words.slice(0, req.count - random_words.length),
+		);
+	}
 
 	if (req.punctuation) {
 		random_words = addPunctuationToWords(random_words, req.count / 5);

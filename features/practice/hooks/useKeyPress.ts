@@ -7,38 +7,54 @@ import type { WordsRequest, WordType } from "@/types";
 type useKeyPressProps = {
 	setWordIndex: (index: number) => void;
 	wordRequest: WordsRequest;
+	onComplete?: (completedWords: WordType[]) => void;
+	initialText?: string[];
 };
 
 export const useKeyPress = ({
 	setWordIndex,
 	wordRequest,
+	onComplete,
+	initialText,
 }: useKeyPressProps) => {
 	const [words, setWords] = useState<WordType[]>([]);
 	const [currentWordIndex, setCurrentWordIndex] = useState<number>(0);
 	const [currentLetterIndex, setCurrentLetterIndex] = useState<number>(0);
+	const [completed, setCompleted] = useState(false);
 
 	const { startTyping, isTyping } = usePracticeStore();
 	const { modal } = useUIStore();
 
 	const fetchWords = useCallback(async () => {
-		const text = await getWords(wordRequest);
+		const text = initialText || (await getWords(wordRequest));
 
 		setWords(parseText(text));
+		setCurrentWordIndex(0);
+		setCurrentLetterIndex(0);
+		setCompleted(false);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [wordRequest]);
+	}, [initialText, wordRequest]);
 
 	useEffect(() => {
 		fetchWords();
 	}, [fetchWords]);
 
-	const handleKeyPress = (event: React.KeyboardEvent<HTMLDivElement>) => {
+	const handleKeyPress = (event: React.KeyboardEvent<HTMLElement>) => {
 		const key = event.key;
+		const target = event.target as HTMLElement | null;
+		const interactiveTarget = target?.closest(
+			"input, textarea, select, button",
+		);
+		const isTypingCaptureTarget = target
+			?.getAttribute("aria-label")
+			?.toLowerCase()
+			.includes("typing");
 
 		if (
-			key === "Shift" ||
-			key === "Control" ||
-			key === "CapsLock" ||
-			key === "Alt"
+			event.nativeEvent.isComposing ||
+			completed ||
+			(interactiveTarget && !isTypingCaptureTarget) ||
+			(key.length > 1 && key !== "Backspace")
 		) {
 			return;
 		}
@@ -49,7 +65,14 @@ export const useKeyPress = ({
 
 		const wordsCopy = [...words];
 		const currentWord = wordsCopy[currentWordIndex];
+		if (!currentWord) {
+			return;
+		}
+
 		const currentLetter = currentWord.letters[currentLetterIndex];
+		if (!currentLetter) {
+			return;
+		}
 
 		if (key === "Backspace") {
 			currentLetter.status = "pending";
@@ -59,20 +82,24 @@ export const useKeyPress = ({
 					return;
 				}
 				const previousLetter =
-					words[currentWordIndex - 1].letters[
-						words[currentWordIndex - 1].letters.length - 1
+					wordsCopy[currentWordIndex - 1].letters[
+						wordsCopy[currentWordIndex - 1].letters.length - 1
 					];
 				previousLetter.status = "pending";
 				setCurrentWordIndex(currentWordIndex - 1);
-				setCurrentLetterIndex(words[currentWordIndex - 1].letters.length - 1);
+				setCurrentLetterIndex(
+					wordsCopy[currentWordIndex - 1].letters.length - 1,
+				);
 			} else {
 				const previousLetter =
-					words[currentWordIndex].letters[currentLetterIndex - 1];
+					wordsCopy[currentWordIndex].letters[currentLetterIndex - 1];
 				previousLetter.status = "pending";
 				setCurrentLetterIndex(currentLetterIndex - 1);
 			}
 			setWords(wordsCopy);
-			setWordIndex(currentWordIndex);
+			setWordIndex(
+				Math.max(currentWordIndex - (currentLetterIndex === 0 ? 1 : 0), 0),
+			);
 
 			return;
 		}
@@ -81,30 +108,29 @@ export const useKeyPress = ({
 			startTyping();
 		}
 
-		if (currentLetter.char === key) {
-			currentLetter.status = "correct";
-			if (currentLetterIndex + 1 === currentWord.letters.length) {
-				setCurrentWordIndex(currentWordIndex + 1);
-				setCurrentLetterIndex(0);
-			} else {
-				setCurrentLetterIndex(currentLetterIndex + 1);
-			}
+		currentLetter.status = currentLetter.char === key ? "correct" : "incorrect";
+		const isLastLetter = currentLetterIndex + 1 === currentWord.letters.length;
+		const nextWordIndex = isLastLetter
+			? currentWordIndex + 1
+			: currentWordIndex;
+		const nextLetterIndex = isLastLetter ? 0 : currentLetterIndex + 1;
+
+		if (nextWordIndex >= wordsCopy.length) {
+			setCompleted(true);
+			onComplete?.(wordsCopy);
 		} else {
-			currentLetter.status = "incorrect";
-			if (currentLetterIndex + 1 === currentWord.letters.length) {
-				setCurrentWordIndex(currentWordIndex + 1);
-				setCurrentLetterIndex(0);
-			} else {
-				setCurrentLetterIndex(currentLetterIndex + 1);
-			}
+			setCurrentWordIndex(nextWordIndex);
+			setCurrentLetterIndex(nextLetterIndex);
 		}
+
 		setWords(wordsCopy);
-		setWordIndex(currentWordIndex);
+		setWordIndex(nextWordIndex);
 	};
 
 	const handleRestart = () => {
 		setCurrentWordIndex(0);
 		setCurrentLetterIndex(0);
+		setCompleted(false);
 		fetchWords();
 	};
 

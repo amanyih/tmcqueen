@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
 	ControlPanel,
 	Result,
@@ -8,6 +8,7 @@ import {
 import { useKeyPress } from "@/hooks";
 import { usePracticeParam } from "@/hooks/use-practice-params";
 import { analyzer } from "@/lib/analyzer";
+import { post } from "@/lib/api-client";
 import { usePracticeStore, useUIStore } from "@/store";
 import type { WordsRequest } from "@/types";
 
@@ -32,6 +33,12 @@ function PracticeContent() {
 		numbers: numbers,
 		punctuation,
 	});
+	const startTimeRef = useRef<number | null>(null);
+	const completedRef = useRef(false);
+	const finishRef = useRef<() => void>(() => {});
+	const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+	const { openModal } = useUIStore();
 
 	const {
 		handleKeyPress,
@@ -42,20 +49,63 @@ function PracticeContent() {
 	} = useKeyPress({
 		setWordIndex: setCurrentWordIndex,
 		wordRequest,
+		onComplete: mode === "words" ? () => finishRef.current() : undefined,
 	});
 
-	const { openModal } = useUIStore();
-
 	const finish = useCallback(() => {
-		const analysisResult = analyzer(words.slice(0, currentWordIndex), subMode);
+		if (completedRef.current) {
+			return;
+		}
+
+		completedRef.current = true;
+		const durationMs =
+			startTimeRef.current === null
+				? subMode * 1000
+				: Math.max(Date.now() - startTimeRef.current, 1);
+		const completedWords =
+			mode === "time" ? words : words.slice(0, currentWordIndex + 1);
+		const analysisResult = analyzer(completedWords, durationMs, mode);
+
+		void post("/result", {
+			attemptId: crypto.randomUUID(),
+			wpm: analysisResult.wpm,
+			rawWpm: analysisResult.rawWpm,
+			accuracy: analysisResult.accuracy,
+			charactersTotal: analysisResult.totalCharacters,
+			mode: mode === "time" ? "TIME" : "WORDS",
+			submode: subMode,
+			punctuation,
+			numbers,
+			testLanguage: language,
+			keySpacing: [],
+			keyDuration: [],
+			duration: durationMs,
+		}).catch(() => undefined);
+
 		openModal("Result", <Result analysisResult={analysisResult} />);
-		restart();
-	}, [openModal, subMode, restart, words, currentWordIndex]);
+		restart(subMode);
+	}, [
+		currentWordIndex,
+		language,
+		mode,
+		numbers,
+		openModal,
+		punctuation,
+		restart,
+		subMode,
+		words,
+	]);
+
+	finishRef.current = finish;
 
 	useEffect(() => {
 		setReset(handleRestart);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [handleRestart, setReset]);
+
+	useEffect(() => {
+		inputRef.current?.focus();
+	}, []);
 
 	useEffect(() => {
 		if (countdown === 0) {
@@ -78,20 +128,38 @@ function PracticeContent() {
 			punctuation,
 		});
 		// Also restart when config changes
+		startTimeRef.current = null;
+		completedRef.current = false;
 		restart();
 	}, [subMode, language, numbers, punctuation, restart]);
 
 	return (
-		<main
-			className="px-8 flex flex-col gap-4 py-8 flex-grow focus:outline-none items-center"
-			onKeyDown={handleKeyPress}
-		>
-			<ControlPanel />
-			<TypingArea
-				words={words}
-				currentWordIndex={currentWordIndex}
-				currentLetterIndex={currentLetterIndex}
+		<main className="px-8 py-8 flex-grow">
+			<textarea
+				ref={inputRef}
+				aria-label="Typing practice input"
+				readOnly
+				value=""
+				className="sr-only"
+				onKeyDown={(event) => {
+					if (
+						startTimeRef.current === null &&
+						(event.key.length === 1 || event.key === "Backspace")
+					) {
+						startTimeRef.current = Date.now();
+					}
+
+					handleKeyPress(event);
+				}}
 			/>
+			<div className="flex flex-col gap-4 focus:outline-none items-center">
+				<ControlPanel />
+				<TypingArea
+					words={words}
+					currentWordIndex={currentWordIndex}
+					currentLetterIndex={currentLetterIndex}
+				/>
+			</div>
 		</main>
 	);
 }

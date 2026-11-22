@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, CheckCircle, XCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -11,29 +12,38 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
+import { get, patch } from "@/lib/api-client";
 
-const notifications = [
-	{
-		id: 1,
-		title: "Race Invitation",
-		description: "You have been invited to join the 'Piston Cup' race.",
-		type: "info",
-	},
-	{
-		id: 2,
-		title: "Race Completed",
-		description: "Your race result has been recorded. View your stats now.",
-		type: "success",
-	},
-	{
-		id: 3,
-		title: "Leaderboard Update",
-		description: "The leaderboard has been updated! Check your new rank.",
-		type: "alert",
-	},
-];
+type NotificationItem = {
+	id: string;
+	title: string;
+	description: string;
+	type: "INFO" | "SUCCESS" | "ALERT";
+	readAt: string | null;
+};
 
 const Notification = () => {
+	const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+	const [loading, setLoading] = useState(false);
+
+	const loadNotifications = useCallback(async () => {
+		setLoading(true);
+		try {
+			const items = await get<NotificationItem[]>("/notification");
+			setNotifications(items);
+		} catch (_error) {
+			setNotifications([]);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		void loadNotifications();
+	}, [loadNotifications]);
+
+	const unreadCount = notifications.filter((item) => !item.readAt).length;
+
 	return (
 		<Sheet>
 			<SheetTrigger asChild>
@@ -43,9 +53,11 @@ const Notification = () => {
 						size={24}
 					/>
 
-					<span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-xs font-bold text-white">
-						{notifications.length}
-					</span>
+					{unreadCount > 0 && (
+						<span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-xs font-bold text-white">
+							{unreadCount}
+						</span>
+					)}
 				</Button>
 			</SheetTrigger>
 
@@ -60,19 +72,24 @@ const Notification = () => {
 				</SheetHeader>
 
 				<div className="mt-4 space-y-4">
+					{loading && (
+						<p className="text-muted-foreground text-center text-sm">
+							Loading notifications...
+						</p>
+					)}
 					{notifications.map((notification) => (
 						<div
 							key={notification.id}
 							className="flex items-start justify-between p-3 rounded-lg bg-muted hover:bg-muted/80 transition-all duration-200"
 						>
 							<div className="flex items-start gap-3">
-								{notification.type === "info" && (
+								{notification.type === "INFO" && (
 									<Bell className="text-blue-500 h-6 w-6" />
 								)}
-								{notification.type === "success" && (
+								{notification.type === "SUCCESS" && (
 									<CheckCircle className="text-green-500 h-6 w-6" />
 								)}
-								{notification.type === "alert" && (
+								{notification.type === "ALERT" && (
 									<XCircle className="text-red-500 h-6 w-6" />
 								)}
 
@@ -88,7 +105,7 @@ const Notification = () => {
 						</div>
 					))}
 
-					{notifications.length === 0 && (
+					{!loading && notifications.length === 0 && (
 						<p className="text-muted-foreground text-center text-sm">
 							No new notifications
 						</p>
@@ -101,6 +118,10 @@ const Notification = () => {
 					<Button
 						variant="secondary"
 						className="hover:bg-primary hover:text-white transition"
+						onClick={async () => {
+							await patch("/notification/read-all", {});
+							await loadNotifications();
+						}}
 					>
 						Mark all as read
 					</Button>

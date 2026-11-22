@@ -1,0 +1,83 @@
+name: TMQueen CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      hudson_ref:
+        description: Compatible Hudson ref for paired validation
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tmcqueen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tmcq
+          POSTGRES_PASSWORD: tmcq
+          POSTGRES_DB: tmcqueen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tmcq -d tmcqueen"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://tmcq:tmcq@localhost:5432/tmcqueen
+      BETTER_AUTH_SECRET: ci-secret-change-me
+      BETTER_AUTH_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_BETTER_AUTH_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_BACKEND_URL: http://127.0.0.1:5000/api
+      BETTER_AUTH_JWT_ISSUER: http://127.0.0.1:3000
+      BETTER_AUTH_JWT_AUDIENCE: hudson
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run db:migrate
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:e2e
+      - run: docker build -f Dockerfile -t tmcqueen-ci .
+
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    if: github.event_name == 'workflow_dispatch' && inputs.hudson_ref != ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tmcqueen
+      - uses: actions/checkout@v4
+        with:
+          repository: amanyih/hudson
+          ref: ${{ inputs.hudson_ref }}
+          path: hudson
+          token: ${{ secrets.COMPANION_REPO_TOKEN }}
+      - run: |
+          echo "TMQueen SHA: $(git -C tmcqueen rev-parse HEAD)"
+          echo "Hudson SHA: $(git -C hudson rev-parse HEAD)"

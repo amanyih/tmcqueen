@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -11,8 +13,40 @@ import {
 } from "@/components/ui/card";
 import { Leaderboard as LeaderBoard } from "@/features/leaderboard/components";
 import { CreateRace, RaceCard } from "@/features/race/components";
+import { get } from "@/lib/api-client";
+
+type Race = {
+	id: string;
+	name: string;
+	subMode: number;
+	language: string;
+	status?: string;
+	isPublic: boolean;
+	participants: string[];
+	createdAt: string;
+	User?: {
+		UserData?: {
+			displayName?: string;
+			avatar?: string;
+		};
+	};
+};
 
 const RacePage = () => {
+	const [races, setRaces] = useState<Race[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState<string | null>(null);
+
+	useEffect(() => {
+		get<Race[]>("/race?page=0&limit=50")
+			.then(setRaces)
+			.catch((err) => setError(err instanceof Error ? err.message : "Error"))
+			.finally(() => setLoading(false));
+	}, []);
+
+	const publicRaces = races.filter((race) => race.isPublic);
+	const privateRaces = races.filter((race) => !race.isPublic);
+
 	return (
 		<div className="container mx-auto grid grid-cols-1 lg:grid-cols-7 gap-8 py-8 px-4 lg:px-8">
 			<div className="col-span-5 space-y-8">
@@ -25,8 +59,9 @@ const RacePage = () => {
 							variant="secondary"
 							size="lg"
 							className="hover:bg-primary/10 transition-colors text-white"
+							asChild
 						>
-							Practice
+							<Link href="/typing/practice">Practice</Link>
 						</Button>
 						<CreateRace />
 					</div>
@@ -35,11 +70,19 @@ const RacePage = () => {
 					<h2 className="text-3xl font-bold mb-6 text-primary tracking-wide">
 						Private Races
 					</h2>
-					<div className="flex justify-center items-center h-32 bg-muted rounded-lg">
-						<p className="text-muted-foreground text-lg">
-							You don’t have any private races yet.
-						</p>
-					</div>
+					{privateRaces.length === 0 ? (
+						<div className="flex justify-center items-center h-32 bg-muted rounded-lg">
+							<p className="text-muted-foreground text-lg">
+								You don&apos;t have any private races yet.
+							</p>
+						</div>
+					) : (
+						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+							{privateRaces.map((race) => (
+								<RaceCard key={race.id} race={race} />
+							))}
+						</div>
+					)}
 				</section>
 
 				<section>
@@ -47,8 +90,15 @@ const RacePage = () => {
 						Public Races
 					</h2>
 					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-						{[...Array(6)].map((_, index) => (
-							<RaceCard key={index} />
+						{loading && (
+							<p className="text-muted-foreground">Loading races...</p>
+						)}
+						{error && <p className="text-destructive">{error}</p>}
+						{!loading && publicRaces.length === 0 && (
+							<p className="text-muted-foreground">No public races are open.</p>
+						)}
+						{publicRaces.map((race) => (
+							<RaceCard key={race.id} race={race} />
 						))}
 					</div>
 				</section>
@@ -65,8 +115,9 @@ const RacePage = () => {
 						variant="secondary"
 						size="lg"
 						className="w-full hover:bg-primary/10 transition-colors"
+						asChild
 					>
-						View Full Leaderboard
+						<Link href="/leaderboard">View Full Leaderboard</Link>
 					</Button>
 				</div>
 

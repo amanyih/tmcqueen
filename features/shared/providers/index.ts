@@ -7,9 +7,19 @@ import { AlertProvider } from "./alert-provider";
 import { ModalProvider } from "./modal-provider";
 import { QueryProvider } from "./query-provider";
 
+type ChildComponent = React.ComponentType<React.PropsWithChildren>;
+type ThemeComponent = React.ComponentType<
+	React.PropsWithChildren<{
+		attribute: string;
+		defaultTheme: string;
+		enableSystem: boolean;
+		disableTransitionOnChange: boolean;
+	}>
+>;
+
 export const Providers = ({ children }: { children: React.ReactNode }) => {
 	return React.createElement(
-		ThemeProvider as React.ComponentType<any>,
+		ThemeProvider as ThemeComponent,
 		{
 			attribute: "class",
 			defaultTheme: "system",
@@ -17,19 +27,15 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 			disableTransitionOnChange: true,
 		},
 		React.createElement(
-			AlertProvider as React.ComponentType<any>,
+			AlertProvider as ChildComponent,
 			null,
 			React.createElement(
-				QueryProvider as React.ComponentType<any>,
+				QueryProvider as ChildComponent,
 				null,
 				React.createElement(
-					AuthProvider as React.ComponentType<any>,
+					AuthProvider as ChildComponent,
 					null,
-					React.createElement(
-						ModalProvider as React.ComponentType<any>,
-						null,
-						children,
-					),
+					React.createElement(ModalProvider as ChildComponent, null, children),
 				),
 			),
 		),

@@ -20,7 +20,7 @@ export function ControlPanel(): JSX.Element {
 
 	const modes: ControlPanelOptionType[] = [
 		{ label: "Time", value: "time", icon: <Bold size={18} /> },
-		{ label: "Text", value: "text", icon: <Bold size={18} /> },
+		{ label: "Words", value: "words", icon: <Bold size={18} /> },
 	];
 
 	const timeOptions: ControlPanelOptionType[] = [
@@ -83,7 +83,14 @@ export function ControlPanel(): JSX.Element {
 				value={subMode.toString()}
 			/>
 
-			<LanguagePicker value={language} setValue={setLanguage} />
+			<LanguagePicker
+				value={language}
+				setValue={(value) => {
+					if (value === "english" || value === "amharic") {
+						setLanguage(value);
+					}
+				}}
+			/>
 		</div>
 	);
 }

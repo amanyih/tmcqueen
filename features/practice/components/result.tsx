@@ -39,7 +39,7 @@ export function Result({ analysisResult }: { analysisResult: AnalysisType }) {
 						Accuracy
 					</span>
 					<Badge className="text-lg bg-green-500/10 text-green-500">
-						{Math.round(accuracy * 100)}%
+						{Math.round(accuracy)}%
 					</Badge>
 				</div>
 
@@ -49,7 +49,7 @@ export function Result({ analysisResult }: { analysisResult: AnalysisType }) {
 						Time Taken
 					</span>
 					<Badge className="text-lg bg-muted/10 text-muted-foreground">
-						15s
+						{Math.round((analysisResult.timeTaken || 0) / 1000)}s
 					</Badge>
 				</div>
 

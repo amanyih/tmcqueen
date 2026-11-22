@@ -21,7 +21,10 @@ export async function login(_prevState: unknown, formData: FormData) {
 	try {
 		// biome-ignore lint/suspicious/noExplicitAny: Axios response type hard to strictly type here for headers
 		const res = await post<LoginDto, any>("/auth/login", result.data, {}, true);
-		const setCookieHeaders = res?.headers.get("set-cookie");
+		const setCookieHeaders =
+			typeof res.headers.get === "function"
+				? res.headers.get("set-cookie")
+				: res.headers["set-cookie"];
 		if (!setCookieHeaders) {
 			return {
 				errors: {
@@ -31,7 +34,10 @@ export async function login(_prevState: unknown, formData: FormData) {
 			};
 		}
 
-		const accessTokenMatch = setCookieHeaders.match(/access_token=([^;]+)/);
+		const cookieHeader = Array.isArray(setCookieHeaders)
+			? setCookieHeaders.join(";")
+			: String(setCookieHeaders);
+		const accessTokenMatch = cookieHeader.match(/access_token=([^;]+)/);
 		if (!accessTokenMatch) {
 			return {
 				errors: {

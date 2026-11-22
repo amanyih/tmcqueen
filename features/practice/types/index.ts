@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type ModeType = "text" | "time";
+export type ModeType = "words" | "time";
 
 export type SubModeType = 15 | 30 | 60 | 25 | 50 | 100;
 
