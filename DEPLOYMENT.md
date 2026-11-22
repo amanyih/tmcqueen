@@ -1,6 +1,6 @@
 # TMQueen deployment runbook
 
-TMQueen runs on Node 22 with pnpm 10.15.0 and PostgreSQL for Better Auth. Configure the environment from `.env.example`. Hudson must be reachable at `NEXT_PUBLIC_API_BASE_URL`, and Better Auth URLs must match the public frontend origin.
+TMQueen runs on Node 22 with pnpm 10.15.0 and PostgreSQL for Better Auth. Configure the environment from `.env.example`. Hudson must be reachable at `NEXT_PUBLIC_BACKEND_URL`, and Better Auth URLs must match the public frontend origin.
 
 ## Required release checks
 
@@ -23,7 +23,7 @@ Generate new Drizzle migrations with `pnpm run db:generate` after changing `feat
 
 ## Runtime
 
-The container runs Drizzle migrations on startup and then starts Next.js. Provide `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, Hudson API/socket URLs, OAuth credentials, and SMTP settings at runtime.
+The container runs Drizzle migrations on startup and then starts Next.js. Provide `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, the Hudson API URL (`NEXT_PUBLIC_BACKEND_URL`; the race socket uses the same origin), OAuth credentials, and SMTP settings at runtime.
 
 ## Backup and restore
 

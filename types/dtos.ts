@@ -1,21 +1,6 @@
 import type { SUBMODE } from "../features/practice/types";
 import type { BadgeType, Mode, Theme } from "../features/shared/types";
 
-export type JwtToken = {
-	access_token: string;
-	expires_in: string;
-};
-
-export type LoginDto = {
-	email: string;
-	password: string;
-};
-
-export type SignupDto = {
-	email: string;
-	password: string;
-};
-
 export type CreateBadgeDto = {
 	name: string;
 	description: string;
