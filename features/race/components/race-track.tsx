@@ -65,8 +65,10 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 							<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
 							<div
 								className={cn(
-									"absolute left-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full transition-[width] duration-200 ease-out",
-									me ? "bg-primary" : "bg-foreground/40",
+									"absolute left-0 top-1/2 -translate-y-1/2 rounded-full transition-[width] duration-200 ease-out",
+									me
+										? "h-[3px] bg-gradient-to-r from-primary/0 via-primary/60 to-primary shadow-[0_0_12px_hsl(var(--primary)/0.7)]"
+										: "h-[2px] bg-gradient-to-r from-foreground/0 to-foreground/50",
 								)}
 								style={{ width: `${percent}%` }}
 								role="progressbar"

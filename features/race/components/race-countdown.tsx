@@ -40,6 +40,8 @@ export function RaceCountdown({
 
 	if (!showGo && (seconds === null || running)) return null;
 	const label = showGo ? "GO" : String(seconds);
+	// Five start lights come on one per second; all go green at GO.
+	const lit = showGo ? 5 : Math.max(1, Math.min(5, 6 - (seconds ?? 5)));
 
 	return (
 		<div
@@ -47,12 +49,32 @@ export function RaceCountdown({
 			aria-live="assertive"
 			data-testid="countdown"
 		>
-			<span
-				key={label}
-				className="animate-countdown font-mono text-8xl font-semibold tracking-tight text-primary"
-			>
-				{label}
-			</span>
+			<div className="flex flex-col items-center gap-5">
+				<div className="flex gap-3" aria-hidden>
+					{Array.from({ length: 5 }, (_, i) => (
+						<span
+							key={i}
+							className={
+								showGo
+									? "h-7 w-7 rounded-full bg-success shadow-[0_0_24px_hsl(var(--success))]"
+									: i < lit
+										? "h-7 w-7 rounded-full bg-error shadow-[0_0_24px_hsl(var(--error))]"
+										: "h-7 w-7 rounded-full border border-border bg-muted"
+							}
+						/>
+					))}
+				</div>
+				<span
+					key={label}
+					className={
+						showGo
+							? "animate-countdown font-mono text-8xl font-semibold tracking-tight text-success"
+							: "animate-countdown font-mono text-8xl font-semibold tracking-tight text-primary"
+					}
+				>
+					{label}
+				</span>
+			</div>
 		</div>
 	);
 }

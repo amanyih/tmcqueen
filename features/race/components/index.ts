@@ -4,6 +4,7 @@ export * from "./LiveChat";
 export * from "./live-position";
 export * from "./lobby-invite";
 export * from "./new-race-button";
+export * from "./pit-panel";
 export * from "./race-awards";
 export * from "./race-countdown";
 export * from "./race-finish";

@@ -30,8 +30,10 @@ export function LivePosition({
 			<span
 				key={finished ? "done" : me.rank}
 				className={cn(
-					"font-mono text-3xl font-semibold tabular-nums animate-pop-in",
-					me.rank === 1 ? "text-primary" : "text-foreground",
+					"font-mono text-5xl font-semibold tabular-nums animate-pop-in",
+					me.rank === 1
+						? "text-primary [text-shadow:0_0_24px_hsl(var(--primary)/0.6)]"
+						: "text-foreground",
 				)}
 				data-testid="live-position"
 			>
