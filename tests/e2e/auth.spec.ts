@@ -32,7 +32,9 @@ async function signOut(page: Page) {
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
 	await expect(page).toHaveURL(`${BASE_URL}/`);
 	await page.goto("/typing/practice");
-	await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
+	await expect(
+		page.getByRole("banner").getByRole("link", { name: "Sign In" }),
+	).toBeVisible();
 }
 
 requireMailpit();
