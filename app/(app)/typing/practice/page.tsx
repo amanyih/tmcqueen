@@ -10,10 +10,12 @@ import {
 } from "@/features/practice/components";
 import { LapHud } from "@/features/practice/components/lap-hud";
 import {
+	describeTest,
 	PracticeResults,
 	type SaveState,
 	type TestLabel,
 } from "@/features/practice/components/results/practice-results";
+import { SessionPanel } from "@/features/practice/components/session-panel";
 import {
 	computeMetrics,
 	type PracticeMetrics,
@@ -23,6 +25,7 @@ import {
 	completedWordCount,
 	sourceWords,
 } from "@/features/practice/engine/typing-engine";
+import { useSessionLaps } from "@/features/practice/hooks/use-session-laps";
 import {
 	useCountdown,
 	useTypingSession,
@@ -127,6 +130,7 @@ function PracticeContent() {
 	useSavedDefaults(isAuthenticated, setParams);
 	const inputRef = useRef<TypingInputHandle>(null);
 	const [finished, setFinished] = useState<Finished | null>(null);
+	const session = useSessionLaps();
 	const bests = useQuery({
 		queryKey: ["me", "bests"],
 		queryFn: () => get<PersonalBestRow[]>("/result/me/bests"),
@@ -191,6 +195,10 @@ function PracticeContent() {
 			stashPendingResult(payload);
 		}
 
+		session.add(
+			metrics,
+			describeTest({ mode, subMode, language, punctuation, numbers }),
+		);
 		setFinished({
 			metrics,
 			test: { mode, subMode, language, punctuation, numbers },
@@ -207,6 +215,7 @@ function PracticeContent() {
 		params,
 		punctuation,
 		queryClient,
+		session.add,
 		state,
 		subMode,
 		timeLimit,
@@ -243,6 +252,17 @@ function PracticeContent() {
 	useEffect(() => {
 		if (!finished && ready) inputRef.current?.focus();
 	}, [finished, ready]);
+
+	const currentBest = !isAuthenticated
+		? undefined
+		: bests.data
+			? (bests.data.find(
+					(b) =>
+						b.mode === (mode === "time" ? "TIME" : "WORDS") &&
+						b.submode === subMode &&
+						b.testLanguage === language,
+				)?.wpm ?? null)
+			: undefined;
 
 	const progress =
 		timeLimit !== null
@@ -306,6 +326,23 @@ function PracticeContent() {
 						</p>
 					</>
 				)}
+
+				<SessionPanel
+					laps={session.laps}
+					best={currentBest}
+					signedIn={isAuthenticated}
+					testLabel={describeTest({
+						mode,
+						subMode,
+						language,
+						punctuation,
+						numbers,
+					})
+						.split(" · ")
+						.slice(0, 2)
+						.join(" · ")}
+					onDrill={(keys) => startNew(drillWords(params, keys))}
+				/>
 			</div>
 		</main>
 	);
