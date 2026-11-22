@@ -1,8 +1,7 @@
 "use client";
 
-import { Info, Keyboard, Trophy, User, Users } from "lucide-react";
+import { Info, Keyboard, Trophy, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	NavigationMenu,
 	NavigationMenuItem,
@@ -14,9 +13,10 @@ import { Logo } from "@/features/shared/components";
 import { useAuth } from "@/hooks/useAuth";
 import { Notification } from "./notification";
 import { ThemeToggle } from "./theme-toggle";
+import { UserMenu } from "./user-menu";
 
 export function Navbar() {
-	const { user } = useAuth();
+	const { user, loading } = useAuth();
 
 	return (
 		<nav className="bg-background border-b border-border ">
@@ -68,23 +68,16 @@ export function Navbar() {
 				<div className="flex items-center gap-4">
 					<ThemeToggle />
 					<Notification />
-					{user ? (
-						<Link href="/profile" className="cursor-pointer">
-							<Avatar>
-								{/* <AvatarImage src={user.image ?? undefined} alt={user.name} /> */}
-								<AvatarFallback>
-									<User className="h-5 w-5 text-muted-foreground" />
-								</AvatarFallback>
-							</Avatar>
-						</Link>
+					{loading ? (
+						<div className="h-10 w-10" aria-hidden />
+					) : user ? (
+						<UserMenu user={user} />
 					) : (
-						<Link href="/login">
-							<button
-								type="button"
-								className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary/90 transition-all duration-300"
-							>
-								Sign In
-							</button>
+						<Link
+							href="/login"
+							className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary/90 transition-all duration-300"
+						>
+							Sign In
 						</Link>
 					)}
 				</div>

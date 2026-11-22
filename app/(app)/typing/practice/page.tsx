@@ -98,10 +98,13 @@ function PracticeContent() {
 
 	finishRef.current = finish;
 
+	// handleRestart is recreated every render; register a stable wrapper once
+	// so updating the store doesn't re-render us into an infinite loop.
+	const handleRestartRef = useRef(handleRestart);
+	handleRestartRef.current = handleRestart;
 	useEffect(() => {
-		setReset(handleRestart);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [handleRestart, setReset]);
+		setReset(() => handleRestartRef.current());
+	}, [setReset]);
 
 	useEffect(() => {
 		inputRef.current?.focus();

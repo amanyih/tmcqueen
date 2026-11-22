@@ -45,6 +45,8 @@ export interface UserData {
 	timeSpent: number;
 	xp: number;
 	bio?: string;
+	displayName?: string;
+	avatar?: string;
 	userId: string;
 	User: User;
 }

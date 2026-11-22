@@ -1,9 +1,27 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import SignupForm from "@/features/auth/components/signup-form";
+import { safeCallbackURL } from "@/features/auth/lib/callback-url";
+import { auth, enabledSocialProviders } from "@/lib/auth";
 
-export default function Page() {
+export default async function Page({
+	searchParams,
+}: {
+	searchParams: Promise<{ callbackURL?: string }>;
+}) {
+	const callbackURL = safeCallbackURL((await searchParams).callbackURL);
+	const session = await auth.api.getSession({ headers: await headers() });
+
+	if (session) {
+		redirect(callbackURL);
+	}
+
 	return (
-		<div className="flex h-screen w-full items-center justify-center px-4">
-			<SignupForm />
+		<div className="flex min-h-screen w-full items-center justify-center px-4">
+			<SignupForm
+				callbackURL={callbackURL}
+				socialProviders={enabledSocialProviders}
+			/>
 		</div>
 	);
 }

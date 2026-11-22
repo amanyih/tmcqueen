@@ -1,42 +1,29 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins";
-import nodemailer from "nodemailer";
 import { db } from "@/lib/db";
+import { linkEmail, sendMail } from "@/lib/mailer";
 
-async function sendResetPassword({
-	user,
-	url,
-}: {
-	user: { email: string };
-	url: string;
-}) {
-	if (!process.env.SMTP_HOST) {
-		console.info(`Password reset link for ${user.email}: ${url}`);
-		return;
-	}
+export type SocialProvider = "google" | "github";
 
-	const transport = nodemailer.createTransport({
-		host: process.env.SMTP_HOST,
-		port: Number(process.env.SMTP_PORT || 587),
-		secure: process.env.SMTP_SECURE === "true",
-		auth:
-			process.env.SMTP_USER && process.env.SMTP_PASSWORD
-				? {
-						user: process.env.SMTP_USER,
-						pass: process.env.SMTP_PASSWORD,
-					}
-				: undefined,
-	});
-
-	await transport.sendMail({
-		from: process.env.SMTP_FROM || "TMQueen <no-reply@tmqueen.local>",
-		to: user.email,
-		subject: "Reset your TMQueen password",
-		text: `Reset your password: ${url}`,
-		html: `<p>Reset your password:</p><p><a href="${url}">${url}</a></p>`,
-	});
+function providerConfig(id?: string, secret?: string) {
+	return id && secret ? { clientId: id, clientSecret: secret } : undefined;
 }
+
+const github = providerConfig(
+	process.env.GITHUB_CLIENT_ID,
+	process.env.GITHUB_CLIENT_SECRET,
+);
+const google = providerConfig(
+	process.env.GOOGLE_CLIENT_ID,
+	process.env.GOOGLE_CLIENT_SECRET,
+);
+
+/** Social providers with credentials configured; the UI only offers these. */
+export const enabledSocialProviders: SocialProvider[] = [
+	...(google ? (["google"] as const) : []),
+	...(github ? (["github"] as const) : []),
+];
 
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
@@ -45,18 +32,30 @@ export const auth = betterAuth({
 	}),
 	emailAndPassword: {
 		enabled: true,
-		sendResetPassword,
 		resetPasswordTokenExpiresIn: 60 * 60,
+		sendResetPassword: async ({ user, url }) => {
+			await sendMail({
+				to: user.email,
+				subject: "Reset your TMQueen password",
+				...linkEmail("Reset your password:", url),
+			});
+		},
+	},
+	emailVerification: {
+		sendOnSignUp: true,
+		autoSignInAfterVerification: true,
+		expiresIn: 60 * 60 * 24,
+		sendVerificationEmail: async ({ user, url }) => {
+			await sendMail({
+				to: user.email,
+				subject: "Verify your TMQueen email",
+				...linkEmail("Confirm your email address:", url),
+			});
+		},
 	},
 	socialProviders: {
-		github: {
-			clientId: process.env.GITHUB_CLIENT_ID || "",
-			clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
-		},
-		google: {
-			clientId: process.env.GOOGLE_CLIENT_ID || "",
-			clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-		},
+		...(github ? { github } : {}),
+		...(google ? { google } : {}),
 	},
 	plugins: [
 		jwt({

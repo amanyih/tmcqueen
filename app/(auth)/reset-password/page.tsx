@@ -13,13 +13,22 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+	FormMessage,
+	type FormMessageState,
+} from "@/features/auth/components/form-message";
+import { authClient } from "@/lib/auth-client";
 
 function ResetPasswordForm() {
 	const searchParams = useSearchParams();
 	const token = searchParams.get("token");
+	const linkError = searchParams.get("error");
 	const [password, setPassword] = useState("");
-	const [message, setMessage] = useState<string | null>(
-		token ? null : "This reset link is missing a token.",
+	const [done, setDone] = useState(false);
+	const [message, setMessage] = useState<FormMessageState | null>(
+		token && !linkError
+			? null
+			: { kind: "error", text: "This reset link is invalid or expired." },
 	);
 	const [loading, setLoading] = useState(false);
 
@@ -31,22 +40,20 @@ function ResetPasswordForm() {
 		}
 
 		setLoading(true);
-		const response = await fetch("/api/auth/reset-password", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				token,
-				newPassword: password,
-			}),
+		const { error } = await authClient.resetPassword({
+			token,
+			newPassword: password,
 		});
 
 		setLoading(false);
+		setDone(!error);
 		setMessage(
-			response.ok
-				? "Your password has been updated."
-				: "This reset link is invalid or expired.",
+			error
+				? { kind: "error", text: "This reset link is invalid or expired." }
+				: {
+						kind: "success",
+						text: "Your password has been updated. You can log in now.",
+					},
 		);
 	};
 
@@ -69,13 +76,11 @@ function ResetPasswordForm() {
 							minLength={8}
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
-							disabled={!token || loading}
+							disabled={!token || loading || done}
 						/>
 					</div>
-					{message && (
-						<p className="text-sm text-muted-foreground">{message}</p>
-					)}
-					<Button type="submit" disabled={!token || loading}>
+					<FormMessage message={message} />
+					<Button type="submit" disabled={!token || loading || done}>
 						{loading ? "Updating..." : "Update password"}
 					</Button>
 					<Link href="/login" className="text-center text-sm underline">
@@ -89,8 +94,10 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
 	return (
-		<Suspense fallback={<div>Loading...</div>}>
-			<ResetPasswordForm />
-		</Suspense>
+		<div className="flex min-h-screen w-full items-center justify-center px-4">
+			<Suspense fallback={null}>
+				<ResetPasswordForm />
+			</Suspense>
+		</div>
 	);
 }

@@ -6,31 +6,55 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthStore } from "@/store";
 import type { User } from "@/types";
 
+/**
+ * Mirrors the Better Auth session into the auth store, enriched with the
+ * hudson profile (`/user/me`). Falls back to session fields if hudson is
+ * unreachable so the UI still knows the user is signed in.
+ */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const { data: session, isPending } = authClient.useSession();
-	const { login, logout, setLoading } = useAuthStore();
+	const login = useAuthStore((state) => state.login);
+	const logout = useAuthStore((state) => state.logout);
+	const setLoading = useAuthStore((state) => state.setLoading);
+	const sessionUser = session?.user;
 
 	useEffect(() => {
-		setLoading(isPending);
+		if (isPending) {
+			setLoading(true);
+			return;
+		}
 
-		if (session?.user) {
-			void get<User>("/user/me")
-				.then(login)
-				.catch(() => {
-					login({
-						...session.user,
-						displayName: session.user.name,
-						avatar: session.user.image || undefined,
-						verified: session.user.emailVerified,
-						badges: [],
-						isPremium: false,
-					} as unknown as User);
-				});
-		} else if (!isPending && !session) {
+		if (!sessionUser) {
 			clearApiToken();
 			logout();
+			setLoading(false);
+			return;
 		}
-	}, [session, isPending, login, logout, setLoading]);
+
+		let cancelled = false;
+		get<User>("/user/me")
+			.catch(
+				() =>
+					({
+						id: sessionUser.id,
+						email: sessionUser.email,
+						displayName: sessionUser.name,
+						avatar: sessionUser.image || undefined,
+						verified: sessionUser.emailVerified,
+						badges: [],
+						isPremium: false,
+					}) as unknown as User,
+			)
+			.then((user) => {
+				if (cancelled) return;
+				login(user);
+				setLoading(false);
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [sessionUser, isPending, login, logout, setLoading]);
 
 	return <>{children}</>;
 }
