@@ -82,7 +82,7 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await expect(row).toContainText("(you)");
 
 	await row.getByRole("link", { name }).click();
-	await expect(page).toHaveURL(/\/u\/[0-9a-f-]{36}$/);
+	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
 	await expect(page.getByText("Accuracy Master")).toBeVisible();
 });

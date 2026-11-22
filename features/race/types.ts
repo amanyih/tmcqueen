@@ -5,7 +5,12 @@ export type RaceStatus =
 	| "FINISHED"
 	| "CANCELLED";
 
-export type RaceProfile = { id: string; displayName: string; avatar: string };
+export type RaceProfile = {
+	id: string;
+	username: string;
+	displayName: string;
+	avatar: string;
+};
 
 export type RaceParticipant = RaceProfile & {
 	position: number;
@@ -16,6 +21,7 @@ export type RaceParticipant = RaceProfile & {
 
 export type RaceResultEntry = {
 	userId: string;
+	username: string;
 	displayName: string;
 	avatar: string;
 	rank: number;

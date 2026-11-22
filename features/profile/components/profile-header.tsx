@@ -36,6 +36,11 @@ export function ProfileHeader({
 					</Avatar>
 					<div className="flex-1 space-y-1">
 						<h1 className="text-3xl font-bold text-primary">{name}</h1>
+						{profile.username && (
+							<p className="text-sm text-muted-foreground">
+								@{profile.username}
+							</p>
+						)}
 						<p className="text-muted-foreground">
 							{data?.bio || "No bio yet."}
 						</p>

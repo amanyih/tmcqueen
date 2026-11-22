@@ -3,6 +3,7 @@ import type { BadgeType, Mode, Theme } from "../features/shared/types";
 export interface User {
 	id: string;
 	email: string;
+	username: string;
 	passwordHash?: string;
 	googleId?: string;
 	displayName?: string;

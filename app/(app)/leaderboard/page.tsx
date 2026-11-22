@@ -22,6 +22,7 @@ import type { ModeType } from "@/types";
 type PracticeEntry = {
 	rank: number;
 	userId: string;
+	username?: string;
 	displayName: string;
 	avatar: string;
 	wpm: number;
@@ -31,6 +32,7 @@ type PracticeEntry = {
 type RaceEntry = {
 	rank: number;
 	userId: string;
+	username?: string;
 	displayName: string;
 	avatar: string;
 	wins: number;
@@ -40,6 +42,7 @@ type RaceEntry = {
 type Row = {
 	rank: number;
 	userId: string;
+	username?: string;
 	displayName: string;
 	avatar: string;
 	primary: string;
@@ -108,7 +111,7 @@ function Rows({
 					</span>
 					<RacerAvatar racer={row} />
 					<Link
-						href={`/u/${row.userId}`}
+						href={`/u/${row.username || row.userId}`}
 						className="flex-1 truncate font-medium hover:underline"
 					>
 						{row.displayName}

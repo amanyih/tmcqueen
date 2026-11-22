@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FriendsPanel } from "@/features/friends/components";
 import {
 	ActivityChart,
 	BadgeGrid,
@@ -63,7 +64,7 @@ export default function ProfilePage() {
 		<main className="container mx-auto space-y-6 px-4 py-8">
 			<ProfileHeader
 				profile={me.data}
-				action={<EditProfileDialog data={me.data.UserData} />}
+				action={<EditProfileDialog profile={me.data} />}
 			/>
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -119,6 +120,15 @@ export default function ProfilePage() {
 					</CardContent>
 				</Card>
 			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Friends</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<FriendsPanel />
+				</CardContent>
+			</Card>
 
 			<Card>
 				<CardHeader>
