@@ -31,6 +31,9 @@ export type RaceResultEntry = {
 	accuracy: number;
 	completionTime: number | null;
 	isWinner: boolean;
+	/** net WPM × accuracy² — decides the winner. */
+	score: number;
+	mistakes: number;
 };
 
 /** Server-authoritative race snapshot (`race:state`). */

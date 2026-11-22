@@ -108,8 +108,8 @@ test("two players race in real time", async ({ browser }) => {
 	// The guest sees the host has crossed the line while still racing.
 	await expect(guest.getByTestId("lane-Hosty")).toContainText("1st");
 
-	// Guest makes one mistake; races stop on errors, so it must be fixed.
-	await typeRace(guest, `#${text}`);
+	// Guest leaves one mistake behind; it costs accuracy and score.
+	await typeRace(guest, `#${text.slice(1)}`);
 
 	for (const page of [host, guest]) {
 		await expect(page.getByTestId("race-status")).toHaveText("Finished");
@@ -122,6 +122,14 @@ test("two players race in real time", async ({ browser }) => {
 		await expect(rows.nth(1)).toContainText("Guesty");
 		await expect(rows.nth(1)).toContainText(/9\d\.\d%/);
 	}
+
+	// How the winner was decided is shown, with each racer's numbers.
+	await expect(
+		host.getByRole("region", { name: "How the winner is decided" }),
+	).toContainText("score = net wpm × accuracy²");
+	await expect(host.getByRole("list", { name: "Awards" })).toContainText(
+		"Accuracy king",
+	);
 
 	// The result is announced: the winner knows, and so does everyone else.
 	await expect(host.getByTestId("winner")).toHaveText(/You won!/);

@@ -265,8 +265,6 @@ export default function RacePage() {
 	} = useTypingSession({
 		resetKey: race?.text ?? "",
 		loadText: () => words,
-		// Races stop on errors: you fix each mistake before moving on.
-		strict: true,
 	});
 
 	// "Quick join" from the races page is an explicit choice: join straight away.

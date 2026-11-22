@@ -25,6 +25,7 @@ export function RaceResults({
 					<tr className="border-b">
 						<th className="py-2 pr-3 font-normal">Place</th>
 						<th className="py-2 font-normal">Racer</th>
+						<th className="py-2 text-right font-normal">Score</th>
 						<th className="py-2 text-right font-normal">WPM</th>
 						<th className="py-2 text-right font-normal">Accuracy</th>
 						<th className="py-2 text-right font-normal">Time</th>
@@ -63,6 +64,9 @@ export function RaceResults({
 										</span>
 										{me && <span className="text-xs text-subtle">you</span>}
 									</Link>
+								</td>
+								<td className="py-2.5 text-right font-mono font-medium tabular-nums">
+									{dnf ? "–" : Math.round(result.score)}
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums">
 									{Math.round(result.wpm)}
