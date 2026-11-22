@@ -6,6 +6,7 @@ import {
 	Features,
 	HowItWorks,
 } from "@/features/landing/components";
+import { Credits } from "@/features/landing/components/credits";
 
 const AboutPage = () => {
 	return (
@@ -14,6 +15,7 @@ const AboutPage = () => {
 			<Features />
 			<HowItWorks />
 			<FAQ />
+			<Credits />
 		</main>
 	);
 };

@@ -75,7 +75,8 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await page.goto("/leaderboard");
 	await page.getByRole("radio", { name: "Words", exact: true }).click();
 	await page.getByRole("radio", { name: "50 words" }).click();
-	await page.getByRole("radio", { name: "Amharic" }).click();
+	await page.getByRole("button", { name: "Language" }).click();
+	await page.getByRole("option", { name: /Amharic/ }).click();
 	const row = page.getByRole("listitem").filter({ hasText: name });
 	await expect(row).toContainText(/88\s*wpm/);
 	await expect(row).toContainText("you");

@@ -57,7 +57,7 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Which languages can I practice in?",
 		answer:
-			"English and Amharic today, for both practice and races, with more on the way. Non-Latin scripts work with your system's keyboard input method.",
+			"Fifteen and counting, for both practice and races, including right-to-left and non-Latin scripts. Those work with your system's keyboard input method.",
 		value: "item-8",
 	},
 ];

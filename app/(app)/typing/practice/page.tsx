@@ -361,6 +361,7 @@ function PracticeContent() {
 										disabled={!ready || done}
 									>
 										<TypingArea
+											language={language}
 											words={state.words}
 											currentWordIndex={state.wordIndex}
 											currentLetterIndex={state.letterIndex}

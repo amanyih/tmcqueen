@@ -650,6 +650,7 @@ export default function RacePage() {
 									disabled={!canType}
 								>
 									<TypingArea
+										language={race.language}
 										words={typing.words}
 										currentWordIndex={typing.wordIndex}
 										currentLetterIndex={typing.letterIndex}

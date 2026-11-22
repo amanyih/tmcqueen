@@ -1,6 +1,8 @@
+import { isLanguage, LANGUAGES } from "@/features/shared/languages";
 import type { ModeType, SubModeType } from "./types";
 
-export type Language = "english" | "amharic";
+/** A language id from the registry (features/shared/languages.json). */
+export type Language = string;
 
 export type PracticeParams = {
 	mode: ModeType;
@@ -41,10 +43,9 @@ export const defaultSubMode: Record<ModeType, SubModeType> = {
 	words: 25,
 };
 
-export const languages: { value: Language; label: string }[] = [
-	{ value: "english", label: "English" },
-	{ value: "amharic", label: "Amharic" },
-];
+export const languages: { value: Language; label: string }[] = LANGUAGES.map(
+	(l) => ({ value: l.id, label: l.name }),
+);
 
 export const practiceDefaults: PracticeParams = {
 	mode: "time",
@@ -63,8 +64,9 @@ export function parsePracticeParams(search: Readable): PracticeParams {
 	const subMode = isValidSubMode(mode, subModeRaw)
 		? subModeRaw
 		: defaultSubMode[mode];
-	const language = languages.some((l) => l.value === search.get("language"))
-		? (search.get("language") as Language)
+	const requested = search.get("language");
+	const language = isLanguage(requested)
+		? requested
 		: practiceDefaults.language;
 
 	return {

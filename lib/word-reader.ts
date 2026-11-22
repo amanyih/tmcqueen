@@ -1,14 +1,10 @@
+import { languageInfo } from "@/features/shared/languages";
 import type { WordsRequest } from "@/types";
-
-const languageFiles: Record<string, string> = {
-	amharic: "amharic.json",
-	english: "english_10k.json",
-};
 
 const cache = new Map<string, Promise<string[]>>();
 
 function loadLanguage(language: string): Promise<string[]> {
-	const file = languageFiles[language] ?? languageFiles.english;
+	const file = languageInfo(language).file;
 	let pending = cache.get(file);
 	if (!pending) {
 		pending = fetch(`/static/${file}`)

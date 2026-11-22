@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { languageInfo } from "@/features/shared/languages";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { cn } from "@/lib/utils";
 import type { WordType } from "@/types";
@@ -12,6 +13,8 @@ type TypingAreaProps = {
 	currentLetterIndex: number;
 	/** Visible lines; the caret's line is kept second from the top. */
 	lines?: number;
+	/** Language id (sets text direction and `lang` for correct shaping). */
+	language?: string;
 };
 
 /** Renders the words in a fixed-height window that scrolls with the caret. */
@@ -20,7 +23,9 @@ export function TypingArea({
 	currentWordIndex,
 	currentLetterIndex,
 	lines,
+	language,
 }: TypingAreaProps) {
+	const info = language ? languageInfo(language) : undefined;
 	const prefs = usePreferences();
 	const visibleLines = lines ?? prefs.lines;
 	const textRef = useRef<HTMLDivElement>(null);
@@ -46,6 +51,8 @@ export function TypingArea({
 		<div
 			className="relative w-full max-w-5xl overflow-hidden"
 			style={{ height: lineHeight ? lineHeight * visibleLines : undefined }}
+			dir={info?.dir}
+			lang={info?.code}
 			data-caret={prefs.caret}
 			data-blink={prefs.caretBlink ? "on" : "off"}
 			data-highlight={prefs.highlightWord ? "on" : "off"}

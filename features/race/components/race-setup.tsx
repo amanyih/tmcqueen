@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
+import { LanguageButton } from "@/features/shared/components/language-button";
+import { LanguageSelect } from "@/features/shared/components/language-select";
 import { patch } from "@/lib/api-client";
 import type { RaceState } from "../types";
 
@@ -146,16 +148,21 @@ export function RaceSetup({
 				</div>
 			</Row>
 			<Row label="Language">
-				<Segmented
-					label="Race language"
-					value={race.language}
-					disabled={disabled}
-					options={[
-						{ value: "english", label: "English" },
-						{ value: "amharic", label: "Amharic" },
-					]}
-					onChange={(language) => save({ language })}
-				/>
+				{disabled ? (
+					<LanguageButton
+						language={race.language}
+						label="Race language"
+						disabled
+					/>
+				) : (
+					<LanguageSelect
+						value={race.language}
+						onChange={(language) => save({ language })}
+						align="end"
+					>
+						<LanguageButton language={race.language} label="Race language" />
+					</LanguageSelect>
+				)}
 			</Row>
 			<div className="flex flex-wrap gap-2 pt-1">
 				<ChipSwitch

@@ -45,7 +45,7 @@ test.describe("practice", () => {
 		);
 
 		await page.getByRole("button", { name: "Language" }).click();
-		await page.getByRole("menuitemradio", { name: "Amharic" }).click();
+		await page.getByRole("option", { name: /Amharic/ }).click();
 		await expect(page).toHaveURL(/language=amharic/);
 		await expect(page.getByRole("button", { name: "Language" })).toHaveText(
 			/Amharic/,
@@ -59,6 +59,33 @@ test.describe("practice", () => {
 		await expect(page).toHaveURL(/^[^?]*\?(?!.*mode=)(?!.*subMode=)/);
 		await expect(length).toHaveText(/for 30 seconds/);
 		expect(errors).toEqual([]);
+	});
+
+	test("search a language and type right-to-left Arabic", async ({ page }) => {
+		await page.goto("/typing/practice?mode=words&subMode=25");
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		await page.getByRole("button", { name: "Language" }).click();
+		// Native names are searchable too.
+		await page.getByPlaceholder("Search languages…").fill("عرب");
+		await page.getByRole("option", { name: /Arabic/ }).click();
+		await expect(page).toHaveURL(/language=arabic/);
+		const area = page.locator('[dir="rtl"][lang="ar"]');
+		await expect(area).toBeVisible();
+		await expect(
+			page
+				.locator("[data-word]")
+				.filter({ hasText: /[\u0600-\u06FF]/ })
+				.first(),
+		).toBeVisible();
+
+		const words = (await page.locator("[data-word]").allTextContents())
+			.map((w) => w.replace(/\s/g, ""))
+			.filter(Boolean);
+		await input(page).focus();
+		for (const ch of `${words.slice(0, 3).join(" ")} `) {
+			await page.keyboard.insertText(ch);
+		}
+		await expect(page.getByText("100%").first()).toBeVisible();
 	});
 
 	test("custom lengths beyond the presets", async ({ page }) => {

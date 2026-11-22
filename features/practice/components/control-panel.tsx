@@ -13,15 +13,11 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChipSwitch } from "@/features/shared/components/choice";
+import { LanguageSelect } from "@/features/shared/components/language-select";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { cn } from "@/lib/utils";
 import type { ModeType, SubModeType } from "@/types";
-import {
-	formatLength,
-	type Language,
-	languages,
-	subModesByMode,
-} from "../search-params";
+import { formatLength, languages, subModesByMode } from "../search-params";
 import { CustomLengthDialog } from "./custom-length-dialog";
 
 export function describeLength(mode: ModeType, subMode: number) {
@@ -121,25 +117,12 @@ export function ControlPanel({ className }: { className?: string }) {
 					</DropdownMenuContent>
 				</DropdownMenu>
 				<span>in</span>
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Token label="Language">{language?.label}</Token>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-40">
-						<DropdownMenuRadioGroup
-							value={params.language}
-							onValueChange={(value) =>
-								setParams({ language: value as Language })
-							}
-						>
-							{languages.map((l) => (
-								<DropdownMenuRadioItem key={l.value} value={l.value}>
-									{l.label}
-								</DropdownMenuRadioItem>
-							))}
-						</DropdownMenuRadioGroup>
-					</DropdownMenuContent>
-				</DropdownMenu>
+				<LanguageSelect
+					value={params.language}
+					onChange={(language) => setParams({ language })}
+				>
+					<Token label="Language">{language?.label}</Token>
+				</LanguageSelect>
 			</p>
 			<div className="flex items-center gap-2">
 				<ChipSwitch

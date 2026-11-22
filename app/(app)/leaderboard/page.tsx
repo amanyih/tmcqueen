@@ -10,6 +10,8 @@ import {
 } from "@/features/practice/search-params";
 import { RacerAvatar } from "@/features/race/components";
 import { Segmented } from "@/features/shared/components/choice";
+import { LanguageButton } from "@/features/shared/components/language-button";
+import { LanguageSelect } from "@/features/shared/components/language-select";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
@@ -226,15 +228,9 @@ function PracticeBoard() {
 					}))}
 					onChange={setSubMode}
 				/>
-				<Segmented
-					label="Language"
-					value={language}
-					options={[
-						{ value: "english" as Language, label: "English" },
-						{ value: "amharic" as Language, label: "Amharic" },
-					]}
-					onChange={setLanguage}
-				/>
+				<LanguageSelect value={language} onChange={setLanguage}>
+					<LanguageButton language={language} />
+				</LanguageSelect>
 			</div>
 			<Board
 				isLoading={query.isLoading}
