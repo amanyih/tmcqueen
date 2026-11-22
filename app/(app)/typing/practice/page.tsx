@@ -2,20 +2,27 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	ControlPanel,
-	Result,
-	type SaveState,
 	TypingArea,
 	TypingInput,
 	type TypingInputHandle,
 } from "@/features/practice/components";
 import {
+	PracticeResults,
+	type SaveState,
+	type TestLabel,
+} from "@/features/practice/components/results/practice-results";
+import {
+	computeMetrics,
+	type PracticeMetrics,
+} from "@/features/practice/engine/metrics";
+import {
 	attemptedWords,
 	completedWordCount,
-	type EngineState,
+	sourceWords,
 } from "@/features/practice/engine/typing-engine";
 import {
 	useCountdown,
@@ -24,39 +31,67 @@ import {
 import { stashPendingResult } from "@/features/practice/lib/pending-result";
 import { submitResult } from "@/features/practice/lib/submit-result";
 import type { PracticeParams } from "@/features/practice/search-params";
+import type { PersonalBestRow } from "@/features/profile/types";
 import { ProgressBar } from "@/features/shared/components";
 import { usePracticeParams } from "@/hooks/use-practice-params";
-import { analyzer, keySpacing } from "@/lib/analyzer";
 import { get } from "@/lib/api-client";
 import { getWords } from "@/lib/word-reader";
-import { useAuthStore, useUIStore } from "@/store";
+import { useAuthStore } from "@/store";
 
 /** Enough words that fast typists rarely reach the end before a refill. */
 const initialWordCount = (params: PracticeParams) =>
 	params.mode === "time" ? Math.max(60, params.subMode * 3) : params.subMode;
 
-function buildResultPayload(
-	params: PracticeParams,
-	state: EngineState,
-	durationMs: number,
-	analysis: ReturnType<typeof analyzer>,
-) {
+function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
 	return {
 		attemptId: crypto.randomUUID(),
-		wpm: analysis.wpm,
-		rawWpm: analysis.rawWpm,
-		accuracy: analysis.accuracy,
-		charactersTotal: analysis.totalCharacters,
+		wpm: metrics.wpm,
+		rawWpm: metrics.rawWpm,
+		accuracy: metrics.accuracy,
+		charactersTotal: metrics.chars.keystrokes,
 		mode: params.mode === "time" ? "TIME" : "WORDS",
 		submode: params.subMode,
 		punctuation: params.punctuation,
 		numbers: params.numbers,
 		testLanguage: params.language,
-		keySpacing: keySpacing(state.keystrokes),
-		keyDuration: [],
-		duration: durationMs,
+		keySpacing: metrics.keySpacing,
+		duration: metrics.durationMs,
+		consistency: metrics.consistency,
+		burst: metrics.burst,
+		charStats: metrics.chars,
+		wpmSeries: metrics.series.map((s) => s.wpm),
+		rawSeries: metrics.series.map((s) => s.raw),
+		errorSeries: metrics.series.map((s) => s.errors),
 	};
 }
+
+/** Words that exercise the given keys, topped up with ordinary words. */
+async function drillWords(params: PracticeParams, keys: string[]) {
+	const count = initialWordCount(params);
+	const pool = await getWords({
+		language: params.language,
+		punctuation: false,
+		numbers: false,
+		count: 800,
+	});
+	const lower = keys.map((k) => k.toLowerCase());
+	const matching = pool.filter((w) =>
+		lower.some((k) => w.toLowerCase().includes(k)),
+	);
+	const source = matching.length >= 10 ? matching : pool;
+	return Array.from(
+		{ length: count },
+		() => source[Math.floor(Math.random() * source.length)],
+	);
+}
+
+type Finished = {
+	metrics: PracticeMetrics;
+	test: TestLabel;
+	save: Promise<SaveState> | SaveState;
+	previousBest?: number | null;
+	text: string[];
+};
 
 type PracticeDefaults = { mode: "TIME" | "WORDS"; time: number; words: number };
 
@@ -92,17 +127,26 @@ function PracticeContent() {
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 	const queryClient = useQueryClient();
 	useSavedDefaults(isAuthenticated, setParams);
-	const modalOpen = useUIStore((s) => s.modal.isOpen);
-	const openModal = useUIStore((s) => s.openModal);
 	const inputRef = useRef<TypingInputHandle>(null);
+	const [finished, setFinished] = useState<Finished | null>(null);
+	const bests = useQuery({
+		queryKey: ["me", "bests"],
+		queryFn: () => get<PersonalBestRow[]>("/result/me/bests"),
+		enabled: isAuthenticated,
+	});
 
 	const request = { language, punctuation, numbers };
+	const resetKey = `${mode}:${subMode}:${language}:${punctuation}:${numbers}`;
 	const { state, ready, type, backspace, restart } = useTypingSession({
-		resetKey: `${mode}:${subMode}:${language}:${punctuation}:${numbers}`,
+		resetKey,
 		loadText: () => getWords({ ...request, count: initialWordCount(params) }),
 		loadMore:
 			mode === "time" ? () => getWords({ ...request, count: 50 }) : undefined,
 	});
+
+	// Changing the test settings leaves the results screen.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the trigger
+	useEffect(() => setFinished(null), [resetKey]);
 
 	const timeLimit = mode === "time" ? subMode : null;
 	const remaining = useCountdown(
@@ -121,17 +165,26 @@ function PracticeContent() {
 			timeLimit !== null
 				? timeLimit * 1000
 				: Math.max((state.finishedAt ?? Date.now()) - state.startedAt, 1);
-		const deadline = state.startedAt + durationMs;
-		const analysis = analyzer(
-			timeLimit !== null ? attemptedWords(state) : state.words,
+		const metrics = computeMetrics({
+			words: timeLimit !== null ? attemptedWords(state) : state.words,
+			keystrokes: state.keystrokes,
+			startedAt: state.startedAt,
 			durationMs,
-			`${mode} ${subMode} · ${language}`,
-			state.keystrokes.filter((k) => k.t <= deadline),
-		);
+		});
 
-		const payload = buildResultPayload(params, state, durationMs, analysis);
+		const payload = buildResultPayload(params, metrics);
 		let save: Promise<SaveState> | SaveState = "guest";
+		let previousBest: number | null | undefined;
 		if (isAuthenticated) {
+			if (bests.data) {
+				const row = bests.data.find(
+					(b) =>
+						b.mode === payload.mode &&
+						b.submode === subMode &&
+						b.testLanguage === language,
+				);
+				previousBest = row ? row.wpm : null;
+			}
 			save = submitResult(payload).then((status) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
 				return status;
@@ -140,19 +193,22 @@ function PracticeContent() {
 			stashPendingResult(payload);
 		}
 
-		openModal(
-			"Test complete",
-			<Result analysisResult={analysis} save={save} />,
-		);
-		restart();
+		setFinished({
+			metrics,
+			test: { mode, subMode, language, punctuation, numbers },
+			save,
+			previousBest,
+			text: sourceWords(state),
+		});
 	}, [
+		bests.data,
 		isAuthenticated,
 		language,
 		mode,
-		openModal,
+		numbers,
 		params,
+		punctuation,
 		queryClient,
-		restart,
 		state,
 		subMode,
 		timeLimit,
@@ -167,10 +223,28 @@ function PracticeContent() {
 		}
 	}, [done, finish, state.startedAt]);
 
-	// Return focus to the test when the result dialog closes.
+	const startNew = useCallback(
+		(text?: Promise<string[]> | string[]) => {
+			setFinished(null);
+			restart(text);
+		},
+		[restart],
+	);
+
+	// Esc on the results screen moves on, like it restarts during a test.
 	useEffect(() => {
-		if (!modalOpen) inputRef.current?.focus();
-	}, [modalOpen]);
+		if (!finished) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") startNew();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [finished, startNew]);
+
+	// Back to the text: focus it once it's loaded.
+	useEffect(() => {
+		if (!finished && ready) inputRef.current?.focus();
+	}, [finished, ready]);
 
 	const progress =
 		timeLimit !== null
@@ -178,50 +252,65 @@ function PracticeContent() {
 			: (wordsDone / subMode) * 100;
 
 	return (
-		<main className="flex-grow px-4 md:px-8 py-8">
-			<div className="mx-auto flex max-w-5xl flex-col items-center gap-8">
+		<main className="flex-grow px-4 py-10 md:px-8">
+			<div className="mx-auto flex max-w-5xl flex-col items-center gap-10">
 				<ControlPanel />
 
-				<div className="flex w-full items-center gap-6">
-					<span
-						className="w-20 text-3xl font-bold tabular-nums text-primary"
-						aria-live="off"
-					>
-						{timeLimit !== null ? remaining : `${wordsDone}/${subMode}`}
-					</span>
-					<ProgressBar value={progress} />
-				</div>
-
-				<TypingInput
-					ref={inputRef}
-					label="Typing practice input"
-					onChar={type}
-					onBackspace={backspace}
-					onEscape={restart}
-					disabled={!ready || modalOpen || done}
-				>
-					<TypingArea
-						words={state.words}
-						currentWordIndex={state.wordIndex}
-						currentLetterIndex={state.letterIndex}
+				{finished ? (
+					<PracticeResults
+						key={finished.metrics.durationMs + finished.text.join("").length}
+						metrics={finished.metrics}
+						test={finished.test}
+						save={finished.save}
+						previousBest={finished.previousBest}
+						onNext={() => startNew()}
+						onRetry={() => startNew(finished.text)}
+						onDrill={(keys) => startNew(drillWords(params, keys))}
 					/>
-				</TypingInput>
+				) : (
+					<>
+						<div className="flex w-full flex-col gap-3">
+							<span
+								className="font-mono text-2xl tabular-nums text-primary"
+								aria-live="off"
+							>
+								{timeLimit !== null ? remaining : `${wordsDone}/${subMode}`}
+							</span>
+							<ProgressBar value={progress} />
+						</div>
 
-				<div className="flex flex-col items-center gap-2">
-					<Button
-						variant="ghost"
-						size="icon"
-						onClick={restart}
-						aria-label="Restart test"
-						title="Restart (Esc)"
-					>
-						<RotateCcw className="h-6 w-6" />
-					</Button>
-					<p className="text-xs text-muted-foreground">
-						<kbd className="rounded border border-border px-1">esc</kbd> restart
-						{!isAuthenticated && " · log in to save your results"}
-					</p>
-				</div>
+						<TypingInput
+							ref={inputRef}
+							label="Typing practice input"
+							onChar={type}
+							onBackspace={backspace}
+							onEscape={() => startNew()}
+							disabled={!ready || done}
+						>
+							<TypingArea
+								words={state.words}
+								currentWordIndex={state.wordIndex}
+								currentLetterIndex={state.letterIndex}
+							/>
+						</TypingInput>
+
+						<div className="flex flex-col items-center gap-2">
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={() => startNew()}
+								aria-label="Restart test"
+								title="Restart (Esc)"
+							>
+								<RotateCcw className="h-5 w-5" />
+							</Button>
+							<p className="text-xs text-subtle">
+								<kbd className="rounded border px-1 font-mono">esc</kbd> restart
+								{!isAuthenticated && " · log in to save your results"}
+							</p>
+						</div>
+					</>
+				)}
 			</div>
 		</main>
 	);

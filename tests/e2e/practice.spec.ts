@@ -2,6 +2,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { HUDSON_URL, originHeaders, requireHudson } from "./env";
 
 const input = (page: Page) => page.getByLabel("Typing practice input");
+const results = (page: Page) =>
+	page.getByRole("region", { name: "Test results" });
 
 /** The text currently displayed in the test (nbsp spacers → spaces). */
 async function displayedText(page: Page) {
@@ -63,11 +65,43 @@ test.describe("practice", () => {
 		await expect(page.getByText(/^\d+\/25$/)).toBeVisible();
 		await typeText(page, text.slice(10));
 
-		const dialog = page.getByRole("dialog");
-		await expect(dialog).toBeVisible();
-		await expect(dialog.getByText("Accuracy")).toBeVisible();
-		await expect(dialog.getByText("100%").first()).toBeVisible();
-		await expect(dialog.getByText(/Log in/)).toBeVisible();
+		const result = results(page);
+		await expect(result).toBeVisible();
+		await expect(result.getByText("accuracy", { exact: true })).toBeVisible();
+		await expect(result.getByText("100%").first()).toBeVisible();
+		await expect(result.getByRole("link", { name: "Log in" })).toBeVisible();
+		await expect(result.getByText("weak keys")).toBeVisible();
+		await expect(
+			result.getByRole("img", { name: /speed for each second/ }),
+		).toBeVisible();
+		await expect(input(page)).toHaveCount(0);
+	});
+
+	test("retry replays the same text; next test and esc load new text", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		const text = await displayedText(page);
+		await typeText(page, text);
+		await expect(results(page)).toBeVisible();
+
+		await page.getByRole("button", { name: "Retry same text" }).click();
+		await expect(input(page)).toBeFocused();
+		await expect.poll(() => displayedText(page)).toBe(text);
+
+		await typeText(page, text);
+		await expect(results(page)).toBeVisible();
+		// Enter activates the focused "Next test" button.
+		await page.keyboard.press("Enter");
+		await expect(results(page)).toBeHidden();
+		await expect.poll(() => displayedText(page)).not.toBe(text);
+
+		const second = await displayedText(page);
+		await typeText(page, second);
+		await expect(results(page)).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(results(page)).toBeHidden();
 	});
 
 	test("backspace corrects mistakes", async ({ page }) => {
@@ -76,13 +110,15 @@ test.describe("practice", () => {
 		const first = (await displayedText(page)).split(" ")[0];
 
 		await typeText(page, "#");
-		await expect(page.locator(".text-destructive").first()).toBeVisible();
+		await expect(page.locator("[data-status=incorrect]").first()).toBeVisible();
 		await page.keyboard.press("Backspace");
-		await expect(page.locator("[data-word] .text-destructive")).toHaveCount(0);
+		await expect(
+			page.locator("[data-word] [data-status=incorrect]"),
+		).toHaveCount(0);
 		await typeText(page, first);
-		await expect(page.locator("[data-word='0'] .text-success")).toHaveCount(
-			Array.from(first).length,
-		);
+		await expect(
+			page.locator("[data-word='0'] [data-status=correct]"),
+		).toHaveCount(Array.from(first).length);
 	});
 
 	test("a timed test ends on the clock and keeps refilling words", async ({
@@ -98,8 +134,10 @@ test.describe("practice", () => {
 			.poll(() => page.locator("[data-word]").count())
 			.toBeGreaterThan(initialWords);
 
-		await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
-		await expect(page.getByRole("dialog").getByText("15s")).toBeVisible();
+		await expect(results(page)).toBeVisible({ timeout: 20_000 });
+		await expect(
+			results(page).locator("dl").getByText("15s", { exact: true }),
+		).toBeVisible();
 	});
 
 	test("focus is recovered after clicking elsewhere", async ({ page }) => {
@@ -112,7 +150,9 @@ test.describe("practice", () => {
 		await page.keyboard.press(first);
 		await expect(input(page)).toBeFocused();
 		await page.keyboard.press(first);
-		await expect(page.locator("[data-word='0'] .text-success")).toHaveCount(1);
+		await expect(
+			page.locator("[data-word='0'] [data-status=correct]"),
+		).toHaveCount(1);
 	});
 
 	test("escape restarts with fresh words", async ({ page }) => {
@@ -122,7 +162,9 @@ test.describe("practice", () => {
 		await typeText(page, before.slice(0, 3));
 		await page.keyboard.press("Escape");
 		await expect.poll(() => displayedText(page)).not.toBe(before);
-		await expect(page.locator("[data-word] .text-success")).toHaveCount(0);
+		await expect(page.locator("[data-word] [data-status=correct]")).toHaveCount(
+			0,
+		);
 	});
 });
 
@@ -145,19 +187,22 @@ test.describe("with hudson", () => {
 		await input(page).focus();
 		await page.keyboard.type(await displayedText(page), { delay: 45 });
 
-		const dialog = page.getByRole("dialog");
-		await expect(dialog.getByText("Saved to your profile.")).toBeVisible();
+		await expect(
+			results(page).getByText("Saved to your profile."),
+		).toBeVisible();
 
 		const { token } = await (await page.request.get("/api/auth/token")).json();
 		const backend = HUDSON_URL;
-		const results = await (
+		const saved = await (
 			await page.request.get(`${backend}/result/me`, {
 				headers: { Authorization: `Bearer ${token}` },
 			})
 		).json();
-		expect(results.data).toHaveLength(1);
-		expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
-		expect(results.data[0].accuracy).toBe(100);
+		expect(saved.data).toHaveLength(1);
+		expect(saved.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
+		expect(saved.data[0].accuracy).toBe(100);
+		expect(saved.data[0].wpmSeries.length).toBeGreaterThan(0);
+		expect(saved.data[0].charStats).toMatchObject({ incorrect: 0 });
 	});
 
 	test("a guest's result is saved after logging in from the result", async ({
@@ -177,10 +222,8 @@ test.describe("with hudson", () => {
 		await input(page).focus();
 		await page.keyboard.type(await displayedText(page), { delay: 45 });
 
-		const dialog = page.getByRole("dialog");
-		await dialog.getByRole("link", { name: "Log in" }).click();
+		await results(page).getByRole("link", { name: "Log in" }).click();
 		await expect(page).toHaveURL(/\/login/);
-		await expect(dialog).toBeHidden();
 
 		await page.getByLabel("Email").fill(email);
 		await page.getByLabel("Password").fill("password123");
@@ -191,12 +234,12 @@ test.describe("with hudson", () => {
 		).toBeVisible();
 
 		const { token } = await (await page.request.get("/api/auth/token")).json();
-		const results = await (
+		const saved = await (
 			await page.request.get(`${HUDSON_URL}/result/me`, {
 				headers: { Authorization: `Bearer ${token}` },
 			})
 		).json();
-		expect(results.data).toHaveLength(1);
-		expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
+		expect(saved.data).toHaveLength(1);
+		expect(saved.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
 	});
 });

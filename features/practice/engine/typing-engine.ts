@@ -1,8 +1,15 @@
 import { parseText } from "@/lib/utils";
 import type { WordType } from "@/types";
 
-/** One accepted character keystroke (backspaces are not recorded). */
-export type Keystroke = { t: number; correct: boolean };
+/** One character keystroke: what the text expected and what was typed. */
+export type Keystroke = {
+	t: number;
+	correct: boolean;
+	expected: string;
+	typed: string;
+	/** Index into `words` (spaces are words too). */
+	word: number;
+};
 
 export type EngineState = {
 	/** Words interleaved with single-space "words" (see parseText). */
@@ -12,6 +19,8 @@ export type EngineState = {
 	startedAt: number | null;
 	finishedAt: number | null;
 	keystrokes: Keystroke[];
+	/** Timestamps of backspaces that removed a character. */
+	backspaces: number[];
 };
 
 export function createEngine(text: string[]): EngineState {
@@ -22,6 +31,7 @@ export function createEngine(text: string[]): EngineState {
 		startedAt: null,
 		finishedAt: null,
 		keystrokes: [],
+		backspaces: [],
 	};
 }
 
@@ -78,11 +88,21 @@ export function typeChar(
 		letterIndex: done ? state.letterIndex + 1 : letterIndex,
 		startedAt: state.startedAt ?? now,
 		finishedAt: done ? now : null,
-		keystrokes: [...state.keystrokes, { t: now, correct }],
+		keystrokes: [
+			...state.keystrokes,
+			{
+				t: now,
+				correct,
+				expected: letter.char,
+				typed: char,
+				word: state.wordIndex,
+			},
+		],
+		backspaces: state.backspaces,
 	};
 }
 
-export function backspace(state: EngineState): EngineState {
+export function backspace(state: EngineState, now = Date.now()): EngineState {
 	if (state.finishedAt !== null) return state;
 	let { wordIndex, letterIndex } = state;
 	if (letterIndex > 0) {
@@ -101,6 +121,7 @@ export function backspace(state: EngineState): EngineState {
 		}),
 		wordIndex,
 		letterIndex,
+		backspaces: [...state.backspaces, now],
 	};
 }
 
@@ -134,6 +155,13 @@ export function caretPosition(state: EngineState): number {
 		position += state.words[i].letters.length;
 	}
 	return position;
+}
+
+/** The words of the test as strings (spaces excluded). */
+export function sourceWords(state: EngineState): string[] {
+	return state.words
+		.filter((word) => !isSpace(word))
+		.map((word) => word.letters.map((letter) => letter.char).join(""));
 }
 
 /** The text the user actually typed, in order. */

@@ -13,7 +13,7 @@ type Action =
 	| { type: "load"; text: string[] }
 	| { type: "append"; text: string[] }
 	| { type: "char"; char: string; now: number }
-	| { type: "backspace" };
+	| { type: "backspace"; now: number };
 
 function reducer(state: EngineState, action: Action): EngineState {
 	switch (action.type) {
@@ -24,7 +24,7 @@ function reducer(state: EngineState, action: Action): EngineState {
 		case "char":
 			return typeChar(state, action.char, action.now);
 		case "backspace":
-			return backspace(state);
+			return backspace(state, action.now);
 	}
 }
 
@@ -46,6 +46,8 @@ export function useTypingSession({ loadText, loadMore, resetKey }: Options) {
 	const loadTextRef = useRef(loadText);
 	const loadMoreRef = useRef(loadMore);
 	const refilling = useRef(false);
+	/** Text to use for the next load instead of `loadText` (retry, drills). */
+	const nextText = useRef<Promise<string[]> | string[] | null>(null);
 	loadTextRef.current = loadText;
 	loadMoreRef.current = loadMore;
 
@@ -57,7 +59,9 @@ export function useTypingSession({ loadText, loadMore, resetKey }: Options) {
 		session.current += 1;
 		refilling.current = false;
 		setReady(false);
-		Promise.resolve(loadTextRef.current()).then((text) => {
+		const source = nextText.current ?? loadTextRef.current();
+		nextText.current = null;
+		Promise.resolve(source).then((text) => {
 			if (cancelled) return;
 			dispatch({ type: "load", text });
 			setReady(true);
@@ -83,8 +87,15 @@ export function useTypingSession({ loadText, loadMore, resetKey }: Options) {
 	const type = useCallback((char: string) => {
 		dispatch({ type: "char", char, now: Date.now() });
 	}, []);
-	const erase = useCallback(() => dispatch({ type: "backspace" }), []);
-	const restart = useCallback(() => setGeneration((g) => g + 1), []);
+	const erase = useCallback(
+		() => dispatch({ type: "backspace", now: Date.now() }),
+		[],
+	);
+	/** New test; pass a text (or a promise of one) to use it instead of a fresh one. */
+	const restart = useCallback((text?: Promise<string[]> | string[]) => {
+		nextText.current = text ?? null;
+		setGeneration((g) => g + 1);
+	}, []);
 
 	return { state, ready, type, backspace: erase, restart };
 }

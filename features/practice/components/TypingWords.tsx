@@ -10,9 +10,9 @@ type TypingWordProps = {
 };
 
 const statusClass = {
-	correct: "text-success",
-	incorrect: "text-destructive underline decoration-destructive/60",
-	pending: "text-muted-foreground/60",
+	correct: "text-foreground",
+	incorrect: "text-error underline decoration-error/50 underline-offset-4",
+	pending: "text-subtle",
 } as const;
 
 function TypingWordImpl({
@@ -32,15 +32,16 @@ function TypingWordImpl({
 			{word.letters.map((letter, letterIndex) => (
 				<span
 					key={letterIndex}
+					data-status={letter.status}
 					className={cn(
 						"relative",
 						statusClass[letter.status],
-						isSpace && letter.status === "incorrect" && "bg-destructive/30",
+						isSpace && letter.status === "incorrect" && "bg-error/25",
 					)}
 				>
 					{isActive && letterIndex === currentLetterIndex && (
 						<span
-							className="absolute -left-px top-[10%] h-[80%] w-[2px] bg-primary animate-blink"
+							className="absolute -left-px top-[12%] h-[76%] w-[2px] rounded-full bg-caret animate-blink"
 							aria-hidden="true"
 						/>
 					)}

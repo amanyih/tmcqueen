@@ -123,7 +123,7 @@ export function TypingInput({
 				{children}
 			</div>
 			{!focused && !disabled && (
-				<div className="absolute inset-0 flex items-center justify-center gap-2 text-sm font-medium text-foreground cursor-pointer">
+				<div className="absolute inset-0 flex cursor-pointer items-center justify-center gap-2 bg-background/40 text-sm font-medium text-foreground backdrop-blur-[3px]">
 					<MousePointerClick className="h-4 w-4" />
 					Click here or start typing to focus
 				</div>

@@ -8,13 +8,13 @@ import { subModesByMode } from "../search-params";
 import { ControlPanelOption } from "./control-panel-option";
 
 const extras: ControlPanelOptionType[] = [
-	{ label: "Punctuation", value: "punctuation", icon: <AtSign size={16} /> },
-	{ label: "Numbers", value: "numbers", icon: <Hash size={16} /> },
+	{ label: "Punctuation", value: "punctuation", icon: <AtSign size={14} /> },
+	{ label: "Numbers", value: "numbers", icon: <Hash size={14} /> },
 ];
 
 const modes: ControlPanelOptionType[] = [
-	{ label: "Time", value: "time", icon: <Clock size={16} /> },
-	{ label: "Words", value: "words", icon: <Type size={16} /> },
+	{ label: "Time", value: "time", icon: <Clock size={14} /> },
+	{ label: "Words", value: "words", icon: <Type size={14} /> },
 ];
 
 export function ControlPanel() {
@@ -25,7 +25,7 @@ export function ControlPanel() {
 	);
 
 	return (
-		<div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl md:rounded-full bg-card shadow-md border border-border text-sm">
+		<div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 rounded-xl bg-surface px-2 py-1">
 			<ControlPanelOption
 				type="multiple"
 				items={extras}
@@ -45,7 +45,7 @@ export function ControlPanel() {
 				]}
 			/>
 
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
+			<Separator orientation="vertical" className="mx-1 hidden h-4 md:block" />
 
 			<ControlPanelOption
 				type="single"
@@ -57,7 +57,7 @@ export function ControlPanel() {
 				value={params.mode}
 			/>
 
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
+			<Separator orientation="vertical" className="mx-1 hidden h-4 md:block" />
 
 			<ControlPanelOption
 				type="single"
@@ -72,7 +72,7 @@ export function ControlPanel() {
 				value={String(params.subMode)}
 			/>
 
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
+			<Separator orientation="vertical" className="mx-1 hidden h-4 md:block" />
 
 			<LanguagePicker
 				value={params.language}

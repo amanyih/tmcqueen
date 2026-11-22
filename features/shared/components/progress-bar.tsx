@@ -7,7 +7,7 @@ type ProgressBarProps = {
 export function ProgressBar({ value }: ProgressBarProps) {
 	return (
 		<Progress
-			className="h-2 w-5/6 bg-muted-foreground/15 rounded-lg overflow-hidden"
+			className="h-[3px] w-full overflow-hidden rounded-full bg-border [&>div]:bg-primary"
 			value={value}
 		/>
 	);
