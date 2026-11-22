@@ -1,0 +1,966 @@
+{
+	"code": "en",
+	"license": "Public domain (Project Gutenberg)",
+	"sources": [
+		{ "title": "Pride and Prejudice", "author": "Jane Austen" },
+		{
+			"title": "The Adventures of Sherlock Holmes",
+			"author": "Arthur Conan Doyle"
+		},
+		{ "title": "Frankenstein", "author": "Mary Shelley" }
+	],
+	"short": [
+		[
+			"\"I will do nothing of the kind. My stepdaughter has been here. I have traced her. What has she been saying to you?\"",
+			1
+		],
+		[
+			"The name of my unfortunate and murdered friend was an agitation too great to be endured in my weak state; I shed tears.",
+			2
+		],
+		["\"Oh, Lord! I don't know. Not these two or three years, perhaps.\"", 0],
+		[
+			"The subject which had been so warmly canvassed between their parents, about a twelvemonth ago, was now brought forward again.",
+			0
+		],
+		[
+			"\"Good gracious!\" cried Maria, after a few minutes' silence, \"it seems but a day or two since we first came! and yet how many things have happened!\"",
+			0
+		],
+		[
+			"The boy protested that she should not; she continued to declare that she would; and the argument ended only with the visit.",
+			0
+		],
+		[
+			"\"What could she mean by that note, Mr. Holmes? Do you think it points to suicide?\"",
+			1
+		],
+		[
+			"\"It is not Mr. Bingley,\" said her husband; \"it is a person whom I never saw in the whole course of my life.\"",
+			0
+		],
+		[
+			"\"Undoubtedly. Did you see him while you were at Lambton? I thought I understood from the Gardiners that you had.\"",
+			0
+		],
+		[
+			"\"In marrying your nephew, I should not consider myself as quitting that sphere. He is a gentleman; I am a gentleman's daughter; so far we are equal.\"",
+			0
+		],
+		[
+			"\"I hope we may clear him, Miss Turner,\" said Sherlock Holmes. \"You may rely upon my doing all that I can.\"",
+			1
+		],
+		[
+			"\"Now, Mr. Holder,\" said Holmes, \"here is the corner which corresponds to that which has been so unfortunately lost. Might I beg that you will break it off.\"",
+			1
+		],
+		[
+			"\"You're angry, Robert,\" said she. \"Well, I guess you have every cause to be.\"",
+			1
+		],
+		[
+			"\"Who ever heard of such a mixed affair? Every clue seems to slip through my fingers. I have been at work upon it all day.\"",
+			1
+		],
+		[
+			"A flush sprang to the white cheeks of the stranger. \"Well then,\" said he, \"my real name is James Ryder.\"",
+			1
+		],
+		[
+			"\"How can you talk so?\" said Jane, faintly smiling; \"you must know, that, though I should be exceedingly grieved at their disapprobation, I could not hesitate.\"",
+			0
+		],
+		[
+			"\"None save my partner with his family and an occasional friend of Arthur's. Sir George Burnwell has been several times lately. No one else, I think.\"",
+			1
+		],
+		[
+			"Elizabeth made no answer, and walked on, her heart swelling with indignation. After watching her a little, Fitzwilliam asked her why she was so thoughtful.",
+			0
+		],
+		[
+			"\"Is Miss Darcy much grown since the spring?\" said Miss Bingley: \"will she be as tall as I am?\"",
+			0
+		],
+		[
+			"\"I suppose,\" said Holmes, \"that when Mr. Windibank came back from France he was very annoyed at your having gone to the ball.\"",
+			1
+		],
+		[
+			"\"Lizzy,\" said he, \"I was going to look for you: come into my room.\"",
+			0
+		],
+		["\"Ah! yes, I see. But you see, sir, them's not our geese.\"", 1],
+		[
+			"She was in no humour for conversation with anyone but himself; and to him she had hardly courage to speak.",
+			0
+		],
+		[
+			"\"That's better!\" said he. \"And now, Doctor, perhaps you would kindly attend to my thumb, or rather to the place where my thumb used to be.\"",
+			1
+		],
+		[
+			"\"I do not imagine his business would have called him away just now, if he had not wished to avoid a certain gentleman here.\"",
+			0
+		],
+		[
+			"\"I believe, ma'am, I may safely promise you never to dance with him.\"",
+			0
+		],
+		[
+			"\"None at all,\" said Holmes. \"They are coiners on a large scale, and have used the machine to form the amalgam which has taken the place of silver.\"",
+			1
+		],
+		[
+			"\"Then, pray, sit down, and let us hear it for there are several points on which I must confess that I am still in the dark.\"",
+			1
+		],
+		[
+			"\"When they all removed to Brighton, therefore, you had no reason, I suppose, to believe them fond of each other?\"",
+			0
+		],
+		[
+			"Mr. Windibank gave a violent start and dropped his gloves. \"I am delighted to hear it,\" he said.",
+			1
+		],
+		[
+			"\"She is abominably rude to keep Charlotte out of doors in all this wind. Why does she not come in?\"",
+			0
+		],
+		[
+			"\"The third on the right is his,\" said the inspector. \"Here it is!\" He quietly shot back a panel in the upper part of the door and glanced through.",
+			1
+		],
+		[
+			"\"I hear that it was during the night, sir, but it has got worse, and the whole place is in a blaze.\"",
+			1
+		],
+		[
+			"\"You are not very vulnerable from above,\" Holmes remarked as he held up the lantern and gazed about him.",
+			1
+		],
+		["\"He can't lie in the street. May we bring him in, marm?\"", 1],
+		[
+			"Elizabeth made no objection: the door was then allowed to be shut, and the carriage drove off.",
+			0
+		],
+		[
+			"\"It's merely taking your money, for I know that I am right. But I'll have a sovereign on with you, just to teach you not to be obstinate.\"",
+			1
+		],
+		[
+			"\"None at all. We all know him to be a proud, unpleasant sort of man; but this would be nothing if you really liked him.\"",
+			0
+		],
+		[
+			"My rage was without bounds; I sprang on him, impelled by all the feelings which can arm one being against the existence of another.",
+			2
+		],
+		[
+			"\"I tell you that I would give one of the provinces of my kingdom to have that photograph.\"",
+			1
+		],
+		[
+			"\"You are right,\" said Holmes demurely; \"you do find it very hard to tackle the facts.\"",
+			1
+		],
+		[
+			"\"There, now!\" she cried, throwing back her head and looking defiantly at Lestrade. \"You hear! He gives me hopes.\"",
+			1
+		],
+		[
+			"\"And you think that they brought you back all that way when you were unconscious?\"",
+			1
+		],
+		[
+			"\"Pray compose yourself, sir,\" said Holmes, \"and let me have a clear account of who you are and what it is that has befallen you.\"",
+			1
+		],
+		[
+			"\"Yes, it must be so. Let me explain. I believe that that is the village inn over there?\"",
+			1
+		],
+		[
+			"\"They considered that it might be caused by Arthur's closing his bedroom door.\"",
+			1
+		],
+		[
+			"\"Yes; and I told him we should not be able to keep our engagement. That is all settled.\"",
+			0
+		],
+		[
+			"\"Do not trouble about my feelings. I am not hysterical, nor given to fainting. I simply wish to hear your real, real opinion.\"",
+			1
+		],
+		[
+			"\"If she is, God forbid that she should suffer as guilty. She is to be tried today, and I hope, I sincerely hope, that she will be acquitted.\"",
+			2
+		],
+		[
+			"\"It was clamped to the floor. Did you ever see a bed fastened like that before?\"",
+			1
+		],
+		[
+			"Mr. Darcy looked a little ashamed of his aunt's ill-breeding, and made no answer.",
+			0
+		],
+		[
+			"\"Yes, I saw it by the side-lights when I was stepping into the carriage. It was a chestnut.\"",
+			1
+		],
+		[
+			"\"Your own little income,\" he asked, \"does it come out of the business?\"",
+			1
+		],
+		[
+			"\"Pray sit down on the sofa,\" said Holmes gently. \"You had my note?\"",
+			1
+		],
+		[
+			"Elizabeth could not oppose such a wish; and from this time Mr. Bingley's name was scarcely ever mentioned between them.",
+			0
+		],
+		[
+			"\"If your Majesty would condescend to state your case,\" he remarked, \"I should be better able to advise you.\"",
+			1
+		],
+		[
+			"Jane went to him instantly, kissed him, and thanked him for his goodness.",
+			0
+		],
+		[
+			"Our visitor collapsed into a chair, with a ghastly face and a glitter of moisture on his brow. \"It-it's not actionable,\" he stammered.",
+			1
+		],
+		[
+			"\"It is a compliment which I never pay to any place if I can avoid it.\"",
+			0
+		],
+		[
+			"\"I am glad of all details,\" remarked my friend, \"whether they seem to you to be relevant or not.\"",
+			1
+		],
+		[
+			"\"My aunt,\" she continued, \"is going to-morrow into that part of the town, and I shall take the opportunity of calling in Grosvenor Street.\"",
+			0
+		],
+		[
+			"\"Most certainly it does. Your own opinion is, then, that some unforeseen catastrophe has occurred to him?\"",
+			1
+		],
+		[
+			"She often tried to provoke Darcy into disliking her guest, by talking of their supposed marriage, and planning his happiness in such an alliance.",
+			0
+		],
+		[
+			"\"You have done wisely,\" said my friend. \"But have you told me all?\"",
+			1
+		],
+		[
+			"\"I really don't know what to say. I have a fairly long list at present.\"",
+			1
+		],
+		[
+			"\"Begone! I do break my promise; never will I create another like yourself, equal in deformity and wickedness.\"",
+			2
+		],
+		[
+			"\"And you may expect us early in the afternoon. I have myself some small business matters to attend to. Will you not wait and breakfast?\"",
+			1
+		],
+		[
+			"\"No; but one of them was mine all the same,\" whined the little man.",
+			1
+		],
+		[
+			"\"He is, indeed: but considering the inducement, my dear Miss Eliza, we cannot wonder at his complaisance; for who would object to such a partner?\"",
+			0
+		],
+		[
+			"\"It is nothing in comparison of Rosings, my Lady, I dare say; but, I assure you, it is much larger than Sir William Lucas's.\"",
+			0
+		],
+		[
+			"The banker wrung his hands. \"I shall never see them again!\" he cried. \"And my son? You give me hopes?\"",
+			1
+		],
+		[
+			"Miss Bennet paused a little, and then replied, \"Surely there can be no occasion for exposing him so dreadfully. What is your own opinion?\"",
+			0
+		],
+		[
+			"\"Upon my word,\" said her Ladyship, \"you give your opinion very decidedly for so young a person. Pray, what is your age?\"",
+			0
+		],
+		[
+			"\"He has been so unlucky as to lose your friendship,\" replied Elizabeth, with emphasis, \"and in a manner which he is likely to suffer from all his life.\"",
+			0
+		],
+		[
+			"\"I thank you,\" said the young man, rising and pulling on his overcoat. \"You have given me fresh life and hope. I shall certainly do as you advise.\"",
+			1
+		],
+		[
+			"\"I have nothing to do to-day. My practice is never very absorbing.\"",
+			1
+		],
+		[
+			"\"I have been used to consider poetry as the food of love,\" said Darcy.",
+			0
+		],
+		["\"Then I shall drop you a line to let you know how we progress.\"", 1],
+		[
+			"\"You have an answer to everything. But how on earth do you deduce that the gas is not laid on in his house?\"",
+			1
+		],
+		[
+			"Holmes took a note of it. \"One other question,\" said he. \"Was the photograph a cabinet?\"",
+			1
+		]
+	],
+	"medium": [
+		[
+			"\"He likes to have his own way very well,\" replied Colonel Fitzwilliam. \"But so we all do. It is only that he has better means of having it than many others, because he is rich, and many others are poor. I speak feelingly. A younger son, you know, must be inured to self-denial and dependence.\"",
+			0
+		],
+		[
+			"\"You have no regard, then, for the honour and credit of my nephew! Unfeeling, selfish girl! Do you not consider that a connection with you must disgrace him in the eyes of everybody?\"",
+			0
+		],
+		[
+			"\"It is dated from Grosvenor Mansions, written with a quill pen, and the noble lord has had the misfortune to get a smear of ink upon the outer side of his right little finger,\" remarked Holmes as he folded up the epistle.",
+			1
+		],
+		[
+			"Neither Jane nor Elizabeth were comfortable on this subject. Day after day passed away without bringing any other tidings of him than the report which shortly prevailed in Meryton of his coming no more to Netherfield the whole winter; a report which highly incensed Mrs. Bennet, and which she never failed to contradict as a most scandalous falsehood.",
+			0
+		],
+		[
+			"\"Do you know, Watson,\" said Holmes as we sat together in the gathering darkness, \"I have really some scruples as to taking you to-night. There is a distinct element of danger.\"",
+			1
+		],
+		[
+			"\"I have them in the hollow of my hand. Young Openshaw shall not long remain unavenged. Why, Watson, let us put their own devilish trade-mark upon them. It is well thought of!\"",
+			1
+		],
+		[
+			"\"I have devised seven separate explanations, each of which would cover the facts as far as we know them. But which of these is correct can only be determined by the fresh information which we shall no doubt find waiting for us. Well, there is the tower of the cathedral, and we shall soon learn all that Miss Hunter has to tell.\"",
+			1
+		],
+		[
+			"\"My dear madam,\" said I, \"I am an old campaigner, and if I were not I can very well see that no apology is needed. If I can be of any assistance, either to you or to my friend here, I shall be indeed happy.\"",
+			1
+		],
+		[
+			"She retreated from the window, fearful of being seen; and as she walked up and down the room, endeavouring to compose herself, saw such looks of inquiring surprise in her uncle and aunt as made everything worse.",
+			0
+		],
+		[
+			"\"But they listened to my story with a smile. I am convinced that the inspector has formed the opinion that the letters are all practical jokes, and that the deaths of my relations were really accidents, as the jury stated, and were not to be connected with the warnings.\"",
+			1
+		],
+		[
+			"After the ceremony was performed a large party assembled at my father's, but it was agreed that Elizabeth and I should commence our journey by water, sleeping that night at Evian and continuing our voyage on the following day. The day was fair, the wind favourable; all smiled on our nuptial embarkation.",
+			2
+		],
+		[
+			"\"I was never more surprised than by his behaviour to us. It was more than civil; it was really attentive; and there was no necessity for such attention. His acquaintance with Elizabeth was very trifling.\"",
+			0
+		],
+		[
+			"The little Gardiners, attracted by the sight of a chaise, were standing on the steps of the house, as they entered the paddock; and when the carriage drove up to the door, the joyful surprise that lighted up their faces and displayed itself over their whole bodies, in a variety of capers and frisks, was the first pleasing earnest of their welcome.",
+			0
+		],
+		[
+			"\"If I tell her she will not believe me. You may remember the old Persian saying, 'There is danger for him who taketh the tiger cub, and danger also for whoso snatches a delusion from a woman.' There is as much sense in Hafiz as in Horace, and as much knowledge of the world.\"",
+			1
+		],
+		[
+			"\"I fully share your opinion, and I trust, with you, that we may prove it,\" returned Holmes, going back to the mat to knock the snow from his shoes. \"I believe I have the honour of addressing Miss Mary Holder. Might I ask you a question or two?\"",
+			1
+		],
+		[
+			"\"Oh, my dear Eliza! pray make haste and come into the dining-room, for there is such a sight to be seen! I will not tell you what it is. Make haste, and come down this moment.\"",
+			0
+		],
+		[
+			"In spite of what her sister declared, and really believed to be her feelings, in the expectation of his arrival, Elizabeth could easily perceive that her spirits were affected by it. They were more disturbed, more unequal, than she had often seen them.",
+			0
+		],
+		[
+			"\"That is the reward, and I have reason to know that there are sentimental considerations in the background which would induce the Countess to part with half her fortune if she could but recover the gem.\"",
+			1
+		],
+		[
+			"\"A pair, by the sound,\" said he. \"Yes,\" he continued, glancing out of the window. \"A nice little brougham and a pair of beauties. A hundred and fifty guineas apiece. There's money in this case, Watson, if there is nothing else.\"",
+			1
+		],
+		[
+			"\"Yes,\" thought Elizabeth; \"that would be a delightful scheme, indeed, and completely do for us at once. Good Heaven! Brighton and a whole campful of soldiers, to us, who have been overset already by one poor regiment of militia, and the monthly balls of Meryton!\"",
+			0
+		],
+		[
+			"\"She most of all,\" said Ernest, \"requires consolation; she accused herself of having caused the death of my brother, and that made her very wretched. But since the murderer has been discovered-\"",
+			2
+		],
+		[
+			"\"There can be no doubt of that. It is settled between us already that we are to be the happiest couple in the world. But are you pleased, Jane? Shall you like to have such a brother?\"",
+			0
+		],
+		[
+			"Mr. Bennet's property consisted almost entirely in an estate of two thousand a year, which, unfortunately for his daughters, was entailed, in default of heirs male, on a distant relation; and their mother's fortune, though ample for her situation in life, could but ill supply the deficiency of his. Her father had been an attorney in Meryton, and had left her four thousand pounds.",
+			0
+		],
+		[
+			"\"I am not mad,\" I cried energetically; \"the sun and the heavens, who have viewed my operations, can bear witness of my truth. I am the assassin of those most innocent victims; they died by my machinations. A thousand times would I have shed my own blood, drop by drop, to have saved their lives; but I could not, my father, indeed I could not sacrifice the whole human race.\"",
+			2
+		],
+		[
+			"\"Oh, you are a great deal too apt, you know, to like people in general. You never see a fault in anybody. All the world are good and agreeable in your eyes. I never heard you speak ill of a human being in my life.\"",
+			0
+		],
+		[
+			"\"And yet I am not convinced of it,\" I answered. \"The cases which come to light in the papers are, as a rule, bald enough, and vulgar enough. We have in our police reports realism pushed to its extreme limits, and yet the result is, it must be confessed, neither fascinating nor artistic.\"",
+			1
+		],
+		[
+			"\"They seem to have been of a most interesting character-dummy bell-ropes, and ventilators which do not ventilate. With your permission, Miss Stoner, we shall now carry our researches into the inner apartment.\"",
+			1
+		],
+		[
+			"\"Oh no, my regret and compassion are all done away by seeing you so full of both. I know you will do him such ample justice, that I am growing every moment more unconcerned and indifferent. Your profusion makes me saving; and if you lament over him much longer, my heart will be as light as a feather.\"",
+			0
+		],
+		[
+			"\"I am sure that you are right, Mr. Holmes,\" cried our client. \"A thousand things come back to me which make me certain that you have hit it. Oh, let us lose not an instant in bringing help to this poor creature.\"",
+			1
+		],
+		[
+			"\"Mamma,\" cried Lydia, \"my aunt says that Colonel Forster and Captain Carter do not go so often to Miss Watson's as they did when they first came; she sees them now very often standing in Clarke's library.\"",
+			0
+		],
+		[
+			"\"This hat has not been brushed for weeks. When I see you, my dear Watson, with a week's accumulation of dust upon your hat, and when your wife allows you to go out in such a state, I shall fear that you also have been unfortunate enough to lose your wife's affection.\"",
+			1
+		],
+		[
+			"We rest; a dream has power to poison sleep. We rise; one wand'ring thought pollutes the day. We feel, conceive, or reason; laugh or weep, Embrace fond woe, or cast our cares away; It is the same: for, be it joy or sorrow, The path of its departure still is free. Man's yesterday may ne'er be like his morrow; Nought may endure but mutability!",
+			2
+		],
+		[
+			"\"Precisely. You allude to my attempt to recover the Irene Adler papers, to the singular case of Miss Mary Sutherland, and to the adventure of the man with the twisted lip. Well, I have no doubt that this small matter will fall into the same innocent category. You know Peterson, the commissionaire?\"",
+			1
+		],
+		[
+			"\"Thank you. You have made your statement very clearly. You will leave the papers here, and remember the advice which I have given you. Let the whole incident be a sealed book, and do not allow it to affect your life.\"",
+			1
+		],
+		[
+			"Mr. Collins, meanwhile, was meditating in solitude on what had passed. He thought too well of himself to comprehend on what motive his cousin could refuse him; and though his pride was hurt, he suffered in no other way. His regard for her was quite imaginary; and the possibility of her deserving her mother's reproach prevented his feeling any regret.",
+			0
+		],
+		[
+			"\"Abhorred monster! Fiend that thou art! The tortures of hell are too mild a vengeance for thy crimes. Wretched devil! You reproach me with your creation, come on, then, that I may extinguish the spark which I so negligently bestowed.\"",
+			2
+		],
+		[
+			"\"I should like balls infinitely better,\" she replied, \"if they were carried on in a different manner; but there is something insufferably tedious in the usual process of such a meeting. It would surely be much more rational if conversation instead of dancing made the order of the day.\"",
+			0
+		],
+		[
+			"\"This, I take it, belongs to the room in which you used to sleep, the centre one to your sister's, and the one next to the main building to Dr. Roylott's chamber?\"",
+			1
+		],
+		[
+			"\"Do you know, mamma, that my uncle Philips talks of turning away Richard? and if he does, Colonel Forster will hire him. My aunt told me so herself on Saturday. I shall walk to Meryton to-morrow to hear more about it, and to ask when Mr. Denny comes back from town.\"",
+			0
+		],
+		[
+			"\"From what I have seen of the lady, she seems, indeed, to be on a very different level to your Majesty,\" said Holmes coldly. \"I am sorry that I have not been able to bring your Majesty's business to a more successful conclusion.\"",
+			1
+		],
+		[
+			"\"Or, in other words, you are determined to have him. He is rich, to be sure, and you may have more fine clothes and fine carriages than Jane. But will they make you happy?\"",
+			0
+		],
+		[
+			"\"When you have killed all your own birds, Mr. Bingley,\" said her mother, \"I beg you will come here and shoot as many as you please on Mr. Bennet's manor. I am sure he will be vastly happy to oblige you, and will save all the best of the coveys for you.\"",
+			0
+		],
+		[
+			"She could think of nothing more to say; but if he wished to converse with her, he might have better success. He stood by her, however, for some minutes, in silence; and, at last, on the young lady's whispering to Elizabeth again, he walked away.",
+			0
+		],
+		[
+			"\"If you were aware,\" said Elizabeth, \"of the very great disadvantage to us all, which must arise from the public notice of Lydia's unguarded and imprudent manner, nay, which has already arisen from it, I am sure you would judge differently in the affair.\"",
+			0
+		],
+		[
+			"\"I advise Mr. Darcy, and Lizzy, and Kitty,\" said Mrs. Bennet, \"to walk to Oakham Mount this morning. It is a nice long walk, and Mr. Darcy has never seen the view.\"",
+			0
+		],
+		[
+			"\"Well, it is very ingenious,\" said I, laughing; \"but since, as you said just now, there has been no crime committed, and no harm done save the loss of a goose, all this seems to be rather a waste of energy.\"",
+			1
+		],
+		[
+			"\"True,\" said Mr. Bennet; \"but it is a comfort to think that, whatever of that kind may befall you, you have an affectionate mother who will always make the most of it.\"",
+			0
+		],
+		[
+			"This was strange and unexpected intelligence; what could it mean? Had my eyes deceived me? And was I really as mad as the whole world would believe me to be if I disclosed the object of my suspicions? I hastened to return home, and Elizabeth eagerly demanded the result.",
+			2
+		],
+		[
+			"The idea of his returning no more Elizabeth treated with the utmost contempt. It appeared to her merely the suggestion of Caroline's interested wishes; and she could not for a moment suppose that those wishes, however openly or artfully spoken, could influence a young man so totally independent of everyone.",
+			0
+		],
+		[
+			"\"No, my dear; I think not. I have great hopes of finding him quite the reverse. There is a mixture of servility and self-importance in his letter which promises well. I am impatient to see him.\"",
+			0
+		],
+		[
+			"\"To be sure, Lizzy,\" said her aunt, \"he is not so handsome as Wickham; or rather he has not Wickham's countenance, for his features are perfectly good. But how came you to tell us that he was so disagreeable?\"",
+			0
+		],
+		[
+			"\"It is wonderful,\" replied Wickham; \"for almost all his actions may be traced to pride; and pride has often been his best friend. It has connected him nearer with virtue than any other feeling. But we are none of us consistent; and in his behaviour to me there were stronger impulses even than pride.\"",
+			0
+		],
+		[
+			"She represented to her sister, as forcibly as possible, what she felt on the subject, and had soon the pleasure of seeing its happy effect. Jane's temper was not desponding; and she was gradually led to hope, though the diffidence of affection sometimes overcame the hope, that Bingley would return to Netherfield, and answer every wish of her heart.",
+			0
+		],
+		[
+			"\"I begin to be sorry that he comes at all,\" said Jane to her sister. \"It would be nothing; I could see him with perfect indifference; but I can hardly bear to hear it thus perpetually talked of. My mother means well; but she does not know, no one can know, how much I suffer from what she says. Happy shall I be when his stay at Netherfield is over!\"",
+			0
+		],
+		[
+			"\"That is my least concern; I am, by a course of strange events, become the most miserable of mortals. Persecuted and tortured as I am and have been, can death be any evil to me?\"",
+			2
+		],
+		[
+			"\"If you will thank me,\" he replied, \"let it be for yourself alone. That the wish of giving happiness to you might add force to the other inducements which led me on, I shall not attempt to deny. But your family owe me nothing. Much as I respect them, I believe I thought only of you.\"",
+			0
+		],
+		[
+			"\"It is, I think, much more likely that Henry Baker is an absolutely innocent man, who had no idea that the bird which he was carrying was of considerably more value than if it were made of solid gold. That, however, I shall determine by a very simple test if we have an answer to our advertisement.\"",
+			1
+		],
+		[
+			"I fear, my friend, that I shall render myself tedious by dwelling on these preliminary circumstances; but they were days of comparative happiness, and I think of them with pleasure. My country, my beloved country! who but a native can tell the delight I took in again beholding thy streams, thy mountains, and, more than all, thy lovely lake!",
+			2
+		],
+		[
+			"\"Holmes,\" I said, \"you have drawn a net round this man from which he cannot escape, and you have saved an innocent human life as truly as if you had cut the cord which was hanging him. I see the direction in which all this points. The culprit is-\"",
+			1
+		],
+		[
+			"Wickham, Lydia, were all forgotten. Jane was beyond competition her favourite child. At that moment she cared for no other. Her younger sisters soon began to make interest with her for objects of happiness which she might in future be able to dispense.",
+			0
+		],
+		[
+			"This appearance excited our unqualified wonder. We were, as we believed, many hundred miles from any land; but this apparition seemed to denote that it was not, in reality, so distant as we had supposed. Shut in, however, by ice, it was impossible to follow his track, which we had observed with the greatest attention.",
+			2
+		],
+		[
+			"\"As low as you can,\" he answered; \"I have excellent ears. If you would have the great kindness to get rid of that sottish friend of yours I should be exceedingly glad to have a little talk with you.\"",
+			1
+		],
+		[
+			"Having parted from my friend, I determined to visit some remote spot of Scotland and finish my work in solitude. I did not doubt but that the monster followed me and would discover himself to me when I should have finished, that he might receive his companion.",
+			2
+		],
+		[
+			"\"There is some sense in what he says about the girls, however; and, if he is disposed to make them any amends, I shall not be the person to discourage him.\"",
+			0
+		],
+		[
+			"\"Dearest niece,\" said my father, \"dry your tears. If she is, as you believe, innocent, rely on the justice of our laws, and the activity with which I shall prevent the slightest shadow of partiality.\"",
+			2
+		],
+		[
+			"There was no rain, as Holmes had foretold, and the morning broke bright and cloudless. At nine o'clock Lestrade called for us with the carriage, and we set off for Hatherley Farm and the Boscombe Pool.",
+			1
+		],
+		[
+			"It was not the first time that she had spoken to us of her husband's trouble, to me as a doctor, to my wife as an old friend and school companion. We soothed and comforted her by such words as we could find. Did she know where her husband was? Was it possible that we could bring him back to her?",
+			1
+		],
+		[
+			"Elizabeth was at no loss to understand from whence this deference for her authority proceeded; but it was not in her power to give any information of so satisfactory a nature as the compliment deserved.",
+			0
+		],
+		[
+			"\"No, alone. She was very independent in little matters like that. Then, after we had sat down for ten minutes or so, she rose hurriedly, muttered some words of apology, and left the room. She never came back.\"",
+			1
+		],
+		[
+			"James McCarthy was acquitted at the Assizes on the strength of a number of objections which had been drawn out by Holmes and submitted to the defending counsel. Old Turner lived for seven months after our interview, but he is now dead; and there is every prospect that the son and daughter may come to live happily together in ignorance of the black cloud which rests upon their past.",
+			1
+		],
+		[
+			"Mr. Wickham began to speak on more general topics, Meryton, the neighbourhood, the society, appearing highly pleased with all that he had yet seen, and speaking of the latter, especially, with gentle but very intelligible gallantry.",
+			0
+		],
+		[
+			"\"Yes, madam,\" said Mrs. Bennet, delighted to speak to a Lady Catherine. \"She is my youngest girl but one. My youngest of all is lately married, and my eldest is somewhere about the ground, walking with a young man, who, I believe, will soon become a part of the family.\"",
+			0
+		],
+		[
+			"\"You look conscious. Young ladies have great penetration in such matters as these; but I think I may defy even your sagacity to discover the name of your admirer. This letter is from Mr. Collins.\"",
+			0
+		],
+		[
+			"\"You mean to frighten me, Mr. Darcy, by coming in all this state to hear me. But I will not be alarmed, though your sister does play so well. There is a stubbornness about me that never can bear to be frightened at the will of others. My courage always rises with every attempt to intimidate me.\"",
+			0
+		],
+		[
+			"Elizabeth was pleased to find that he had not betrayed the interference of his friend; for, though Jane had the most generous and forgiving heart in the world, she knew it was a circumstance which must prejudice her against him.",
+			0
+		],
+		[
+			"As soon as all had ate, and the elder ones paid, the carriage was ordered; and, after some contrivance, the whole party, with all their boxes, workbags, and parcels, and the unwelcome addition of Kitty's and Lydia's purchases, were seated in it.",
+			0
+		],
+		[
+			"\"This is a very deep business,\" he said at last. \"There are a thousand details which I should desire to know before I decide upon our course of action. Yet we have not a moment to lose. If we were to come to Stoke Moran to-day, would it be possible for us to see over these rooms without the knowledge of your stepfather?\"",
+			1
+		],
+		[
+			"\"Alas! My father,\" said I, \"how little do you know me. Human beings, their feelings and passions, would indeed be degraded if such a wretch as I felt pride. Justine, poor unhappy Justine, was as innocent as I, and she suffered the same charge; she died for it; and I am the cause of this-I murdered her. William, Justine, and Henry-they all died by my hands.\"",
+			2
+		],
+		[
+			"Jane and Elizabeth attempted to explain to her the nature of an entail. They had often attempted it before: but it was a subject on which Mrs. Bennet was beyond the reach of reason; and she continued to rail bitterly against the cruelty of settling an estate away from a family of five daughters, in favour of a man whom nobody cared anything about.",
+			0
+		],
+		[
+			"As Mrs. Gardiner began to wish to be at home, it was settled that she and her children should go to London at the same time that Mr. Bennet came from it. The coach, therefore, took them the first stage of their journey, and brought its master back to Longbourn.",
+			0
+		]
+	],
+	"long": [
+		[
+			"Great God! If for one instant I had thought what might be the hellish intention of my fiendish adversary, I would rather have banished myself for ever from my native country and wandered a friendless outcast over the earth than have consented to this miserable marriage. But, as if possessed of magic powers, the monster had blinded me to his real intentions; and when I thought that I had prepared only my own death, I hastened that of a far dearer victim.",
+			2
+		],
+		[
+			"The two gentlemen left Rosings the next morning; and Mr. Collins having been in waiting near the lodges, to make them his parting obeisance, was able to bring home the pleasing intelligence of their appearing in very good health, and in as tolerable spirits as could be expected, after the melancholy scene so lately gone through at Rosings. To Rosings he then hastened to console Lady Catherine and her daughter; and on his return brought back, with great satisfaction, a message from her Ladyship, importing that she felt herself so dull as to make her very desirous of having them all to dine with her.",
+			0
+		],
+		[
+			"As the weather was fine, they had a pleasant walk of about half a mile across the park. Every park has its beauty and its prospects; and Elizabeth saw much to be pleased with, though she could not be in such raptures as Mr. Collins expected the scene to inspire, and was but slightly affected by his enumeration of the windows in front of the house, and his relation of what the glazing altogether had originally cost Sir Lewis de Bourgh.",
+			0
+		],
+		[
+			"Those were the last moments of my life during which I enjoyed the feeling of happiness. We passed rapidly along; the sun was hot, but we were sheltered from its rays by a kind of canopy while we enjoyed the beauty of the scene, sometimes on one side of the lake, where we saw Mont Salêve, the pleasant banks of Montalègre, and at a distance, surmounting all, the beautiful Mont Blanc, and the assemblage of snowy mountains that in vain endeavour to emulate her; sometimes coasting the opposite banks, we saw the mighty Jura opposing its dark side to the ambition that would quit its native country, and an almost insurmountable barrier to the invader who should wish to enslave it.",
+			2
+		],
+		[
+			"\"Ah, Watson,\" said Holmes, smiling, \"perhaps you would not be very gracious either, if, after all the trouble of wooing and wedding, you found yourself deprived in an instant of wife and of fortune. I think that we may judge Lord St. Simon very mercifully and thank our stars that we are never likely to find ourselves in the same position. Draw your chair up and hand me my violin, for the only problem we have still to solve is how to while away these bleak autumnal evenings.\"",
+			1
+		],
+		[
+			"\"Yes; and I had heard it before. But what is that to me? If there is no other objection to my marrying your nephew, I shall certainly not be kept from it by knowing that his mother and aunt wished him to marry Miss de Bourgh. You both did as much as you could in planning the marriage. Its completion depended on others. If Mr. Darcy is neither by honour nor inclination confined to his cousin, why is not he to make another choice? And if I am that choice, why may not I accept him?\"",
+			0
+		],
+		[
+			"\"It is unlucky,\" said she, after a short pause, \"that you should not be able to see your friends before they leave the country. But may we not hope that the period of future happiness, to which Miss Bingley looks forward, may arrive earlier than she is aware, and that the delightful intercourse you have known as friends will be renewed with yet greater satisfaction as sisters? Mr. Bingley will not be detained in London by them.\"",
+			0
+		],
+		[
+			"\"Fancy his having the insolence to confound me with the official detective force! This incident gives zest to our investigation, however, and I only trust that our little friend will not suffer from her imprudence in allowing this brute to trace her. And now, Watson, we shall order breakfast, and afterwards I shall walk down to Doctors' Commons, where I hope to get some data which may help us in this matter.\"",
+			1
+		],
+		[
+			"I waited until midnight, but there was no sign of his return, so I retired to my room. It was no uncommon thing for him to be away for days and nights on end when he was hot upon a scent, so that his lateness caused me no surprise. I do not know at what hour he came in, but when I came down to breakfast in the morning there he was with a cup of coffee in one hand and the paper in the other, as fresh and trim as possible.",
+			1
+		],
+		[
+			"It was after five o'clock when Sherlock Holmes left me, but I had no time to be lonely, for within an hour there arrived a confectioner's man with a very large flat box. This he unpacked with the help of a youth whom he had brought with him, and presently, to my very great astonishment, a quite epicurean little cold supper began to be laid out upon our humble lodging-house mahogany. There were a couple of brace of cold woodcock, a pheasant, a pâté de foie gras pie with a group of ancient and cobwebby bottles. Having laid out all these luxuries, my two visitors vanished away, like the genii of the Arabian Nights, with no explanation save that the things had been paid for and were ordered to this address.",
+			1
+		],
+		[
+			"I enjoyed this scene, and yet my enjoyment was embittered both by the memory of the past and the anticipation of the future. I was formed for peaceful happiness. During my youthful days discontent never visited my mind, and if I was ever overcome by ennui, the sight of what is beautiful in nature or the study of what is excellent and sublime in the productions of man could always interest my heart and communicate elasticity to my spirits. But I am a blasted tree; the bolt has entered my soul; and I felt then that I should survive to exhibit what I shall soon cease to be-a miserable spectacle of wrecked humanity, pitiable to others and intolerable to myself.",
+			2
+		],
+		[
+			"It was close upon four before the door opened, and a drunken-looking groom, ill-kempt and side-whiskered, with an inflamed face and disreputable clothes, walked into the room. Accustomed as I was to my friend's amazing powers in the use of disguises, I had to look three times before I was certain that it was indeed he. With a nod he vanished into the bedroom, whence he emerged in five minutes tweed-suited and respectable, as of old. Putting his hands into his pockets, he stretched out his legs in front of the fire and laughed heartily for some minutes.",
+			1
+		],
+		[
+			"\"I began to be afraid you would never come back again. People did say, you meant to quit the place entirely at Michaelmas; but, however, I hope it is not true. A great many changes have happened in the neighbourhood since you went away. Miss Lucas is married and settled: and one of my own daughters. I suppose you have heard of it; indeed, you must have seen it in the papers. It was in the 'Times' and the 'Courier,' I know; though it was not put in as it ought to be. It was only said, 'Lately, George Wickham, Esq., to Miss Lydia Bennet,' without there being a syllable said of her father, or the place where she lived, or anything. It was my brother Gardiner's drawing up, too, and I wonder how he came to make such an awkward business of it. Did you see it?\"",
+			0
+		],
+		[
+			"Elizabeth then contrived to sit by her aunt. Their first subject was her sister; and she was more grieved than astonished to hear, in reply to her minute inquiries, that though Jane always struggled to support her spirits, there were periods of dejection. It was reasonable, however, to hope that they would not continue long. Mrs. Gardiner gave her the particulars also of Miss Bingley's visit in Gracechurch Street, and repeated conversations occurring at different times between Jane and herself, which proved that the former had, from her heart, given up the acquaintance.",
+			0
+		],
+		[
+			"\"It gives me the greatest pleasure to hear that you have passed your time not disagreeably. We have certainly done our best; and most fortunately having it in our power to introduce you to very superior society, and from our connection with Rosings, the frequent means of varying the humble home scene, I think we may flatter ourselves that your Hunsford visit cannot have been entirely irksome. Our situation with regard to Lady Catherine's family is, indeed, the sort of extraordinary advantage and blessing which few can boast. You see on what a footing we are. You see how continually we are engaged there. In truth, I must acknowledge, that, with all the disadvantages of this humble parsonage, I should not think anyone abiding in it an object of compassion, while they are sharers of our intimacy at Rosings.\"",
+			0
+		],
+		[
+			"This sound disturbed an old woman who was sleeping in a chair beside me. She was a hired nurse, the wife of one of the turnkeys, and her countenance expressed all those bad qualities which often characterise that class. The lines of her face were hard and rude, like that of persons accustomed to see without sympathising in sights of misery. Her tone expressed her entire indifference; she addressed me in English, and the voice struck me as one that I had heard during my sufferings.",
+			2
+		],
+		[
+			"\"Be happy, my dear Victor,\" replied Elizabeth; \"there is, I hope, nothing to distress you; and be assured that if a lively joy is not painted in my face, my heart is contented. Something whispers to me not to depend too much on the prospect that is opened before us, but I will not listen to such a sinister voice. Observe how fast we move along and how the clouds, which sometimes obscure and sometimes rise above the dome of Mont Blanc, render this scene of beauty still more interesting. Look also at the innumerable fish that are swimming in the clear waters, where we can distinguish every pebble that lies at the bottom. What a divine day! How happy and serene all nature appears!\"",
+			2
+		],
+		[
+			"Holmes and I rushed out and round the angle of the house, with Toller hurrying behind us. There was the huge famished brute, its black muzzle buried in Rucastle's throat, while he writhed and screamed upon the ground. Running up, I blew its brains out, and it fell over with its keen white teeth still meeting in the great creases of his neck. With much labour we separated them and carried him, living but horribly mangled, into the house. We laid him upon the drawing-room sofa, and having dispatched the sobered Toller to bear the news to his wife, I did what I could to relieve his pain. We were all assembled round him when the door opened, and a tall, gaunt woman entered the room.",
+			1
+		],
+		[
+			"The Lord St. Simon marriage, and its curious termination, have long ceased to be a subject of interest in those exalted circles in which the unfortunate bridegroom moves. Fresh scandals have eclipsed it, and their more piquant details have drawn the gossips away from this four-year-old drama. As I have reason to believe, however, that the full facts have never been revealed to the general public, and as my friend Sherlock Holmes had a considerable share in clearing the matter up, I feel that no memoir of him would be complete without some little sketch of this remarkable episode.",
+			1
+		],
+		[
+			"The wind, which had hitherto carried us along with amazing rapidity, sank at sunset to a light breeze; the soft air just ruffled the water and caused a pleasant motion among the trees as we approached the shore, from which it wafted the most delightful scent of flowers and hay. The sun sank beneath the horizon as we landed, and as I touched the shore I felt those cares and fears revive which soon were to clasp me and cling to me for ever.",
+			2
+		],
+		[
+			"Mr. Bingley inherited property to the amount of nearly a hundred thousand pounds from his father, who had intended to purchase an estate, but did not live to do it. Mr. Bingley intended it likewise, and sometimes made choice of his county; but, as he was now provided with a good house and the liberty of a manor, it was doubtful to many of those who best knew the easiness of his temper, whether he might not spend the remainder of his days at Netherfield, and leave the next generation to purchase.",
+			0
+		],
+		[
+			"I attempted to accompany them and proceeded a short distance from the house, but my head whirled round, my steps were like those of a drunken man, I fell at last in a state of utter exhaustion; a film covered my eyes, and my skin was parched with the heat of fever. In this state I was carried back and placed on a bed, hardly conscious of what had happened; my eyes wandered round the room as if to seek something that I had lost.",
+			2
+		],
+		[
+			"Elizabeth could safely say that it was a great happiness where that was the case, and with equal sincerity could add, that she firmly believed and rejoiced in his domestic comforts. She was not sorry, however, to have the recital of them interrupted by the entrance of the lady from whom they sprang. Poor Charlotte! it was melancholy to leave her to such society! But she had chosen it with her eyes open; and though evidently regretting that her visitors were to go, she did not seem to ask for compassion. Her home and her housekeeping, her parish and her poultry, and all their dependent concerns, had not yet lost their charms.",
+			0
+		],
+		[
+			"\"Well, she had a slate-coloured, broad-brimmed straw hat, with a feather of a brickish red. Her jacket was black, with black beads sewn upon it, and a fringe of little black jet ornaments. Her dress was brown, rather darker than coffee colour, with a little purple plush at the neck and sleeves. Her gloves were greyish and were worn through at the right forefinger. Her boots I didn't observe. She had small round, hanging gold earrings, and a general air of being fairly well-to-do in a vulgar, comfortable, easy-going way.\"",
+			1
+		],
+		[
+			"Explanation! You may possibly say, What can Elizabeth have to explain? If you really say this, my questions are answered and all my doubts satisfied. But you are distant from me, and it is possible that you may dread and yet be pleased with this explanation; and in a probability of this being the case, I dare not any longer postpone writing what, during your absence, I have often wished to express to you but have never had the courage to begin.",
+			2
+		],
+		[
+			"Elizabeth soon saw that she was herself closely watched by Miss Bingley, and that she could not speak a word, especially to Miss Darcy, without calling her attention. This observation would not have prevented her from trying to talk to the latter, had they not been seated at an inconvenient distance; but she was not sorry to be spared the necessity of saying much: her own thoughts were employing her. She expected every moment that some of the gentlemen would enter the room: she wished, she feared, that the master of the house might be amongst them; and whether she wished or feared it most, she could scarcely determine. After sitting in this manner a quarter of an hour, without hearing Miss Bingley's voice, Elizabeth was roused by receiving from her a cold inquiry after the health of her family. She answered with equal indifference and brevity, and the other said no more.",
+			0
+		],
+		[
+			"We sat late. We could not tear ourselves away from each other nor persuade ourselves to say the word \"Farewell!\" It was said, and we retired under the pretence of seeking repose, each fancying that the other was deceived; but when at morning's dawn I descended to the carriage which was to convey me away, they were all there-my father again to bless me, Clerval to press my hand once more, my Elizabeth to renew her entreaties that I would write often and to bestow the last feminine attentions on her playmate and friend.",
+			2
+		],
+		[
+			"I entered the room where the corpse lay and was led up to the coffin. How can I describe my sensations on beholding it? I feel yet parched with horror, nor can I reflect on that terrible moment without shuddering and agony. The examination, the presence of the magistrate and witnesses, passed like a dream from my memory when I saw the lifeless form of Henry Clerval stretched before me. I gasped for breath, and throwing myself on the body, I exclaimed, \"Have my murderous machinations deprived you also, my dearest Henry, of life? Two I have already destroyed; other victims await their destiny; but you, Clerval, my friend, my benefactor-\"",
+			2
+		],
+		[
+			"While they were dressing, he came two or three times to their different doors, to recommend their being quick, as Lady Catherine very much objected to be kept waiting for her dinner. Such formidable accounts of her Ladyship, and her manner of living, quite frightened Maria Lucas, who had been little used to company; and she looked forward to her introduction at Rosings with as much apprehension as her father had done to his presentation at St. James's.",
+			0
+		],
+		[
+			"\"Well, now, in considering this case there are two points about young McCarthy's narrative which struck us both instantly, although they impressed me in his favour and you against him. One was the fact that his father should, according to his account, cry 'Cooee!' before seeing him. The other was his singular dying reference to a rat. He mumbled several words, you understand, but that was all that caught the son's ear. Now from this double point our research must commence, and we will begin it by presuming that what the lad says is absolutely true.\"",
+			1
+		],
+		[
+			"After an interval I arose, and as if by instinct, crawled into the room where the corpse of my beloved lay. There were women weeping around; I hung over it and joined my sad tears to theirs; all this time no distinct idea presented itself to my mind, but my thoughts rambled to various subjects, reflecting confusedly on my misfortunes and their cause. I was bewildered, in a cloud of wonder and horror. The death of William, the execution of Justine, the murder of Clerval, and lastly of my wife; even at that moment I knew not that my only remaining friends were safe from the malignity of the fiend; my father even now might be writhing under his grasp, and Ernest might be dead at his feet. This idea made me shudder and recalled me to action. I started up and resolved to return to Geneva with all possible speed.",
+			2
+		],
+		[
+			"But there was no great difficulty in the first stage of my adventure. Upper Swandam Lane is a vile alley lurking behind the high wharves which line the north side of the river to the east of London Bridge. Between a slop-shop and a gin-shop, approached by a steep flight of steps leading down to a black gap like the mouth of a cave, I found the den of which I was in search. Ordering my cab to wait, I passed down the steps, worn hollow in the centre by the ceaseless tread of drunken feet; and by the light of a flickering oil-lamp above the door I found the latch and made my way into a long, low room, thick and heavy with the brown opium smoke, and terraced with wooden berths, like the forecastle of an emigrant ship.",
+			1
+		],
+		[
+			"\"Why do you call to my remembrance,\" I rejoined, \"circumstances of which I shudder to reflect, that I have been the miserable origin and author? Cursed be the day, abhorred devil, in which you first saw light! Cursed (although I curse myself) be the hands that formed you! You have made me wretched beyond expression. You have left me no power to consider whether I am just to you or not. Begone! Relieve me from the sight of your detested form.\"",
+			2
+		],
+		[
+			"He snatched it from her in his eagerness, and smoothing it out upon the table he drew over the lamp and examined it intently. I had left my chair and was gazing at it over his shoulder. The envelope was a very coarse one and was stamped with the Gravesend postmark and with the date of that very day, or rather of the day before, for it was considerably after midnight.",
+			1
+		],
+		[
+			"\"Oh, mamma, do the people hereabouts know I am married to-day? I was afraid they might not; and we overtook William Goulding in his curricle, so I was determined he should know it, and so I let down the side glass next to him, and took off my glove and let my hand just rest upon the window frame, so that he might see the ring, and then I bowed and smiled like anything.\"",
+			0
+		],
+		[
+			"Our conversations are not always confined to his own history and misfortunes. On every point of general literature he displays unbounded knowledge and a quick and piercing apprehension. His eloquence is forcible and touching; nor can I hear him, when he relates a pathetic incident or endeavours to move the passions of pity or love, without tears. What a glorious creature must he have been in the days of his prosperity, when he is thus noble and godlike in ruin! He seems to feel his own worth and the greatness of his fall.",
+			2
+		],
+		[
+			"\"He has, however, retained some degree of self-respect,\" he continued, disregarding my remonstrance. \"He is a man who leads a sedentary life, goes out little, is out of training entirely, is middle-aged, has grizzled hair which he has had cut within the last few days, and which he anoints with lime-cream. These are the more patent facts which are to be deduced from his hat. Also, by the way, that it is extremely improbable that he has gas laid on in his house.\"",
+			1
+		],
+		[
+			"Miss Bingley's attention was quite as much engaged in watching Mr. Darcy's progress through his book, as in reading her own; and she was perpetually either making some inquiry, or looking at his page. She could not win him, however, to any conversation; he merely answered her question and read on. At length, quite exhausted by the attempt to be amused with her own book, which she had only chosen because it was the second volume of his, she gave a great yawn and said, \"How pleasant it is to spend an evening in this way! I declare, after all, there is no enjoyment like reading! How much sooner one tires of anything than of a book! When I have a house of my own, I shall be miserable if I have not an excellent library.\"",
+			0
+		],
+		[
+			"But on her returning to the drawing-room, when her letter was finished, she saw, to her infinite surprise, there was reason to fear that her mother had been too ingenious for her. On opening the door, she perceived her sister and Bingley standing together over the hearth, as if engaged in earnest conversation; and had this led to no suspicion, the faces of both, as they hastily turned round and moved away from each other, would have told it all. Their situation was awkward enough; but hers she thought was still worse. Not a syllable was uttered by either; and Elizabeth was on the point of going away again, when Bingley, who as well as the other had sat down, suddenly rose, and, whispering a few words to her sister, ran out of the room.",
+			0
+		],
+		[
+			"\"No, that was not the point. However, I shall write two letters, which should settle the matter. One is to a firm in the City, the other is to the young lady's stepfather, Mr. Windibank, asking him whether he could meet us here at six o'clock to-morrow evening. It is just as well that we should do business with the male relatives. And now, Doctor, we can do nothing until the answers to those letters come, so we may put our little problem upon the shelf for the interim.\"",
+			1
+		],
+		[
+			"\"I know not, Miss Elizabeth,\" said he, \"whether Mrs. Collins has yet expressed her sense of your kindness in coming to us; but I am very certain you will not leave the house without receiving her thanks for it. The favour of your company has been much felt, I assure you. We know how little there is to tempt anyone to our humble abode. Our plain manner of living, our small rooms, and few domestics, and the little we see of the world, must make Hunsford extremely dull to a young lady like yourself; but I hope you will believe us grateful for the condescension, and that we have done everything in our power to prevent you spending your time unpleasantly.\"",
+			0
+		],
+		[
+			"Mary was the only daughter who remained at home; and she was necessarily drawn from the pursuit of accomplishments by Mrs. Bennet's being quite unable to sit alone. Mary was obliged to mix more with the world, but she could still moralize over every morning visit; and as she was no longer mortified by comparisons between her sisters' beauty and her own, it was suspected by her father that she submitted to the change without much reluctance.",
+			0
+		],
+		[
+			"\"Kindly look her up in my index, Doctor,\" murmured Holmes without opening his eyes. For many years he had adopted a system of docketing all paragraphs concerning men and things, so that it was difficult to name a subject or a person on which he could not at once furnish information. In this case I found her biography sandwiched in between that of a Hebrew rabbi and that of a staff-commander who had written a monograph upon the deep-sea fishes.",
+			1
+		],
+		[
+			"On Sunday, after morning service, the separation, so agreeable to almost all, took place. Miss Bingley's civility to Elizabeth increased at last very rapidly, as well as her affection for Jane; and when they parted, after assuring the latter of the pleasure it would always give her to see her either at Longbourn or Netherfield, and embracing her most tenderly, she even shook hands with the former. Elizabeth took leave of the whole party in the liveliest spirits.",
+			0
+		],
+		[
+			"In town the earliest risers were just beginning to look sleepily from their windows as we drove through the streets of the Surrey side. Passing down the Waterloo Bridge Road we crossed over the river, and dashing up Wellington Street wheeled sharply to the right and found ourselves in Bow Street. Sherlock Holmes was well known to the force, and the two constables at the door saluted him. One of them held the horse's head while the other led us in.",
+			1
+		],
+		[
+			"\"Which do you mean?\" and turning round, he looked for a moment at Elizabeth, till, catching her eye, he withdrew his own, and coldly said, \"She is tolerable: but not handsome enough to tempt me; and I am in no humour at present to give consequence to young ladies who are slighted by other men. You had better return to your partner and enjoy her smiles, for you are wasting your time with me.\"",
+			0
+		],
+		[
+			"These were my first reflections, but I soon learned that Mr. Kirwin had shown me extreme kindness. He had caused the best room in the prison to be prepared for me (wretched indeed was the best); and it was he who had provided a physician and a nurse. It is true, he seldom came to see me, for although he ardently desired to relieve the sufferings of every human creature, he did not wish to be present at the agonies and miserable ravings of a murderer. He came, therefore, sometimes to see that I was not neglected, but his visits were short and with long intervals.",
+			2
+		],
+		[
+			"\"Oh, you must not discourage me, Mr. Holmes. I know that all is well with him. There is so keen a sympathy between us that I should know if evil came upon him. On the very day that I saw him last he cut himself in the bedroom, and yet I in the dining-room rushed upstairs instantly with the utmost certainty that something had happened. Do you think that I would respond to such a trifle and yet be ignorant of his death?\"",
+			1
+		],
+		[
+			"She left me, and I continued some time walking up and down the passages of the house and inspecting every corner that might afford a retreat to my adversary. But I discovered no trace of him and was beginning to conjecture that some fortunate chance had intervened to prevent the execution of his menaces when suddenly I heard a shrill and dreadful scream. It came from the room into which Elizabeth had retired. As I heard it, the whole truth rushed into my mind, my arms dropped, the motion of every muscle and fibre was suspended; I could feel the blood trickling in my veins and tingling in the extremities of my limbs. This state lasted but for an instant; the scream was repeated, and I rushed into the room.",
+			2
+		],
+		[
+			"He was a man of about fifty, tall, portly, and imposing, with a massive, strongly marked face and a commanding figure. He was dressed in a sombre yet rich style, in black frock-coat, shining hat, neat brown gaiters, and well-cut pearl-grey trousers. Yet his actions were in absurd contrast to the dignity of his dress and features, for he was running hard, with occasional little springs, such as a weary man gives who is little accustomed to set any tax upon his legs. As he ran he jerked his hands up and down, waggled his head, and writhed his face into the most extraordinary contortions.",
+			1
+		],
+		[
+			"The rest of the evening brought her little amusement. She was teased by Mr. Collins, who continued most perseveringly by her side; and though he could not prevail with her to dance with him again, put it out of her power to dance with others. In vain did she entreat him to stand up with somebody else, and offered to introduce him to any young lady in the room. He assured her that, as to dancing, he was perfectly indifferent to it; that his chief object was, by delicate attentions, to recommend himself to her; and that he should therefore make a point of remaining close to her the whole evening. There was no arguing upon such a project. She owed her greatest relief to her friend Miss Lucas, who often joined them, and good-naturedly engaged Mr. Collins's conversation to herself.",
+			0
+		],
+		[
+			"\"Some ten or twelve, but none which present any feature of interest. They are important, you understand, without being interesting. Indeed, I have found that it is usually in unimportant matters that there is a field for the observation, and for the quick analysis of cause and effect which gives the charm to an investigation. The larger crimes are apt to be the simpler, for the bigger the crime the more obvious, as a rule, is the motive. In these cases, save for one rather intricate matter which has been referred to me from Marseilles, there is nothing which presents any features of interest. It is possible, however, that I may have something better before very many minutes are over, for this is one of my clients, or I am much mistaken.\"",
+			1
+		],
+		[
+			"Upon hearing this he appeared satisfied and consented to come on board. Good God! Margaret, if you had seen the man who thus capitulated for his safety, your surprise would have been boundless. His limbs were nearly frozen, and his body dreadfully emaciated by fatigue and suffering. I never saw a man in so wretched a condition. We attempted to carry him into the cabin, but as soon as he had quitted the fresh air he fainted. We accordingly brought him back to the deck and restored him to animation by rubbing him with brandy and forcing him to swallow a small quantity. As soon as he showed signs of life we wrapped him up in blankets and placed him near the chimney of the kitchen stove. By slow degrees he recovered and ate a little soup, which restored him wonderfully.",
+			2
+		],
+		[
+			"\"No, she would go home. I fancy she was wanted about the mince-pies. For my part, Mr. Bingley, I always keep servants that can do their own work; my daughters are brought up differently. But everybody is to judge for themselves, and the Lucases are a very good sort of girls, I assure you. It is a pity they are not handsome! Not that I think Charlotte so very plain; but then she is our particular friend.\"",
+			0
+		],
+		[
+			"At five o'clock the two ladies retired to dress, and at half-past six Elizabeth was summoned to dinner. To the civil inquiries which then poured in, and amongst which she had the pleasure of distinguishing the much superior solicitude of Mr. Bingley, she could not make a very favourable answer. Jane was by no means better. The sisters, on hearing this, repeated three or four times how much they were grieved, how shocking it was to have a bad cold, and how excessively they disliked being ill themselves; and then thought no more of the matter: and their indifference towards Jane, when not immediately before them, restored Elizabeth to the enjoyment of all her original dislike.",
+			0
+		],
+		[
+			"Bingley expressed great pleasure in the certainty of seeing Elizabeth again, having still a great deal to say to her, and many inquiries to make after all their Hertfordshire friends. Elizabeth, construing all this into a wish of hearing her speak of her sister, was pleased; and on this account, as well as some others, found herself, when their visitors left them, capable of considering the last half hour with some satisfaction, though while it was passing the enjoyment of it had been little. Eager to be alone, and fearful of inquiries or hints from her uncle and aunt, she stayed with them only long enough to hear their favourable opinion of Bingley, and then hurried away to dress.",
+			0
+		],
+		[
+			"No human being could have passed a happier childhood than myself. My parents were possessed by the very spirit of kindness and indulgence. We felt that they were not the tyrants to rule our lot according to their caprice, but the agents and creators of all the many delights which we enjoyed. When I mingled with other families I distinctly discerned how peculiarly fortunate my lot was, and gratitude assisted the development of filial love.",
+			2
+		],
+		[
+			"In this manner I distributed my occupations when I first arrived, but as I proceeded in my labour, it became every day more horrible and irksome to me. Sometimes I could not prevail on myself to enter my laboratory for several days, and at other times I toiled day and night in order to complete my work. It was, indeed, a filthy process in which I was engaged. During my first experiment, a kind of enthusiastic frenzy had blinded me to the horror of my employment; my mind was intently fixed on the consummation of my labour, and my eyes were shut to the horror of my proceedings. But now I went to it in cold blood, and my heart often sickened at the work of my hands.",
+			2
+		],
+		[
+			"On hearing this information I suffered a temporary access of despair. He had escaped me, and I must commence a destructive and almost endless journey across the mountainous ices of the ocean, amidst cold that few of the inhabitants could long endure and which I, the native of a genial and sunny climate, could not hope to survive. Yet at the idea that the fiend should live and be triumphant, my rage and vengeance returned, and like a mighty tide, overwhelmed every other feeling. After a slight repose, during which the spirits of the dead hovered round and instigated me to toil and revenge, I prepared for my journey.",
+			2
+		],
+		[
+			"Their visits to Mrs. Philips were now productive of the most interesting intelligence. Every day added something to their knowledge of the officers' names and connections. Their lodgings were not long a secret, and at length they began to know the officers themselves. Mr. Philips visited them all, and this opened to his nieces a source of felicity unknown before. They could talk of nothing but officers; and Mr. Bingley's large fortune, the mention of which gave animation to their mother, was worthless in their eyes when opposed to the regimentals of an ensign.",
+			0
+		],
+		[
+			"\"I do not know that there is anything else for me to explain. I was determined to preserve my disguise as long as possible, and hence my preference for a dirty face. Knowing that my wife would be terribly anxious, I slipped off my ring and confided it to the Lascar at a moment when no constable was watching me, together with a hurried scrawl, telling her that she had no cause to fear.\"",
+			1
+		],
+		[
+			"\"We are close there now,\" my friend remarked. \"This fellow Merryweather is a bank director, and personally interested in the matter. I thought it as well to have Jones with us also. He is not a bad fellow, though an absolute imbecile in his profession. He has one positive virtue. He is as brave as a bulldog and as tenacious as a lobster if he gets his claws upon anyone. Here we are, and they are waiting for us.\"",
+			1
+		],
+		[
+			"But when the gentlemen entered, Jane was no longer the first object; Miss Bingley's eyes were instantly turned towards Darcy, and she had something to say to him before he had advanced many steps. He addressed himself directly to Miss Bennet with a polite congratulation; Mr. Hurst also made her a slight bow, and said he was \"very glad;\" but diffuseness and warmth remained for Bingley's salutation. He was full of joy and attention. The first half hour was spent in piling up the fire, lest she should suffer from the change of room; and she removed, at his desire, to the other side of the fireplace, that she might be farther from the door. He then sat down by her, and talked scarcely to anyone else. Elizabeth, at work in the opposite corner, saw it all with great delight.",
+			0
+		],
+		[
+			"She wrote again when the visit was paid, and she had seen Miss Bingley. \"I did not think Caroline in spirits,\" were her words, \"but she was very glad to see me, and reproached me for giving her no notice of my coming to London. I was right, therefore; my last letter had never reached her. I inquired after their brother, of course. He was well, but so much engaged with Mr. Darcy that they scarcely ever saw him. I found that Miss Darcy was expected to dinner: I wish I could see her. My visit was not long, as Caroline and Mrs. Hurst were going out. I dare say I shall soon see them here.\"",
+			0
+		],
+		[
+			"Mr. Bennet had very often wished, before this period of his life, that, instead of spending his whole income, he had laid by an annual sum, for the better provision of his children, and of his wife, if she survived him. He now wished it more than ever. Had he done his duty in that respect, Lydia need not have been indebted to her uncle for whatever of honour or credit could now be purchased for her. The satisfaction of prevailing on one of the most worthless young men in Great Britain to be her husband might then have rested in its proper place.",
+			0
+		],
+		[
+			"My unfortunate guest regards me with the tenderest compassion. He endeavours to fill me with hope and talks as if life were a possession which he valued. He reminds me how often the same accidents have happened to other navigators who have attempted this sea, and in spite of myself, he fills me with cheerful auguries. Even the sailors feel the power of his eloquence; when he speaks, they no longer despair; he rouses their energies, and while they hear his voice they believe these vast mountains of ice are mole-hills which will vanish before the resolutions of man. These feelings are transitory; each day of expectation delayed fills them with fear, and I almost dread a mutiny caused by this despair.",
+			2
+		],
+		[
+			"\"Hum! So much for the police-court,\" said Holmes thoughtfully, tossing aside the paper. \"The question for us now to solve is the sequence of events leading from a rifled jewel-case at one end to the crop of a goose in Tottenham Court Road at the other. You see, Watson, our little deductions have suddenly assumed a much more important and less innocent aspect. Here is the stone; the stone came from the goose, and the goose came from Mr. Henry Baker, the gentleman with the bad hat and all the other characteristics with which I have bored you. So now we must set ourselves very seriously to finding this gentleman and ascertaining what part he has played in this little mystery. To do this, we must try the simplest means first, and these lie undoubtedly in an advertisement in all the evening papers. If this fail, I shall have recourse to other methods.\"",
+			1
+		],
+		[
+			"There was certainly at this moment, in Elizabeth's mind, a more gentle sensation towards the original than she had ever felt in the height of their acquaintance. The commendation bestowed on him by Mrs. Reynolds was of no trifling nature. What praise is more valuable than the praise of an intelligent servant? As a brother, a landlord, a master, she considered how many people's happiness were in his guardianship! How much of pleasure or pain it was in his power to bestow! How much of good or evil must be done by him! Every idea that had been brought forward by the housekeeper was favourable to his character; and as she stood before the canvas, on which he was represented, and fixed his eyes upon herself, she thought of his regard with a deeper sentiment of gratitude than it had ever raised before: she remembered its warmth, and softened its impropriety of expression.",
+			0
+		],
+		[
+			"\"She arrived in safety at a town about twenty leagues from the cottage of De Lacey, when her attendant fell dangerously ill. Safie nursed her with the most devoted affection, but the poor girl died, and the Arabian was left alone, unacquainted with the language of the country and utterly ignorant of the customs of the world. She fell, however, into good hands. The Italian had mentioned the name of the spot for which they were bound, and after her death the woman of the house in which they had lived took care that Safie should arrive in safety at the cottage of her lover.\"",
+			2
+		],
+		[
+			"I had no keener pleasure than in following Holmes in his professional investigations, and in admiring the rapid deductions, as swift as intuitions, and yet always founded on a logical basis with which he unravelled the problems which were submitted to him. I rapidly threw on my clothes and was ready in a few minutes to accompany my friend down to the sitting-room. A lady dressed in black and heavily veiled, who had been sitting in the window, rose as we entered.",
+			1
+		],
+		[
+			"How mutable are our feelings, and how strange is that clinging love we have of life even in the excess of misery! I constructed another sail with a part of my dress and eagerly steered my course towards the land. It had a wild and rocky appearance, but as I approached nearer I easily perceived the traces of cultivation. I saw vessels near the shore and found myself suddenly transported back to the neighbourhood of civilised man. I carefully traced the windings of the land and hailed a steeple which I at length saw issuing from behind a small promontory. As I was in a state of extreme debility, I resolved to sail directly towards the town, as a place where I could most easily procure nourishment. Fortunately I had money with me. As I turned the promontory I perceived a small neat town and a good harbour, which I entered, my heart bounding with joy at my unexpected escape.",
+			2
+		],
+		[
+			"Mrs. Gardiner was standing a little behind; and on her pausing, he asked her if she would do him the honour of introducing him to her friends. This was a stroke of civility for which she was quite unprepared; and she could hardly suppress a smile at his being now seeking the acquaintance of some of those very people, against whom his pride had revolted, in his offer to herself. \"What will be his surprise,\" thought she, \"when he knows who they are! He takes them now for people of fashion.\"",
+			0
+		],
+		[
+			"\"Oh, Mr. Sherlock Holmes!\" she cried, glancing from one to the other of us, and finally, with a woman's quick intuition, fastening upon my companion, \"I am so glad that you have come. I have driven down to tell you so. I know that James didn't do it. I know it, and I want you to start upon your work knowing it, too. Never let yourself doubt upon that point. We have known each other since we were little children, and I know his faults as no one else does; but he is too tender-hearted to hurt a fly. Such a charge is absurd to anyone who really knows him.\"",
+			1
+		],
+		[
+			"Morning, dismal and wet, at length dawned and discovered to my sleepless and aching eyes the church of Ingolstadt, its white steeple and clock, which indicated the sixth hour. The porter opened the gates of the court, which had that night been my asylum, and I issued into the streets, pacing them with quick steps, as if I sought to avoid the wretch whom I feared every turning of the street would present to my view. I did not dare return to the apartment which I inhabited, but felt impelled to hurry on, although drenched by the rain which poured from a black and comfortless sky.",
+			2
+		],
+		[
+			"Within a short walk of Longbourn lived a family with whom the Bennets were particularly intimate. Sir William Lucas had been formerly in trade in Meryton, where he had made a tolerable fortune, and risen to the honour of knighthood by an address to the king during his mayoralty. The distinction had, perhaps, been felt too strongly. It had given him a disgust to his business and to his residence in a small market town; and, quitting them both, he had removed with his family to a house about a mile from Meryton, denominated from that period Lucas Lodge; where he could think with pleasure of his own importance, and, unshackled by business, occupy himself solely in being civil to all the world. For, though elated by his rank, it did not render him supercilious; on the contrary, he was all attention to everybody. By nature inoffensive, friendly, and obliging, his presentation at St. James's had made him courteous.",
+			0
+		],
+		[
+			"And now my wanderings began which are to cease but with life. I have traversed a vast portion of the earth and have endured all the hardships which travellers in deserts and barbarous countries are wont to meet. How I have lived I hardly know; many times have I stretched my failing limbs upon the sandy plain and prayed for death. But revenge kept me alive; I dared not die and leave my adversary in being.",
+			2
+		],
+		[
+			"\"Dearest Jane! who could have done less for her? But make a virtue of it by all means. My good qualities are under your protection, and you are to exaggerate them as much as possible; and, in return, it belongs to me to find occasions for teasing and quarrelling with you as often as may be; and I shall begin directly, by asking you what made you so unwilling to come to the point at last? What made you so shy of me, when you first called, and afterwards dined here? Why, especially, when you called, did you look as if you did not care about me?\"",
+			0
+		],
+		[
+			"As I was occupied in fixing the boat and arranging the sails, several people crowded towards the spot. They seemed much surprised at my appearance, but instead of offering me any assistance, whispered together with gestures that at any other time might have produced in me a slight sensation of alarm. As it was, I merely remarked that they spoke English, and I therefore addressed them in that language. \"My good friends,\" said I, \"will you be so kind as to tell me the name of this town and inform me where I am?\"",
+			2
+		],
+		[
+			"\"After all, Watson,\" said Holmes, reaching up his hand for his clay pipe, \"I am not retained by the police to supply their deficiencies. If Horner were in danger it would be another thing; but this fellow will not appear against him, and the case must collapse. I suppose that I am commuting a felony, but it is just possible that I am saving a soul. This fellow will not go wrong again; he is too terribly frightened. Send him to gaol now, and you make him a gaol-bird for life. Besides, it is the season of forgiveness. Chance has put in our way a most singular and whimsical problem, and its solution is its own reward. If you will have the goodness to touch the bell, Doctor, we will begin another investigation, in which, also a bird will be the chief feature.\"",
+			1
+		],
+		[
+			"Such are the true facts of the death of Dr. Grimesby Roylott, of Stoke Moran. It is not necessary that I should prolong a narrative which has already run to too great a length by telling how we broke the sad news to the terrified girl, how we conveyed her by the morning train to the care of her good aunt at Harrow, of how the slow process of official inquiry came to the conclusion that the doctor met his fate while indiscreetly playing with a dangerous pet. The little which I had yet to learn of the case was told me by Sherlock Holmes as we travelled back next day.",
+			1
+		]
+	]
+}

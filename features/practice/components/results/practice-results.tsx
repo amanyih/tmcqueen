@@ -37,6 +37,8 @@ export type TestLabel = {
 	language: string;
 	punctuation: boolean;
 	numbers: boolean;
+	/** Practice kind label, e.g. "Lesson" or "Home row drill" (non-ranked). */
+	kind?: string;
 };
 
 type Props = {
@@ -59,6 +61,7 @@ export function clock(seconds: number) {
 
 export function describeTest(test: TestLabel) {
 	return [
+		test.kind,
 		test.mode === "time" ? clock(test.subMode) : `${test.subMode} words`,
 		test.language,
 		test.punctuation && "punctuation",

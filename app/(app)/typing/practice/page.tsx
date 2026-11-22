@@ -2,13 +2,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
 	ControlPanel,
 	TypingArea,
 	TypingInput,
 	type TypingInputHandle,
 } from "@/features/practice/components";
+import { CoachPanel } from "@/features/practice/components/coach-panel";
 import { LapHud } from "@/features/practice/components/lap-hud";
+import { ModeRail } from "@/features/practice/components/mode-rail";
 import {
 	describeTest,
 	PracticeResults,
@@ -16,25 +19,44 @@ import {
 	type TestLabel,
 } from "@/features/practice/components/results/practice-results";
 import { SessionPanel } from "@/features/practice/components/session-panel";
+import { DRILLS } from "@/features/practice/engine/drills";
+import { updateLesson } from "@/features/practice/engine/lessons";
 import {
 	computeMetrics,
 	type PracticeMetrics,
 } from "@/features/practice/engine/metrics";
 import {
+	emptyModel,
+	type SmartModel,
+} from "@/features/practice/engine/smart-words";
+import {
 	attemptedWords,
 	completedWordCount,
 	sourceWords,
 } from "@/features/practice/engine/typing-engine";
+import { useLessonProgress } from "@/features/practice/hooks/use-lesson-progress";
 import { useSessionLaps } from "@/features/practice/hooks/use-session-laps";
+import { useSmartModel } from "@/features/practice/hooks/use-smart-model";
+import { useToday } from "@/features/practice/hooks/use-today";
 import {
 	useCountdown,
 	useTypingSession,
 } from "@/features/practice/hooks/use-typing-session";
+import {
+	buildRound,
+	lessonOrder,
+	type RoundInfo,
+} from "@/features/practice/lib/build-round";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import { stashPendingResult } from "@/features/practice/lib/pending-result";
 import { submitResult } from "@/features/practice/lib/submit-result";
-import type { PracticeParams } from "@/features/practice/search-params";
+import {
+	cleanKeys,
+	type PracticeKind,
+	type PracticeParams,
+	usesLength,
+} from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import {
@@ -44,26 +66,42 @@ import {
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { getWords } from "@/lib/word-reader";
 import { useAuthStore } from "@/store";
+import type { WordType } from "@/types";
 
-/** Enough words that fast typists rarely reach the end before a refill. */
-const initialWordCount = (params: PracticeParams) =>
-	params.mode === "time"
-		? Math.min(300, Math.max(60, params.subMode * 3))
-		: params.subMode;
+type RankedKind = "smart" | "free";
+const isRanked = (kind: PracticeKind): kind is RankedKind =>
+	kind === "smart" || kind === "free";
 
-function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
+/** How a non-ranked round is labelled in results and the session list. */
+function kindLabel(params: PracticeParams) {
+	if (params.kind === "drill") {
+		const drill = DRILLS.find((d) => d.id === params.drill)?.label ?? "Drill";
+		return params.drill === "keys" && params.keys
+			? `Drill ${params.keys}`
+			: `${drill} drill`;
+	}
+	if (params.kind === "lesson") return "Lesson";
+	if (params.kind === "text") return `${params.passage} passage`;
+	return undefined;
+}
+
+function buildResultPayload(
+	params: PracticeParams,
+	metrics: PracticeMetrics,
+	test: TestLabel,
+) {
 	return {
 		attemptId: crypto.randomUUID(),
+		kind: params.kind,
 		wpm: metrics.wpm,
 		rawWpm: metrics.rawWpm,
 		accuracy: metrics.accuracy,
 		charactersTotal: metrics.chars.keystrokes,
-		mode: params.mode === "time" ? "TIME" : "WORDS",
-		submode: params.subMode,
-		punctuation: params.punctuation,
-		numbers: params.numbers,
+		mode: test.mode === "time" ? "TIME" : "WORDS",
+		submode: test.subMode,
+		punctuation: test.punctuation,
+		numbers: test.numbers,
 		testLanguage: params.language,
 		keySpacing: metrics.keySpacing.slice(0, 20_000),
 		duration: metrics.durationMs,
@@ -77,25 +115,8 @@ function buildResultPayload(params: PracticeParams, metrics: PracticeMetrics) {
 	};
 }
 
-/** Words that exercise the given keys, topped up with ordinary words. */
-async function drillWords(params: PracticeParams, keys: string[]) {
-	const count = initialWordCount(params);
-	const pool = await getWords({
-		language: params.language,
-		punctuation: false,
-		numbers: false,
-		count: 800,
-	});
-	const lower = keys.map((k) => k.toLowerCase());
-	const matching = pool.filter((w) =>
-		lower.some((k) => w.toLowerCase().includes(k)),
-	);
-	const source = matching.length >= 10 ? matching : pool;
-	return Array.from(
-		{ length: count },
-		() => source[Math.floor(Math.random() * source.length)],
-	);
-}
+const isSpaceWord = (w: WordType) =>
+	w.letters.length === 1 && w.letters[0].char === " ";
 
 /** 45 → "45s", 299 → "4:59" (a ticking clock, not a description). */
 function countdownLabel(seconds: number) {
@@ -141,21 +162,73 @@ function useSavedDefaults(
 
 function PracticeContent() {
 	const [params, setParams] = usePracticeParams();
-	const { mode, subMode, language, punctuation, numbers } = params;
+	const { kind, mode, subMode, language, punctuation, numbers } = params;
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 	const queryClient = useQueryClient();
 	useSavedDefaults(isAuthenticated, setParams);
 	const inputRef = useRef<TypingInputHandle>(null);
 	const [finished, setFinished] = useState<Finished | null>(null);
 	const session = useSessionLaps();
+	const [sessionMs, setSessionMs] = useState(0);
 	const bests = useQuery({
 		queryKey: ["me", "bests"],
 		queryFn: () => get<PersonalBestRow[]>("/result/me/bests"),
 		enabled: isAuthenticated,
 	});
+	const today = useToday(isAuthenticated);
+	const smart = useSmartModel(language, isAuthenticated);
+	const lesson = useLessonProgress(language, isAuthenticated);
 
-	const request = { language, punctuation, numbers };
-	const resetKey = `${mode}:${subMode}:${language}:${punctuation}:${numbers}`;
+	// What the coaching rail shows about the round on screen.
+	const [round, setRound] = useState<RoundInfo>({});
+	const [model, setModel] = useState<SmartModel>(emptyModel);
+	const recent = useRef<string[]>([]);
+	const previousPassage = useRef<string | undefined>(undefined);
+
+	const lengthKind = usesLength(kind);
+	const timeLimit = lengthKind && mode === "time" ? subMode : null;
+	// Smart and lesson rounds wait for the typist's data so the first round
+	// already fits them.
+	const dataReady =
+		kind === "lesson"
+			? lesson.ready
+			: kind === "smart" || kind === "drill"
+				? !smart.loading
+				: true;
+	const resetKey = [
+		kind,
+		params.drill,
+		params.keys,
+		params.passage,
+		lengthKind ? `${mode}:${subMode}` : "",
+		language,
+		punctuation,
+		numbers,
+		dataReady,
+	].join(":");
+
+	const paramsRef = useRef(params);
+	paramsRef.current = params;
+	const nextRound = useCallback(
+		async (count?: number) => {
+			const current = paramsRef.current;
+			const built = await buildRound(
+				current,
+				{
+					getModel: smart.getModel,
+					getLesson: lesson.getState,
+					recent: recent.current,
+					previousPassage: previousPassage.current,
+				},
+				count,
+			);
+			recent.current = [...recent.current, ...built.words].slice(-80);
+			if (built.info.passage) previousPassage.current = built.words.join(" ");
+			return built;
+		},
+		[lesson.getState, smart.getModel],
+	);
+
 	const prefs = usePreferences();
 	const setFocusing = useTypingFocus((s) => s.setActive);
 	const {
@@ -168,9 +241,14 @@ function PracticeContent() {
 	} = useTypingSession({
 		strict: prefs.stopOnError,
 		resetKey,
-		loadText: () => getWords({ ...request, count: initialWordCount(params) }),
+		loadText: async () => {
+			const built = await nextRound();
+			setRound(built.info);
+			setModel(smart.getModel());
+			return built.words;
+		},
 		loadMore:
-			mode === "time" ? () => getWords({ ...request, count: 50 }) : undefined,
+			timeLimit !== null ? async () => (await nextRound(50)).words : undefined,
 	});
 
 	// Changing the test settings leaves the results screen.
@@ -190,7 +268,6 @@ function PracticeContent() {
 		[prefs.keySound, state.words, state.wordIndex, state.letterIndex, typeChar],
 	);
 
-	const timeLimit = mode === "time" ? subMode : null;
 	const remaining = useCountdown(
 		state.startedAt,
 		timeLimit,
@@ -200,6 +277,9 @@ function PracticeContent() {
 		timeLimit !== null && state.startedAt !== null && remaining === 0;
 	const done = timeUp || state.finishedAt !== null;
 	const wordsDone = completedWordCount(state);
+	const totalWords = lengthKind
+		? subMode
+		: state.words.filter((w) => !isSpaceWord(w)).length;
 
 	// Focus mode: hide everything but the text while a test is running.
 	const focusing =
@@ -221,20 +301,34 @@ function PracticeContent() {
 			startedAt: state.startedAt,
 			durationMs,
 		});
+		const text = sourceWords(state);
+		const joined = text.join(" ");
+		const test: TestLabel = {
+			mode: timeLimit !== null ? "time" : "words",
+			subMode:
+				timeLimit ??
+				(lengthKind ? subMode : Math.min(1000, Math.max(5, totalWords))),
+			language,
+			punctuation: lengthKind ? punctuation : /[.,;:!?"]/.test(joined),
+			numbers: lengthKind ? numbers : /\d/.test(joined),
+			kind: kindLabel(params),
+		};
 
-		const payload = buildResultPayload(params, metrics);
+		const payload = buildResultPayload(params, metrics, test);
+		const { keyStats, bigramStats } = payload;
 		let save: Promise<SaveState> | SaveState = "guest";
 		let previousBest: number | null | undefined;
 		if (isAuthenticated) {
-			if (bests.data) {
+			if (bests.data && isRanked(kind)) {
 				const row = bests.data.find(
 					(b) =>
 						b.mode === payload.mode &&
-						b.submode === subMode &&
+						b.submode === test.subMode &&
 						b.testLanguage === language,
 				);
 				previousBest = row ? row.wpm : null;
 			}
+			smart.record({ keyStats, bigramStats });
 			save = submitResult(payload).then((status) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
 				return status;
@@ -242,35 +336,44 @@ function PracticeContent() {
 		} else {
 			// Guests keep key stats locally (merged on sign-in), so the pending
 			// result is saved without them to avoid counting this test twice.
-			const { keyStats, bigramStats, ...rest } = payload;
+			const { keyStats: _k, bigramStats: _b, ...rest } = payload;
 			addLocalStats(language, { keyStats, bigramStats });
 			stashPendingResult(rest);
 		}
 
-		session.add(
-			metrics,
-			describeTest({ mode, subMode, language, punctuation, numbers }),
-		);
-		setFinished({
-			metrics,
-			test: { mode, subMode, language, punctuation, numbers },
-			save,
-			previousBest,
-			text: sourceWords(state),
-		});
+		if (kind === "lesson") {
+			void lessonOrder(language).then((order) => {
+				const step = updateLesson(lesson.getState(), order, metrics.keys);
+				void lesson.save(step.state);
+				if (step.unlockedLetter) {
+					toast.success(`New letter unlocked: ${step.unlockedLetter}`, {
+						description: "It shows up in the next lesson.",
+					});
+				}
+			});
+		}
+
+		session.add(metrics, describeTest(test));
+		setSessionMs((ms) => ms + metrics.durationMs);
+		setModel(smart.getModel());
+		setFinished({ metrics, test, save, previousBest, text });
 	}, [
 		bests.data,
 		isAuthenticated,
+		kind,
 		language,
-		mode,
+		lengthKind,
+		lesson,
 		numbers,
 		params,
 		punctuation,
 		queryClient,
 		session.add,
+		smart,
 		state,
 		subMode,
 		timeLimit,
+		totalWords,
 	]);
 
 	// Finish exactly once per attempt (identified by its start time).
@@ -290,6 +393,16 @@ function PracticeContent() {
 		[restart],
 	);
 
+	const drillKeys = useCallback(
+		(keys: string[]) =>
+			setParams({
+				kind: "drill",
+				drill: "keys",
+				keys: cleanKeys(keys.join("")),
+			}),
+		[setParams],
+	);
+
 	// Esc on the results screen moves on, like it restarts during a test.
 	useEffect(() => {
 		if (!finished) return;
@@ -305,33 +418,59 @@ function PracticeContent() {
 		if (!finished && ready) inputRef.current?.focus();
 	}, [finished, ready]);
 
-	const currentBest = !isAuthenticated
-		? undefined
-		: bests.data
-			? (bests.data.find(
-					(b) =>
-						b.mode === (mode === "time" ? "TIME" : "WORDS") &&
-						b.submode === subMode &&
-						b.testLanguage === language,
-				)?.wpm ?? null)
-			: undefined;
+	const currentBest =
+		!isAuthenticated || !isRanked(kind)
+			? undefined
+			: bests.data
+				? (bests.data.find(
+						(b) =>
+							b.mode === (mode === "time" ? "TIME" : "WORDS") &&
+							b.submode === subMode &&
+							b.testLanguage === language,
+					)?.wpm ?? null)
+				: undefined;
 
 	const progress =
 		timeLimit !== null
 			? ((timeLimit - (remaining ?? timeLimit)) / timeLimit) * 100
-			: (wordsDone / subMode) * 100;
+			: (wordsDone / Math.max(1, totalWords)) * 100;
+
+	const fade = cn(
+		"transition-opacity duration-300",
+		focusing && "pointer-events-none opacity-0",
+	);
 
 	return (
 		<main className="container flex-grow py-6 md:py-8">
-			{/* Wide screens: the test or report, with this session in a side column. */}
-			<div className="mx-auto grid max-w-5xl gap-6 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_19rem]">
-				<div className="min-w-0 space-y-6">
-					<ControlPanel
-						className={cn(
-							"transition-opacity duration-300",
-							focusing && "pointer-events-none opacity-0",
-						)}
+			{/*
+			 * Modes on the left, the text (or lap report) in the middle, coaching
+			 * on the right. The mode column shrinks to icons while a report needs
+			 * the room.
+			 */}
+			<div
+				className={cn(
+					"grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]",
+					finished
+						? "lg:grid-cols-[3.5rem_minmax(0,1fr)] xl:grid-cols-[3.5rem_minmax(0,1fr)_19rem]"
+						: "xl:grid-cols-[14rem_minmax(0,1fr)_19rem]",
+				)}
+			>
+				<aside
+					className={cn(fade, "min-w-0 lg:sticky lg:top-20 lg:self-start")}
+				>
+					<ModeRail
+						kind={kind}
+						onKind={(next) => setParams({ kind: next })}
+						compact={!!finished}
+						signedIn={isAuthenticated}
+						today={today.data}
+						sessionLaps={session.laps.length}
+						sessionMs={sessionMs}
 					/>
+				</aside>
+
+				<div className="min-w-0 space-y-6">
+					<ControlPanel className={fade} />
 
 					{finished ? (
 						<PracticeResults
@@ -342,7 +481,7 @@ function PracticeContent() {
 							previousBest={finished.previousBest}
 							onNext={() => startNew()}
 							onRetry={() => startNew(finished.text)}
-							onDrill={(keys) => startNew(drillWords(params, keys))}
+							onDrill={drillKeys}
 						/>
 					) : (
 						<>
@@ -350,7 +489,7 @@ function PracticeContent() {
 								aria-label="Typing test"
 								className="overflow-hidden rounded-2xl border bg-card"
 							>
-								<div className="px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10">
+								<div className="flex min-h-[15rem] items-center px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10 2xl:min-h-[18rem]">
 									<TypingInput
 										ref={inputRef}
 										label="Typing practice input"
@@ -365,6 +504,17 @@ function PracticeContent() {
 											words={state.words}
 											currentWordIndex={state.wordIndex}
 											currentLetterIndex={state.letterIndex}
+											targets={
+												kind === "smart"
+													? round.focus?.keys
+													: kind === "lesson"
+														? round.lesson?.newest
+															? [round.lesson.newest]
+															: undefined
+														: kind === "drill"
+															? round.drillKeys
+															: undefined
+											}
 										/>
 									</TypingInput>
 								</div>
@@ -373,7 +523,7 @@ function PracticeContent() {
 									leftValue={
 										timeLimit !== null
 											? countdownLabel(remaining ?? 0)
-											: `${wordsDone}/${subMode}`
+											: `${wordsDone}/${totalWords}`
 									}
 									progress={progress}
 									startedAt={state.startedAt}
@@ -383,7 +533,10 @@ function PracticeContent() {
 								/>
 							</section>
 							<p className="text-center text-xs text-subtle">
-								<kbd className="rounded border px-1 font-mono">esc</kbd> restart
+								<kbd className="rounded border px-1 font-mono">esc</kbd> new
+								round
+								{round.passage &&
+									` · ${round.passage.title}, ${round.passage.author}`}
 								{!isAuthenticated && " · log in to save your results"}
 							</p>
 						</>
@@ -391,27 +544,41 @@ function PracticeContent() {
 				</div>
 
 				<aside
-					aria-label="This session"
+					aria-label="Coaching"
 					className={cn(
-						"transition-opacity duration-300 xl:sticky xl:top-20 xl:self-start",
-						focusing && "pointer-events-none opacity-0",
+						fade,
+						"space-y-4 lg:col-start-2 xl:col-start-auto xl:sticky xl:top-20 xl:self-start",
 					)}
 				>
+					{!finished && (
+						<CoachPanel
+							params={params}
+							info={round}
+							model={model}
+							lesson={lesson.state}
+							onParams={setParams}
+						/>
+					)}
 					<SessionPanel
 						laps={session.laps}
 						best={currentBest}
 						signedIn={isAuthenticated}
-						testLabel={describeTest({
-							mode,
-							subMode,
-							language,
-							punctuation,
-							numbers,
-						})
-							.split(" · ")
-							.slice(0, 2)
-							.join(" · ")}
-						onDrill={(keys) => startNew(drillWords(params, keys))}
+						showBest={isRanked(kind)}
+						testLabel={
+							lengthKind
+								? describeTest({
+										mode,
+										subMode,
+										language,
+										punctuation,
+										numbers,
+									})
+										.split(" · ")
+										.slice(0, 2)
+										.join(" · ")
+								: (kindLabel(params) ?? "")
+						}
+						onDrill={drillKeys}
 					/>
 				</aside>
 			</div>

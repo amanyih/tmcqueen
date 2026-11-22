@@ -15,6 +15,19 @@ type TypingAreaProps = {
 	lines?: number;
 	/** Language id (sets text direction and `lang` for correct shaping). */
 	language?: string;
+	/** Letters to underline while still to be typed (Smart focus). */
+	targets?: string[];
+};
+
+/** Letters only, so they're safe inside an attribute selector. */
+const targetRule = (targets: string[]) => {
+	const letters = targets.filter((t) => /^\p{L}$/u.test(t));
+	if (!letters.length) return "";
+	return `${letters
+		.map((l) => `[data-targets] [data-status="pending"][data-char="${l}"]`)
+		.join(
+			",",
+		)}{text-decoration:underline dotted hsl(var(--primary) / 0.7);text-decoration-thickness:2px;text-underline-offset:0.28em}`;
 };
 
 /** Renders the words in a fixed-height window that scrolls with the caret. */
@@ -24,6 +37,7 @@ export function TypingArea({
 	currentLetterIndex,
 	lines,
 	language,
+	targets,
 }: TypingAreaProps) {
 	const info = language ? languageInfo(language) : undefined;
 	const prefs = usePreferences();
@@ -56,7 +70,11 @@ export function TypingArea({
 			data-caret={prefs.caret}
 			data-blink={prefs.caretBlink ? "on" : "off"}
 			data-highlight={prefs.highlightWord ? "on" : "off"}
+			data-targets={prefs.targetHighlight && targets?.length ? "" : undefined}
 		>
+			{prefs.targetHighlight && targets?.length ? (
+				<style>{targetRule(targets)}</style>
+			) : null}
 			<div
 				ref={textRef}
 				className={cn(

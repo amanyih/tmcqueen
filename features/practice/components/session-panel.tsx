@@ -33,6 +33,7 @@ export function SessionPanel({
 	laps,
 	best,
 	signedIn,
+	showBest = true,
 	testLabel,
 	onDrill,
 	layout = "row",
@@ -41,6 +42,8 @@ export function SessionPanel({
 	/** Best WPM for the current test (null = none yet, undefined = unknown). */
 	best?: number | null;
 	signedIn: boolean;
+	/** Drills, lessons and passages have no personal bests. */
+	showBest?: boolean;
 	testLabel: string;
 	onDrill: (keys: string[]) => void;
 	/** "rail": stacked in a side column on wide screens. */
@@ -62,7 +65,9 @@ export function SessionPanel({
 			className={
 				layout === "rail"
 					? "grid gap-4"
-					: "grid gap-4 md:grid-cols-[1.4fr_1fr_1fr] xl:grid-cols-1"
+					: showBest
+						? "grid gap-4 md:grid-cols-[1.4fr_1fr_1fr] xl:grid-cols-1"
+						: "grid gap-4 md:grid-cols-2 xl:grid-cols-1"
 			}
 		>
 			<Card title="This session">
@@ -107,42 +112,46 @@ export function SessionPanel({
 				)}
 			</Card>
 
-			<Card title={`Best · ${testLabel}`}>
-				{!signedIn ? (
-					<p className="text-sm text-muted-foreground">
-						<Link
-							href="/login?callbackURL=/typing/practice"
-							className="font-medium text-foreground hover:underline"
-						>
-							Sign in
-						</Link>{" "}
-						to track personal bests, badges and levels.
-					</p>
-				) : best === undefined ? (
-					<div className="h-12 animate-pulse rounded-lg bg-muted" />
-				) : best === null ? (
-					<p className="text-sm text-muted-foreground">
-						No result for this test yet — your next lap sets the mark.
-					</p>
-				) : (
-					<div className="flex items-center gap-4">
-						<Trophy className="h-7 w-7 text-gold" />
-						<div>
-							<p className="font-mono text-3xl tabular-nums">
-								{Math.round(best)}
-								<span className="ml-1 text-sm text-muted-foreground">wpm</span>
-							</p>
-							<p className="text-xs text-muted-foreground">
-								{sessionBest > 0
-									? sessionBest >= best
-										? "Matched or beaten this session"
-										: `${Math.round(best - sessionBest)} wpm to go this session`
-									: "Beat it on your next lap"}
-							</p>
+			{showBest && (
+				<Card title={`Best · ${testLabel}`}>
+					{!signedIn ? (
+						<p className="text-sm text-muted-foreground">
+							<Link
+								href="/login?callbackURL=/typing/practice"
+								className="font-medium text-foreground hover:underline"
+							>
+								Sign in
+							</Link>{" "}
+							to track personal bests, badges and levels.
+						</p>
+					) : best === undefined ? (
+						<div className="h-12 animate-pulse rounded-lg bg-muted" />
+					) : best === null ? (
+						<p className="text-sm text-muted-foreground">
+							No result for this test yet — your next lap sets the mark.
+						</p>
+					) : (
+						<div className="flex items-center gap-4">
+							<Trophy className="h-7 w-7 text-gold" />
+							<div>
+								<p className="font-mono text-3xl tabular-nums">
+									{Math.round(best)}
+									<span className="ml-1 text-sm text-muted-foreground">
+										wpm
+									</span>
+								</p>
+								<p className="text-xs text-muted-foreground">
+									{sessionBest > 0
+										? sessionBest >= best
+											? "Matched or beaten this session"
+											: `${Math.round(best - sessionBest)} wpm to go this session`
+										: "Beat it on your next lap"}
+								</p>
+							</div>
 						</div>
-					</div>
-				)}
-			</Card>
+					)}
+				</Card>
+			)}
 
 			<Card title="Keys to watch">
 				{weak.length === 0 ? (

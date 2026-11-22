@@ -11,6 +11,8 @@ export type Preferences = {
 	caret: CaretStyle;
 	caretBlink: boolean;
 	highlightWord: boolean;
+	/** Smart practice: underline the letters this round targets. */
+	targetHighlight: boolean;
 	lines: 2 | 3 | 4;
 	liveStats: boolean;
 	/** Practice: the caret waits for the right key. */
@@ -27,6 +29,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
 	caret: "line",
 	caretBlink: true,
 	highlightWord: true,
+	targetHighlight: true,
 	lines: 3,
 	liveStats: true,
 	stopOnError: false,

@@ -374,6 +374,12 @@ export default function SettingsPage() {
 					onChange={(highlightWord) => prefs.set({ highlightWord })}
 				/>
 				<Toggle
+					label="Underline focus letters"
+					hint="In Smart practice, mark the letters each round is working on"
+					checked={prefs.targetHighlight}
+					onChange={(targetHighlight) => prefs.set({ targetHighlight })}
+				/>
+				<Toggle
 					label="Live speed and accuracy"
 					hint="Show wpm and accuracy while you type"
 					checked={prefs.liveStats}

@@ -1,0 +1,836 @@
+{
+	"code": "pt",
+	"license": "Public domain (Project Gutenberg)",
+	"sources": [{ "title": "Dom Casmurro", "author": "Machado de Assis" }],
+	"short": [
+		[
+			"Na varanda achei prima Justina, passeando de um lado para outro. Veiu ao patamar e perguntou-me onde estivera.",
+			0
+		],
+		[
+			"José Dias correu os dedos pelos suspensorios com um gesto de impaciencia, apertou os beiços, até que formalmente rejeitou o alvitre.",
+			0
+		],
+		[
+			"Que é demasiada metaphysica para um só tenor, não ha duvida; mas a perda da voz explica tudo, e ha philosophos que são, em resumo, tenores desempregados.",
+			0
+		],
+		[
+			"Gostava de musica, não menos que de doce, e eu disse a Capitú que lhe tirasse ao piano o prégão do preto das cocadas de Matacavallos...",
+			0
+		],
+		[
+			"Tinha havido alguns minutos de silencio, durante os quaes reflecti muito e acabei por uma ideia; o tom da exclamação, porém, foi tão alto que espantou a minha visinha.",
+			0
+		],
+		[
+			"Quando saímos, tornei a falar com os olhos á dona da casa. A mão della apertou muito a minha, e demorou-se mais que de costume.",
+			0
+		],
+		[
+			"De repente, cessando a reflexão, fitou em mim os olhos de ressaca, e perguntou-me se tinha medo.",
+			0
+		],
+		[
+			"Minha mãe, quando eu regressei bacharel quasi estalou de felicidade. Ainda ouço a voz de José Dias, lembrando o evangelho de S. João, e dizendo ao ver-nos abraçados.",
+			0
+		],
+		[
+			"Nem disse nada a Capitú; saí da rua á pressa, enfiei pelo meu corredor, e, quando dei por mim, estava na sala de visitas.",
+			0
+		],
+		[
+			"Morreu sereno, após uma agonia curta. Pouco antes ouviu que o ceu estava lindo, e pediu que abrissemos a janella.",
+			0
+		],
+		[
+			"Não quiz, não levantou a cabeça, e ficámos assim a olhar um para o outro, até que ella abrochou os labios, eu desci os meus, e...",
+			0
+		],
+		[
+			"Tambem me lembra, vagamente, que lhe expliquei a minha visita á rua dos Invalidos, com a pura verdade, isto é, a conselho de minha mãe.",
+			0
+		],
+		[
+			"Expliquei-lhe que tenha saido para o theatro, donde voltára receioso de Capitú, que ficára doente.",
+			0
+		],
+		[
+			"Não podemos deixar de rir, eu mais que ninguem. A primeira pessoa que fechou a cara, que o reprehendeu e chamou a si foi Capitú.",
+			0
+		],
+		[
+			"Expuz a Capitú a ideia de José Dias. Ouviu-me attentamente, e acabou triste.",
+			0
+		],
+		[
+			"Estavamos na horta da minha casa, e o preto andava em serviço; chegou-se a nós e esperou.",
+			0
+		],
+		[
+			"Capitú não achava outra ideia, nem acabava de adoptar esta. De caminho, pediu-me que, se acaso fosse a Roma, jurasse que no fim de seis mezes estaria de volta.",
+			0
+		],
+		[
+			"Pouco depois de sair do cemiterio, rasguei o discurso e deitei os pedaços pela portinhola fóra, sem embargo dos esforços de José Dias para impedil-o.",
+			0
+		],
+		[
+			"Escobar observou-me que os outros e o padre falavam de inveja e propoz-me viver separados. Interrompi-o dizendo que não; se era inveja, tanto peor para elles.",
+			0
+		],
+		[
+			"Tio Cosme vivia com minha mãe, desde que ella enviuvou. Já então era viuvo, como prima Justina; era a casa dos tres viuvos.",
+			0
+		],
+		[
+			"O resto come-me ainda muitos capitulos; ha vidas que os tem menos, e fazem-se ainda assim completas e acabadas.",
+			0
+		],
+		[
+			"Fiz-lhe notar a amizade que o Manduca me tinha, e depois era gente pobre... Tudo o que me lembrou dizer, disse. Prima Justina opinou pela negativa.",
+			0
+		],
+		[
+			"Eram uns embargos de terceiro; occorrera um incidente importante, e, tendo elle jantado na cidade, não quiz ir para casa sem dizer-me o que era, mas já agora falaria depois...",
+			0
+		],
+		[
+			"Tio Cosme respondeu com um \"Ora!\" que, traduzido em vulgar, queria dizer: \"São imaginações do José Dias; os pequenos divertem-se, eu divirto-me; onde está o gamão?\"",
+			0
+		],
+		[
+			"Venceu a razão; fui-me aos estudos. Passei os dezoito annos, os dezenove, os vinte, os vinte e um; aos vinte e dous era bacharel em direito.",
+			0
+		],
+		[
+			"Papae naturalmente ha de querer ir tambem, mas é melhor que elle vá á casa do padre; é mais bonito. Eu não, que já sou meia moça, concluiu rindo.",
+			0
+		],
+		[
+			"Enruguei a testa interrogativamente, como se não soubesse nada. Prima Justina completou a noticia dizendo que ainda naquella tarde José Dias lembrára a minha mãe a promessa antiga.",
+			0
+		],
+		[
+			"Olhei para um pé do sabugueiro que ficava perto; Capitú respondeu por ambos.",
+			0
+		],
+		[
+			"Ja agora conto tambem os adeuses do velho Padua. Logo cedo veiu á nossa casa. Minha mãe disse-lhe que fosse falar-me ao quarto.",
+			0
+		],
+		[
+			"Fez-se tudo o melhor possivel. Houve só uma alteração: minha mãe achou o dia quente e não consentiu que eu fosse a pé; entrámos no omnibus, á porta de casa.",
+			0
+		],
+		["Tinhamos outra vez andado, subimos ao terraço, e olhámos para o mar.", 0],
+		[
+			"Toda assustada, quiz saber o que é que me doia, se a cabeça, se o peito, se o estomago, e apalpava-me a testa para ver se tinha febre.",
+			0
+		],
+		[
+			"Palavra que me custou, e antes não me chegasse a sair da boca; não ouviria o que ouvi, o não escreveria aqui uma cousa que vae talvez achar incredulos.",
+			0
+		],
+		[
+			"Agora que expliquei o titulo, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem a penna na mão.",
+			0
+		],
+		[
+			"Tive vontade de gastar o dobro do ouro em algum presente commemorativo, mas Capitú deteve-me. Ao contrario, consultou-me sobre o que haviamos de fazer daquellas libras.",
+			0
+		],
+		[
+			"Em casa, tinham já mentido dizendo a minha mãe que eu voltára e estava mudando de roupa.",
+			0
+		],
+		[
+			"É que tudo se acha fóra de um livro falho, leitor amigo. Assim preencho as lacunas alheias; assim pódes tambem preencher as minhas.",
+			0
+		],
+		[
+			"Não disse mais nada, ou eu não lhe ouvi o resto. Vesti-me, deixei recado a Capitú e corri ao Flamengo.",
+			0
+		],
+		[
+			"Peguei-lhe no riso e na palavra, mas a impaciencia continuou, e descemos com sol.",
+			0
+		],
+		[
+			"Não me lembrou logo, mas a explicação devia bastar; e depois de alguns instantes de pesquiza mental, respondi que por muito tempo o conservára, mas as mudanças, as viagens...",
+			0
+		],
+		[
+			"E, depois de beber um gole de licor, pousou o calix, e expoz-me a historia da creação, com palavras que vou resumir.",
+			0
+		],
+		[
+			"Testamento, inventario, tudo andou quasi tão depressa como aqui vae dito. Ao cabo de pouco tempo, Sancha retirou-se para a casa dos parentes no Paraná.",
+			0
+		],
+		[
+			"Tinha-se sentado n'uma cadeira ao pé da mesa. Podia estar um tanto confusa, o porte não era de accusada. Pedi-lhe ainda uma vez que não teimasse.",
+			0
+		],
+		[
+			"Ao cabo de seis mezes, Ezequiel falou-me em uma viagem á Grecia, ao Egypto, e á Palestina, viagem scientifica, promessa feita a alguns amigos.",
+			0
+		],
+		[
+			"Capitú teve um risinho descorado e incredulo, e com a taquara escreveu uma palavra no chão; inclinei-me e li: mentiroso.",
+			0
+		],
+		[
+			"E como desatasse o lenço, a mãe disse-lhe timidamente que era melhor atal-o, mas Capitú respondeu que não era preciso, estava boa.",
+			0
+		],
+		[
+			"Mostrei outro, mais outro, e ainda outro, este Pedro, aquelle José, aquelle outro Damião...",
+			0
+		]
+	],
+	"medium": [
+		[
+			"Capitú ia agora entrando na alma de minha mãe. Viviam o mais do tempo juntas, falando de mim, a proposito do sol e da chuva, ou de nada; Capitú ia lá coser, ás manhãs; alguma vez ficava para jantar.",
+			0
+		],
+		[
+			"Vinte e seis annos de intervallo fazem morrer amizades mais estreitas e assiduas, mas era cortezia, era quasi caridade recordar alguma lauda; li uma dellas, accentuando certas phrases para lhe dar a impressão de que achavam echo em minha memoria. Concordou que fossem bellas, mas preferia outras, e apontou-as.",
+			0
+		],
+		[
+			"Capitú e eu tinhamos jurado não esquecer mais aquelle prégão; foi em momento de grande ternura, e o tabellião divino sabe as cousas que se juram em taes momentos, elle que as registra nos livros eternos.",
+			0
+		],
+		[
+			"Não entendi. Se ella me tem dito simplesmente: \"Vamos embora!\" póde ser que eu obedecesse ou não; em todo caso, entenderia. Mas aquella pergunta assim, vaga e solta, não pude atinar o que era.",
+			0
+		],
+		[
+			"Outra vez D. Fortunata appareceu á porta da casa; não sei para quê, se nem me deixou tempo de puxar o braço; desappareceu logo. Podia ser um simples descargo de consciencia, uma cerimonia, como as rezas de obrigação, sem devoção, que se dizem de tropel; a não ser que fosse para certificar aos proprios olhos a realidade que o coração lhe dizia...",
+			0
+		],
+		[
+			"Sancha ergueu a cabeça e olhou para mim com tanto prazer que eu, graças ás relações della e Capitú, não se me daria beijal-a na testa. Entretanto, os olhos de Sancha não convidavam a expansões fraternaes, pareciam quentes e intimativos, diziam outra cousa, e não tardou que se afastassem da janella, onde eu fiquei olhando para o mar, pensativo. A noite era clara.",
+			0
+		],
+		[
+			"E minha mãe, que era religiosa, gostou de ver que elle punha Deus no devido logar, e sorriu approvando. José Dias agradeceu de cabeça. Minha mãe dava-lhe de quando em quando alguns cobres. Tio Cosme, que era advogado, confiava-lhe a copia de papeis de autos.",
+			0
+		],
+		[
+			"Como eu buscasse contestal-a, reprehendeu-me sem aspereza, mas com alguma força, e eu tornei ao filho submisso que era. Depois, ainda falou gravemente e longamente sobre a promessa que fizera; não me disse as circumstancias, nem a occasião, nem os motivos della, cousas que só vim a saber mais tarde. Affirmou o principal, isto é, que a havia do cumprir, em pagamento a Deus.",
+			0
+		],
+		[
+			"O nosso castello era solido, mas um domingo... Na vespera tinhamos passado a noite no Flamengo, não só os dous casaes inseparaveis, como ainda o aggregado e prima Justina. Foi então que Escobar, falando-me á janella, disse-me que fossemos lá jantar no dia seguinte; precisavamos falar de um projecto em familia, um projecto para os quatro.",
+			0
+		],
+		[
+			"Rigorosamente, eram duas pessoas, Capitú e Escobar, mas eu neguei a pés juntos que quizesse consultar ninguem. E que pessoa, o reitor? Não era natural que lhe confiasse tal assumpto. Não, nem reitor, nem professor, nem ninguem; era só o tempo de reflectir, uma semana, no domingo daria a resposta, e desde já lhe dizia que a ideia não me parecia má.",
+			0
+		],
+		[
+			"Apalpei-lhe os braços, como se fossem os de Sancha. Custa-me esta confissão, mas não posso supprimil-a; era jarretar a verdade. Nem só os apalpei com essa ideia, mas ainda senti outra cousa: achei-os mais grossos e fortes que os meus, e tive-lhes inveja; accresce que sabiam nadar.",
+			0
+		],
+		[
+			"Era uma allusão ás Fillipinas. Pois que não amo a politica, e ainda menos a politica internacional, fechei a janella e vim acabar este capitulo para ir dormir. Não peço agora os sonhos de Luciano, nem outros, filhos da memoria ou da digestão; basta-me um somno quieto e apagado. De manhã, com a fresca, irei dizendo o mais da minha historia e suas pessoas.",
+			0
+		],
+		[
+			"José Dias dividia-se agora entre mim e minha mãe, alternando os jantares da Gloria com os almoços de Matacavallos. Tudo corria bem. Ao fim de dous annos de casado, salvo o desgosto grande de não ter um filho, tudo corria bem. Perdera meu sogro, é verdade, e o tio Cosme estava por pouco, mas a saude de minha mãe era boa; a nossa excellente.",
+			0
+		],
+		[
+			"Era minha ideia que Escobar fosse padrinho do pequeno; a madrinha devia ser e seria minha mãe. Mas a primeira parte se trocou por intervenção do tio Cosme, que, ao ver a creança, disse-lhe entre outros carinhos.",
+			0
+		],
+		[
+			"O mais foi muito. Vi sairem os primeiros dias da separação, duros e opacos, sem embargo das palavras de conforto que me deram os padres e os seminaristas, e as de minha mãe e tio Cosme, trazidas por José Dias ao seminario.",
+			0
+		],
+		[
+			"Tomámos depressa. Durante elle, Escobar olhava para mim desconfiado, como se cuidasse que eu recusava a circumstancia nova por forrar-me a escrevel-a; mas tal suspeita não ia com a nossa amizade.",
+			0
+		],
+		[
+			"... As invejas morreram, as esperanças nasceram, e não tardou que viesse ao mundo o fructo dellas. Não era escasso nem feio, como eu já pedia, mas um rapagão robusto e lindo.",
+			0
+		],
+		[
+			"Timidez não é tão ruim moeda, como parece. Se eu fosse destemido, é provavel que, com a indignação que experimentei, rompesse a chamar-lhe mentiroso, mas então seria preciso confessar-lhe que estivera á escuta, atraz da porta, e uma acção valia outra. Contentei-me de responder que não era tarde.",
+			0
+		],
+		[
+			"Já entre nós só faltava dizer a palavra ultima; nós a liamos, porém, nos olhos um do outro, vibrante e decisiva, e sempre que Ezequiel vinha para nós não fazia mais que separar-nos. Capitú propoz mettel-o em um collegio, donde só viesse aos sabbados; custou muito ao menino acceitar esta situação.",
+			0
+		],
+		[
+			"Não vinha. Capitú pedia-o em suas orações, eu mais de uma vez dava por mim a rezar e a pedil-o. Já não era como em creança; agora pagava antecipadamente, como os alugueis da casa.",
+			0
+		],
+		[
+			"Tudo isso vi e ouvi. Não, a imaginação de Ariosto não é mais fertil que a das creanças e dos namorados, nem a visão do impossivel precisa mais que de um recanto de omnibus. Consolei-me por instantes, digamos minutos, até destruir-se o plano e voltar-me para as caras sem sonhos dos meus companheiros.",
+			0
+		],
+		[
+			"Gurgel tornou á sala e disse a Capitú que a filha chamava por ella. Eu levantei-me depressa e não achei compostura; mettia os olhos pelas cadeiras. Ao contrario, Capitú ergueu-se naturalmente e perguntou-lhe se a febre augmentára.",
+			0
+		],
+		[
+			"Tudo se fez por esse teor. Minha mãe hesitou um pouco, mas acabou cedendo, depois que o padre Cabral, tendo consultado o bispo, voltou a dizer-lhe que sim, que podia ser. Saí do seminario no fim do anno.",
+			0
+		],
+		[
+			"Tudo acaba, leitor; é um velho truismo, a que se póde accrescentar que nem tudo o que dura dura muito tempo. Esta segunda parte não acha crentes faceis; ao contrario, a ideia de que um castello de vento dura mais que o mesmo vento de que é feito, difficilmente se despegará da cabeça, e é bom que seja assim, para que se não perca o costume daquellas construcções quasi eternas.",
+			0
+		],
+		[
+			"Abrimos a janella. Realmente, estava um ceu azul e claro. José Dias soergueu-se e olhou para fóra; após alguns instantes, deixou cair a cabeça, murmurando: Lindissimo! Foi a ultima palavra que proferiu neste mundo. Pobre José Dias! Porque hei de negar que chorei por elle?",
+			0
+		],
+		[
+			"Nem por isso deixei de contar a Capitú a approvação de Escobar. Ella sorriu e respondeu que os braços de Sanchinha eram mal feitos, mas cedeu depressa, e não foi ao baile; a outros foi, mas levou-os meio vestidos de escomilha ou não sei quê, que nem cobria nem descobria inteiramente, como o sendal de Camões.",
+			0
+		],
+		[
+			"Quando elle saiu, referi as minhas duvidas a Capitú; ella as desfez com a arte fina que possuia, um geito, uma graça toda sua, capaz de dissipar as mesmas tristezas de Olympio.",
+			0
+		],
+		[
+			"Cabral ouvia com gosto a repetição do titulo. Estava em pé, dava alguns passos, sorria ou tamborilava na tampa da boceta. O tamanho do titulo como que lhe dobrava a magnificencia, posto que, para ligal-o ao nome, era demasiado comprido; esta segunda reflexão foi tio Cosme que a fez. Padre Cabral acudiu que não era preciso dizel-o todo, bastava que lhe chamassem o protonotario Cabral. Subentendia-se apostolico.",
+			0
+		],
+		[
+			"Esta palavra doeu-me muito, e não achei logo que lhe replicasse. Capitú metteu o negocio á bulha, rindo e chamando-me disfarçado. Depois, declarou crer que eu cumpriria o juramento, mas ainda assim não consentiu logo; ia ver se não haveria outra cousa, e eu que visse tambem por meu lado.",
+			0
+		],
+		[
+			"Não lhe arranquei mais nada. Os outros todos, como se houvessem passado palavra, repeliam a mesma cantilena. Talvez esse discreto silencio sobre os textos roidos, fosse ainda um modo de roer o roido.",
+			0
+		],
+		[
+			"Ia casar, disse-me com quem, com uma moça da rua dos Barbonos. Esta razão quadrou-me mais que tudo, e ella o sentiu no meu gesto; nem por isso deixou de dizer que, para evitar nova equivocação, deixaria de ir mais á janella.",
+			0
+		],
+		[
+			"Vamos agora aos embargos... E porque iremos aos embargos? Deus sabe o que custa escrevel-os, quanto mais contal-os. Da circumstancia nova que Escobar me trazia apenas digo o que lhe disse então, isto é, que não valia nada.",
+			0
+		],
+		[
+			"Caminhou para a porta, saimos ambos. Antes de sair, voltou-se para mim, e quasi a vi saltar-me ao collo e dizer-me que não seria padre. Este era já o seu desejo intimo, á proporção que se approximava o tempo. Quizera um modo de pagar a divida contrahida, outra moeda, que valesse tanto ou mais, e não achava nenhuma.",
+			0
+		],
+		[
+			"Sentia-me pilherico. Oh! como a esperança alegra tudo. Escobar sorriu, parecendo gostar da resposta. Depois ficámos a cuidar de nós mesmos, cada um com os seus olhos perdidos, provavelmente. Os delle estavam assim, quando tornei de longe, e agradeci de novo o plano lembrado; não podia havel-o melhor. Escobar ouviu-me contentissimo.",
+			0
+		],
+		[
+			"\"A missa das oito já ha de ter acabado... Bentinho devia estar de volta... Teria acontecido alguma cousa, mano Cosme?... Mandem ver...\" Assim falava ella, de minuto a minuto, mas eu entrei e commigo a tranquillidade.",
+			0
+		],
+		[
+			"No quarto, desfazendo a mala e tirando a carta de bacharel de dentro da lata, ia pensando na felicidade e na gloria. Via o casamento e a carreira illustre, emquanto José Dias me ajudava calado e zeloso. Uma fada invisivel desceu alli, e me disse em voz egualmente macia e callida: \"Tu serás feliz, Bentinho; tu vaes ser feliz.\"",
+			0
+		],
+		[
+			"Contei-lhe o que sabia da vida della e de meu pae. Escobar escutava attento, perguntando mais, pedindo explicação das passagens omissas ou só escuras. Quando eu lhe disse que não me lembrava nada da roça, tão pequenino viera, contou-me duas ou tres reminiscencias dos seus tres annos de edade, ainda agora frescas. E não contavamos voltar á roça?",
+			0
+		],
+		[
+			"Todos ficaram gostando delle. Eu estava tão contente como se Escobar fosse invenção minha. José Dias desfechou-lhe dous superlativos, tio Cosme dous capotes, e prima Justina não achou tacha que lhe pôr; depois, sim, no segundo ou terceiro domingo, veiu ella confessar-nos que o meu amigo Escobar era um tanto mettidiço e tinha uns olhos policiaes a que não escapava nada.",
+			0
+		],
+		[
+			"Tão depressa vi desapparecer o aggregado no corredor, deixei o esconderijo, e corri á varanda do fundo. Não quiz saber de lagrimas nem da causa que as fazia verter a minha mãe. A causa eram provavelmente os seus projectos ecclesiasticos, e a occasião destes é a que vou dizer, por ser já então historia velha; datava de dezeseis annos.",
+			0
+		],
+		[
+			"Sorriu, e continuando a procurar n'um livro aberto a hora em que tinha do cantar no dia seguinte, confessou-me que não fizera mais versos depois de ordenado. Foram cocegas da mocidade; coçou-se, passou, estava bom. E falou-me em prosa de uma infinidade de cousas do dia, a vida cara, um sermão do padre X... uma vigairaria mineira...",
+			0
+		],
+		[
+			"Chegara ao ultimo degrau, e uma ideia me entrou no cerebro, como se estivesse a esperar por mim, entre as grades da cancella. Ouvi de memoria as palavras do pae de Manduca pedindo-me que fosse ao enterro no dia seguinte. Parei no degrau. Reflecti um instante; sim, podia ir ao enterro, pediria a minha mãe que me alugasse um carro...",
+			0
+		],
+		[
+			"Não é preciso dizer que era Capitú. São cousas que se adivinham na vida, como nos livros, sejam romances, sejam historias verdadeiras. Era Capitú, que nos espreitara desde algum tempo, por dentro da veneziana, e agora abrira inteiramente a janella, e apparecera. Viu as nossas despedidas tão rasgadas e affectuosas, e quiz saber quem era que me merecia tanto.",
+			0
+		],
+		[
+			"... Perdão, mas este capitulo devia ser precedido de outro, em que contasse um incidente, occorrido poucas semanas antes, dous mezes depois da partida de Sancha. Vou escrevel-o; podia antepôl-o a este, antes de mandar o livro ao prélo, mas custa muito alterar o numero dos paginas; vae assim mesmo, depois a narração seguirá direita até o fim. Demais, é curto.",
+			0
+		],
+		[
+			"Era o dia das boas sensações. Escobar foi visitar-me e saber da saude de minha mãe. Nunca me visitára até alli, nem as nossas relações estavam já tão estreitas, como vieram a ser depois; mas sabendo a razão da minha saida, tres dias antes, aproveitou o domingo para ir ter commigo e perguntar se continuava o perigo ou não. Quando lhe disse que não, respirou.",
+			0
+		],
+		[
+			"Minha mãe quiz saber o que era. José Dias, depois de alguns instantes de concentrarão, veiu ver se havia alguem no corredor; não deu por mim, voltou e, abafando a voz, disse que a difficuldade estava na casa ao pé, a gente do Padua.",
+			0
+		],
+		[
+			"Um cochilo da fé teria resolvido a questão a meu favor, mas a fé velava com os seus grandes olhos ingenuos. Minha mãe faria, se pudesse, uma troca de promessa, dando parte dos seus annos para conservar-me comsigo, fóra do clero, casado e pae; é o que presumo, assim como supponho que rejeitou tal ideia, por lhe parecer uma deslealdade. Assim a senti sempre na corrente da vida ordinaria.",
+			0
+		],
+		[
+			"Dito isto, espreitou-me os olhos, mas creio que elles não lhe disseram nada, ou só agradeceram a boa intenção. Com effeito, o sentimento era tão amigo que eu podia excusar o extraordinario da aventura.",
+			0
+		],
+		[
+			"Enxuguei os olhos e o nariz. Ella afagou-me, depois quiz reprehender-me, mas creio que a voz lhe tremia, e pareceu-me que tinha os olhos humidos. Disse-lhe que tambem sentia a nossa separação. Negou que fosse separação; era só alguma ausencia, por causa dos estudos; só os primeiros dias. Em pouco tempo eu me acostumaria aos companheiros e aos mestres, e acabaria gostando de viver com elles.",
+			0
+		],
+		[
+			"José Dias demonstrou longamente o contrario, depois elogiou o enterro, e por ultimo fez o panegyrico do morto, uma grande alma, espirito activo, coração recto, amigo, bom amigo, digno da esposa amantissima que Deus lhe dera...",
+			0
+		],
+		[
+			"Releva-me estas metaphoras; cheiram ao mar e á maré que deram morte ao meu amigo e comborço Escobar. Cheiram tambem aos olhos de ressaca de Capitú. Assim, posto sempre fosse homem de terra, conto aquella parte da minha vida, como um marujo contaria o seu naufragio.",
+			0
+		],
+		[
+			"Aqui está o que fizemos. Pegámos em nós e fomos para a Europa, não passear, nem ver nada, novo nem velho; parámos na Suissa. Uma professora do Rio-Grande, que foi comnosco, ficou de companhia a Capitú, ensinando a lingua materna a Ezequiel, que apprenderia o resto nas escolas do paiz. Assim regulada a vida, tornei ao Brazil.",
+			0
+		],
+		[
+			"E minha mãe beijava-me com uma ternura que não sei escrever. Tio Cosme, para alegral-a, chamava-me doutor, José Dias tambem, e todos em casa, a prima, os escravos, as visitas, Padua, a filha, e ella mesma repetiam-me o titulo.",
+			0
+		],
+		[
+			"Escusai minucias. Assim que, não é preciso contar a dedicação de minha mãe e de Sancha, que tambem foi passar com Capitú os primeiros dias e noites. Quiz rejeitar o obsequio de Sandia; respondeu-me que eu não tinha nada com isso; tambem Capitú, em solteira, fora tratal-a á rua dos Invalidos.",
+			0
+		],
+		[
+			"Quando cheguei a esta conclusão final, chegava tambem á porta de casa, mas voltei para traz, e subi outra vez a rua do Cattete. Eram as duvidas que me affligiam ou a necessidade de affligir Capitú com a minha grande demora? Ponhamos que eram as duas causas; andei largo espaço, até que me senti socegar, e endireitei para casa. Batiam oito hora n'uma padaria.",
+			0
+		],
+		[
+			"A leitora, que é minha amiga e abriu este livro com o fim de descançar da cavatina de hontem para a valsa de hoje, quer fechal-o ás pressas, ao ver que beiramos um abysmo. Não faça isso, querida; eu mudo de rumo.",
+			0
+		],
+		[
+			"Pensei em dizer-lhe que ia entrar para o seminario e espreitar a impressão que lhe faria. Se a consternasse é que realmente gostava de mim; se não, é que não gostava. Mas todo esse calculo foi obscuro e rapido; senti que não poderia falar claramente, tinha agora a vista não sei como...",
+			0
+		],
+		[
+			"Assim, apanhados pela mãe, éramos dous e contrarios, ella encobrindo com a palavra o que eu publicava pelo silencio. D. Fortunata tirou-me daquella hesitação, dizendo que minha mãe me mandára chamar para a licção de latim; o padre Cabral estava á minha espera. Era uma saida; despedi-me e enfiei pelo corredor. Andando, ouvi que a mãe censurava as maneiras da filha, mas a filha não dizia nada.",
+			0
+		],
+		[
+			"Como minha mãe adoecesse de uma febre, que a pòz ás portas da morte, quiz que Capitú lhe servisse de enfermeira. Prima Justina, posto que isto a aliviasse de cuidados penosos, não perdoou á minha amiga a intervenção. Um dia, perguntou-lhe se não tinha que fazer em casa; outro dia, rindo, soltou-lhe este epigramma: \"Não precisa correr tanto; o que tiver de ser seu ás mãos lhe ha de ir.\"",
+			0
+		],
+		[
+			"Chegou o sabbado, chegaram outros sabbados, e eu acabei affeiçoando-me á vida nova. Ia alternando a casa e o seminario. Os padres gostavam de mim, os rapazes tambem, e Escobar mais que os rapazes e os padres. No fim de cinco semanas estive quasi a contar a este as minhas penas e esperanças; Capitú refreou-me.",
+			0
+		],
+		[
+			"Era justo, calei-me e obedeci. Outra cousa em que obedeci ás suas reflexões foi, logo no primeiro sabbado, quando eu fui á casa della, e, após alguns minutos de conversa, me aconselhou a ir embora.",
+			0
+		],
+		[
+			"A perola de Cesar accendia os olhos de Capitú. Foi nessa occasião que ella perguntou a minha mãe porque é que já não usava as joias do retrato; preferia-se ao que estava na sala, com o de meu pae; tinha um grande collar, um diadema e brincos.",
+			0
+		],
+		[
+			"Prima Justina venceu. Quando referi o caso ao aggregado, este sorriu, e disse-me que o motivo escondido da prima era provavelmente não dar ao enterro \"o lustre da minha pessoa.\" Fosse o que fosse, fiquei amuado; no dia seguinte, pensando no motivo, não me desagradou; mais tarde achei-lhe um sabor particular.",
+			0
+		],
+		[
+			"Tal é o sabor posthumo das glorias interinas. José Dias bradava que era a vaidade sobrevivente; mas o padre Cabral, que levava tudo para a Escriptura, dizia que com o visinho Padua se dava a licção de Eliphaz a Job: \"Não desprezes a correcção do Senhor; elle fere e cura.\"",
+			0
+		],
+		[
+			"Palavra puxa palavra, falei de outras duvidas. Eu era então um poço dellas; coaxavam dentro do mim, como verdadeiras rans, a ponto de me tirarem o somno algumas vezes. Disse-lhe que começava a achar minha mãe um tanto fria e arredia com ella. Pois aqui mesmo valeu a arte fina de Capitú!",
+			0
+		],
+		[
+			"Eu cuidei de sair, disse que era esperado em casa, e despedi-me. O pae perguntou-me se lhe faria o favor de ir ao enterro; respondi com a verdade, que não sabia, faria o que minha mãe quizesse. E rapido saí, atravessei a loja, e saltei á rua.",
+			0
+		],
+		[
+			"Tive um sobresalto. Havia embrulhado em um papel um cacho dos meus cabellos, tão grandes e tão bonitos, cortados na vespera. A intenção era leval-os a Capitú, ao sair; mas tive ideia de dal-o ao pae, a filha saberia lomal-o e guardal-o. Peguei do embrulho e dei-lh'o.",
+			0
+		],
+		[
+			"Era o pae de Capitú, que estava á porta dos fundos, ao pé da mulher. Soltámos as mãos depressa, e ficámos atrapalhados. Capitú foi ao muro, e, com o prego, disfarçadamente, apagou os nossos nomes escriptos.",
+			0
+		],
+		[
+			"Disse isto fechando o punho, e proferi outras ameaças. Ao relembral-as, não me acho ridiculo; a adolescencia e a infancia não são, neste ponto, ridiculas; e um dos seus privilegios. Este mal ou este perigo começa na mocidade, cresce na madurera e attinge o maior grão na velhice. Aos quinze annos, ha até certa graça em ameaçar muito e não executar nada.",
+			0
+		],
+		[
+			"Expliquei-lhe o motivo das férias. Contei-lhe tambem que o padre Cabral falara da minha entrada no seminario, apoiando a resolução de minha mãe, e disse delle cousas feias e duras. Capitú reflectiu algum tempo, e acabou perguntando-me se podia ir comprimentar o padre, á tarde, em minha casa.",
+			0
+		],
+		[
+			"Capitú não achava bonito o perfil de Cesar, mas as acções citadas por José Dias davam-lhe gestos de admiração. Ficou muito tempo com a cara virada para elle. Um homem que podia tudo! que fazia tudo! Um homem que dava a uma senhora uma perola do valor de seis milhões de sestercios!",
+			0
+		],
+		[
+			"No mais, tudo corria bem. Capitú gostava de rir e divertir-se, e, nos primeiros tempos, quando iamos a passeios ou espectaculos, era como um passaro que saisse da gaiola. Arranjava-se com graça e modestia. Embora gostasse de joias, como as outras moças, não queria que eu lhe comprasse muitas nem caras, e um dia affligiu-se tanto que prometti não comprar mais nenhuma; mas foi só por pouco tempo.",
+			0
+		],
+		[
+			"Ultimamente não me falavam já do seminario, a tal ponto que eu suppunha ser negocio findo. Quinze annos, não havendo vocação, pediam antes o seminario do mundo que o de S. José. Minha mãe ficava muita vez a olhar para mim, como alma perdida, ou pegava-me na mão, a pretexto de nada, para apertal-a muito.",
+			0
+		],
+		[
+			"Em caminho, fui adivinhando a verdade. Escobar metteu-se a nadar, como usava fazer, arriscou-se um pouco mais fóra que de costume, apesar do mar bravio, foi enrolado e morreu. As canoas que acudiram mal puderam trazer-lhe o cadaver.",
+			0
+		],
+		[
+			"Capitú fitou-me rindo, e replicou que a culpa de romper o segredo era minha. Ergueu-se, foi ao quarto e voltou com dez libras esterlinas, na mão; eram as sobras do dinheiro que eu lhe dava mensalmente para as despezas.",
+			0
+		],
+		[
+			"Durante algum tempo não pude dizer o resto, que era pouco, e vinha de cór. José Dias tornou a perguntar o que era, sacudia-me com brandura, levantava-me o queixo e espetava os olhos em mim, ancioso tambem, como a prima Justina na vespera.",
+			0
+		],
+		[
+			"Que voltámos ao assumpto, não é preciso dizel-o. Voltámos uma e muitas vezes; eu louvava as qualidades moraes de Capitú, materia adequada á admiração de um seminarista, a simpleza, a modestia, o amor do trabalho e os costumes religiosos. Não lhe tocava nas graças physicas, nem elle me perguntava por ellas; apenas insinuei a conveniencia de a conhecer de vista.",
+			0
+		],
+		[
+			"Capitú temia a nossa separação, mas acabou acceitando este alvitre, que era o melhor. Não affligiamos minha mãe, e o tempo correria até o ponto em que o casamento pudesse fazer-se. Ao contrario, qualquer resistencia ao seminario confirmaria a denuncia de José Dias. Esta reflexão não foi minha, mas della.",
+			0
+		],
+		[
+			"Não obstante, achei que Capitú estava um tanto impaciente por descer. Concordava em ficar, mas ia falando do pae e de minha mãe, da falta de noticias nossas, disto e daquillo, a ponto que nos arrufámos um pouco. Perguntei-lhe se já estava aborrecida de mim.",
+			0
+		],
+		[
+			"Padua, ao contrario, ia mais humilhado. Apesar de substituido por mim, não acabava de se consolar da tocha, da miseravel tocha. E comtudo havia outros que tambem traziam tocha, e apenas mostravam a compostura do acto; não iam garridos, mas tambem não iam tristes. Via-se que caminhavam com honra.",
+			0
+		],
+		[
+			"Fui eu mesmo que o levei um dia de manhã, uma segunda feira. Era no antigo largo da Lapa, perto da nossa casa. Levei-o a pé, pela mão, como levára o ataúde do outro. O pequeno ia chorando e fazendo perguntas a cada passo, se voltaria para casa, e quando, e se eu iria vel-o...",
+			0
+		]
+	],
+	"long": [
+		[
+			"Manduca vivia no interior da casa, deitado na cama, lendo por desfastio. Ao domingo, sobre a tarde, o pae enfiava-lhe uma camisola escura, e trazia-o para o fundo da loja, donde elle espiava um palmo da rua e a gente que passava. Era todo o seu recreio. Foi alli que o vi uma vez, e não fiquei pouco espantado; a doença ia-lhe comendo parte das carnes, os dedos queriam apertar-se; o aspecto não attrahia, de certo. Tinha eu de treze para quatorze annos. Da segunda vez que o vi alli, como falassemos da guerra da Criméa, que então ardia e andava nos jornaes, Manduca disse que os alliados haviam de vencer, e eu respondi que não.",
+			0
+		],
+		[
+			"Inventariei as lembranças de Escobar, livros, um tinteiro de bronze, uma bengala de marfim, um passaro, o album de Capitú, duas paizagens do Paraná e outras. Tambem elle as possuia de minha mão. Vivemos assim a trocar memorias e regalos, ora em dia de annos, ora sem razão particular. Tudo isso me empanava os olhos... Vieram os jornaes do dia: davam noticia do desastre e da morte de Escobar, os estudos e os negocios deste, as qualidades pessoaes, a sympathia do commercio, e tambem falavam dos bens deixados, da mulher e da filha. Todo isso foi na segunda feira. Na terça-feira foi aberto o testamento, que me nomeava segundo testamenteiro; o primeiro logar cabia á mulher. Não me deixava nada, mas as palavras que me escrevera em carta separada eram sublimes de amizade e estima. Capitú desta vez chorou muito; mas compoz-se depressa.",
+			0
+		],
+		[
+			"Tudo isto me era agora apresentado pela bocca de José Dias, que me denunciara a mim mesmo, e a quem eu perdoava tudo, o mal que dissera, o mal que fizera, e o que pudesse vir de um e do outro. Naquelle instante, a eterna Verdade não valeria mais que elle, nem a eterna Bondade, nem as demais Virtudes eternas. Em amava Capitú! Capitú amava-me! E as minhas pernas andavam, desandavam, estacavam, tremulas e crentes de abarcar o mundo. Esse primeiro palpitar da seiva, essa revelação da consciencia a si propria, nunca mais me esqueceu, nem achei que lhe fosse comparavel qualquer outra sensação da mesma especie. Naturalmente por ser minha. Naturalmente tambem por ser a primeira.",
+			0
+		],
+		[
+			"Succedeu que a minha ausencia foi logo temperada pela assiduidade de Capitú. Esta começou a fazer-se-lhe necessaria. Pouco a pouco veiu-lhe a persuasão de que a pequena me faria feliz. Então (é o final do ponto annunciado), a esperança de que o nosso amor, tornando-me absolutamente incompativel com o seminario, me levasse a não ficar lá nem por Deus nem pelo diabo, esta esperança intima e secreta entrou a invadir o coração de minha mãe. Neste caso, eu romperia o contracto sem que ella tivesse culpa. Ella ficava commigo sem acto propriamente seu. Era como se, tendo confiado a alguem a importancia de uma divida para leval-a ao credor, o portador guardasse o dinheiro comsigo e não levasse nada. Na vida commum, o acto de terceiro não desobriga o contractante; mas a vantagem de contractar com o ceu é que intenção vale dinheiro.",
+			0
+		],
+		[
+			"O copeiro trouxe o café. Ergui-me, guardei o livro, e fui para a mesa onde ficára a chicara. Já a casa estava em rumores; era tempo de acabar commigo. A mão tremeu-me ao abrir o papel em que trazia a droga embrulhada. Ainda assim tive animo de despejar a substancia na chicara, e comecei a mexer o café, os olhos vagos, a memoria em Desdemona innocente; o espectaculo da vespera vinha intrometter-se na realidade da manhã. Mas a photographia de Escobar deu-me o animo que me ia faltando; lá estava elle, com a mão nas costas da cadeira, a olhar ao longe...",
+			0
+		],
+		[
+			"A verdade é que eu só vim a apprender equitação mais tarde, menos por gosto que por vergonha de dizer que não sabia montar. \"Agora é que elle vae namorar devéras\", disseram quando eu comecei as licções. Não se diria o mesmo de tio Cosme. Nelle era velho costume e necessidade. Já não dava para namoros. Contam que, em rapaz, foi acceito de muitas damas, além de partidario exaltado; mas os annos levaram-lhe o mais do ardor politico e sexual, e a gordura acabou com o resto de ideias publicas e especificas. Agora só cumpria as obrigações do officio e sem amor. Nas horas de lazer vivia olhando ou jogava. Uma ou outra vez dizia pilherias.",
+			0
+		],
+		[
+			"Não a matei por não ter a mão ferro nem corda, pistola nem punhal; mas os olhos que lhe deitei, se pudessem matar, teriam supprido tudo. Um dos erros da Providencia foi deixar ao homem unicamente os braços e os dentes, como armas de ataque, e as pernas como armas de fuga ou de defesa. Os olhos bastavam ao primeiro effeito. Um mover delles faria parar ou cair um inimigo ou um rival, exerceriam vingança prompta, com este accressimo que, para desnortear a justiça, os mesmos olhos matadores seriam olhos piedosos, e correriam a chorar a victima. Prima Justina escapou aos meus; eu é que não escapei ao effeito da insinuação, e no domingo, ás onze horas, corri á rua dos Invalidos.",
+			0
+		],
+		[
+			"Aos cinco e seis annos, Ezequiel não parecia desmentir os meus sonhos da praia da Gloria; ao contrario, adivinhavam-se nelle todos as vocações possiveis, desde vadio até apostolo. Vadio é aqui posto no bom sentido, no sentido de homem que pensa e cala; mettia-se ás vezes comsigo, e nisto fazia lembrar a mãe, desde pequena. Assim tambem, agitava-se todo e instava por ir persuadir ás visinhas que os doces que eu lhe trazia eram doces devéras; não o fazia antes de farto d'elles, mas tambem os apostolos não levam a boa doutrina senão depois de a terem toda no coração. Escobar, bom negociante, opinava que a causa principal desta outra inclinação, talvez fosse convidar implicitamente as visinhas a egual apostolado, quando os paes lhe trouxessem doces; e ria-se da propria graça, e annunciava-me que o faria seu socio.",
+			0
+		],
+		[
+			"A minha alegria quando elle nasceu, não sei dizel-a; nunca a tive egual, nem creio que a possa haver identica, ou que de longe ou de perto se pareça com ella. Foi uma vertigem e uma loucura. Não cantava na rua por natural vergonha, nem em casa para não affligir Capitú convalescente. Tambem não caía, porque ha um deus para os paes novos. Fóra, vivia com o espirito no menino; em casa, com os olhos, a observal-o, a miral-o, a perguntar-lhe donde vinha, e porque é que eu estava tão inteiramente nelle, e varias outras tolices sem palavras, mas pensadas ou deliradas a cada instante. Talvez perdi algumas causas no fòro por descuido.",
+			0
+		],
+		[
+			"Realmente, era de Marte, mas é claro que só apanhára o som da palavra, não o sentido. Fiquei serio, e o impeto que me deu foi deixar a sala; Capitú, ao percebel-o, fez-se a mais mimosa das creaturas, pegou-me na mão, confessou-me que estivera contando, isto é, sommando uns dinheiros para descobrir certa parcella que não achava. Tratava-se de uma conversão de papel em ouro. A principio suppuz que era um recurso para desentadar-me, mas d'ahi a pouco estava eu mesmo calculando tambem, já então com papel e lapis, sobre o joelho, e dava a differença que ella buscam.",
+			0
+		],
+		[
+			"Ficando só, era natural pegar do café e bebel-o. Pois, não, senhor; tinha perdido o gosto á morte. A morte era uma solução; eu acabava de achar outra, tanto melhor quanto que não era definitiva, e deixava a porta aberta á reparação, se devesse havel-a. Não disse perdão, mas reparação, isto é, justiça. Qualquer que fosse a razão do acto, rejeitei a morte, e esperei o regresso de Capitú. Este foi mais demorado que de costume; cheguei a temer que ella houvesse ido á casa de minha mãe, mas não foi.",
+			0
+		],
+		[
+			"A verdade é que fiquei mais amigo de Capitú, se era possivel, ella ainda mais meiga, o ar mais brando, as noites mais claras, e Deus mais Deus. E não foram propriamente as dez libras esterlinas que fizeram isto, nem o sentimento de economia que revelavam e que eu conhecia, mas as cautelas que Capitú empregou para o fim de descobrir-me um dia o cuidado de todos os dias. Escobar tambem se me fez mais pegado ao coração. As nossas visitas foram-se tornando mais proximas, e as nossas conversações mais intimas.",
+			0
+		],
+		[
+			"Não fomos; a morte levou-a dentro de poucos dias. Ella descança no Senhor ou como quer que seja. Ezequiel viu-lhe a cara no caixão e não a conheceu, nem podia, tão outra a fizeram os annos e a morte. No caminho para o cemiterio, iam-lhe lembrando uma porção de cousas, alguma rua, alguma torre, um trecho de praia, e era todo alegria. Assim acontecia sempre que voltava para casa, ao fim do dia; contava-me as recordações que ia recebendo das ruas e das casas. Admirava-se que muitas destas fossem as mesmas que elle deixára, como se as casas morressem meninas.",
+			0
+		],
+		[
+			"A ideia saiu finalmente do cerebro. Era noite, e não pude dormir, por mais que a sacudisse de mim. Tambem nenhuma noite me passou tão curta. Amanheceu, quando cuidava não ser mais que uma ou duas horas. Sai, suppondo deixar a ideia em casa; ella veiu commigo. Cá fóra tinha a mesma côr escura, as mesmas azas trepidas, e posto avoasse com ellas, era como se fosse fixa; eu a levava na retina, não que me encobrisse as cousas externas, mas via-as atra vez della, com a côr mais pallida que de costume, e sem se demorarem nada.",
+			0
+		],
+		[
+			"Era sinhásinha Sancha, a companheira de collegio de Capitú, que queria noticias de minha mãe. O pae veiu a mim; disse-lhe que estava restabelecida. Depois saimos, mostrou-me a casa delle, e, como eu vinha na mesma direcção, viemos juntos. Gurgel era homem de quarenta annos ou pouco mais, com propensão a engrossar o ventre; era muito obsequioso; chegando á porta da casa, quiz por força que eu fosse almoçar com elle.",
+			0
+		],
+		[
+			"Já agora metto a historia em outro capitulo. Por mais composto que este me saia, ha sempre no assumpto alguma cousa menos austera, que pede umas linhas de repouso e preparação. Sirva este de preparação. E isto é muito, leitor meu amigo; o coração, quando examina a possibilidade do que ha de vir. as proporções dos acontecimentos e a copia delles, fica robusto e disposto, e o mal é menor mal. Tambem, se não fica então, não fica nunca. E aqui verás tal ou qual esperteza minha; porquanto, ao ler o que vás ler, é provavel que o aches menos cru do que esperavas.",
+			0
+		],
+		[
+			"O que se passava entre mim e Capitú naquelles dias sombrios, não se notará aqui, por ser tão miudo e repetido, e já tão tarde que não se poderá dizel-o sem falha nem canceira. Mas o principal irá. E o principal é que os nossos temporaes eram agora continuos e terriveis. Antes de descoberta aquella má terra da verdade, tivemos outros de pouca dura; não tardava que o ceu se fizesse azul, o sol claro e o mar chão, por onde abríamos novamente as velas que nos levavam ás ilhas e costas mais bellas do universo, até que outro pé de vento desbaratava tudo, e nós, postos á capa, esperavamos outra bonança, que não era tardia nem dubia, antes total, proxima e firme.",
+			0
+		],
+		[
+			"Nos dias seguintes, continuou a entrar e sair de casa, cosido á parede, cara no chão. Não era o mesmo homem que estragava o chapéo em cortejar a visinhança, risonho, olhos no ar, antes mesmo da administração interina. Vieram as semanas, a ferida foi sarando. Padua começou a interessar-se pelos negocios domesticos, a cuidar dos passarinhos, a dormir tranquillo as noites e as tardes, a conversar e dar noticias da rua. A serenidade regressou; atraz della veiu a alegria, um domingo, na figura de dous amigos, que iam jogar o solo, a tentos. Já elle ria, já brincava, tinha o ar do costume; a ferida sarou de todo.",
+			0
+		],
+		[
+			"Fiquei tão alegre com esta ideia, que ainda agora me treme a penna na mão. Sim, Nero, Augusto, Massinissa, e tu, grande Cesar, que me incitas a fazer os meus commentarios, agradeço-vos o conselho, e vou deitar ao papel as reminiscencias que me vierem vindo. Deste modo, viverei o que vivi, e assentarei a mão para alguma obra de maior tomo. Eia, comecemos a evocação por uma celebre tarde de Novembro, que nunca me esqueceu. Tive outras muitas, melhores, e peores, mas aquella nunca se me apagou do espirito. É o que vás entender, lendo.",
+			0
+		],
+		[
+			"Escapei ao aggregado, escapei a minha mãe não indo ao quarto della, mas não escapei a mim mesmo. Corri ao meu quarto, e entrei atraz de mim. Eu falava-me, eu perseguia-me, eu atirava-me á cama, e rolava commigo, e chorava, e abafava os soluços com a ponta do lençol. Jurei não ir ver Capitú aquella tarde, nem nunca mais, e fazer-me padre de uma vez. Via-me já ordenado, deante d'ella, que choraria de arrependimento e me pediria perdão, mas eu, frio e sereno, não teria mais que desprezo, muito desprezo; voltava-lhe as costas. Chamava-lhe perversa. Duas vezes dei por mim mordendo os dentes, como se a tivesse entre elles.",
+			0
+		],
+		[
+			"Antes de ir aos embargos, expliquemos ainda um ponto que já ficou explicado, mas não bem explicado. Viste que eu pedi (cap. CX) a um professor de musica de S. Paulo que me escrevesse a toada daquelle prégão de doces de Matacavallos. Em si, a materia é chocha, e não vale a pena de um capitulo, quanto mais dous; mas ha materias taes que trazem ensinamentos interessantes, senão agradaveis. Expliquemos o explicado.",
+			0
+		],
+		[
+			"O sentido vinha a ser justamente o contrario, mas talvez isso mesmo trouxesse a inspiração. Neste caso, era uma ironia: não exercendo a caridade, póde-se ganhar a vida, mas perde-se a batalha do ceu. Criei forças novas o esperei. Não tinha janella; se tivesse, é possivel que fosse pedir uma ideia á noite. E quem sabe se os vagalumes, luzindo cá em baixo, não seriam para mim como rimas das estrellas, e esta viva metaphora não me daria os versos esquivos, com os seus consoantes e sentidos proprios?",
+			0
+		],
+		[
+			"Capitú quiz que lhe repetisse as respostas todas do aggregado, as alterações do gesto e até a pirueta, que apenas lhe contára. Pedia o som das palavras. Era minuciosa e attenta; a narração e o dialogo, tudo parecia remoer comsigo. Tambem se póde dizer que conferia, rotulava e pregava na memoria a minha exposição. Esta imagem é por ventura melhor que a outra, mas a optima dellas é nenhuma. Capitú era Capitú, isto é, uma creatura mui particular, mais mulher do que eu era homem. Se ainda o não disse, ahi fica. Se disse, fica tambem. Ha conceitos que se devem incutir na alma do leitor, á força de repetição.",
+			0
+		],
+		[
+			"Eu, leitor amigo, acceito a theoria do meu velho Marcolini, não só pela verosimilhança, que é muita vez toda a verdade, mas porque a minha vida se casa bem á definição. Cantei um duo ternissimo, depois um trio, depois um quatuor... Mas não adeantemos; vamos á primeira tarde, em que eu vim a saber que já cantava, porque a denuncia de José Dias, meu caro leitor, foi dada principalmente a mim. A mim é que elle me denunciou.",
+			0
+		],
+		[
+			"Escobar começava a negociar em café depois de haver trabalhado quatro annos em uma das primeiras casas do Rio de Janeiro. Era opinião de prima Justina que elle affagára a ideia de convidar minha mãe a segundas nupcias; mas, se tal ideia houve, cumpre não esquecer a grande differença de edade. Talvez elle não pensasse em mais que associal-a aos seus primeiros tentamens commerciaes, e de facto, a pedido meu, minha mãe adeantou-lhe alguns dinheiros, que elle lhe restituiu, logo que poude, não sem este remoque: \"D. Gloria é medrosa e não tem ambição.\"",
+			0
+		],
+		[
+			"Por falar nisto, é natural que me perguntes se, sendo antes tão cioso della, não continuei a sel-o apesar do filho e dos annos. Sim, senhor, continuei. Continuei, a tal ponto que o menor gesto me affligia, a mais intima palavra, uma insistencia qualquer: muita vez só a indifferença bastava. Cheguei a ter ciumes de tudo e de todos. Um visinho, um par de valsa, qualquer homem, moço ou maduro, me enchia de terror ou desconfiança. E certo que Capitú gostava de ser vista, e o meio mais proprio a tal fim (disse-me uma senhora, um dia) é ver tambem, e não ha ver sem mostrar que se vê.",
+			0
+		],
+		[
+			"Abane a cabeça, leitor; faça todos os gestos de incredulidade. Chegue a deitar fóra este livro, se o tédio já o não obrigou a isso antes; tudo é possivel. Mas, se o não fez antes e só agora, fio que torne a pegar do livro e que o abra na mesma pagina, sem crer por isso na veracidade do autor. Todavia, não ha nada mais exacto. Foi assim mesmo que Capitú falou, com taes palavras e maneiras. Falou do primeiro filho, como se fosse a primeira boneca.",
+			0
+		],
+		[
+			"Não houve lepra, mas ha febres por todas essas terras humanas, sejam velhas ou novas. Onze mezes depois, Ezequiel morreu de uma febre typhoide, e foi enterrado nas immediações de Jerusalem, onde os dous amigos da universidade lhe levantaram um tumulo com esta inscripção, tirada do propheta Ezequiel, em grego: \"Tu eras perfeito nos teus caminhos.\" Mandaram-me ambos os textos, grego e latino, o desenho da sepultura, a conta das despesas e o resto do dinheiro que elle levava; pagaria o triplo para não tornar a vel-o.",
+			0
+		],
+		[
+			"Quiz insistir que nada, mas não achei lingua. Todo eu era olhos e coração, um coração que desta vez ia sair, com certeza, pela bocca fora. Não podia tirar os olhos daquella creatura de quatorze annos, alta, forte e cheia, apertada em um vestido de chita, meio desbotado. Os cabellos grossos, feitos em duas tranças, com as pontas atadas uma á outra, á moda do tempo, desciam-lhe pelas costas. Morena, olhos claros e grandes, nariz recto e comprido, tinha a bocca fina e o queixo largo. As mãos, a despeito de alguns officios rudes, eram curadas com amor; não cheiravam a sabões finos nem aguas de toucador, mas com agua do poço e sabão commum trazia-as sem macula. Calçava sapatos de duraque, rasos e velhos, a que ella mesma dera alguns pontos.",
+			0
+		],
+		[
+			"Enfim, peguei dos livros e corri á licção. Não corri precisamente; a meio caminho parei, advertindo que devia ser muito tarde, e podiam ler-me no semblante alguma cousa. Tive ideia de mentir, allegar uma vertigem que me houvesse deitado ao chão; mas o susto que causaria a minha mãe fez-me rejeital-a. Pensei em prometter algumas dezenas de padre-nossos; tinha, porém, outra promessa em aberto e outro favor pendente... Não, vamos ver; fui andando, ouvi vozes alegres, conversavam cuidadosamente. Quando entrei na sala, ninguem ralhou commigo.",
+			0
+		],
+		[
+			"Tendo dado um passo no sentido de atravessar a sala, é claro que o meu dever, o meu gosto, todos os impulsos da edade e da occasião eram atravessal-a de todo, seguir a visinha corredor fóra, descer á chacara, entrar no quintal, dar-lhe terceiro beijo, e despedir-me. Não me importou a recusa, que cuidei simulada, e enfiei pelo corredor; mas, Capitú que ia depressa, estacou e fez-me signal que voltasse. Não obedeci; cheguei-me a ella.",
+			0
+		],
+		[
+			"Leitor, foi um relampago. Tão depressa alumiou a noite, como se esvaiu, e a escuridão fez-se mais cerrada, pelo effeito do remorso que me ficou. Foi uma suggestão da luxuria e do egoismo. A piedade filial desmaiou um instante, com a perspectiva da liberdade certa, pelo desapparecimento da divida e do devedor; foi um instante, menos que um instante, o centesimo de um instante, ainda assim o sufficiente para complicar a minha afflicção com um remorso.",
+			0
+		],
+		[
+			"Quiz observar-lhe que tal razão explicava a interrupção das visitas, e não a frieza quando iamos nós a Matacavallos; mas não estendi tão longe a intimidade do aggregado. José Dias pediu para ver o nosso \"prophetasinho\" (assim chamava a Ezequiel) e fez-lhe as festas do costume. Desta vez falou ao modo biblico (estivera na vespera a folhear o livro de Ezequiel, como soube depois), e perguntava-lhe: \"Como vae isso, filho do homem?\" \"Dize-me, filho do homem, onde estão os teus brinquedos?\" \"Queres comer doce, filho do homem?\"",
+			0
+		],
+		[
+			"Era tão perto, que antes de tres minutos me achei em casa. Parei no corredor, a tomar folego; buscava esquecer o defuncto, pallido e disforme, e o mais que não disse para não dar a estas paginas um aspecto repugnante, mas pódes imaginal-o. Tudo arredei da vista, em poucos segundos; bastou-me pensar na outra casa, e mais na vida e na cara fresca e lepida de Capitú... Amai, rapazes! e, principalmente, amai moças lindase graciosas; ellas dão remedio ao mal, aroma ao infecto, trocam a morte pela vida... Amai, rapazes!",
+			0
+		],
+		[
+			"Capitú riscava sobre o riscado, para apagar bem o escripto. Padua saiu ao quintal, a ver o que era, mas já a filha tinha começado outra cousa, um perfil, que disse ser o retrato delle, e tanto podia ser delle como da mãe; fel-o rir, era o essencial. De resto, elle chegou sem colera, todo meigo, apezar do gesto duvidoso ou menos que duvidoso em que nos apanhou. Era um homem baixo e grosso, pernas e braços curtos, costas abahuladas, donde lhe veiu a alcunha de Tartaruga, que José Dias lhe poz. Ninguem lhe chamava assim lá em casa; era só o aggregado.",
+			0
+		],
+		[
+			"Que o meu desejo era nenhum, crê-se facilmente, sem ser preciso jurar pelo ceu nem pela terra. Meu desejo era ir atraz de Capitú e falar-lhe agora do mal que nos esperava, mas o pae era o pae, e demais amava particularmente os passarinhos. Tinha-os de varia especie, côr e tamanho. A área que havia no centro da casa era cercada de gaiolas de canarios, que faziam cantando um barulho de todos os diabos. Trocava passaros com outros amadores, comprava-os, apanhava alguns, no proprio quintal, armando alçapões. Tambem, se adoeciam, tratava delles como se fossem gente.",
+			0
+		],
+		[
+			"José Dias suspirava. Uma vez olhou para mim tão cheio de pena que me pareceu haver-me adivinhado, e eu quiz pedir-lhe que não dissesse nada a ninguem, que eu ia castigar-me, etc. Mas a pena trazia tanto amor, que não podia ser pezar do meu peccado; mas então era sempre a morte de minha mãe... Senti uma angustia grande, um nó na garganta, e não pude mais, chorei de uma vez.",
+			0
+		],
+		[
+			"Tenho alli na parede o retrato della, ao lado do do marido, taes quaes na outra casa. A pintura escureceu muito, mas ainda dá ideia de ambos. Não me lembra nada delle, a não ser vagamente que era alto e usava cabelleira grande; o retrato mostra uns olhos redondos, que me acompanham para todos os lados, effeito da pintura que me assombrava em pequeno. O pescoço sae de uma gravata preta de muitas voltas, a cara é toda rapada, salvo um trechosinho pegado ás orelhas. O de minha mãe mostra que era linda. Contava então vinte annos, e tinha uma flôr entre os dedos. No painel parece offerecer a flôr ao marido. O que se lè na cara do ambos é que, se a felicidade conjugal póde ser comparada á sorte grande, elles a tiraram no bilhete comprado de sociedade.",
+			0
+		],
+		[
+			"Aproveitei o gesto para beijar-lhe a mão; estava ainda no seminario. Quando fui para S. Paulo, querendo um dia relembrar a toada, vi que a ia perdendo inteiramente; consegui recordal-a e corri ao professor, que me fez o obsequio de a escrever no pedacinho de papel. Foi para não faltar ao juramento que fiz isto. Mas has de crer que, quando corri aos papeis velhos, naquelle noite da Gloria, tambem me não lembrava já da toada nem do texto? Fiz-me de pontual ao juramento, e este é que foi o meu peccado; esquecer, qualquer esquece.",
+			0
+		],
+		[
+			"Caso tivesse resentimentos de minha mãe, não era uma razão mais para detestar Capitú, nem ella precisava de razões supplementares. Comtudo, a intimidade de Capitú fel-o mais aborrecivel á minha parenta. Se a principio não a tratava mal, com o tempo trocou de maneiras e acabou fugindo-lhe. Capitú, attenta, desde que a não via, indagava della e ia procural-a. Prima Justina tolerava esses cuidados. A vida é cheia de obrigações que a gente cumpre, por mais vontade que tenha de os infringir deslavadamente. Demais, Capitú usava certa magia que captiva; prima Justina acabava sorrindo, ainda que azedo, mas a sós com minha mãe achava alguma palavra ruim que dizer da menina.",
+			0
+		],
+		[
+			"Os olhos com que me disse isto eram embuçados, como espreitando um gesto de recusa ou de espera. Contava com a minha debilidade ou com a propria incerteza em que eu podia estar da paternidade do outro, mas falhou tudo. Acaso haveria em mim um homem novo, um que apparecia agora, desde que impressões novas e fortes o descobriam? Nesse caso era um homem apenas encoberto. Respondi-lhe que ia pensar, e fariamos o que eu pensasse. Em verdade vos digo que tudo estava pensado e feito.",
+			0
+		],
+		[
+			"A fortuna troca muita vez as mãos á natureza. Formado para as serenas funccões do capitalismo, tio Cosme não enriquecia no fòro: ia comendo. Tinha o escriptorio na antiga rua das Violas, perto do jury, que era no extincto Aljube. Trabalhava no crime. José Dias não perdia as defesas oraes de tio Cosme. Era quem lhe vestia e despia a toga, com muitos comprimentos no fim. Em casa, referia os debates. Tio Cosme, por mais modesto que quizesse ser, sorria de persuasão.",
+			0
+		],
+		[
+			"Agora, se considerares que elle foi unico, que nenhum outro veiu, certo nem incerto, morto nem vivo, um só e unico, imaginarás os cuidados que nos deu, os somnos que nos tirou, e que sustos nos metteram as crises dos dentes e outras, a menor febricula, toda a existencia commum das creanças. A tudo acudiamos, segundo cumpria e urgia, cousa que não era necessario dizer, mas ha leitores tão obtusos, que nada entendem, se se lhes não relata tudo e o resto. Vamos ao resto.",
+			0
+		],
+		[
+			"De resto, naquelle mesmo tempo senti tal ou qual necessidade de contar a alguem o que se passava entre mim e Capitú. Não referi tudo, mas só uma parte, e foi Escobar que a recebeu. Quando voltei ao seminario, na quarta-feira, achei-o inquieto; disse-me que era sua intenção ir ver-me, se eu me demorasse mais um dia em casa. Perguntava-me com interesse o que é que tivera, e se estava bom de todo.",
+			0
+		],
+		[
+			"A mentira espantou-me, não menos que a franqueza da noticia. Não é que prima Justina fosse de biocos; dizia francamente a Pedro o mal que pensava de Paulo, e a Paulo o que pensava de Pedro; mas, confessar que mentira é que me pareceu novidade. Era quadragenaria, magra e pallida, bocca fina e olhos curiosos. Vivia comnosco por favor de minha mãe, e tambem por interesse; minha mãe queria ter uma senhora intima ao pé de si, e antes parenta que extranha.",
+			0
+		],
+		[
+			"Padre Cabral respondeu que sim, que se podia, e, voltando-se para mim, falou da minha vocação, que era manifesta; os meus brinquedos foram sempre de egreja, e eu adorava os officios divinos. A prova não provava; todas as creanças do meu tempo eram devotas. Cabral accrescentou que o reitor de S. José, a quem contara ultimamente a promessa de minha mãe, tinha o meu nascimento por milagre; elle era da mesma opinião. Capitú, cosida ás saias de minha mãe, não attendia aos olhos anciosos que eu lhe mandava; tambem não parecia escutar a conversação sobre o seminario e suas consequencias, e, aliás, decorou o principal, como vim a saber depois. Duas vezes fui á janella, esperando que ella fosse tambem, e ficassemos á vontade, sósinhos, até acabar o mundo, se acabasse, mas Capitú não me appareceu. Não deixou minha mãe, senão para ir embora. Eram ave-marias, despediu-se.",
+			0
+		],
+		[
+			"Estou que empallideci; pelo menos, senti correr um frio pelo corpo todo. A noticia de que ella vivia alegre, quando eu chorava todas as noites, produziu-me aquelle effeito, acompanhado de um bater de coração, tão violento, que ainda agora cuido ouvil-o. Ha alguma exageração nisto; mas o discurso humano é assim mesmo, um composto de partes excessivas e partes diminutas, que se compensam, ajustando-se. Por outro lado, se entendermos que a audiencia aqui não é das orelhas, senão da memoria, chegaremos á exacta verdade. A minha memoria ouve ainda agora as pancadas do coração naquelle instante. Não esqueças que era a emoção do primeiro amor. Estive quasi a perguntar a José Dias que me explicasse a alegria de Capitú, o que é que ella fazia, se vivia rindo, cantando ou pulando, mas retive-me a tempo, e depois outra ideia...",
+			0
+		],
+		[
+			"Pois nem todo isso me matava a sède de um filho, um triste menino que fosse, amarello e magro, mas um filho, um filho proprio da minha pessoa. Quando iamos a Andarahy e viamos a filha de Escobar e Sancha, familiarmente Capitúsinha, por differençal-a de minha mulher, visto que lhe deram o mesmo nome á pia, ficavamos cheios de invejas. A pequena era graciosa e gorducha, faladeira e curiosa. Os paes, como os outros paes, contavam as travessuras e agudezas da menina, e nós, quando voltavamos á noite para a Gloria, vinhamos suspirando as nossas invejas, e pedindo mentalmente ao ceu que nol-as matassem...",
+			0
+		],
+		[
+			"Emfim, chegou a hora da encommendação e da partida. Sancha quiz despedir-se do marido, e o desespero daquelle lance consternou a todos. Muitos homem choravam tambem, as mulheres todas. Só Capitú, amparando a viuva, parecia vencer-se a si mesma. Consolava a outra, queria arrancal-a dalli. A confusão era geral. No meio della, Capitú olhou alguns instantes para o cadaver tão fixa, tão apaixonadamente fixa, que não admira lhe saltassem algumas lagrimas poucas e caladas...",
+			0
+		],
+		[
+			"Não gostei da convicção. Assim lh'o disse, na manhã seguinte, na quintal della, recordando as palavras da vespera, e lançando-lho em rosto, pela primeira vez, a alegria que ella mostrára desde a minha entrada no seminario, quando eu vivia curtido de saudades. Capitú fez-se muito séria, e perguntou-me como é que queria que se portasse, uma vez que suspeitavam de nós; tambem tivera noites desconsoladas, e os dias, em casa della, foram tão tristes como os meus; podia indagal-o do pae e da mãe. A mãe chegou a dizer-lhe, por palavras encobertas, que não pensasse mais em mim.",
+			0
+		],
+		[
+			"Não me lembra bem o resto do dia. Sei que escrevi algumas cartas, comprei uma substancia, que não digo, para não espertar o desejo de proval-a. A pharmacia falliu, é verdade; o dono fez-se banqueiro, e o banco prospera. Quando me achei com a morte no bolso senti tamanha alegria como se acabasse de tirar a sorte grande, ou ainda maior, porque o premio da loteria gasta-se, e a morte não se gasta. Fui a casa de minha mãe, com o fim de despedir-me, a titulo de visita. Ou de verdade ou por illusão, tudo alli me pareceu melhor nesse dia, minha mãe menos triste, tio Cosme esquecido do coração, prima Justina da lingua. Passei uma hora em paz. Cheguei a abrir mão do projecto. Que era preciso para viver? Nunca mais deixar aquella casa, ou prender aquella hora a mim mesmo...",
+			0
+		],
+		[
+			"Minha mãe era boa creatura. Quando lhe morreu o marido, Pedro de Albuquerque Santiago, contava trinta e um annos de edade, e podia voltar para Itaguahy. Não quiz; preferiu ficar perto da egreja em que meu pae fòra sepultado. Vendeu a fazendola e os escravos, comprou alguns que pôz ao ganho ou alugou, uma duzia de predios, certo numero de apolices, e deixou-se estar na casa de Matacavallos, onde vivera os dous ultimos annos de casada. Era filha de uma senhora mineira, descendente de outra paulista, a familia Fernandes.",
+			0
+		],
+		[
+			"Nisto ouvimos bater á porta e falar no corredor. Era o pae de Capitú, que voltava da repartição um pouco mais cedo, como usava ás vezes. \"Abre, Nanata! Capitú, abre!\" Apparentemente era o mesmo lance da manhã, quando a mãe deu comnosco, mas só apparentemente; em verdade, era outro. Considerai que de manhã tudo estava acabado, e o passo de D. Fortunata foi um aviso para que nos compuzessemos. Agora lutavamos com as mãos presas, e nada estava sequer começado.",
+			0
+		],
+		[
+			"Estendeu o copo ao vinho que eu lhe offerecia, bebeu um gole, e continuou a comer. Escobar comia assim tambem, com a cara mettida no prato. Contou-me a vida na Europa, os estudos, particularmente os de archeologia, que era a sua paixão. Falava da antiguidade com amor, contava o Egypto e os seus milhares de seculos, sem se perder nos algarismos; tinha a cabeça arithmetica do pae. Eu, posto que a ideia da paternidade do outro me estivesse já familiar, não gostava da resurreição. Ás vezes, fechava os olhos para não ver gestos nem nada, mas o diabrete falava e ria, e o defuncto falava e ria por elle.",
+			0
+		],
+		[
+			"Contei discretamente a anecdota a Escobar, para que elle me comprehendesse e desculpasse; riu-se e não se magoou. Fez mais, quiz que o almoço do baptisado fosse na chacara delle, e foi. Eu ainda tentei espaçar a cerimonia a ver se tio Cosme succumbia primeiro á doença, mas parece que esta era mais de aborrecer que de matar. Não houve remedio senão levar o menino á pia, onde se lhe deu o nome de Ezequiel; era o de Escobar, e eu quiz supprir deste modo a falta de compadrio.",
+			0
+		],
+		[
+			"Não entraram, effectivamente, nem então, nem depois, nem até agora. Mas a predicção será eterna? Não chegarão a entrar algum dia? Problema difficil. O proprio Manduca, para entrar na sepultura, gastou tres annos de dissolução, tão certo é que a natureza, como a historia, não se faz brincando. A vida delle resistiu como a Turquia; se afinal cedeu foi porque lhe faltou uma alliança como a anglo-franceza, não se podendo considerar tal o simples accordo da medicina e da pharmacia. Morreu afinal, como os Estados morrem; no nosso caso particular, a questão é saber, não se a Turquia morrerá, porque a morte não poupa a ninguem, mas se os russos entrarão algum dia em Constantinopla; essa era a questão para o meu visinho leproso, debaixo da triste, rota e infecta colcha de retalhos...",
+			0
+		],
+		[
+			"Os olhos de Escobar, claros como já disse, eram dulcissimos; assim os definiu José Dias, depois que elle saiu, e mantenho esta palavra, apesar dos quarenta annos que traz em cima de si. Nisto não houve exageração do aggregado. A cara rapada mostrava uma pelle alva e lisa. A testa é que era um pouco baixa, vindo a risca do cabello quasi em cima da sobrancelha esquerda; mas tinha sempre a altura necessaria para não affrontar as outras feições, nem diminuir a graça dellas. Realmente, era interessante de rosto, a bocca fina e chocarreira, o nariz curvo e delgado. Tinha o séstro de sacudir o hombro direito, de quando em quando, e veiu a perdel-o, desde que um de nós lh'o notou um dia no seminario; primeiro exemplo que vi de que um homem póde corrigir-se muito bem dos defeitos miudos.",
+			0
+		],
+		[
+			"De quando em quando, tornavamos ao passado e divertiamo-nos em relembrar as nossas tristezas e calamidades, mas isso mesmo era um modo de não sairmos de nós. Assim vivemos novamente a nossa longa espera de namorados, os annos da adolescencia, a denuncia que está nos primeiros capitulos, e riamos de José Dias, que conspirou a nossa desunião, e acabou festejando o nosso consorcio. Uma ou outra vez, falavamos em descer, mas as manhãs marcadas eram sempre de chuva ou de sol, e nós esperávamos um dia encoberto, que teimava em não vir.",
+			0
+		],
+		[
+			"Trepliquei, e dahi continuou por algum tempo uma polemica ardente, em que nenhum de nós cedia, defendendo cada um os seus clientes com força e brio. Manduca era mais longo e prompto que eu. Naturalmente a mim sobravam mil cousas que distrahiam, o estudo, os recreios, a familia, e a propria saude, que me chamava a outros exercicios. Manduca, salvo o palmo de rua ao domingo de tarde, tinha só esta guerra, assumpto da cidade e do mundo, mas que ninguem ia tratar com elle. O acaso dera-lhe em mim um adversario; elle, que tinha gosto á escripta, deitou-se ao debate, como a um remedio novo e radical. As horas tristes e compridas eram agora breves e alegres; os olhos desapprenderam de chorar, se por ventura choravam antes. Senti esta mudança delle nas proprias maneiras do pae e da mãe.",
+			0
+		],
+		[
+			"Capitú não era menos terna para elle e para mim. Davamos as mãos um ao outro, e, quando não olhavamos para o nosso filho, conversavamos de nós, do nosso passado e do nosso futuro. As horas de maior encanto e mysterio eram as de amamentação. Quando eu via o meu filho chupando o leite da mãe, e toda aquella união da natureza para a nutrição e vida de um ser que não fòra nada, mas que o nosso destino affirmou que seria, e a nossa constancia e o nosso amor fizeram que chegasse a ser, ficava que não sei dizer nem digo; positivamente não me lembra, e receio que o que dissesse me saisse escuro.",
+			0
+		],
+		[
+			"Um dos aphorismos de Franklin é que, para quem tem de pagar na paschoa, a quaresma é curta. A nossa quaresma não foi mais longa que as outras, e minha mãe, posto me mandasse ensinar latim e doutrina, começou a adiar a minha entrada no seminario. É o que se chama, commercialmente falando, reformar uma lettra. O credor era archi-millionario, não dependia daquella quantia para comer, e consentiu nas transferencias de pagamento, sem sequer aggravar a taxa do juro. Um dia, porém, um dos familiares que serviam de endossantes da letra, falou da necessidade de entregar o preço ajustado; está n'um dos capitulos primeiros. Minha mãe concordou e recolhi-me a S. José.",
+			0
+		],
+		[
+			"Ouvimos o ferrolho da porta que dava para o corredor interno; era a mãe que abria. Eu, uma vez que confesso tudo, digo aqui que não tive tempo de soltar as mãos da minha amiga; pensei nisso, cheguei a tental-o, mas Capitú, antes que o pae acabasse de entrar, fez um gesto inesperado, pousou a bocca na minha bocca, e deu de vontade o que estava a recusar á força. Repito, a alma é cheia de mysterios.",
+			0
+		],
+		[
+			"Era gordo e pesado, tinha a respiração curta e os olhos dorminhocos. Uma das minhas recordações mais antigas era vel-o montar todas as manhãs a besta que minha mãe lhe deu e que o levava ao escriptorio. O preto que a tinha ido buscar á cocheira, segurava o freio, emquanto elle erguia o pé e pousava no estribo; a isto seguia-se um minuto de descanço ou reflexão. Depois, dava um impulso, o primeiro, o corpo ameaçava subir, mas não subia; segundo impulso, egual effeito. Emfim, após alguns instantes largos, tio Cosme enfeixava todas as forças physicas e moraes, dava o ultimo surto da terra, e desta vez caía em cima do selim. Raramente a besta deixava de mostrar por um gesto que acabava de receber o mundo. Tio Cosme accommodava as carnes, e a besta partia a trote.",
+			0
+		],
+		[
+			"Pois, francamente, só agora entendia a emoção que me davam essas e outras confidencias. A emoção era doce e nova, mas a causa della fugia-me, sem que eu a buscasse nem suspeitasse. Os silencios dos ultimos dias, que me não descobriam nada, agora os sentia como signaes de alguma cousa, e assim as meias palavras, as perguntas curiosas, as respostas vagas, os cuidados, o gosto de recordar a infancia. Tambem adverti que era phenomeno recente accordar com o pensamento em Capitú, e escutal-a de memoria, e estremecer quando lhe ouvia os passos. Se se falava nella, em minha casa, prestava mais altenção que d'antes, e, segundo era louvor ou critica, assim me trazia gosto ou desgosto mais intensos que outr'ora, quando eramos sómente companheiros de travessuras. Cheguei a pensar nella durante as missas daquelle mez, com intervallos, é verdade, mas com exclusivismo tambem.",
+			0
+		],
+		[
+			"Não soltámos as mãos, nem ellas se deixaram cair de cançadas ou de esquecidas. Os olhos fitavam-se e desfitavam-se, e depois de vagarem ao perto, tornavam a metter-se uns pelos outros... Padre futuro, estava assim deante della como de um altar, sendo uma das faces a Epistola e a outra o Evangelho. A bocca podia ser o calix, os labios a patena. Faltava dizer a missa nova, por um latim que ninguem apprende, e é a lingua catholica dos homens. Não me tenhas por sacrilego, leitora minha devota; a limpeza da intenção lava o que puder haver menos curial no estylo. Estavamos alli com o ceu em nós. As mãos, unindo os nervos, faziam das duas creaturas uma só, mas uma só creatura seraphica. Os olhos continuaram a dizer cousas infinitas, as palavras de bocca é que nem tentavam sair, tornavam ao coração caladas como vinham...",
+			0
+		],
+		[
+			"Sancha não tirava os olhos de nós durante a conversa, ao canto da janella. Quando o marido saiu, veiu ter commigo. Perguntou-me de que é que falaramos; disse-lhe que de um projecto que eu não sabia qual fosse; ella pediu-me segredo, e revelou-me o que era: uma viagem á Europa dalli a dous annos. Disse isto de costas para dentro, quasi suspirando. O mar batia com grande força na praia; havia ressaca.",
+			0
+		],
+		[
+			"Não, não, a minha memoria não é boa. Ao contrario, é comparavel a alguem que tivesse vivido por hospedarias, sem guardar dellas nem caras nem nomes, e sómente raras circumstancias. A quem passe a vida na mesma casa de familia, com os seus eternos moveis e costumes, pessoas e affeições, é que se lhe grava tudo pela continuidade e repetição. Como eu invejo os que não esqueceram a còr das primeiras calças que vestiram! Eu não atino com a das que enfiei hontem. Juro só que não eram amarellas porque execro essa côr; mas isso mesmo póde ser olvido e confusão.",
+			0
+		],
+		[
+			"Eram bellos, e na primeira noite que os levou nús a um baile, não creio que houvesse eguaes na cidade, nem os seus, leitora, que eram então de menina, se eram nascidos, mas provavelmente estariam ainda no marmore, donde vieram, ou nas mãos do divino esculptor. Eram os mais bellos da noite, a ponto que me encheram de desvanecimento. Conversava mal com as outras pessoas, só para vel-os, por mais que elles se entrelaçassem aos das casacas alheias. Já não foi assim no segundo baile; nesse, quando vi que os homens não se fartavam de olhar para elles, de os buscar, quasi de os pedir, e que roçavam por elles as mangas pretas, fiquei vexado e aborrecido. Ao terceiro não fui, e aqui tive o apoio de Escobar, a quem confiei candidamente os meus tedios; concordou logo commigo.",
+			0
+		],
+		[
+			"Falava baixinho; pegou-me na mão, e poz o dedo na bocca. Uma preta, que veiu de dentro accender o lampião do corredor, vendo-nos naquella attitude, quasi ás escuras, riu de sympathia e murmurou em tom que ouvissemos alguma cousa que não entendí bem nem mal. Capitú segredou-me que a escrava desconfiara, e ia talvez contar ás outras. Novamente me intimou que ficasse, e retirou-se; eu deixei-me estar parado, pregado, agarrado ao chão.",
+			0
+		],
+		[
+			"Não ouvi o resto. Ouvia só a voz da minha fada interior, que me repetia, mas já então sem palavras: \"Tu serás feliz, Bentinho \" E a voz de Capitú me disse a mesma cousa, com termos diversos, e assim tambem a de Escobar, os quaes ambos me confirmaram a noticia de José Dias pela sua propria impressão. Emfim, minha mãe, algumas semanas depois, quando lhe fui pedir licença para casar, além do consentimento, deu-me egual prophecia, salva a redacção própria de mãe: \"Tu serás feliz, meu filho!\"",
+			0
+		],
+		[
+			"Custa-me dizer isto, mas antes peque por excessivo que por diminuto. Quiz responder que não, que não queria ver o Manduca, e fiz até um gesto para fugir. Não era medo; n'outra occasião póde ser até que entrasse com facilidade e curiosidade, mas agora ia tão contente! Ver um defuncto ao voltar de uma namorada... Ha cousas que se não ajustam nem combinam. A simples noticia era já uma turvação grande. Às minhas ideias de ouro perderam todas a côr e o metal para se trocarem em cinza escura e feia, e não distingui mais nada. Penso que cheguei a dizer que tinha pressa, mas provavelmente não falei por palavras claras, nem sequer humanas, porque elle, encostado ao portal, abria-me espaço com o gesto, e eu, sem alma para entrar nem fugir, deixei ao corpo fazer o que pudesse, e o corpo acabou entrando.",
+			0
+		],
+		[
+			"Comprehendeis a differença; era mais que a eleição do conjuge, era a affirmação do matrimonio. A cabeça da minha amiga sabia pensar claro e depressa. Realmente, a formula anterior era limitada, apenas exclusiva. Podiamos acabar solteirões, como o sol e a lua, sem mentir ao juramento do poço. Esta formula era melhor, e tinha a vantagem de me fortalecer o coração contra a investidura ecclesiastica. Jurámos pela segunda formula, e ficámos tão felizes que todo receio de perigo desappareceu. Eramos religiosos, tínhamos o ceu por testemunha. Eu nem já temia o seminario.",
+			0
+		],
+		[
+			"Os projectos vinham do tempo em que fui concebido. Tendo-lhe nascido morto o primeiro filho, minha mãe pegou-se com Deus para que o segundo vingasse, promettendo, se fosse varão, mettel-o na egreja. Talvez esperasse uma menina. Não disse nada a meu pae, nem antes, nem depois de me dar á luz; contava fazel-o quando eu entrasse para a escola, mas enviuvou antes disso. Viuva, sentiu terror de separar-se de mim; mas era tão devota, tão temente a Deus, que buscou testemunhas da obrigação, confiando a promessa a parentes e familiares. Unicamente, para que nos separassemos o mais tarde possivel, fez-me apprender em casa primeiras lettras, latim e doutrina, por aquelle padre Cabral, velho amigo do tio Cosme, que ia lá jogar ás noites.",
+			0
+		],
+		[
+			"Poucas mais seriam. Tinha-as escripto com receio de que a emoção me impedisse de improvisar. No tilbury em que andei uma ou duas horas, não fizera mais que recordar o tempo do seminario, as relações de Escobar, as nossas sympathias, a nossa amizade, começada, continuada e nunca interrompida, até que um lance da fortuna fez separar para sempre duas creaturas que promettiam ficar por muito tempo unidas. De quando em quando enxugava os olhos. O cocheiro aventurou duas ou tres perguntas sobre a minha situação moral; não me arrancando nada, continuou o seu officio. Chegando a casa, deitei aquellas emoções ao papel; tal seria o discurso.",
+			0
+		],
+		[
+			"Achei-lhe graça, e não lh'a nego ainda agora, apesar do tempo passado, dos successos occorridos, e da tal ou qual sympathia ao rato que acho em mim; teve graça. Não me pesa dizel-o; os que amam a natureza como ella quer ser amada, sem repudio parcial nem exclusões injustas, não acham nella nada inferior. Amo o rato, não desamo o gato. Já pensei em os fazer viver juntos, mas vi que são incompativeis. Em verdade, um roe-me os livros, outro o queijo; mas não é muito que eu lhes perdoe, se já perdoei a um cachorro que me levou o descanço em peores circumstancias. Contarei o caso depressa.",
+			0
+		],
+		[
+			"Escobar vinha assim surgindo da sepultura, do seminario e do Flamengo para se sentar commigo á mesa, receber-me na escada, beijar-me no gabinete de manhã, ou pedir-me á noite a benção do costume. Todas essas acções eram repulsivas; eu tolerava-as e praticava-as, para me não descobrir a mim mesmo e ao mundo. Mas o que pudesse dissimular ao mundo, não podia fazel-o a mim, que vivia mais perto de mim que ninguem. Quando nem mãe nem filho estavam commigo o meu desespero era grande, e eu jurava matal-os a ambos, ora de golpe, ora devagar, para dividir pelo tempo da morte todas os minutos da vida embaçada e agoniada. Quando, porém, tornava a casa e via no alto da escada a creaturinha que me queria e esperava, ficava desarmado e differia o castigo de um dia para outro.",
+			0
+		],
+		[
+			"Ora, como tudo cança, esta monotonia acabou por exhaurir-me tambem. Quiz variar, e lembrou-me escrever um livro. Jurisprudencia, philosophia e politica acudiram-me, mas não me acudiram as forças necessarias. Depois, pensei em fazer uma Historia dos Suburbios, menos secca que as memorias do padre Luiz Gonçalves dos Santos, relativas á cidade; era obra modesta, mas exigia documentos e datas, como preliminares, tudo arido e longo. Foi então que os bustos pintados nas paredes entraram a falar-me e a dizer-me que, uma vez que elles não alcançavam reconstituir-me os tempos idos, pegasse da penna e contasse alguns. Talvez a narração me désse a illusão, e as sombras viessem perpassar ligeiras, como ao poeta, não o do trem, mas o do Fausto: Ahi vindes outra vez, inquietas sombras...?",
+			0
+		],
+		[
+			"Capitú quiz tambem ver o filho; acompanhei-os. Effectivamente, era um gato e um rato, lance banal, sem interesse nem graça. A unica circumstancia particular era estar o rato vivo, esperneando, e o meu pequeno enlevado. De resto, o instante foi curto. O gato, logo que sentiu mais gente, dispoz-se a correr; o menino, sem tirar-lhe os olhos de cima, fez-nos outro signal de silencio; e o silencio não podia ser maior. Ia dizer religioso, risquei a palavra, mas aqui a ponho outra vez, não só por significar a totalidade do silencio, mas tambem porque havia naquella acção do gato e do rato alguma cousa que prendia com ritual. O unico rumor eram os ultimos guinchos do rato, aliás frouxissimos; as pernas mal se lhe moviam e desordenadamente. Um tanto aborrecido, bati palmas para que o gato fugisse, e o gato fugiu. Os outros nem tiveram tempo de atalhar-me, Ezequiel ficou abatido.",
+			0
+		],
+		[
+			"Não consultes diccionarios. Casmurro não está aqui no sentido que elles lhe dão, mas no que lhe poz o vulgo de homem calado e mettido comsigo. Dom veiu por ironia, para attribuir-me fumos de fidalgo. Tudo por estar cochilando! Tambem não achei melhor titulo para a minha narração; se não tiver outro d'aqui até ao fim do livro, vae este mesmo. O meu poeta do trem ficará sabendo que não lhe guardo rancor. E com pequeno esforço, sendo o titulo seu, poderá cuidar que a obra é sua. Ha livros que apenas terão isso dos seus autores; alguns nem tanto.",
+			0
+		],
+		[
+			"Fui, cheguei aos Arcos, entrei na rua de Matacavallos. A casa não era logo alli, mas muito além da dos Invalidos, perto da do Senado. Trez ou quatro vezes, quizera interrogar o meu companheiro, sem ousar abrir a bocca; mas agora, já nem tinha tal desejo. Ia só andando, acceitando o peor, como um gesto do destino, como uma necessidade da obra humana, e foi então que a Esperança, para combater o Terror, me segredou ao coração, não estas palavras, pois nada articulou parecido com palavras, mas uma ideia que poderia ser traduzida por ellas: \"Mamãe defuncta, acaba o seminario.\"",
+			0
+		]
+	]
+}

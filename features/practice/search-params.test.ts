@@ -69,4 +69,29 @@ describe("successive updates", () => {
 		const b = mergePracticeParams(a, { numbers: true });
 		expect(serializePracticeParams(b)).toBe("punctuation=true&numbers=true");
 	});
+
+	it("parses practice kinds, drills and passages", () => {
+		const parsed = parsePracticeParams(
+			new URLSearchParams("kind=drill&drill=keys&keys=QqZ!x&passage=long"),
+		);
+		expect(parsed).toMatchObject({
+			kind: "drill",
+			drill: "keys",
+			keys: "qzx",
+			passage: "long",
+		});
+		expect(serializePracticeParams(parsed)).toBe(
+			"kind=drill&drill=keys&keys=qzx",
+		);
+		expect(
+			parsePracticeParams(new URLSearchParams("kind=nope&drill=nope")),
+		).toMatchObject({ kind: "smart", drill: "weak" });
+		expect(
+			serializePracticeParams({
+				...practiceDefaults,
+				kind: "text",
+				passage: "short",
+			}),
+		).toBe("kind=text&passage=short");
+	});
 });

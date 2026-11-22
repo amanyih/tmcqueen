@@ -1,0 +1,962 @@
+{
+	"code": "it",
+	"license": "Public domain (Project Gutenberg)",
+	"sources": [{ "title": "I promessi sposi", "author": "Alessandro Manzoni" }],
+	"short": [
+		[
+			"\"Ah Lucia! e poi? Non siamo ancora marito e moglie! Il curato vorrà farci la fede di stato libero? Un uomo come quello? Se fossimo maritati, oh allora...!\"",
+			0
+		],
+		[
+			"Bisogna saper che Menico era bravissimo per fare a rimbalzello; e si sa che tutti, grandi e piccoli, facciam volentieri le cose alle quali abbiamo abilità: non dico quelle sole.",
+			0
+		],
+		[
+			"\"Che non può dir neppure a me? Chi si prenderà cura della sua salute? Chi le darà un parere?...\"",
+			0
+		],
+		[
+			"La radunata si sciolse; e Renzo, dopo molte strette di mani sconosciute, s'avviò con lo sconosciuto, ringraziandolo della sua cortesia.",
+			0
+		],
+		[
+			"Lucia, senza trovar che rispondere a quel ragionamento, non ne sembrava però capacitata: ma Renzo, tutto rincorato, disse: \"quand'è così, la cosa è fatta.\"",
+			0
+		],
+		[
+			"\"Già; sempre scusare, difendere: chi sente voi altri, son tutti galantuomini. Come potete provare che quel pane fosse di buon acquisto?\"",
+			0
+		],
+		[
+			"\"Oh padre!\" disse Lucia: \"la vedrò ancora? Io sono guarita, io che non fo nulla di bene a questo mondo; e lei...!\"",
+			0
+		],
+		[
+			"\"Come vorreste fare?\" domandò Renzo, guardandolo con due occhietti brillanti più del dovere, e storcendo un po' la bocca, come per star più attento.",
+			0
+		],
+		[
+			"Il primo chiamato venne subito avanti, e nello stesso tempo, uscì di mezzo alla folla un: \"io?\" strascicato, con un'intonazione di maraviglia.",
+			0
+		],
+		[
+			"\"Dirà il signor curato, che son venuto tardi,\" disse Tonio, inchinandosi, come pure fece, ma più goffamente, Gervaso.",
+			0
+		],
+		[
+			"\"Che Dio v'ha toccato il cuore, e vuol farvi suo,\" rispose pacatamente il cardinale.",
+			0
+		],
+		[
+			"\"Ebbene; prometti che non affronterai, che non provocherai nessuno, che ti lascerai guidar da me.\"",
+			0
+		],
+		[
+			"\"Rimprovero!\" esclamò il signore maravigliato, ma raddolcito da quelle parole e da quel fare, e contento che il cardinale avesse rotto il ghiaccio, e avviato un discorso qualunque.",
+			0
+		],
+		[
+			"\"S'è cacciato in testa, s'è cacciato in testa: lo conosco anch'io il signor don Rodrigo; e ci vuoi altro avvocato che vossignoria, per giustificarlo in queste materie.\"",
+			0
+		],
+		[
+			"\"Oh!\" disse l'amico; come se volesse dire: faresti meglio a venir da Milano, ma pazienza. \"E a Liscate,\" soggiunse, \"non si sapeva niente di Milano?\"",
+			0
+		],
+		[
+			"Dopo pochi passi, il frate si fermò vicino all'apertura d'una capanna, fissò gli occhi in viso a Renzo, con un misto di gravità e di tenerezza; e lo condusse dentro.",
+			0
+		],
+		[
+			"Ma voi, gran tempo ai mal lordati fogli Sopravvissuti, oscura e disonesta Canizie attende!",
+			0
+		],
+		[
+			"\"L'ho sempre avuto,\" rispose Gertrude, divenuta, dopo quel primo passo, più franca a mentire contro sè stessa.",
+			0
+		],
+		[
+			"\"Voglio sperare,\" disse don Abbondio, \"che saremo ben accolti. Lo conosco quel bravo signore; e quando ho avuto un'altra volta l'onore di trovarmi con lui, fu così compito!\"",
+			0
+		],
+		[
+			"\"Non dico di no. Sai dove la m'ha preso? proprio alla porta del lazzeretto. Ma niente! il tempo il suo mestiere, e io il mio.\"",
+			0
+		],
+		[
+			"\"Oh via! per amor di chi vado in furia? Volete tornare indietro, ora? e farmi fare uno sproposito?\"",
+			0
+		],
+		[
+			"\"Si figuri,\" rispose l'aiutante, con un mezzo sogghigno: \"è la mula del segretario, che è un letterato.\"",
+			0
+		],
+		[
+			"\"Quanto c'è di qui all'Adda?\" gli disse Renzo, mezzo tra' denti, con un fare da addormentato, che gli abbiam visto qualche altra volta.",
+			0
+		],
+		[
+			"\"La ragione è questa,\" disse colui: \"che que' signori son loro che mangian l'oche, e si trovan lì tante penne, tante penne, che qualcosa bisogna che ne facciano.\"",
+			0
+		],
+		[
+			"\"In verità, da povero figliuolo,\" rispose Renzo, \"io non ho mai portato ciuffo in vita mia.\"",
+			0
+		],
+		[
+			"\"Con buona licenza di lor signori,\" interruppe don Rodrigo, il quale non avrebbe voluto che la questione andasse troppo avanti: \"rimettiamola nel padre Cristoforo; e si stia alla sua sentenza.\"",
+			0
+		],
+		[
+			"\"Ah gli perdono! gli perdono davvero, gli perdono per sempre!\" esclamò il giovine.",
+			0
+		],
+		[
+			"\"E a voi, cento volte, il bene che mi fanno codeste vostre parole.\"",
+			0
+		],
+		[
+			"\"Sì, sì; lasciateli fare e dire: domani, domani, vedrete se gli sarà passato il ruzzo. Cosa credete?\"",
+			0
+		],
+		[
+			"\"Chi è, a quest'ora?\" gridò una voce dalla finestra, che s'aprì in quel momento: era la voce di Perpetua. \"Ammalati non ce n'è, ch'io sappia. È forse accaduta qualche disgrazia?\"",
+			0
+		],
+		[
+			"Lucia rispose con uno sguardo che diceva di sì, tanto chiaro come avrebbero potuto far le parole, e con una dolcezza che le parole non avrebbero saputa esprimere.",
+			0
+		],
+		[
+			"Ve' come t'hanno sottomessa e doma Prima il Tedesco e Roman giogo, e poi La Tirannia che Libertà si noma.",
+			0
+		],
+		[
+			"\"L'hanno voluto far lui, con questa cosa qui?\" disse Agnese. \"Nel vestito gli somiglia; ma...\"",
+			0
+		],
+		[
+			"\"Sì: pur troppo m'ha fatto scrivere. Belle cose da fare scrivere a un povero disgraziato, tribolato, ramingo, a un giovine che, dispetti almeno, non ve n'aveva mai fatti!\"",
+			0
+		],
+		["\"Ma quale è il motivo principale che la induce a farsi monaca?\"", 0],
+		[
+			"\"È qui anche lui in persona, venuto apposta con noi,\" disse don Abbondio: \"è qui fuori che aspetta. Andiamo presto; non lo facciamo aspettare, un par suo.\"",
+			0
+		],
+		[
+			"Anche questa volta, Renzo aveva, a poco a poco, attirata l'attenzione di quelli che gli stavan d'intorno: e anche questa volta, fu applaudito dal suo uditorio.",
+			0
+		],
+		[
+			"\"Sfrattati la più parte,\" rispose il sarto: \"e quelli che son rimasti, han mutato sistema, ma come! In somma è diventato quel castello una Tebaide: lei le sa queste cose.\"",
+			0
+		],
+		[
+			"Accostatosi poi passo passo alla moglie, che staccava il calderotto dalla catena, le disse sottovoce: \"è andato bene ogni cosa?\"",
+			0
+		],
+		[
+			"\"Da quanto tempo le è nato codesto pensiero?\" domandò ancora il buon prete.",
+			0
+		],
+		["\"E vostra madre non è ancora arrivata?\" disse il curato a Lucia.", 0],
+		["\"No, no, lasciatemi andare per la mia strada: io non vi conosco.\"", 0],
+		[
+			"\"Se non la trovi?\" disse il frate, con un'aria di serietà e d'aspettativa, e con uno sguardo che ammoniva.",
+			0
+		],
+		[
+			"\"Quand'è così,\" riprese il frate, \"il mio debole parere sarebbe che non vi fossero nè sfide, nè portatori, nè bastonate.\"",
+			0
+		],
+		[
+			"\"Ma mi spieghi una volta cos'è quest'altra formalità che s'ha a fare, come dice; e sarà subito fatta.\"",
+			0
+		],
+		[
+			"\"Dite pure a tutti, che ho sbagliato io, per troppa furia, per troppo buon cuore: gettate tutta la colpa addosso a me. Posso parlar meglio? via, per una settimana.\"",
+			0
+		],
+		[
+			"\"Ma, Renzo! Renzo! voi non pensate a quel che dite. Una promessa alla Madonna!... Un voto!\"",
+			0
+		],
+		[
+			"\"Questa buona signora mi fa lei intanto da madre: noi due usciremo di qui insieme, e poi essa penserà a tutto.\"",
+			0
+		],
+		[
+			"L'oste rispose a Renzo, che sarebbe servito; e questo si mise a sedere in fondo della tavola, vicino all'uscio: il posto de' vergognosi.",
+			0
+		],
+		[
+			"\"Ah no! non ci abbandonate,\" disse Renzo. \"Parlo così, perchè la cosa mi par troppo bella. Sono nelle vostre mani; vi considero come se foste proprio mia madre.\"",
+			0
+		],
+		[
+			"\"Voglio dire che, se il nostro signor curato avesse fatto il suo dovere, la cosa non sarebbe andata così.\"",
+			0
+		],
+		[
+			"\"Ah! ah! parlerà ora, signor curato? Tutti sanno i fatti miei, fuori di me. Voglio saperli, per bacco, anch'io. Come si chiama colui?\"",
+			0
+		],
+		[
+			"\"Meglio per voi, meglio per voi; così, in due parole sarete spicciato, e potrete andarvene per i fatti vostri.\"",
+			0
+		],
+		[
+			"\"E la gente cosa farà?\" domandò ancora colui che aveva fatta l'altra domanda.",
+			0
+		],
+		[
+			"\"A rivederci, Lucia...! e anche lei, dunque, quella buona signora,\" disse Renzo, non trovando parole che significassero quello che sentiva.",
+			0
+		],
+		[
+			"\"Fatelo venir subito,\" disse Federigo, \"e con lui il parroco qui della chiesa.\"",
+			0
+		],
+		[
+			"Renzo mise in campo anche lui la sua eloquenza; ma Lucia non si lasciava smovere.",
+			0
+		],
+		[
+			"\"Però, \"soggiunse, \"se venite a bere un bicchiere con me, mi fate piacere.\"",
+			0
+		],
+		[
+			"\"Continua dunque anche oggi il fracasso?\" domandò, con più istanza, il curioso.",
+			0
+		],
+		[
+			"\"E,\" continuò il mercante, asciugandosi la barba col tovagliolo, \"l'era ordita da un pezzo; c'era una lega, sapete?\"",
+			0
+		],
+		[
+			"Si direbbero parole d'un Paolo Malatesta, spedito al mondo di là un po' prima dell'altrui Francesca!",
+			0
+		],
+		[
+			"\"È qui! per assistere i poveri appestati, sicuro. Ma lui? l'ha avuta la peste?\"",
+			0
+		],
+		[
+			"\"A casa mia, grazie a Dio, troveremo subito qualcosa. Fatevi coraggio, che ormai c'è poco.\"",
+			0
+		],
+		[
+			"\"Ebbene, la consigli di venire a mettersi sotto la mia protezione. Non le mancherà più nulla, e nessuno ardirà d'inquietarla, o ch'io non son cavaliere.\"",
+			0
+		],
+		[
+			"De l'inope e del ricco entro le vene Succhian l'adipe e 'l sangue; onde Parigi Tanto s'ingrassa, e le midolle ha piene.",
+			0
+		],
+		[
+			"Io, perchè de la plebe il grido insano Non mi fieda l'orecchio, in questa cella Mi chiudo, e meco i miei pensieri, e libri Quanti coll'occhio annoverar tu possa.",
+			0
+		],
+		[
+			"-L'accentazione delle parole francesi e spagnole è stata mantenuta conforme all'originala, ancorché diversa dalla ortografia moderna. conforme all'originale, ancorché diversa dalla ortografia moderna.",
+			0
+		],
+		[
+			"\"In mente?\" rispose Agnese: \"pensa se non gli sarà venuta in mente! Ma non ne avrà voluto parlare.\"",
+			0
+		],
+		[
+			"Ma don Rodrigo, per voler troncare quella questione, ne venne a suscitare un'altra. \"A proposito,\" disse, \"ho sentito che a Milano correvan voci d'accomodamento.\"",
+			0
+		],
+		[
+			"Ora, perchè i fatti privati che ci rimangon da raccontare, riescan chiari, dobbiamo assolutamente premettere un racconto alla meglio di quei pubblici, prendendola anche un po' da lontano.",
+			0
+		],
+		[
+			"Intanto arrivava altra gente dalla porta; e uno di questi, accostatosi alla donna, le domandò: \"dove si va a prendere il pane?\"",
+			0
+		],
+		[
+			"\"E non è una fortuna per un vescovo, che a un tal uomo sia nata la volontà di venirlo a trovare?\"",
+			0
+		],
+		[
+			"\"Ah, se è in salvo, sia ringraziato il Signore!\" disse Lucia; e cercava di cambiar discorso; quando il discorso fu interrotto da una novità inaspettata: la comparsa del cardinale arcivescovo.",
+			0
+		],
+		[
+			"\"Torna pure accompagnato; che, se Dio vuole, ci sarà da lavorar per tutti, e ci faremo buona compagnia. Purchè tu mi ritrovi, e che sia finito questo diavolo d'influsso!\"",
+			0
+		],
+		[
+			"\"È ora da cristiani questa?\" disse bruscamente Perpetua. \"Che discrezione? Tornate domani.\"",
+			0
+		],
+		[
+			"Voi che dell'armi al suono impaurite Pace invocaste su le patrie arene, Tenere madri, ardenti spose, uscite: La dea già viene.",
+			0
+		],
+		[
+			"\"Vediamo!\" disse Lodovico, dando subitamente un passo indietro, e mettendo mano alla spada.",
+			0
+		],
+		[
+			"La donna lo pregò che facesse così, e gli disse il nome della strada, onde lui sapesse indicarla.",
+			0
+		],
+		[
+			"\"E quella gente che teneva con sè?... tutta quella servitù?...\" riprese don Abbondio, il quale n'aveva più d'una volta sentito dir qualcosa, ma non era mai quieto abbastanza.",
+			0
+		],
+		[
+			"\"Cosa ne dice, signor curato, d'uno scombussolamento di questa sorte?\" disse il sarto: \"mi par di leggere la storia de' mori in Francia.\"",
+			0
+		]
+	],
+	"medium": [
+		[
+			"Questa, dal canto suo, quantunque non le fosse diminuita quella gran ripugnanza a parlar del voto, pure era risoluta di farsi forza, e d'aprirsene con la madre in quell'abboccamento, che per lungo tempo doveva chiamarsi l'ultimo.",
+			0
+		],
+		[
+			"Così dicendo, prese il lume, e, brontolando sempre: \"una piccola bagattella! a un galantuomo par mio! e domani com'andrà?\" e altre simili lamentazioni, s'avviò per salire in camera. Giunto su la soglia, si voltò indietro verso Perpetua, mise il dito sulla bocca, disse, con tono lento e solenne: \"per amor del cielo!\" e disparve.",
+			0
+		],
+		[
+			"\"Proprio il diavolo: sentirete.\" E trinciando la pietanza che gli era stata messa davanti, e poi mangiando, continuò il suo racconto. I compagni, ritti di qua e di là della tavola, lo stavano a sentire, con la bocca aperta; Renzo, al suo posto, senza che paresse suo fatto, stava attento, forse più di tutti, masticando adagio adagio gli ultimi suoi bocconi.",
+			0
+		],
+		[
+			"\"Ah Lucia! ho paura, ho paura pur troppo...\" e mentre Renzo esitava così a proferir la parola dolorosa per lui, e che doveva esserlo tanto a Lucia, questa s'era staccata di nuovo dal lettuccio, e si ravvicinava a lui: \"ho paura che l'abbia adesso!\"",
+			0
+		],
+		[
+			"Certo, il cuore, chi gli dà retta, ha sempre qualche cosa da dire su quello che sarà. Ma che sa il cuore? Appena un poco di quello che è già accaduto.",
+			0
+		],
+		[
+			"Le donne consigliaron la pace, la pazienza, la prudenza. \"Domani,\" disse Lucia, \"il padre Cristoforo verrà sicuramente; e vedrete che troverà qualche rimedio, di quelli che noi poveretti non sappiam nemmeno immaginare.\"",
+			0
+		],
+		[
+			"In fatti, all'estremità della folla, dalla parte opposta a quella dove stavano i soldati, era arrivato in carrozza Antonio Ferrer, il gran cancelliere, il quale, rimordendogli probabilmente la coscienza d'essere co' suoi spropositi e con la sua ostinazione, stato causa, o almeno occasione di quella sommossa, veniva ora a cercar d'acquietarla, e d'impedirne almeno il più terribile e irreparabile effetto: veniva a spender bene una popolarità mal acquistata.",
+			0
+		],
+		[
+			"Ed era ormai vero. Dopo un grand'urlo, dopo un ultimo e più violento sforzo per mettersi in libertà, cadde tutt'a un tratto rifinito e stupido: guardava però ancora, come incantato, e ogni tanto si riscoteva, o si lamentava.",
+			0
+		],
+		[
+			"Ma: \"zitta!\" gridò sottovoce don Abbondio, e insieme si levò il cappello in fretta, e fece un profondo inchino: chè, guardando in su, aveva visto l'innominato scender verso di loro. Anche questo aveva visto e riconosciuto don Abbondio; e affrettava il passo per andargli incontro.",
+			0
+		],
+		[
+			"A questo punto, l'oste, ch'era stato anche lui a sentire, andò verso l'altra cima della tavola, per veder cosa faceva quel forestiero. Renzo colse l'occasione, chiamò l'oste con un cenno, gli chiese il conto, lo saldò senza tirare, quantunque l'acque fossero molto basse; e, senza far altri discorsi, andò diritto all'uscio, passò la soglia, e, a guida della Provvidenza, s'incamminò dalla parte opposta a quella per cui era venuto.",
+			0
+		],
+		[
+			"I Tiranni! L'odio tirannicida era di legato alfieriano. Oh perchè tarda a sorgere un novello Bruto, il quale liberi il mondo dalla turpe e feroce Austriaca, tigre regale, che trucidò, al cospetto del divino golfo di Napoli, l'ammiraglio Caracciolo, Mario Pagano, Domenico Cirillo, Ettore Carafa!",
+			0
+		],
+		[
+			"L'innominato stava attonito a quel dire così infiammato, a quelle parole, che rispondevano tanto risolutamente a ciò che non aveva ancor detto, nè era ben determinato di dire; e commosso ma sbalordito, stava in silenzio. \"E che?\" riprese, ancor più affettuosamente, Federigo: \"voi avete una buona nuova da darmi, e me la fate tanto sospirare?\"",
+			0
+		],
+		[
+			"\"L'è dura,\" rispose il Griso, restando con un piede sul primo scalino, \"l'è dura di ricever de' rimproveri, dopo aver lavorato fedelmente, e cercato di fare il proprio dovere, e arrischiata anche la pelle.\"",
+			0
+		],
+		[
+			"\"Vuol dunque ch'io sia costretta di domandar qua e là cosa sia accaduto al mio padrone?\" disse Perpetua, ritta dinanzi a lui, con le mani arrovesciate sui fianchi, e le gomita appuntate davanti, guardandolo fisso, quasi volesse succhiargli dagli occhi il segreto.",
+			0
+		],
+		[
+			"\"Se lei sa positivamente,\" disse il provinciale, \"che questo religioso abbia commesso qualche errore (tutti si può mancare), avrò per un vero favore l'esserne informato. Son superiore: indegnamente; ma lo sono appunto per correggere, per rimediare.\"",
+			0
+		],
+		[
+			"Restava da pensare alla custodia delle case. Il padre ne ricevette le chiavi, incaricandosi di consegnarle a quelli che Renzo e Agnese gl'indicarono. Quest'ultima, levandosi di tasca la sua, mise un gran sospiro, pensando che, in quel momento, la casa era aperta, che c'era stato il diavolo, e chi sa cosa ci rimaneva da custodire!",
+			0
+		],
+		[
+			"\"Io?\" soggiunse un terzo: \"Se per caso mi fossi trovato in Milano, avrei lasciato imperfetto qualunque affare, e sarei tornato subito a casa mia. Ho moglie e figliuoli; e poi, dico la verità, i baccani non mi piacciono.\"",
+			0
+		],
+		[
+			"E, con uno sgambetto, uscì tra il fornello e l'interrogante; e andò a portare il piatto a chi si doveva. \"Come potete sapere,\" riattaccò Renzo, quando lo vide ricomparire, \"che siano galantuomini, se non li conoscete?\"",
+			0
+		],
+		[
+			"Il signore usci, riprese la sua carabina, mandò Marta a fare anticamera, mandò il primo bravo che incontrò a far la guardia, perchè nessun altro che quella donna mettesse piede nella camera; e poi uscì dal castello, e prese la scesa, di corsa.",
+			0
+		],
+		[
+			"Queste cose non facevano specie alle due donne, non esercitate a distinguer monaca da monaca: e il padre guardiano, che non vedeva la signora per la prima volta, era già avvezzo, come tant'altri, a quel non so che di strano, che appariva nella sua persona, come nelle sue maniere.",
+			0
+		],
+		[
+			"\"Di bugie, sono in debito io con mia moglie, e tanto tanto, che non so se arriverò mai a saldare il conto. Qualche pastocchia la troverò, da metterle il cuore in pace.\"",
+			0
+		],
+		[
+			"I nemici, all'avvicinarsi del treno, avevano, i più, voltate le spalle, e se n'andavano, non lasciando di gridare: \"dagli! dagli! all'untore!\" Qualcheduno si ritirava più adagio, fermandosi ogni tanto, e voltandosi, con versacci e con gesti di minaccia, a Renzo; il quale, dal carro, rispondeva loro dibattendo i pugni in aria.",
+			0
+		],
+		[
+			"In questa, arrivò Renzo, ed entrando con un volto dispettoso insieme e mortificato, gettò i capponi sur una tavola; e fu questa l'ultima trista vicenda delle povere bestie, per quel giorno.",
+			0
+		],
+		[
+			"Lucia, quando il pianto le permise di formar parole, esclamò, giungendo di nuovo le mani, e alzando al cielo gli occhi pregni di lacrime: \"o Vergine santissima, aiutatemi voi! Voi sapete che, dopo quella notte, un momento come questo non l'ho mai passato. M'avete soccorsa allora; soccorretemi anche adesso!\"",
+			0
+		],
+		[
+			"Allor ch'io l'amorose e vere Note leggea, che a me dettasti prime, E novissime furo; e la dolcezza De l'esser teco presentia, chi detto M'avria che tolto m'eri! E quando in caldo Scritto gli affetti del mio cor t'apersi, Che non saria da gli occhi tuoi veduto, Chiusi per sempre! Or quanto, e come acerbo Di te nutrissi desiderio, il pensa.",
+			0
+		],
+		[
+			"\"Ma voi,\" proseguì e concluse il cardinale, \"non avete visto, non avete voluto veder altro che il vostro pericolo temporale; qual maraviglia che vi sia parso tale, da trascurar per esso ogni altra cosa?\"",
+			0
+		],
+		[
+			"Cosa direte ora, sentendo che, appena arrivati e accomodati nel nuovo paese, Renzo ci trovò de' disgusti bell'e preparati? Miserie; ma ci vuol così poco a disturbare uno stato felice! Ecco, in poche parole, la cosa.",
+			0
+		],
+		[
+			"Entrò poi a parlar con Agnese della visita del cardinale. \"Grand'uomo!\" diceva; \"grand'uomo! Peccato che sia passato di qui così in furia, che non ho nè anche potuto fargli un po' d'onore. Quanto sarei contento di potergli parlare un'altra volta, un po' più con comodo!\"",
+			0
+		],
+		[
+			"Renzo tornò al paese con questa consolazione di più d'aver trovata sana e salva una persona tanto cara. Stette il rimanente di quella giornata, e la notte, in casa dell'amico; il giorno dopo, in viaggio di nuovo, ma da un'altra parte, cioè verso il paese adottivo.",
+			0
+		],
+		[
+			"Il giorno seguente, nel paesetto di Lucia e in tutto il territorio di Lecco, non si parlava che di lei, dell'innominato, dell'arcivescovo e d'un altro tale, che, quantunque gli piacesse molto d'andar per le bocche degli uomini, n'avrebbe, in quella congiuntura, fatto volentieri di meno: vogliam dire il signor don Rodrigo.",
+			0
+		],
+		[
+			"Il tribunale della sanità chiedeva, implorava cooperazione, ma otteneva poco o niente. E nel tribunale stesso, la premura era ben lontana da uguagliare l'urgenza: erano, come afferma più volte il Tadino, e come appare ancor meglio da tutto il contesto della sua relazione, i due fisici che, persuasi della gravità e dell'imminenza del pericolo, stimolavan quel corpo, il quale aveva poi a stimolare gli altri.",
+			0
+		],
+		[
+			"\"Sta buono, sta buono,\" diceva allo sventurato Rodrigo l'aguzzino che lo teneva appuntellato sul letto. E voltando poi il viso ai due che facevan bottino, gridava: \"fate le cose da galantuomini!\"",
+			0
+		],
+		[
+			"Dopo i due pranzi, fu steso il contratto per mano d'un dottore, il quale non fu l'Azzecca-garbugli. Questo, voglio dire la sua spoglia, era ed è tuttavia a Canterelli. E per chi non è di quelle parti, capisco anch'io che qui ci vuole una spiegazione.",
+			0
+		],
+		[
+			"\"Quel che vorrei sapere,\" riprese il primo, \"è se que' signori di Milano penseranno anche alla povera gente di campagna, o se faranno far la legge buona solamente per loro. Sapete come sono eh? Cittadini superbi, tutto per loro: gli altri, come se non ci fossero.\"",
+			0
+		],
+		[
+			"\"Son qui io a servirvi, quel bravo giovine,\" disse uno, che aveva ascoltata attentamente la predica, e non aveva detto ancor nulla. \"Conosco appunto un'osteria che farà al caso vostro: e vi raccomanderò al padrone, che è mio amico, e galantuomo.\"",
+			0
+		],
+		[
+			"\"Signore illustrissimo, io son pronto a metterci la pelle per il mio padrone: è il mio dovere; ma so anche che lei non vuole arrischiar troppo la vita de' suoi sudditi.\"",
+			0
+		],
+		[
+			"\"Va bene;\" disse Renzo; s'alzò, prese un pezzo di pane che gli era avanzato della magra colazione, un pane ben diverso da quello che aveva trovato, il giorno avanti, appiè della croce di san Dionigi; pagò il conto, uscì, e prese a diritta. E, per non ve l'allungar più del bisogno, col nome di Gorgonzola in bocca, di paese in paese, ci arrivò, un'ora circa prima di sera.",
+			0
+		],
+		[
+			"I bravi dell'uno e dell'altro eran rimasti fermi, ciascuno dietro il suo padrone, guardandosi in cagnesco, con le mani alle daghe, preparati alla battaglia. La gente che arrivava di qua e di là, si teneva in distanza, a osservare il fatto; e la presenza di quegli spettatori animava sempre più il puntiglio de' contendenti.",
+			0
+		],
+		[
+			"Domandò allora dove fosse il promesso sposo, e sentendo da Agnese (Lucia stava zitta, con la testa e gli occhi bassi) ch'era scappato dal suo paese, ne provò e ne mostrò maraviglia e dispiacere; e volle sapere il perchè.",
+			0
+		],
+		[
+			"\"La regola è giusta e santa, figliuolo caro; e se la quantità e la gravezza de' guai non lascia che si possa farla osservar con tutto il rigore, è una ragione questa perchè un galantuomo la trasgredisca?\"",
+			0
+		],
+		[
+			"Intanto cominciò a passar molto tempo senza che Agnese potesse saper nulla di Renzo. Nè lettere nè imbasciate da parte di lui, non ne veniva: di tutti quelli del paese, o del contorno, a cui potè domandare, nessuno ne sapeva più di lei.",
+			0
+		],
+		[
+			"Raccontò anche lui all'amico le sue vicende, e n'ebbe in contraccambio cento storie, del passaggio dell'esercito, della peste, d'untori, di prodigi. \"Son cose brutte,\" disse l'amico, accompagnando Renzo in una camera che il contagio aveva resa disabitata; \"cose che non si sarebbe mai creduto di vedere; cose da levarvi l'allegria per tutta la vita; ma però, a parlarne tra amici, è un sollievo.\"",
+			0
+		],
+		[
+			"\"Alzatevi,\" disse l'innominato a Lucia, andandole vicino. Ma Lucia, a cui il picchiare, l'aprire, il comparir di quell'uomo, le sue parole, avevan messo un nuovo spavento nell'animo spaventato, stava più che mai raggomitolata nel cantuccio, col viso nascosto tra le mani, e non movendosi, se non che tremava tutta.",
+			0
+		],
+		[
+			"\"Zitto, zitto,\" riprese il primo oratore, \"il signor curato è un uomo che sa il viver del mondo; e noi siam galantuomini, che non vogliam fargli del male, purchè abbia giudizio. Signor curato, l'illustrissimo signor don Rodrigo nostro padrone la riverisce caramente.\"",
+			0
+		],
+		[
+			"\"Questo è sicuro, perchè tutti lo dicono; si tien per certo che si sia ricoverato sul bergamasco; ma il luogo proprio nessuno lo sa dire: e lui finora non ha mai fatto saper nulla. Che non abbia ancora trovata la maniera.\"",
+			0
+		],
+		[
+			"Salvete, Piagge diletto al Ciel, che al mio Parini Foste cortesi di vostr'ombre quete, Quando ei, fabbro di numeri divini, L'acre bile fe' dolce, e la vestia Di tebani concenti e venosini?",
+			0
+		],
+		[
+			"Dopo le prime accoglienze da una parte, e i primi inchini dall'altra, Agnese si cavò di seno la lettera, e la presentò al cardinale, dicendo: \"è della signora donna Prassede, la quale dice che conosce molto vossignoria illustrissima, monsignore; come naturalmente, tra loro signori grandi, si devon conoscer tutti. Quand'avrà letto, vedrà.\"",
+			0
+		],
+		[
+			"E anche l'Alfieri lo sapeva, \"primo signor de l'Italo coturno\"! Ma ora, quanta e quale profluvie di \"versi inetti\", degna forma di \"maldigesta dottrina\"! Manca (mancava allora, s'intende!) il gusto della buona poesia; e invece tutti ne voglion giudicare: \"o sii tu servo, O duro fabbro, o venda in su i quadrivi Castagne al volgo\".",
+			0
+		],
+		[
+			"Nè si creda che fosse lui il solo a qualificar così quell'avvenimento, perchè aveva letto il Leggendario: per tutto il paese e per tutt'i contorni non se ne parlò con altri termini, fin che ce ne rimase la memoria. E, a dir la verità, con le frange che vi s'attaccarono, non gli poteva convenire altro nome.",
+			0
+		],
+		[
+			"\"Che diavolo!\" disse don Rodrigo: \"tu mi riesci ora un can da pagliaio che ha cuore appena d'avventarsi alle gambe di chi passa sulla porta, guardandosi indietro se quei di casa lo spalleggiano, e non si sente d'allontanarsi!\"",
+			0
+		],
+		[
+			"\"C'è che, ier sera o stamattina che sia, ne sono stati agguantati molti; e subito s'è saputo che i capi saranno impiccati. Appena cominciò a spargersi questa voce, ognuno andava a casa per la più corta, per non arrischiare d'esser nel numero. Milano, quand'io ne sono uscito, pareva un convento di frati.\"",
+			0
+		],
+		[
+			"ma chi non risente la grata fragranza catulliana delle odi Il pericolo e Il messaggio, in queste alate strofette, leggiadramente intessute di settenari e d'endecasillabi, e rese più agili dagli sdruccioli non frenati da rime?",
+			0
+		],
+		[
+			"Renzo principiò, tra una cucchiaiata e l'altra, la storia di Lucia: com'era stata ricoverata nel monastero di Monza, come rapita... All'immagine di tali patimenti e di tali pericoli, al pensiero d'essere stato lui quello che aveva indirizzata in quel luogo la povera innocente, il buon frate rimase senza fiato; ma lo riprese subito, sentendo com'era stata mirabilmente liberata, resa alla madre, e allogata da questa presso a donna Prassede.",
+			0
+		],
+		[
+			"\"Tu menti ch'io abbia mentito.\" Questa risposta era di prammatica. \"E, se tu fossi cavaliere, come son io,\" aggiunse quel signore, \"ti vorrei far vedere, con la spada e con la cappa, che il mentitore sei tu.\"",
+			0
+		],
+		[
+			"\"Intendo benissimo: il re sarà sempre il re; ma chi avrà riscosso, avrà riscosso: e naturalmente un povero padre di famiglia non ha voglia di riscotere. Lor signori hanno la forza: a lor signori tocca.\"",
+			0
+		],
+		[
+			"\"Ma intanto,\" riprese la madre, \"se non fosse che tu ti sei legata per sempre, a tutto il resto, quando a Renzo non gli sia accaduta qualche disgrazia, con que' danari io ci avevo trovato rimedio.\"",
+			0
+		],
+		[
+			"Intanto l'innominato, ritto sulla porta del castello, guardava in giù; e vedeva la bussola venir passo passo, come prima la carrozza, e avanti, a una distanza che cresceva ogni momento, salir di corsa il Nibbio. Quando questo fu in cima, il signore gli accennò che lo seguisse; e andò con lui in una stanza del castello.",
+			0
+		],
+		[
+			"Lucia andò a sedere, o piuttosto si lasciò cadere in terra, accanto al lettuccio; e, appoggiata a quello la testa, continuò a piangere dirottamente. La donna, che fin allora era stata a occhi e orecchi aperti, senza fiatare, domandò cosa fosse quell'apparizione, quella contesa, questo pianto. Ma forse il lettore domanda dal canto suo chi fosse costei; e, per soddisfarlo, non ci vorranno, nè anche qui, troppe parole.",
+			0
+		],
+		[
+			"Così dicendo, andò avanti. Lucia arrossì; il barocciaio sorrise, guardando Agnese, la quale non potè tenersi di non fare altrettanto; e tutt'e tre si mossero, quando il frate si fu avviato; e gli andaron dietro, dieci passi discosto. Le donne allora domandarono al barocciaio, ciò che non avevano osato al padre guardiano, chi fosse la signora.",
+			0
+		],
+		[
+			"Una mattina, don Rodrigo uscì a cavallo, in treno da caccia, con una piccola scorta di bravi a piedi; il Griso alla staffa, e quattro altri in coda; e s'avviò al castello dell'innominato.",
+			0
+		],
+		[
+			"\"Che?\" disse Lucia tutta smarrita. Renzo le raccontò brevemente la storia di quella mattina: ella ascoltava con angoscia: e quando udì il nome di don Rodrigo, \"ah!\" esclamò, arrossendo e tremando, \"fino a questo segno!\"",
+			0
+		],
+		[
+			"\"Non potrete però negare che codesto vostro avventore non abbia avuta la temerità di proferir parole ingiuriose contro le gride, e di fare atti mali e indecenti contro l' arme di sua eccellenza.\"",
+			0
+		],
+		[
+			"Il buon prete non sapeva che terribile tasto toccasse; e Gertrude si fece una gran forza per non lasciar trasparire sul viso l'effetto che quelle parole le producevano nell'animo. \"Il motivo,\" disse, \"è di servire a Dio, e di fuggire i pericoli del mondo.\"",
+			0
+		],
+		[
+			"\"E tu,\" riprese poi subito, voltandosi alla vecchia, \"falle coraggio che mangi; mettila a dormire in questo letto: e se ti vuole in compagnia, bene; altrimenti, tu puoi ben dormire una notte in terra. Falle coraggio, ti dico; tienla allegra. E che non abbia a lamentarsi di te!\"",
+			0
+		],
+		[
+			"\"Ebbene, cosa credi?\" rispose Agnese: \"glieli manderò davvero. Povero giovine! Perchè pensi tu ch'io fossi così contenta di que' danari? Ma...! io era proprio venuta qui tutta contenta. Basta, io glieli manderò, povero Renzo! ma anche lui... so quel che dico; certo che i danari fanno piacere a chi n'ha bisogno; ma questi non saranno quelli che lo faranno ingrassare.\"",
+			0
+		],
+		[
+			"\"Sei proprio tu!\" disse l'amico, quando furon vicini: \"oh che gusto ho di vederti! Chi l'avrebbe pensato? T'avevo preso per Paolin de' morti, che vien sempre a tormentarmi, perchè vada a sotterrare. Sai che son rimasto solo? solo! solo, come un romito!\"",
+			0
+		],
+		[
+			"E il Zeffiro lascivo Che ne le zone de le incaute vergini Scherzar gode furtivo, Onde audaci i pastor maligni ridono, E a lor la guancia bella e vergognosa Tinge virginea rosa.",
+			0
+		],
+		[
+			"Dopo un po' di tempo, Agnese trovò un mezzo fidato di far pervenire nelle mani di Renzo una risposta, co' cinquanta scudi assegnatigli da Lucia. Al veder tant'oro, Renzo non sapeva cosa si pensare; e con l'animo agitato da una maraviglia e da una sospensione che non davan luogo a contentezza, corse in cerca del segretario, per farsi interpretar la lettera, e aver la chiave d'un così strano mistero.",
+			0
+		],
+		[
+			"\"Animo, dottore,\" scappò fuori don Rodrigo, che voleva sempre più divertire la disputa dai due primi contendenti, \"animo, a voi, che, per dar ragione a tutti, siete un uomo. Vediamo un poco come farete per dar ragione in questo al padre Cristoforo.\"",
+			0
+		],
+		[
+			"E, come chi non ha più altro da dire, nè vuol sentir altro, come chi vuol sottrarsi a un pericolo, si ritirò ancor più vicino al lettuccio, dov'era la donna di cui aveva parlato.",
+			0
+		],
+		[
+			"\"Ma!\" disse il cardinale, con voce e con aria grave fuor del consueto: \"è il vostro vescovo che, per suo dovere e per vostra giustificazione, vuol saper da voi il perchè non abbiate tatto ciò che, nella via regolare, era obbligo vostro di fare.\"",
+			0
+		],
+		[
+			"\"Uh corvaccio!\" rispose colui. \"Corvaccio! corvaccio!\" risonò all'intorno. Alle grida s'aggiunsero gli urtoni; di maniera che, in poco tempo, parte con le gambe proprie, parte con le gomita altrui, ottenne ciò che più gli premeva in quel momento, d'esser fuori di quel serra serra.",
+			0
+		],
+		[
+			"Intanto l'esercito alemanno, sotto il comando supremo del conte Rambaldo di Collalto, altro condottiere italiano, di minore, ma non d'ultima fama, aveva ricevuto l'ordine definitivo di portarsi all'impresa di Mantova; e nel mese di settembre, entrò nel ducato di Milano.",
+			0
+		],
+		[
+			"\"Gli è perchè le ho viste io quelle facce,\" scappò detto a don Abbondio; \"le ho sentite io quelle parole. Vossignoria illustrissima parla bene; ma bisognerebbe esser ne' panni d'un povero prete, e essersi trovato al punto.\"",
+			0
+		],
+		[
+			"\"E Perpetua? non avete pensato a Perpetua. Tonio e suo fratello, li lascerà entrare; ma voi! voi due! pensate! avrà ordine di tenervi lontani, più che un ragazzo da un pero che ha le frutte mature.\"",
+			0
+		],
+		[
+			"\"Apri,\" risponde sommessamente la nota voce. La vecchia tira il paletto; l'innominato, spingendo leggermente i battenti, fa un po' di spiraglio: ordina alla vecchia di venir fuori, fa entrar subito don Abbondio con la buona donna. Socchiude poi di nuovo l'uscio, si ferma dietro a quello, e manda la vecchia in una parte lontana del castellaccio; come aveva già mandata via anche l'altra donna che stava fuori, di guardia.",
+			0
+		],
+		[
+			"\"Un febbrone,\" rispose Perpetua dalla finestra; e la trista parola, riportata all'altre, troncò le congetture che già cominciavano a brulicar ne' loro cervelli, e ad annunziarsi tronche e misteriose ne' loro discorsi.",
+			0
+		],
+		[
+			"\"No, no,\" riprese don Ferrante: \"non dico questo: la scienza è scienza; solo bisogna saperla adoprare. Vibici, esantemi, antraci, parotidi, bubboni violacei, foruncoli nigricanti, son tutte parole rispettabili, che hanno il loro significato bell'e buono; ma dico che non han che fare con la questione. Chi nega che ci possa essere di queste cose, anzi che ce ne sia? Tutto sta a veder di dove vengano.\"",
+			0
+		],
+		[
+			"\"Ora sappiate che noi, deputati alla cura dell'anime in questo luogo, abbiamo, per tutti quelli che ricorrono a noi, le più ampie facoltà della Chiesa; e che per conseguenza, io posso, quando voi lo chiediate, sciogliervi dall'obbligo, qualunque sia, che possiate aver contratto a cagion di codesto voto.\"",
+			0
+		],
+		[
+			"\"Va ora,\" riprese il frate, \"va preparato, sia a ricevere una grazia, sia a fare un sacrifizio; a lodar Dio, qualunque sia l'esito delle tue ricerche. E qualunque sia, vieni a darmene notizia; noi lo loderemo insieme.\"",
+			0
+		]
+	],
+	"long": [
+		[
+			"Siccome però, a ogni scoperta che gli riuscisse fare, il tribunale ordinava di bruciar robe, metteva in sequestro case, mandava famiglie al lazzeretto, così è facile argomentare quanta dovesse essere contro di esso l'ira e la mormorazione del pubblico, \"della Nobiltà, delli Mercanti et della plebe,\" dice il Tadino; persuasi, com'eran tutti, che fossero vessazioni senza motivo, e senza costrutto. L'odio principale cadeva sui due medici; il suddetto Tadino, e Senatore Settala, figlio del protofisico: a tal segno, che ormai non potevano attraversar le piazze senza essere assaliti da parolacce, quando non eran sassi. E certo fu singolare, e merita che ne sia fatta memoria, la condizione in cui, per qualche mese, si trovaron quegli uomini, di veder venire avanti un orribile flagello, d'affaticarsi in ogni maniera a stornarlo, d'incontrare ostacoli dove cercavano aiuti, volontà, e d'essere insieme bersaglio delle grida, avere il nome di nemici della patria: pro patriæ hostibus, dice il Ripamonti.",
+			0
+		],
+		[
+			"\"Ora le racconterò di me,\" prosegui Renzo; e raccontò in succinto la giornata di Milano, la fuga; e come era sempre stato lontano da casa, e ora, essendo ogni cosa sottosopra, s'era arrischiato d'andarci; come non ci aveva trovato Agnese; come in Milano aveva saputo che Lucia era al lazzeretto. \"E son qui,\" concluse, \"son qui a cercarla, a veder se è viva, e se... mi vuole ancora... perchè... alle volte...\"",
+			0
+		],
+		[
+			"\"Così,\" rispose il frate, \"lei può fare un gran sacrifizio al Signore, e del bene al prossimo. Non le raccomando questa giovine: già vedo che è come sua: non c'è che da lodare il Signore, il quale sa mostrarsi padre anche ne' flagelli, e che, col farle trovare insieme, ha dato un così chiaro segno d'amore all'una e all'altra. Orsù,\" riprese poi, voltandosi a Renzo, e prendendolo per una mano: \"noi due non abbiam più nulla da far qui: e ci siamo stati anche troppo. Andiamo.\"",
+			0
+		],
+		[
+			"\"E noi? eh! e noi?\" gridaron più voci dal carro ch'era avanti. Il birbone, tracannato quanto ne volle, porse, con tutt'e due le mani, il gran fiasco a quegli altri suoi simili, i quali se lo passaron dall'uno all'altro, fino a uno che, votatolo, lo prese per il collo, gli fece fare il mulinello, e lo scagliò a fracassarsi sulle lastre, gridando: \"viva la moría!\" Dietro a queste parole, intonò una loro canzonaccia; e subito alla sua voce s'accompagnaron tutte l'altre di quel turpe coro. La cantilena infernale, mista al tintinnío de' campanelli, al cigolío de' carri, al calpestío de' cavalli, risonava nel vôto silenzioso delle strade, e, rimbombando nelle case, stringeva amaramente il cuore de' pochi che ancor le abitavano.",
+			0
+		],
+		[
+			"\"Oh che degnazione!\" disse questo; e montò molto più lesto che non avesse fatto la prima volta. La comitiva si mosse quando l'innominato fu anche lui a cavallo. La sua fronte s'era rialzata; lo sguardo aveva ripreso la solita espressione d'impero. I bravi che incontrava, vedevan bene sul suo viso i segni d'un forte pensiero, d'una preoccupazione straordinaria; ma non capivano, nè potevan capire più in là. Al castello, non si sapeva ancor nulla della gran mutazione di quell'uomo; e per congettura, certo, nessun di coloro vi sarebbe arrivato.",
+			0
+		],
+		[
+			"Agnese era rimasta stupefatta e costernata. Voleva sdegnarsi del silenzio tenuto con lei; ma i gravi pensieri del caso soffogavano quel dispiacere suo proprio; voleva dirle: cos'hai fatto? ma le pareva che sarebbe un prendersela col cielo: tanto più che Lucia tornava a dipinger co' più vivi colori quella notte, la desolazione così nera, e la liberazione così impreveduta, tra le quali la promessa era stata fatta, così espressa, così solenne. E intanto, ad Agnese veniva anche in mente questo e quell'esempio, che aveva sentito raccontar più volte, che lei stessa aveva raccontato alla figlia, di gastighi strani e tenibili, venuti per la violazione di qualche voto. Dopo esser rimasta un poco come incantata, disse: \"e ora cosa farai?\"",
+			0
+		],
+		[
+			"\"Mia madre!\" esclamò questa. Dicendole poi il curato, che l'aveva mandata a prendere, d'ordine dell'arcivescovo, si mise il grembiule agli occhi, e diede in un dirotto pianto, che durò un pezzo dopo che fu andato via il curato. Quando poi gli affetti tumultuosi che le si erano suscitati a quell'annunzio, cominciarono a dar luogo a pensieri più posati, la poverina si ricordò che quella consolazione allora così vicina, di riveder la madre, una consolazione così inaspettata poche ore prima, era stata da lei espressamente implorata in quell'ore terribili, e messa quasi come una condizione al voto. Fatemi tornar salva con mia madre, aveva detto; e queste parole le ricomparvero ora distinte nella memoria. Si confermò più che mai nel proposito di mantener la promessa, e si fece di nuovo, e più amaramente, scrupolo di quel povera me! che le era scappato detto tra sè, nel primo momento.",
+			0
+		],
+		[
+			"Per fortuna, non c'era chi potesse sentire. Il convoglio era fermato sulla sinistra del corso: Renzo prende in fretta dall'altra parte, e, rasentando il muro, trotta innanzi verso il ponte; lo passa, continua per la strada del borgo, riconosce il convento de' cappuccini, è vicino alla porta, vede spuntar l'angolo del lazzeretto, passa il cancello, e gli si spiega davanti la scena esteriore di quel recinto: un indizio appena e un saggio, e già una vasta, diversa, indescrivibile scena.",
+			0
+		],
+		[
+			"Renzo s'avvide subito per chi veniva preso, e che il campanello era la cagione dell'equivoco; si diede della bestia d'aver pensato solamente agl'impicci che quell'insegna gli poteva scansare, e non a quelli che gli poteva tirare addosso; ma pensò nello stesso tempo alla maniera di sbrigarsi subito da colui. Gli fece replicatamente e in fretta un cenno col capo, come per dire che aveva inteso, e che ubbidiva; e si levò dalla sua vista, cacciandosi da una parte tra le capanne.",
+			0
+		],
+		[
+			"\"La creanza è di non dir le cose che posson dispiacere, specialmente a chi non è avvezzo a sentirne. E intendetela bene tutt'e due, che qui non è luogo da far pettegolezzi, e da dir tutto quello che vi può venire in testa. È casa d'un gran signore, già lo sapete: vedete che compagnia c'è d'intorno: ci vien gente di tutte le sorte; sicchè, giudizio, se potete: pesar le parole, e soprattutto dirne poche, e solo quando c'è necessità: chè a stare zitti non si sbaglia mai.\"",
+			0
+		],
+		[
+			"\"Sentite, figliuoli,\" riprese fra Cristoforo: \"io anderò oggi a parlare a quell'uomo. Se Dio gli tocca il cuore, e dà forza alle mie parole, bene: se no, Egli ci farà trovare qualche altro rimedio. Voi intanto, statevi quieti, ritirati, scansate le ciarle, non vi fate vedere. Stasera, o domattina al più tardi, mi rivedrete.\" Detto questo, troncò tutti i ringraziamenti e le benedizioni, e partì. S'avviò al convento, arrivò a tempo d'andare in coro a cantar sesta, desinò, e si mise subito in cammino, verso il covile della fiera che voleva provarsi d'ammansare.",
+			0
+		],
+		[
+			"\"Prima che partiate,\" disse il padre, \"preghiamo tutti insieme il Signore, perchè sia con voi, in codesto viaggio, e sempre; e sopra tutto vi dia forza, vi dia amore di volere ciò ch'Egli ha voluto.\" Così dicendo s'inginocchiò nel mezzo della chiesa; e tutti fecer lo stesso. Dopo ch'ebbero pregato, alcuni momenti, in silenzio, il padre, con voce sommessa, ma distinta, articolò queste parole: \"noi vi preghiamo ancora per quel poveretto che ci ha condotti a questo passo. Noi saremmo indegni della vostra misericordia, se non ve la chiedessimo di cuore per lui: ne ha tanto bisogno! Noi, nella nostra tribolazione, abbiamo questo conforto, che siamo nella strada dove ci avete messi Voi: possiamo offrirvi i nostri guai; e diventano un guadagno. Ma lui!... è vostro nemico. Oh disgraziato! compete con Voi! Abbiate pietà di lui, o Signore, toccategli il cuore, rendetelo vostro amico, concedetegli tutti i beni che noi possiamo desiderare a noi stessi.\"",
+			0
+		],
+		[
+			"Gli affari andavan d'incanto: sul principio ci fu un po' d'incaglio per la scarsezza de' lavoranti e per lo sviamento e le pretensioni de' pochi ch'eran rimasti. Furon pubblicati editti che limitavano le paghe degli operai; malgrado quest'aiuto, le cose si rincamminarono, perchè alla fine bisogna che si rincamminino. Arrivò da Venezia un altro editto, un po' più ragionevole: esenzione, per dieci anni, da ogni carico reale e personale ai forestieri che venissero a abitare in quello stato. Per i nostri fu una nuova cuccagna.",
+			0
+		],
+		[
+			"Se fosse stato uno solo che connettesse così, si dovrebbe dire che aveva una testa curiosa; o piuttosto non ci sarebbe ragion di parlarne; ma siccome eran molti, anzi quasi tutti, così la storia dello spirito umano, e da occasion d'osservare quanto una serie ordinata e ragionevole d'idee possa essere scompigliata da un'altra serie d'idee, che ci si getti a traverso. Del resto, quel Tadino era qui uno degli uomini più riputati del suo tempo.",
+			0
+		],
+		[
+			"Qui comparve nella stanza la padrona, la quale, al rumore, s'era affacciata anch'essa alla finestra, e avendo veduto chi le entrava in casa, aveva sceso le scale, di corsa, dopo essersi raccomodata alla meglio; e quasi nello stesso tempo, entrò il sarto da un altr'uscio. Vedendo avviato il discorso, andarono a riunirsi in un canto, dove rimasero con gran rispetto. Il cardinale, salutatili cortesemente, continuò a parlar con le donne, mescolando ai conforti qualche domanda, per veder se nelle risposte potesse trovar qualche congiuntura di far del bene a chi aveva tanto patito.",
+			0
+		],
+		[
+			"Entrati nel castello, il signore fece condurre Agnese e Perpetua in una stanza del quartiere assegnato alle donne, che occupava tre lati del secondo cortile, nella parte posteriore dell'edifizio situata sur un masso sporgente e isolato, a cavaliere a un precipizio. Gli uomini alloggiavano ne' lati dell'altro cortile a destra e a sinistra, e in quello che rispondeva sulla spianata. Il corpo di mezzo, che separava i due cortili, e dava passaggio dall'uno all'altro, per un vasto andito di rimpetto alla porta principale, era in parte occupato dalle provvisioni, e in parte doveva servir di deposito per la roba che i rifugiati volessero mettere in salvo lassù. Nel quartiere degli uomini, c'erano alcune camere destinate agli ecclesiastici, che potessero capitare. L'innominato v'accompagnò in persona don Abbondio, che fu il primo a prenderne il possesso.",
+			0
+		],
+		[
+			"\"Ho bisogno d'un gran servizio; e voi sola potete farmelo. Ho tanta gente a' miei comandi; ma di cui mi fidi, nessuno. Per un affare di grand'importanza, che vi dirò poi, ho bisogno di parlar subito subito con quel padre guardiano de' cappuccini che v'ha condotta qui da me, la mia povera Lucia; ma è anche necessario che nessuno sappia che l'ho mandato a chiamare io. Non ho che voi per far segretamente quest'imbasciata.\"",
+			0
+		],
+		[
+			"Chi avrebbe mai detto a Renzo, qualche ora prima, che, nel forte d'una tal ricerca, al cominciar de' momenti più dubbiosi e più decisivi, il suo cuore sarebbe stato diviso tra Lucia e don Rodrigo? Eppure era così: quella figura veniva a mischiarsi con tutte l'immagini care o terribili che la speranza o il timore gli mettevan davanti a vicenda, in quel tragitto; le parole sentite appiè di quel covile, si cacciavano tra i sì e i no, ond'era combattuta la sua mente; e non poteva terminare una preghiera per l'esito felice del gran cimento, senza attaccarci quella che aveva principiata là, e che lo scocco della campana aveva troncata.",
+			0
+		],
+		[
+			"La domanda è ragionevole senza dubbio, e la questione, molto interessante; perchè le ragioni di questo fenomeno si troverebbero con l'osservar molti fatti generali: e trovate, condurrebbero alla spiegazione di più altri fenomeni simili. Ma sarebbero molte e prolisse: e poi se non v'andassero a genio? se vi facessero arricciare il naso? Sicchè sarà meglio che riprendiamo il filo della storia, e che, in vece di cicalar più a lungo intorno a quest'uomo, andiamo a vederlo in azione, con la guida del nostro autore.",
+			0
+		],
+		[
+			"\"Lucia,\" disse Renzo, \"volete voi mancarmi ora? Non avevamo noi fatto tutte le cose da buon cristiani? Non dovremmo esser già marito e moglie? Il curato non ci aveva fissato lui il giorno e l'ora? E di chi è la colpa, se dobbiamo ora aiutarci con un po' d'ingegno? No, non mi mancherete. Vado e torno con la risposta.\" E, salutando Lucia, con un atto di preghiera, e Agnese, con un'aria d'intelligenza, partì in fretta.",
+			0
+		],
+		[
+			"Qui ricomparve Lucia, col grembiule così carico di noci, che lo reggeva a fatica, tenendone le due cocche in alto, con le braccia tese e allungate. Mentre fra Galdino, levatasi di nuovo la bisaccia, la metteva giù, e ne scioglieva la bocca, per introdurvi l'abbondante elemosina, la madre fece un volto attonito e severo a Lucia, per la sua prodigalità; ma Lucia le diede un'occhiata, che voleva dire: mi giustificherò. Fra Galdino proruppe in elogi, in auguri, in promesse, in ringraziamenti, e, rimessa la bisaccia al posto, s'avviava. Ma Lucia, richiamatolo, disse: \"vorrei un servizio da voi; vorrei che diceste al padre Cristoforo, che ho gran premura di parlargli, e che mi faccia la carità di venir da noi poverette, subito subito; perchè non possiamo andar noi alla chiesa.\"",
+			0
+		],
+		[
+			"Qua e là per le strade, rasente ai muri delle case, qualche po' di paglia pesta, trita e mista d'immondo ciarpume. E una tal porcheria era però un dono e uno studio della carità; eran covili apprestati a qualcheduno di que' meschini, per posarci il capo la notte. Ogni tanto, ci si vedeva, anche di giorno, giacere o sdraiarsi taluno a cui la stanchezza o il digiuno aveva levate le forze e tronche le gambe: qualche volta quel tristo letto portava un cadavere: qualche volta si vedeva uno cader come un cencio all'improvviso, e rimaner cadavere sul selciato.",
+			0
+		],
+		[
+			"L'altro caso (e seguì il giorno dopo) fu ugualmente strano, ma non ugualmente funesto. Tre giovani compagni francesi, un letterato, un pittore, un meccanico, venuti per veder l'Italia, per istudiarvi le antichità, e per cercarvi occasion di guadagno, s'erano accostati a non so qual parte esterna del duomo, e stavan lì guardando attentamente. Uno che passava, li vede e si ferma; gli accenna a un altro, ad altri che arrivano: si formò un crocchio, a guardare, a tener d'occhio coloro, che il vestiario, la capigliatura, le bisacce, accusavano di stranieri e, quel ch'era peggio, di francesi. Come per accertarsi ch'era marmo, stesero essi la mano a toccare. Bastò. Furono circondati, afferrati, malmenati, spinti, a furia di percosse, alle carceri. Per buona sorte, il palazzo di giustizia è poco lontano dal duomo; e, per una sorte ancor più felice, furon trovati innocenti, e rilasciati.",
+			0
+		],
+		[
+			"Nell'uscire, vide, accanto alla porta, che quasi v'inciampava, sdraiate in terra, più che sedute, due donne, una attempata, un'altra più giovine, con un bambino, che, dopo aver succhiata invano l'una e l'altra mammella, piangeva, piangeva; tutti del color della morte: e ritto, vicino a loro, un uomo, nel viso del quale e nelle membra, si potevano ancora vedere i segni d'un'antica robustezza, domata e quasi spenta dal lungo disagio. Tutt'e tre stesero la mano verso colui che usciva con passo franco, e con l'aspetto rianimato: nessuno parlò; che poteva dir di più una preghiera?",
+			0
+		],
+		[
+			"Mentre il tribunale cercava, molti nel pubblico, come accade, avevan già trovato. Coloro che credevano esser quella un'unzione velenosa, chi voleva che la fosse una vendetta di don Gonzalo Fernandez de Cordova, per gl'insulti ricevuti nella sua partenza, chi un ritrovato del cardinal di Richelieu, per spopolar Milano, e impadronirsene senza fatica; altri, e non si sa per quali ragioni, ne volevano autore il conte di Collalto, Wallenstein, questo, quell'altro gentiluomo milanese. Non mancavan, come abbiam detto, di quelli che non vedevano in quel fatto altro che uno sciocco scherzo, e l'attribuivano a scolari, a signori, a ufiziali che s'annoiassero all'assedio di Casale. Il non veder poi, come si sarà temuto, che ne seguisse addirittura un infettamento, un eccidio universale, fu probabilmente cagione che quel primo spavento s'andasse per allora acquietando, e la cosa fosse o paresse messa in oblio.",
+			0
+		],
+		[
+			"Don Abbondio faceva fretta; il sarto s'impegnò di trovare un baroccio che li conducesse appiè della salita; n'andò subito in cerca, e poco dopo, tornò a dire che arrivava. Si voltò poi a don Abbondio, e gli disse: \"signor curato, se mai desiderasse di portar lassù qualche libro, per passare il tempo, da pover'uomo posso servirla: chè anch'io mi diverto un po' a leggere. Cose non da par suo, libri in volgare; ma però...\"",
+			0
+		],
+		[
+			"A siffatta proposta, l'indegnazione del frate, rattenuta a stento fin allora, traboccò. Tutti que' bei proponimenti di prudenza e di pazienza andarono in fumo: l'uomo vecchio si trovò d'accordo col nuovo; e, in que' casi, fra Cristoforo valeva veramente per due. \"La vostra protezione!\" esclamò, dando indietro due passi, postandosi fieramente sul piede destro, mettendo la destra sull'anca, alzando la sinistra con l'indice teso verso don Rodrigo, e piantandogli in faccia due occhi infiammati: \"la vostra protezione! È meglio che abbiate parlato così, che abbiate fatta a me una tale proposta. Avete colmata la misura; e non vi temo più.\"",
+			0
+		],
+		[
+			"L'oste stava zitto, e seguitava a guardar la guida, la quale non faceva dimostrazione di sorte veruna. Renzo, ci dispiace il dirlo, tracannò un altro bicchiere, e proseguì: \"ti porterò una ragione, il mio caro oste, che ti capaciterà. Se le gride che parlan bene, in favore de' buoni cristiani, non contano; tanto meno devon contare quelle che parlan male. Dunque leva tutti quest'imbrogli, e porta in vece un altro fiasco; perchè questo è fesso.\" Così dicendo, lo percosse leggermente con le nocca, e soggiunse: \"senti, senti, oste, come crocchia.\"",
+			0
+		],
+		[
+			"Lucia tentò un'altra volta di buttarsi d'improvviso allo sportello; ma vedendo ch'era inutile, ricorse di nuovo alle preghiere; e con la testa bassa, con le gote irrigate di lacrime, con la voce interrotta dal pianto, con le mani giunte dinanzi alle labbra, \"oh!\" diceva: \"per l'amor di Dio, e della Vergine santissima, lasciatemi andare! Cosa v'ho fatto di male io? Sono una povera creatura che non v'ha fatto niente. Quello che m'avete fatto voi, ve lo perdono di cuore; e pregherò Dio per voi. Se avete anche voi una figlia, una moglie, una madre, pensate quello che patirebbero, se fossero in questo stato. Ricordatevi che dobbiamo morir tutti, e che un giorno desidererete che Dio vi usi misericordia. Lasciatemi andare, lasciatemi qui: il Signore mi farà trovar la mia strada.\"",
+			0
+		],
+		[
+			"Domandò poi la sera al curato come si sarebbe potuto in modo convenevole ricompensare quell'uomo, che non doveva esser ricco, dell'ospitalità costosa, specialmente in que' tempi. Il curato rispose che, per verità, nè i guadagni della professione, nè le rendite di certi campicelli, che il buon sarto aveva del suo, non sarebbero bastate, in quell'annata, a metterlo in istato d'esser liberale con gli altri; ma che, avendo fatto degli avanzi negli anni addietro, si trovava de' più agiati del contorno, e poteva far qualche spesa di più, senza dissesto, come certo faceva questa volentieri; e che, del rimanente, non ci sarebbe stato verso di fargli accettare nessuna ricompensa.",
+			0
+		],
+		[
+			"\"Al principe de' poeti moderni è certamente convenevole il sacrare un lavoro poetico di giovane ingegno, che già manda gran luce e riempie gli animi bramosi de' letterati di una ferma speranza che nella nostra Italia non verrà interrotta la solita successione dei buoni cultori delle muse. Nè posso credere che questi versi sieno per riuscirvi discari, sendochè Voi stesso, per amor delle lettere, stimolaste più volte l'autore a deporre quella incomoda timidezza che il tratteneva dal pubblicare alcune delle sue molto belle rime, studiandovi con magnifiche e vere lodi renderlo più giusto conoscitore di sè medesimo. Io li presento al pubblico con nuova edizione, giacchè le poche copie della prima fatta in Parigi non hanno bastato alle molte inchieste di coloro, che il plauso universale facea vogliosi di possederli. Questi voti e questi encomi pare che vestano d'un novello lume di verità il vostro vaticinio; che il Manzoni, il volendo, terrà uno de' più eminenti seggi del Parnaso italiano\".",
+			0
+		],
+		[
+			"Questo, dalla piazza, era già entrato nella strada corta e stretta di Pescheria vecchia, e di là, per quell'arco a sbieco, nella piazza de' Mercanti. E lì eran ben pochi quelli che, nel passar davanti alla nicchia che taglia il mezzo della loggia dell'edifizio chiamato allora il collegio de' dottori, non dessero un'occhiatina alla grande statua che vi campeggiava, a quel viso serio, burbero, accipigliato, e non dico abbastanza, di don Filippo II, che, anche dal marmo, imponeva un non so che di rispetto, e, con quel braccio teso, pareva che fosse lì per dire: ora vengo io, marmaglia.",
+			0
+		],
+		[
+			"Ma dopo qualche tempo, questi pensieri ed altri simili cessarono affatto: le circostanze presenti occupavan tutte le facoltà del povero pellegrino. La paura d'essere inseguito o scoperto, che aveva tanto amareggiato il viaggio in pieno giorno, non gli dava ormai più fastidio; ma quante cose rendevan questo molto più noioso! Le tenebre, la solitudine, la stanchezza cresciuta, e ormai dolorosa; tirava una brezzolina sorda, uguale, sottile, che doveva far poco servizio a chi si trovava ancora indosso quegli stessi vestiti che s'era messi per andare a nozze in quattro salti, e tornare subito trionfante a casa sua; e, ciò che rendeva ogni cosa più grave, quell'andare alla ventura, e, per dir così, al tasto, cercando un luogo di riposo e di sicurezza.",
+			0
+		],
+		[
+			"\"Credono ch'io canzoni; ma l'è proprio così,\" disse Renzo alla sua guida; e, girando in mano quel pane, soggiunse: \"vedete come l'hanno accomodato; pare una schiacciata: ma ce n'era del prossimo! Se ci si trovavan di quelli che han l'ossa un po' tenere, saranno stati freschi.\" E subito, divorati tre o quattro bocconi di quel pane, gli mandò dietro un secondo bicchier di vino; e soggiunse: \"da sè non vuol andar giù questo pane. Non ho avuto mai la gola tanto secca. S'è fatto un gran gridare!\"",
+			0
+		],
+		[
+			"Ma le coperte gli parvero una montagna. Le buttò via, e si rannicchiò, per dormire; chè infatti moriva dal sonno. Ma, appena velato l'occhio, si svegliava con un riscossone, come se uno, per dispetto, fosse venuto a dargli una tentennata; e sentiva cresciuto il caldo, cresciuta la smania. Ricorreva col pensiero all'agosto, alla vernaccia, al disordine; avrebbe voluto poter dar loro tutta la colpa; ma a queste idee si sostituiva sempre da sè quella che allora era associata con tutte, ch'entrava, per dir così, da tutti i sensi, che s'era ficcata in tutti i discorsi dello stravizio, giacchè era ancor più facile prenderla in ischerzo, che passarla sotto silenzio: la peste.",
+			0
+		],
+		[
+			"\"Bene,\" continuò Agnese: \"quello è una cima d'uomo! Ho visto io più d'uno ch'era più impicciato che un pulcin nella stoppa, e non sapeva dove batter la testa, e, dopo essere stato un'ora a quattr'occhi col dottor Azzecca-garbugli, (badate bene di non chiamarlo così!) l'ho visto, dico, ridersene. Pigliate quei quattro capponi, poveretti! a cui dovevo tirare il collo, per il banchetto di domenica, e portateglieli; perchè non bisogna mai andar con le mani vôte da que' signori. Raccontategli tutto l'accaduto; e vedrete che vi dirà, su due piedi, di quelle cose che a noi non verrebbero in testa, a pensarci un anno.\"",
+			0
+		],
+		[
+			"Il secondo giovedì, tornò quel pesciaiolo o un altro messo, co' saluti del padre Cristoforo, e con la conferma della fuga felice di Renzo. Notizie più positive intorno a' suoi guai, nessuna; perchè, come abbiam detto al lettore, il cappuccino aveva sperato d'averle dal suo confratello di Milano, a cui l'aveva raccomandato; e questo rispose di non aver veduto nè la persona, nè la lettera; che uno di campagna era bensì venuto al convento, a cercar di lui; ma che, non avendocelo trovato, era andato via, e non era più comparso.",
+			0
+		],
+		[
+			"I due rimasti stettero alquanto senza parlare, e diversamente sospesi. L'innominato, ch'era stato come portato lì per forza da una smania inesplicabile, piuttosto che condotto da un determinato disegno, ci stava anche come per forza, straziato da due passioni opposte, quel desiderio e quella speranza confusa di trovare un refrigerio al tormento interno, e dall'altra parte una stizza, una vergogna di venir lì come un pentito, come un sottomesso, come un miserabile, a confessarsi in colpa, a implorare un uomo: e non trovava parole, nè quasi ne cercava. Però, alzando gli occhi in viso a quell'uomo, si sentiva sempre più penetrare da un sentimento di venerazione imperioso insieme e soave, che, aumentando la fiducia, mitigava il dispetto, e senza prender l'orgoglio di fronte, l'abbatteva, e, dirò così, gl'imponeva silenzio.",
+			0
+		],
+		[
+			"Entrò anche in questa come potè; andò all'altare e, dopo essere stato alquanto in orazione, fece, secondo il suo solito, un piccol discorso al popolo, sul suo amore per loro, sul suo desiderio della loro salvezza, e come dovessero disporsi alle funzioni del giorno dopo. Ritiratosi poi nella casa del parroco, tra gli altri discorsi, gli domandò informazione di Renzo. Don Abbondio disse ch'era un giovine un po' vivo, un po' testardo, un po' collerico. Ma, a più particolari e precise domande, dovette rispondere ch'era un galantuomo, e che anche lui non sapeva capire come, in Milano, avesse potuto fare tutte quelle diavolerie che avevan detto.",
+			0
+		],
+		[
+			"Per capire questa baggianata del povero Renzo, bisogna sapere che, presso il volgo di Milano, e del contado ancora più, poeta non significa già, come per tutti i galantuomini, un sacro ingegno, un abitator di Pindo, un allievo delle Muse; vuol dire un cervello bizzarro e un po' balzano, che, ne' discorsi e ne' fatti, abbia più dell'arguto e del singolare che del ragionevole. Tanto quel guastamestieri del volgo è ardito a manomettere le parole, e a far dir loro le cose più lontane dal loro legittimo significato! Perchè, vi domando io, cosa ci ha che fare poeta con cervello balzano?",
+			0
+		],
+		[
+			"\"Peccato, figliuola?\" disse il padre: \"peccato il ricorrere alla Chiesa, e chiedere al suo ministro che faccia uso dell'autorità che ha ricevuto da essa, e che essa ha ricevuta da Dio? Io ho veduto in che maniera voi due siete stati condotti ad unirvi; e, certo, se mai m'è parso che due fossero uniti da Dio, voi altri eravate quelli: ora non vedo perchè Dio v'abbia a voler separati. E lo benedico che m'abbia dato, indegno come sono, il potere di parlare in suo nome, e di rendervi la vostra parola. E se voi mi chiedete ch'io vi dichiari sciolta da codesto voto, io non esiterò a farlo; e desidero anzi che me lo chiediate.\"",
+			0
+		],
+		[
+			"Perchè la così pronta e discreta cortesia di costui verso uno sconosciuto non faccia troppo maravigliare il lettore, dobbiamo informarlo che quell'uomo, pregato spesso d'un simile servizio da contrabbandieri e da banditi, era avvezzo a farlo; non tanto per amore del poco e incerto guadagno che gliene poteva venire, quanto per non farsi de' nemici in quelle classi. Lo faceva, dico, ogni volta che potesse esser sicuro che non lo vedessero nè gabellieri, nè birri, nè esploratori. Così, senza voler più bene ai primi che ai secondi, cercava di soddisfarli tutti, con quell'imparzialità, che è la dote ordinaria di chi è obbligato a trattar con cert'uni, e soggetto a render conto a cert'altri.",
+			0
+		],
+		[
+			"Ma appena ebbe chiusi gli occhi, cominciò nella sua memoria o nella sua fantasia (il luogo preciso non ve lo saprei dire), cominciò, dico, un andare e venire di gente, così affollato, così incessante, che addio sonno. Il mercante, il notaio, i birri, lo spadaio, l'oste, Ferrer, il vicario, la brigata dell'osteria, tutta quella turba delle strade, poi don Abbondio, poi don Rodrigo: tutta gente con cui Renzo aveva che dire.",
+			0
+		],
+		[
+			"Era il giorno stabilito; l'ora convenuta s'avvicinava; Gertrude, ritirata con Lucia nel suo parlatorio privato, le faceva più carezze dell'ordinario, e Lucia le riceveva e le contraccambiava con tenerezza crescente: come la pecora, tremolando senza timore sotto la mano del pastore che la palpa e la strascina mollemente, si volta a leccar quella mano; e non sa che, fuori della stalla, l'aspetta il macellaio, a cui il pastore l'ha venduta un momento prima.",
+			0
+		],
+		[
+			"\"Del grano nascosto, non ce n'è solamente in Milano,\" cominciava un altro, con un'aria cupa e maliziosa; quando sentono avvicinarsi un cavallo. Corron tutti all'uscio; e, riconosciuto colui che arrivava, gli vanno incontro. Era un mercante di Milano, che, andando più volte l'anno a Bergamo, per i suoi traffichi, era solito passar la notte in quell'osteria; e siccome ci trovava quasi sempre la stessa compagnia, li conosceva tutti. Gli s'affollano intorno; uno prende la briglia, un altro la staffa. \"Ben arrivato, ben arrivato!\"",
+			0
+		],
+		[
+			"Renzo era poi sempre rimasto a lavorare presso di lui. Più d'una volta, e specialmente dopo aver ricevuta qualcheduna di quelle benedette lettere da parte d'Agnese, gli era saltato il grillo di farsi soldato, e finirla: e l'occasioni non mancavano; chè, appunto in quell'intervallo di tempo, la repubblica aveva avuto bisogno di far gente. La tentazione era qualche volta stata per Renzo tanto più forte, che s'era anche parlato d'invadere il milanese; e naturalmente a lui pareva che sarebbe stata una bella cosa, tornare in figura di vincitore a casa sua, riveder Lucia, e spiegarsi una volta con lei. Ma Bortolo, con buona maniera, aveva sempre saputo smontarlo da quella risoluzione.",
+			0
+		],
+		[
+			"A don Rodrigo, il quale non voleva uscirne, nè dare addietro, nè fermarsi, e non poteva andare avanti da sè, veniva bensì in mente un mezzo con cui potrebbe: ed era di chieder l'aiuto d'un tale, le cui mani arrivavano spesso dove non arrivava la vista degli altri: un uomo o un diavolo, per cui la difficoltà dell'imprese era spesso uno stimolo a prenderle sopra di sè. Ma questo partito aveva anche i suoi inconvenienti e i suoi rischi, tanto più gravi quanto meno si potevano calcolar prima; giacchè nessuno avrebbe saputo prevedere fin dove anderebbe, una volta che si fosse imbarcato con quell'uomo, potente ausiliario certamente, ma non meno assoluto e pericoloso condottiere.",
+			0
+		],
+		[
+			"E parimente comanda a' barbieri, sotto pena di cento scudi o di tre tratti di corda da esser dati loro in pubblico, et maggiore anco corporale, all'arbitrio come sopra, che non lascino a quelli che toseranno, sorte alcuna di dette trezze, zuffi, rizzi, nè capelli più lunghi dell'ordinario, così nella fronte come dalle bande, e dopo le orecchie, ma che siano tutti uguali, come sopra, salvo nel caso dei calvi, o altri difettosi, come si è detto. Il ciuffo era dunque quasi una parte dell'armatura, e un distintivo de' bravacci e degli scapestrati; i quali poi da ciò vennero comunemente chiamati ciuffi. Questo termine è rimasto e vive tuttavia, con significazione più mitigata, nel dialetto: e non ci sarà forse nessuno de' nostri lettori milanesi, che non si rammenti d'aver sentito, nella sua fanciullezza, o i parenti, o il maestro, o qualche amico di casa, o qualche persona di servizio, dir di lui: è un ciuffo, è un ciuffetto.",
+			0
+		],
+		[
+			"\"Sta zitto. E sì che c'è de' cuori duri in questo paese. E ha fatto proprio vedere che, benchè ci sia la carestia, bisogna ringraziare il Signore, ed esser contenti: far quel che si può, industriarsi, aiutarsi, e poi esser contenti. Perchè la disgrazia non è il patire, e l'esser poveri; la disgrazia è il far del male. E non son belle parole; perchè si sa che anche lui vive da pover'uomo, e si leva il pane di bocca per darlo agli affamati; quando potrebbe far vita scelta, meglio di chi si sia. Ah! allora un uomo dà soddisfazione a sentirlo discorrere; non come tant'altri, fate quello che dico, e non fate quel che fo. E poi ha fatto proprio vedere che anche coloro che non son signori, se hanno più del necessario, sono obbligati di farne parte a chi patisce.\"",
+			0
+		],
+		[
+			"Intanto la buona Agnese (così si chiamava la madre di Lucia), messa in sospetto e in curiosità dalla parolina all'orecchio, e dallo sparir della figlia, era discesa a veder cosa c'era di nuovo. La figlia la lasciò con Renzo, tornò alle donne radunate, e, accomodando l'aspetto e la voce, come potè meglio, disse: \"il signor curato è ammalato; e oggi non si fa nulla.\" Ciò detto, le salutò tutte in fretta, e scese di nuovo.",
+			0
+		],
+		[
+			"\"I micheletti avevan la casa del vicario da guardare: non si può cantare, e portar la croce. Fu in un batter d'occhio, vi dico: piglia piglia; tutto ciò che c'era buono a qualcosa, fu preso. E poi torna in campo quel bel ritrovato di ieri, di portare il resto sulla piazza, e di farne una fiammata. E già cominciavano, i manigoldi, a tirar fuori roba; quando uno più manigoldo degli altri, indovinate un po' con che bella proposta venne fuori.\"",
+			0
+		],
+		[
+			"Le stanzine eran dugent'ottantotto, o giù di lì: a' nostri giorni, una grande apertura fatta nel mezzo, e una piccola, in un canto della facciata del lato che costeggia la strada maestra, ne hanno portate via non so quante. Al tempo della nostra storia, non c'eran che due entrature; una nel mezzo del lato che guarda le mura della città, l'altra di rimpetto, nell'opposto. Nel centro dello spazio interno, c'era, e c'è tuttora, una piccola chiesa ottangolare.",
+			0
+		],
+		[
+			"Presto presto, rimettendo stipa sotto un calderotto, dove notava un buon cappone, fece alzare il bollore al brodo, e riempitane una scodella già guarnita di fette di pane, potè finalmente presentarla a Lucia. E nel vedere la poverina a riaversi a ogni cucchiaiata, si congratulava ad alta voce con sè stessa che la cosa fosse accaduta in un giorno in cui, com'essa diceva, non c'era il gatto nel fuoco. \"Tutti s'ingegnano oggi a far qualcosina,\" aggiungeva: \"meno que' poveri poveri che stentano a aver pane di vecce e polenta di saggina; però oggi da un signore così caritatevole sperano di buscar tutti qualcosa. Noi, grazie al cielo, non siamo in questo caso: tra il mestiere di mio marito, e qualcosa che abbiamo al sole, si campa. Sicchè mangiate senza pensieri intanto; chè presto il cappone sarà a tiro, e potrete ristorarvi un po' meglio.\" Così detto, ritornò ad accudire al desinare, e ad apparecchiare.",
+			0
+		],
+		[
+			"Il tribunale della sanità fece segregare e sequestrare in casa la di lui famiglia; i suoi vestiti e il letto in cui era stato allo spedale, furon bruciati. Due serventi che l'avevano avuto in cura, e un buon frate che l'aveva assistito, caddero anch'essi ammalati in pochi giorni, tutt'e tre di peste. Il dubbio che in quel luogo s'era avuto, fin da principio, della natura del male, e le cautele usate in conseguenza, fecero sì che il contagio non vi si propagasse di più.",
+			0
+		],
+		[
+			"Un'altra e più viva inquietudine gli dava il sentire che giornalmente continuavano a passar soldati alla spicciolata, come aveva troppo bene congetturato; onde stava sempre in sospetto di vedersene capitar qualcheduno o anche una compagnia sull'uscio, che aveva fatto raccomodare in fretta per la prima cosa, e che teneva chiuso con gran cura; ma, per grazia del cielo, ciò non avvenne mai. Nè però questi terrori erano ancora cessati, che un nuovo ne sopraggiunse.",
+			0
+		],
+		[
+			"Chi volesse anche sapere come Renzo se la passasse con don Abbondio, in quel tempo d'aspetto, dirò che stavano alla larga l'uno dall'altro: don Abbondio, per timore di sentire intonar qualcosa di matrimonio: e, al solo pensarci, si vedeva davanti agli occhi don Rodrigo da una parte, co' suoi bravi, il cardinale dall'altra, co' suoi argomenti: Renzo, perchè aveva fissato di non parlargliene che al momento di concludere, non volendo risicare di farlo inalberar prima del tempo, di suscitar, chi sa mai? qualche difficoltà, e d'imbrogliar le cose con chiacchiere inutili. Le sue chiacchiere, le faceva con Agnese. \"Credete voi che verrà presto?\" domandava l'uno. \"Io spero di sì,\" rispondeva l'altro: e spesso quello che aveva data la risposta, faceva poco dopo la domanda medesima. E con queste e con simili furberie, s'ingegnavano a far passare il tempo, che pareva loro più lungo, di mano in mano che n'era più passato.",
+			0
+		],
+		[
+			"\"Capisco,\" disse Renzo, e stette con gli occhi fissi a terra, e con le braccia incrociate sul petto, a masticarsi la sua incertezza, rimasta intera. Il frate andò di nuovo in cerca di quel padre Vittore, lo pregò di supplire ancora per lui, entrò nella sua capanna, n'uscì con la sporta in braccio, tornò da Renzo, gli disse: \"andiamo;\" e andò innanzi, avviandosi a quella tal capanna, dove, qualche tempo prima, erano entrati insieme. Questa volta, entrò solo, e dopo un momento ricomparve, e disse: \"niente! Preghiamo; preghiamo.\" Poi riprese: \"ora, conducimi tu.\"",
+			0
+		],
+		[
+			"Andò dunque in camera, s'accostò a quel letto in cui la notte avanti aveva trovate tante spine; e vi s'inginocchiò accanto, con l'intenzione di pregare. Trovò infatti in un cantuccio riposto e profondo della mente, le preghiere ch'era stato ammaestrato a recitar da bambino; cominciò a recitarle; e quelle parole, rimaste lì tanto tempo ravvolte insieme, venivano l'una dopo l'altra come sgomitolandosi. Provava in questo un misto di sentimenti indefinibile; una certa dolcezza in quel ritorno materiale all'abitudini dell'innocenza; un inasprimento di dolore al pensiero dell'abisso che aveva messo tra quel tempo e questo; un ardore d'arrivare, con opere di espiazione, a una coscienza nuova, a uno stato il più vicino all'innocenza, a cui non poteva tornare; una riconoscenza, una fiducia in quella misericordia che lo poteva condurre a quello stato, e che gli aveva già dati tanti segni di volerlo. Rizzatosi poi, andò a letto, e s'addormentò immediatamente.",
+			0
+		],
+		[
+			"Lucia fece gli occhi rossi, e sentì in cuore una tenerezza ricreatrice; come già da' discorsi di prima aveva ricevuto un sollievo che un discorso fatto apposta non le avrebbe potuto dare. L'animo attirato da quelle descrizioni, da quelle fantasie di pompa, da quelle commozioni di pietà e di maraviglia, preso dall'entusiasmo medesimo del narratore, si staccava da' pensieri dolorosi di sè; e anche ritornandoci sopra, si trovava più forte contro di essi. Il pensiero stesso del gran sacrifizio, non già che avesse perduto il suo amaro, ma insiem con esso aveva un non so che d'una gioia austera e solenne.",
+			0
+		],
+		[
+			"L'uomo si vide perduto: il terror della morte l'invase, e, con un senso per avventura più forte, il terrore di diventar preda de' monatti, d'esser portato, buttato al lazzeretto. E cercando la maniera d'evitare quest'orribile sorte, sentiva i suoi pensieri confondersi e oscurarsi, sentiva avvicinarsi il momento che non avrebbe più testa, se non quanto bastasse per darsi alla disperazione. Afferrò il campanello, e lo scosse con violenza. Comparve subito il Griso, il quale stava all'erta. Si fermò a una certa distanza dal letto; guardò attentamente il padrone, e s'accertò di quello che, la sera, aveva congetturato.",
+			0
+		],
+		[
+			"A buon conto, per una giovane signora, ch'era avvezza a sentirsi considerata, e a considerar sè medesima, quale un gentile ed olezzante fiore sbocciato in un'aiuola donde e l'Enciclopedia e i libri del Rousseau, del Voltaire, dell'Helvetius, del Montesquieu, del Genovesi, del Filangieri avevano spazzata la nebbia dei pregiudizii sociali e religiosi; per una donna, ch'era conscia ed orgogliosa del gran nome paterno, risonante glorioso per tutta Europa, e che risentiva fortemente in sè stessa i fremiti di quel burrascoso rinnovamento sociale che s'annunziava all'orizzonte con lampi e bagliori sanguigni: per una tal donna, quel giovane Imbonati, immune dei vizii nobileschi flagellati nel Giorno, la fronte redimita degli allori pariniani, ansioso anch'egli del trionfo delle nuove idee, o come non doveva parer l'uomo ideale, quasi il leggendario cavaliere sognato e vagheggiato nella impaziente fantasia? E per lui, pel cavaliere filosofo, la Giulia Beccaria o come non doveva rassomigliare, negli atti e nelle parole, alla donna sognata?",
+			0
+		],
+		[
+			"Allo spuntar del giorno, Renzo russava da circa sett'ore, ed era ancora, poveretto! sul più bello, quando due forti scosse alle braccia, e una voce che dappiè del letto gridava: \"Lorenzo Tramaglino!\", lo fecero riscotere. Si risentì, ritirò le braccia, aprì gli occhi a stento; e vide ritto appiè del letto un uomo vestito di nero, e due armati, uno di qua, uno di là del capezzale. E, tra la sorpresa, e il non esser desto bene, e la spranghetta di quel vino che sapete, rimase un momento come incantato; e credendo di sognare, e non piacendogli quel sogno, si dimenava, come per isvegliarsi affatto.",
+			0
+		],
+		[
+			"Don Abbondio andò, tornò, di lì a un momento, col breviario sotto il braccio, col cappello in capo, e col suo bordone in mano; e uscirono tutt'e tre per un usciolino che metteva sulla piazzetta. Perpetua richiuse, più per non trascurare una formalità, che per fede che avesse in quella toppa e in que' battenti, e mise la chiave in tasca. Don Abbondio diede, nel passare, un'occhiata alla chiesa, e disse tra i denti: \"al popolo tocca a custodirla, che serve a lui. Se hanno un po' di cuore per la loro chiesa, ci penseranno; se poi non hanno cuore, tal sia di loro.\"",
+			0
+		],
+		[
+			"\"Io?\" diceva un altro, quasi sottovoce, a un suo compagno: \"io me la batto. Son uomo di mondo, e so come vanno queste cose. Questi merlotti che fanno ora tanto fracasso, domani o doman l'altro, se ne staranno in casa, tutti pieni di paura. Ho già visto certi visi, certi galantuomini che giran, facendo l'indiano, e notano chi c'è e chi non c'è: quando poi tutto è finito, si raccolgono i conti, e a chi tocca, tocca.\"",
+			0
+		],
+		[
+			"Gertrude, nel tornare, non aveva troppa voglia di discorrere. Spaventata del passo che aveva fatto, vergognosa della sua dappocaggine, indispettita contro gli altri e contro sè stessa, faceva tristamente il conto dell'occasioni, che le rimanevano ancora di dir di no; e prometteva debolmente e confusamente a sè stessa che, in questa, o in quella, o in quell'altra, sarebbe più destra e più forte. Con tutti questi pensieri, non le era però cessato affatto il terrore di quel cipiglio del padre; talchè, quando, con un'occhiata datagli alla sfuggita, potè chiarirsi che sul volto di lui non c'era più alcun vestigio di collera, quando anzi vide che si mostrava soddisfattissimo di lei, le parve una bella cosa, e fu, per un istante, tutta contenta.",
+			0
+		],
+		[
+			"Renzo, s'incamminò con la sua pace, bastandogli d'arrivar vicino a Milano in quel giorno, per entrarci il seguente, di buon'ora, e cominciar subito la sua ricerca. Il viaggio fu senza accidenti e senza nulla che potesse distrar Renzo da' suoi pensieri, fuorchè le solite miserie e malinconie. Come aveva fatto il giorno avanti, si fermò a suo tempo, in un boschetto a mangiare un boccone, e a riposarsi. Passando per Monza, davanti a una bottega aperta, dove c'era de' pani in mostra, ne chiese due, per non rimanere sprovvisto, in ogni caso. Il fornaio gl'intimò di non entrare, e gli porse sur una piccola pala una scodelletta, con dentro acqua e aceto, dicendogli che buttasse lì i danari; e fatto questo, con certe molle, gli porse, l'uno dopo l'altro, i due pani, che Renzo si mise uno per tasca.",
+			0
+		],
+		[
+			"Anche nel pubblico, quella caparbietà di negar la peste, andava naturalmente cedendo e perdendosi, di mano in mano che il morbo si diffondeva, e si diffondeva per via del contatto e della pratica; e tanto più quando, dopo esser qualche tempo rimasto solamente tra' poveri, cominciò a toccar persone più conosciute. E tra queste, come allora fu il più notato, così merita anche adesso un'espressa menzione il protofisico Settala. Avranno almen confessato che il povero vecchio aveva ragione? Chi lo sa? Caddero infermi di peste, lui, la moglie, due figliuoli, sette persone di servizio. Lui e uno de' figliuoli n'usciron salvi; il resto morì. \"Questi casi,\" dice il Tadino, \"occorsi nella Città in case Nobili, disposero la Nobiltà, et la plebe a pensare, et gli increduli Medici, et la plebe ignorante et temeraria cominciò stringere le labra, chiudere li denti, et inarcare le ciglia.\"",
+			0
+		],
+		[
+			"Intanto l'appetito, risvegliato già da qualche tempo, andava crescendo di miglio in miglio; e quantunque Renzo, quando cominciò a dargli retta, sentisse di poter reggere, senza grand'incomodo, per quelle due o tre che gli potevan rimanere; pensò, da un'altra parte, che non sarebbe una bella cosa di presentarsi al cugino, come un pitocco, e dirgli, per primo complimento: dammi da mangiare. Si levò di tasca tutte le sue ricchezze, le fece scorrere sur una mano, tirò la somma. Non era un conto che richiedesse una grande aritmetica; ma però c'era abbondantemente da fare una mangiatina. Entrò in un'osteria a ristorarsi lo stomaco; e in fatti, pagato che ebbe, gli rimase ancor qualche soldo.",
+			0
+		],
+		[
+			"Venne la dispensa, venne l'assolutoria, venne quel benedetto giorno: i due promessi andarono, con sicurezza trionfale, proprio a quella chiesa, dove, proprio per bocca di don Abbondio, furono sposi. Un altro trionfo, e ben più singolare, fu l'andare a quel palazzotto; e vi lascio pensare che cose dovessero passar loro per la mente, in far quella salita, all'entrare in quella porta; e che discorsi dovessero fare, ognuno secondo il suo naturale. Accennerò soltanto che, in mezzo all'allegria, ora l'uno, ora l'altro motivò più d'una volta, che, per compir la festa, ci mancava il povero padre Cristoforo. \"Ma per lui,\" dicevan poi, \"sta meglio di noi sicuramente.\"",
+			0
+		],
+		[
+			"Arrivò a Sesto, sulla sera; nè pareva che l'acqua volesse cessare. Ma, sentendosi più in gambe che mai, e con tante difficoltà di trovar dove alloggiare, e così inzuppato, non ci pensò neppure. La sola cosa che l'incomodasse, era un grand'appetito; chè una consolazione come quella gli avrebbe fatto smaltire altro che la poca minestra del cappuccino. Guardò se trovasse anche qui una bottega di fornaio; ne vide una; ebbe due pani con le molle, e con quell'altre cerimonie. Uno in tasca e l'altro alla bocca, e avanti.",
+			0
+		],
+		[
+			"Intanto alcuni di que' compagnoni s'eran rimessi a giocare, altri a mangiare, molti a gridare; alcuni se n'andavano; altra gente arrivava; l'oste badava agli uni e agli altri: tutte cose che non hanno che fare con la nostra storia. Anche la sconosciuta guida non vedeva l'ora d'andarsene; non aveva, a quel che paresse, nessun affare in quel luogo; eppure non voleva partire prima d'aver chiacchierato un altro poco con Renzo in particolare. Si voltò a lui, riattaccò il discorso del pane; e dopo alcune di quelle frasi che, da qualche tempo, correvano per tutte le bocche, venne a metter fuori un suo progetto. \"Eh! se comandassi io,\" disse, \"lo troverei il verso di fare andar le cose bene.\"",
+			0
+		],
+		[
+			"Era quest'uomo, come già s'è detto, il celebre Ambrogio Spinola, mandato per raddirizzar quella guerra e riparare agli errori di don Gonzalo, e incidentemente, a governare; e noi pure possiamo qui incidentemente rammentar che morì dopo pochi mesi, in quella stessa guerra che gli stava tanto a cuore; e morì, non già di ferite sul campo, ma in letto, d'affanno e di struggimento, per rimproveri, torti, disgusti d'ogni specie ricevuti da quelli a cui serviva. La storia ha deplorata la sua sorte, e biasimata l'altrui sconoscenza; ha descritte con molta diligenza le sue imprese militari e politiche, lodata la sua previdenza, l'attività, la costanza: poteva anche cercare cos'abbia fatto di tutte queste qualità, quando la peste minacciava, invadeva una popolazione datagli in cura, o piuttosto in balía.",
+			0
+		],
+		[
+			"Non è, credo, necessario d'esser molto versato nella storia dell'idee e delle parole, per vedere che molte hanno fatto un simil corso. Per grazia del cielo, che non sono molte quelle d'una tal sorte, e d'una tale importanza, e che conquistino la loro evidenza a un tal prezzo, e alle quali si possano attaccare accessôri d'un tal genere. Si potrebbe però, tanto nelle cose piccole, come nelle grandi, evitare, in gran parte, quel corso così lungo e così storto, prendendo il metodo proposto da tanto tempo, d'osservare, ascoltare, paragonare, pensare, prima di parlare.",
+			0
+		],
+		[
+			"\"Via!\" disse il Nibbio: \"attenti al vostro dovere, e non andate a cercar altro. Tirate fuori dalla cassetta i tromboni, e teneteli pronti; chè in questo bosco dove s'entra ora, c'è sempre de' birboni annidati. Non così in mano, diavolo! riponeteli dietro le spalle, lì stesi: non vedete che costei è un pulcin bagnato che basisce per nulla? Se vede armi, è capace di morir davvero. E quando sarà rinvenuta, badate bene di non farle paura; non la toccate, se non vi fo segno; a tenerla basto io. E zitti: lasciate parlare a me.\"",
+			0
+		],
+		[
+			"Quella statua non c'è più, per un caso singolare. Circa cento settant'anni dopo quello che stiam raccontando, un giorno le fu cambiata la testa, le fu levato di mano lo scettro, e sostituito a questo un pugnale; e alla statua fu messo nome Marco Bruto. Così accomodata stette forse un par d'anni; ma, una mattina, certuni che non avevan simpatia con Marco Bruto, anzi dovevano avere con lui una ruggine segreta, gettarono una fune intorno alla statua, la tiraron giù, le fecero cento angherie; e, mutilata e ridotta a un torso informe, la strascicarono, con gli occhi in fuori, e con le lingue fuori, per le strade, e, quando furono stracchi bene, la ruzzolarono non so dove. Chi l'avesse detto a Andrea Biffi, quando la scolpiva!",
+			0
+		],
+		[
+			"Ma quelli che vedevan la faccia del dicitore, e sentivan le sue parole, quand'anche avessero voluto ubbidire, dite un poco in che maniera avrebber potuto, spinti com'erano, e incalzati da quelli di dietro, spinti anch'essi da altri, come flutti da flutti, via via fino all'estremità della folla, che andava sempre crescendo. Al capitano, cominciava a mancargli il respiro. \"Fateli dare addietro ch'io possa riprender fiato,\" diceva agli alabardieri: \"ma non fate male a nessuno. Vediamo d'entrare in bottega: picchiate; fateli stare indietro.\"",
+			0
+		],
+		[
+			"\"Sta zitto, buffone, sta zitto: non rimestar queste cose; chè, se dovessimo ora fare i conti, non so chi avanzerebbe. Io ho perdonato tutto: non ne parliam più: ma me n'avete fatti de' tiri. Di te non mi fa specie, che sei un malandrinaccio; ma dico quest'acqua cheta, questa santerella, questa madonnina infilzata, che si sarebbe creduto far peccato a guardarsene. Ma già, lo so io chi l'aveva ammaestrata, lo so io, lo so io.\" Così dicendo, accennava Agnese col dito, che prima aveva tenuto rivolto a Lucia: e non si potrebbe spiegare con che bonarietà, con che piacevolezza facesse que' rimproveri. Quella notizia gli aveva dato una disinvoltura, una parlantina, insolita da gran tempo; e saremmo ancor ben lontani dalla fine, se volessimo riferir tutto il rimanente di que' discorsi, che lui tirò in lungo, ritenendo più d'una volta la compagnia che voleva andarsene, e fermandola poi ancora un pochino sull'uscio di strada, sempre a parlar di bubbole.",
+			0
+		],
+		[
+			"Così svanì affatto quella cara speranza; e, andandosene, non solo portò via il conforto che aveva recato, ma, come accade le più volte, lasciò l'uomo in peggiore stato di prima. Ormai quel che ci poteva esser di meglio, era di trovar Lucia ammalata. Pure, all'ardore d'una speranza presente sottentrando quello del timore cresciuto, il poverino s'attaccò con tutte le forze dell'animo a quel tristo e debole filo; entrò nella corsia, e s'incamminò da quella parte di dove era venuta la processione. Quando fu appiè della cappella, andò a inginocchiarsi sull'ultimo scalino; e lì fece a Dio una preghiera, o, per dir meglio, una confusione di parole arruffate, di frasi interrotte, d'esclamazioni, d'istanze, di lamenti, di promesse: uno di que' discorsi che non si fanno agli uomini, perchè non hanno abbastanza penetrazione per intenderli, nè pazienza per ascoltarli; non son grandi abbastanza per sentirne compassione senza disprezzo.",
+			0
+		],
+		[
+			"Finalmente (non si sa dopo quanto tempo), o fosse levato il bando, per qualche potente intercessione, o l'audacia di quell'uomo gli tenesse luogo d'immunità, si risolvette di tornare a casa, e vi tornò difatti; non però in Milano, ma in un castello confinante col territorio bergamasco, che allora era, come ognun sa, stato Veneto. \"Quella casa,\" cito ancora il Ripamonti, \"era come un'officina di mandati sanguinosi: servitori la cui testa era messa a taglia, e che avevan per mestiere di troncar teste: nè cuoco, nè sguattero dispensati dall'omicidio: le mani de' ragazzi insanguinate.\" Oltre a questa bella famiglia domestica, n'aveva, come afferma lo stesso storico, un'altra di soggetti simili, dispersi e posti come a quartiere in vari luoghi de' due stati sul lembo de' quali viveva, e pronti sempre a' suoi ordini.",
+			0
+		],
+		[
+			"Non s'eran forse allontanati un cinquanta passi, quando la gente cominciò ad accorrere sulla piazza, e ingrossava ogni momento. Si guardavano in viso gli uni con gli altri: ognuno aveva una domanda da fare, nessuno una risposta da dare. I primi arrivati corsero alla porta della chiesa: era serrata. Corsero al campanile di fuori; e uno di quelli, messa la bocca a un finestrino, una specie di feritoia, cacciò dentro un: \"che diavolo c'è?\" Quando Ambrogio sentì una voce conosciuta, lasciò andar la corda; e assicurato dal ronzío, ch'era accorso molto popolo, rispose: \"vengo ad aprire.\" Si mise in fretta l'arnese che aveva portato sotto il braccio, venne, dalla parte di dentro, alla porta della chiesa, e l'aprì.",
+			0
+		]
+	]
+}
