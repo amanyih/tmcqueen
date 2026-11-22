@@ -142,7 +142,12 @@ test("two players race in real time", async ({ browser }) => {
 
 	// The win shows up in the arena sidebar for the host.
 	await host.goto("/typing/race");
-	await expect(host.getByText(raceName)).toBeVisible();
+	// The win is on the winners ticker and in the host's recent races.
+	await expect(
+		host
+			.getByRole("link", { name: new RegExp(`Hosty won ${raceName} \\d`) })
+			.first(),
+	).toBeVisible();
 	await expect(host.getByText(/#1\/2/)).toBeVisible();
 });
 

@@ -109,6 +109,20 @@ const config = {
 						opacity: "0.9",
 					},
 				},
+				"speed-lines": {
+					from: { backgroundPosition: "0 0" },
+					to: { backgroundPosition: "-520px 0" },
+				},
+				streak: {
+					"0%": { transform: "translateX(-30vw)", opacity: "0" },
+					"10%": { opacity: "1" },
+					"90%": { opacity: "1" },
+					"100%": { transform: "translateX(110vw)", opacity: "0" },
+				},
+				marquee: {
+					from: { transform: "translateX(0)" },
+					to: { transform: "translateX(-50%)" },
+				},
 				lap: {
 					"0%": { left: "0%", opacity: "0" },
 					"8%": { opacity: "1" },
@@ -125,6 +139,9 @@ const config = {
 				countdown: "countdown 1s cubic-bezier(0.2, 0.7, 0.2, 1) both",
 				confetti: "confetti 2.4s cubic-bezier(0.3, 0.6, 0.5, 1) forwards",
 				lap: "lap 6s linear infinite",
+				"speed-lines": "speed-lines 1.6s linear infinite",
+				streak: "streak 2.8s cubic-bezier(0.5, 0, 0.6, 1) infinite",
+				marquee: "marquee 40s linear infinite",
 				"pop-in": "pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both",
 				"accordion-down": "accordion-down 0.2s ease-out",
 				"accordion-up": "accordion-up 0.2s ease-out",

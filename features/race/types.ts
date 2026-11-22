@@ -69,7 +69,23 @@ export type RaceListItem = {
 	hasPunctuation: boolean;
 	host: RaceProfile;
 	participantCount: number;
+	/** The first few racers, for avatar stacks. */
+	racers: RaceProfile[];
 	createdAt: string;
+};
+
+export type RacePulse = {
+	open: number;
+	racing: number;
+	racersOnline: number;
+	recent: {
+		raceId: string;
+		name: string;
+		racers: number;
+		at: string;
+		winner?: RaceProfile;
+		wpm: number;
+	}[];
 };
 
 export type RaceMessage = {

@@ -13,7 +13,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -268,6 +268,23 @@ export default function RacePage() {
 		// Races stop on errors: you fix each mistake before moving on.
 		strict: true,
 	});
+
+	// "Quick join" from the races page is an explicit choice: join straight away.
+	const searchParams = useSearchParams();
+	const autoJoined = useRef(false);
+	useEffect(() => {
+		if (
+			autoJoined.current ||
+			searchParams.get("join") !== "1" ||
+			connection !== "connected" ||
+			race?.status !== "WAITING" ||
+			!meId ||
+			race.participants.some((p) => p.id === meId)
+		)
+			return;
+		autoJoined.current = true;
+		void join();
+	}, [searchParams, connection, race, meId, join]);
 
 	const sound = useRaceSound();
 	const [rematching, setRematching] = useState(false);

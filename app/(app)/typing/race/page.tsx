@@ -1,29 +1,17 @@
 "use client";
 
-import { Link2, RefreshCw } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Flag } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
 	NewRaceButton,
-	RaceRow,
-	RacerAvatar,
+	RaceGridCard,
+	RaceHero,
+	WinnersTicker,
 } from "@/features/race/components";
-import type { RaceListItem } from "@/features/race/types";
+import type { RaceListItem, RacePulse } from "@/features/race/types";
 import { get } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
-
-type RaceBoardEntry = {
-	rank: number;
-	userId: string;
-	displayName: string;
-	avatar: string;
-	wins: number;
-	completedRaces: number;
-};
 
 type MyRaceResult = {
 	id: string;
@@ -34,265 +22,148 @@ type MyRaceResult = {
 	race: { id: string; name: string; racers: number; createdAt: string };
 };
 
-const placeTone = ["text-gold", "text-silver", "text-bronze"];
-
-const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-
-/** Paste a race link (or id) to jump straight into its lobby. */
-function JoinByLink() {
-	const router = useRouter();
-	const [value, setValue] = useState("");
-	const id = value.match(UUID)?.[0];
+function SectionTitle({
+	children,
+	count,
+	live,
+}: {
+	children: React.ReactNode;
+	count?: number;
+	live?: boolean;
+}) {
 	return (
-		<form
-			className="flex gap-2"
-			onSubmit={(event) => {
-				event.preventDefault();
-				if (id) router.push(`/typing/race/${id}`);
-			}}
-		>
-			<div className="relative flex-1">
-				<Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
-				<Input
-					aria-label="Race link"
-					placeholder="Paste a race link to join"
-					className="pl-9"
-					value={value}
-					onChange={(e) => setValue(e.target.value)}
-				/>
-			</div>
-			<Button type="submit" variant="outline" disabled={!id}>
-				Go
-			</Button>
-		</form>
+		<h2 className="flex items-center gap-2 text-sm font-semibold">
+			{live && (
+				<span className="relative flex h-2 w-2">
+					<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+					<span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+				</span>
+			)}
+			{children}
+			{count !== undefined && (
+				<span className="font-mono text-xs font-normal text-subtle">
+					{count}
+				</span>
+			)}
+		</h2>
 	);
 }
 
 export default function RaceArenaPage() {
 	const signedIn = useAuthStore((s) => s.isAuthenticated);
-	const [tab, setTab] = useState<"open" | "live">("open");
-	const [races, setRaces] = useState<RaceListItem[] | null>(null);
-	const [board, setBoard] = useState<RaceBoardEntry[]>([]);
-	const [history, setHistory] = useState<MyRaceResult[]>([]);
-	const [error, setError] = useState<string | null>(null);
+	const races = useQuery({
+		queryKey: ["races"],
+		queryFn: () => get<RaceListItem[]>("/race?page=0&limit=50"),
+		refetchInterval: 5_000,
+	});
+	const pulse = useQuery({
+		queryKey: ["races", "pulse"],
+		queryFn: () => get<RacePulse>("/race/pulse"),
+		refetchInterval: 5_000,
+	});
+	const history = useQuery({
+		queryKey: ["me", "races"],
+		queryFn: () => get<MyRaceResult[]>("/race/results/me?limit=5"),
+		enabled: signedIn,
+	});
 
-	const loadRaces = useCallback(() => {
-		setError(null);
-		get<RaceListItem[]>("/race?page=0&limit=50")
-			.then(setRaces)
-			.catch((err) =>
-				setError(err instanceof Error ? err.message : "Could not load races."),
-			);
-	}, []);
-
-	useEffect(() => {
-		loadRaces();
-		const id = setInterval(loadRaces, 10_000);
-		get<RaceBoardEntry[]>("/race/leaderboard?limit=5")
-			.then(setBoard)
-			.catch(() => undefined);
-		return () => clearInterval(id);
-	}, [loadRaces]);
-
-	useEffect(() => {
-		if (!signedIn) return;
-		get<MyRaceResult[]>("/race/results/me?limit=5")
-			.then(setHistory)
-			.catch(() => undefined);
-	}, [signedIn]);
-
-	const open = useMemo(
-		() => (races ?? []).filter((r) => r.status === "WAITING"),
-		[races],
-	);
-	const live = useMemo(
-		() => (races ?? []).filter((r) => r.status !== "WAITING"),
-		[races],
-	);
-	const shown = tab === "open" ? open : live;
+	const all = races.data ?? [];
+	const open = all.filter((r) => r.status === "WAITING");
+	const live = all.filter((r) => r.status !== "WAITING");
 
 	return (
-		<main className="container grid grid-cols-1 gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
-			<div className="min-w-0 space-y-8">
-				<header className="relative overflow-hidden rounded-2xl border bg-card p-6 md:p-8">
-					<div
-						aria-hidden
-						className="pointer-events-none absolute -right-6 top-0 h-full w-40 -skew-x-12 bg-[repeating-linear-gradient(90deg,hsl(var(--primary)/0.10)_0_10px,transparent_10px_22px)]"
-					/>
-					<div className="relative space-y-5">
-						<div>
-							<h1 className="text-2xl font-semibold tracking-tight">Races</h1>
-							<p className="mt-1 max-w-md text-sm text-muted-foreground">
-								Line up against friends in real time. Start a lobby in one click
-								— it&apos;s named and set up for you, change anything you like.
-							</p>
-						</div>
-						<div className="flex flex-wrap items-center gap-3">
-							{signedIn ? (
-								<NewRaceButton size="lg" />
-							) : (
-								<Button asChild size="lg">
-									<Link href="/login?callbackURL=/typing/race">
-										Sign in to race
-									</Link>
-								</Button>
-							)}
-							<div className="min-w-[16rem] flex-1">
-								<JoinByLink />
-							</div>
-						</div>
-					</div>
-				</header>
+		<main className="container space-y-8 py-8">
+			<RaceHero pulse={pulse.data} races={all} signedIn={signedIn} />
 
-				<section aria-labelledby="race-list" className="space-y-3">
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-1" role="tablist">
-							<h2 id="race-list" className="sr-only">
-								Races
-							</h2>
-							{(
-								[
-									["open", "Open", open.length],
-									["live", "On track", live.length],
-								] as const
-							).map(([key, label, count]) => (
-								<button
-									key={key}
-									type="button"
-									role="tab"
-									aria-selected={tab === key}
-									onClick={() => setTab(key)}
-									className={cn(
-										"flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors",
-										tab === key
-											? "bg-secondary font-medium text-foreground"
-											: "text-muted-foreground hover:text-foreground",
-									)}
-								>
-									{label}
-									<span className="font-mono text-xs text-subtle">{count}</span>
-								</button>
-							))}
-						</div>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={loadRaces}
-							aria-label="Refresh races"
-						>
-							<RefreshCw className="h-4 w-4" />
-						</Button>
+			<WinnersTicker recent={pulse.data?.recent ?? []} />
+
+			{live.length > 0 && (
+				<section className="space-y-3" aria-label="On track now">
+					<SectionTitle count={live.length} live>
+						On track now
+					</SectionTitle>
+					<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+						{live.map((race) => (
+							<RaceGridCard key={race.id} race={race} />
+						))}
 					</div>
-					{error && <p className="text-sm text-destructive">{error}</p>}
-					{races === null && !error ? (
-						<div className="space-y-2">
-							{[0, 1, 2].map((i) => (
+				</section>
+			)}
+
+			<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+				<section className="space-y-3" aria-label="Starting grids">
+					<SectionTitle count={open.length}>Starting grids</SectionTitle>
+					{races.error && (
+						<p className="text-sm text-destructive">
+							Couldn&apos;t load races: {races.error.message}
+						</p>
+					)}
+					{races.isLoading ? (
+						<div className="grid gap-4 sm:grid-cols-2">
+							{[0, 1, 2, 3].map((i) => (
 								<div
 									key={i}
-									className="h-14 animate-pulse rounded-xl bg-muted"
+									className="h-44 animate-pulse rounded-2xl bg-muted"
 								/>
 							))}
 						</div>
-					) : shown.length === 0 ? (
-						<div className="rounded-xl border border-dashed px-6 py-12 text-center">
-							<p className="font-medium">
-								{tab === "open"
-									? "No open lobbies right now"
-									: "Nobody is racing right now"}
-							</p>
-							<p className="mt-1 text-sm text-muted-foreground">
+					) : open.length === 0 ? (
+						<div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-14 text-center">
+							<Flag className="h-6 w-6 text-primary" />
+							<p className="font-medium">The grid is empty</p>
+							<p className="text-sm text-muted-foreground">
 								{signedIn
-									? "Start one — it only takes a click."
-									: "Sign in to start one and invite your friends."}
+									? "Be the one who starts it. Friends can join from your link."
+									: "Sign in to start a race and invite your friends."}
 							</p>
-							{signedIn && tab === "open" && (
-								<NewRaceButton variant="outline" className="mt-4">
-									Start a race
-								</NewRaceButton>
-							)}
+							{signedIn && <NewRaceButton>Start a race</NewRaceButton>}
 						</div>
 					) : (
-						<ul className="divide-y overflow-hidden rounded-xl border bg-card">
-							{shown.map((race) => (
-								<RaceRow key={race.id} race={race} />
+						<div className="grid gap-4 sm:grid-cols-2">
+							{open.map((race) => (
+								<RaceGridCard key={race.id} race={race} />
+							))}
+						</div>
+					)}
+				</section>
+
+				<aside className="space-y-3">
+					<SectionTitle>Your recent races</SectionTitle>
+					{!signedIn ? (
+						<p className="text-sm text-muted-foreground">
+							<Link
+								href="/login?callbackURL=/typing/race"
+								className="font-medium text-foreground hover:underline"
+							>
+								Sign in
+							</Link>{" "}
+							to see your race history.
+						</p>
+					) : !history.data?.length ? (
+						<p className="text-sm text-muted-foreground">
+							You haven&apos;t raced yet.
+						</p>
+					) : (
+						<ul className="divide-y rounded-xl border bg-card">
+							{history.data.map((result) => (
+								<li key={result.id}>
+									<Link
+										href={`/typing/race/${result.race.id}`}
+										className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm hover:bg-accent/60"
+									>
+										<span className="truncate">{result.race.name}</span>
+										<span className="shrink-0 font-mono text-xs text-muted-foreground">
+											{result.completionTime === null
+												? "DNF"
+												: `#${result.rank}/${result.race.racers}`}
+										</span>
+									</Link>
+								</li>
 							))}
 						</ul>
 					)}
-				</section>
+				</aside>
 			</div>
-
-			<aside className="space-y-8">
-				<section className="space-y-3">
-					<h2 className="text-xs font-medium uppercase tracking-wider text-subtle">
-						Top racers
-					</h2>
-					{board.length === 0 ? (
-						<p className="text-sm text-muted-foreground">
-							No races finished yet.
-						</p>
-					) : (
-						<ol className="space-y-2.5">
-							{board.map((entry) => (
-								<li
-									key={entry.userId}
-									className="flex items-center gap-2.5 text-sm"
-								>
-									<span
-										className={cn(
-											"w-4 font-mono text-xs tabular-nums",
-											placeTone[entry.rank - 1] ?? "text-subtle",
-										)}
-									>
-										{entry.rank}
-									</span>
-									<RacerAvatar racer={entry} className="h-6 w-6" />
-									<span className="flex-1 truncate">{entry.displayName}</span>
-									<span className="font-mono text-xs tabular-nums text-muted-foreground">
-										{entry.wins} wins
-									</span>
-								</li>
-							))}
-						</ol>
-					)}
-					<Link
-						href="/leaderboard"
-						className="inline-block text-sm text-muted-foreground hover:text-foreground"
-					>
-						Full leaderboard →
-					</Link>
-				</section>
-
-				{signedIn && (
-					<section className="space-y-3">
-						<h2 className="text-xs font-medium uppercase tracking-wider text-subtle">
-							Your recent races
-						</h2>
-						{history.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
-								You haven&apos;t raced yet.
-							</p>
-						) : (
-							<ul className="space-y-2 text-sm">
-								{history.map((result) => (
-									<li key={result.id}>
-										<Link
-											href={`/typing/race/${result.race.id}`}
-											className="flex items-center justify-between gap-2 hover:text-foreground"
-										>
-											<span className="truncate">{result.race.name}</span>
-											<span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-												{result.completionTime === null
-													? "DNF"
-													: `#${result.rank}/${result.race.racers} · ${Math.round(result.wpm)} wpm`}
-											</span>
-										</Link>
-									</li>
-								))}
-							</ul>
-						)}
-					</section>
-				)}
-			</aside>
 		</main>
 	);
 }
