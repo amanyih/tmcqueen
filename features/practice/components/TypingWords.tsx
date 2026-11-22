@@ -1,4 +1,5 @@
-import type React from "react";
+import { memo } from "react";
+import { cn } from "@/lib/utils";
 import type { WordType } from "@/types";
 
 type TypingWordProps = {
@@ -8,41 +9,55 @@ type TypingWordProps = {
 	currentLetterIndex: number;
 };
 
-export const TypingWord: React.FC<TypingWordProps> = ({
+const statusClass = {
+	correct: "text-success",
+	incorrect: "text-destructive underline decoration-destructive/60",
+	pending: "text-muted-foreground/60",
+} as const;
+
+function TypingWordImpl({
 	word,
 	wordIndex,
 	currentWordIndex,
 	currentLetterIndex,
-}) => {
+}: TypingWordProps) {
+	const isSpace = word.letters.length === 1 && word.letters[0].char === " ";
+	const isActive = wordIndex === currentWordIndex;
+
 	return (
-		<span className="inline-block mr-3">
-			{word.letters.map((letter, letterIndex) => {
-				const isCaretPosition =
-					wordIndex === currentWordIndex && letterIndex === currentLetterIndex;
-
-				const getLetterClass = (): string => {
-					switch (letter.status) {
-						case "correct":
-							return "text-success"; // Theme-aware success color
-						case "incorrect":
-							return "text-destructive"; // Theme-aware destructive color
-						default:
-							return "text-muted-foreground/50"; // Muted foreground for neutral text
-					}
-				};
-
-				return (
-					<span key={letterIndex} className={`${getLetterClass()} relative`}>
-						{isCaretPosition && (
-							<span
-								className="absolute top-0 left-0 w-[2px] h-full bg-primary animate-blink"
-								aria-hidden="true"
-							/>
-						)}
-						{letter.char}
-					</span>
-				);
-			})}
+		<span
+			data-word={wordIndex}
+			className={cn("inline-block leading-[1.6]", isSpace && "w-[0.6em]")}
+		>
+			{word.letters.map((letter, letterIndex) => (
+				<span
+					key={letterIndex}
+					className={cn(
+						"relative",
+						statusClass[letter.status],
+						isSpace && letter.status === "incorrect" && "bg-destructive/30",
+					)}
+				>
+					{isActive && letterIndex === currentLetterIndex && (
+						<span
+							className="absolute -left-px top-[10%] h-[80%] w-[2px] bg-primary animate-blink"
+							aria-hidden="true"
+						/>
+					)}
+					{isSpace ? " " : letter.char}
+				</span>
+			))}
 		</span>
 	);
-};
+}
+
+/** Only the active word and words whose letters changed re-render. */
+export const TypingWord = memo(
+	TypingWordImpl,
+	(prev, next) =>
+		prev.word === next.word &&
+		(prev.wordIndex === prev.currentWordIndex) ===
+			(next.wordIndex === next.currentWordIndex) &&
+		(next.wordIndex !== next.currentWordIndex ||
+			prev.currentLetterIndex === next.currentLetterIndex),
+);

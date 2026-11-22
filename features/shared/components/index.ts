@@ -10,7 +10,6 @@ import { ProgressBar } from "./progress-bar";
 import { ScrollToTop } from "./ScrollToTop";
 import { ThemeSwitcher } from "./theme-switcher";
 import { ThemeToggle } from "./theme-toggle";
-import { TimeCountDown } from "./time-count-down";
 
 export {
 	AuthProvider,
@@ -22,7 +21,6 @@ export {
 	LanguagePicker,
 	Logo,
 	Modal,
-	TimeCountDown,
 	Notification,
 	ThemeSwitcher,
 	ThemeToggle,

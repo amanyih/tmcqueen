@@ -1,167 +1,194 @@
 "use client";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
 	ControlPanel,
 	Result,
+	type SaveState,
 	TypingArea,
+	TypingInput,
+	type TypingInputHandle,
 } from "@/features/practice/components";
-import { useKeyPress } from "@/hooks";
-import { usePracticeParam } from "@/hooks/use-practice-params";
-import { analyzer } from "@/lib/analyzer";
+import {
+	attemptedWords,
+	completedWordCount,
+	type EngineState,
+} from "@/features/practice/engine/typing-engine";
+import {
+	useCountdown,
+	useTypingSession,
+} from "@/features/practice/hooks/use-typing-session";
+import type { PracticeParams } from "@/features/practice/search-params";
+import { ProgressBar } from "@/features/shared/components";
+import { usePracticeParams } from "@/hooks/use-practice-params";
+import { analyzer, keySpacing } from "@/lib/analyzer";
 import { post } from "@/lib/api-client";
-import { usePracticeStore, useUIStore } from "@/store";
-import type { WordsRequest } from "@/types";
+import { getWords } from "@/lib/word-reader";
+import { useAuthStore, useUIStore } from "@/store";
+
+/** Enough words that fast typists rarely reach the end before a refill. */
+const initialWordCount = (params: PracticeParams) =>
+	params.mode === "time" ? Math.max(60, params.subMode * 3) : params.subMode;
+
+function saveResult(
+	params: PracticeParams,
+	state: EngineState,
+	durationMs: number,
+	analysis: ReturnType<typeof analyzer>,
+): Promise<SaveState> {
+	return post("/result", {
+		attemptId: crypto.randomUUID(),
+		wpm: analysis.wpm,
+		rawWpm: analysis.rawWpm,
+		accuracy: analysis.accuracy,
+		charactersTotal: analysis.totalCharacters,
+		mode: params.mode === "time" ? "TIME" : "WORDS",
+		submode: params.subMode,
+		punctuation: params.punctuation,
+		numbers: params.numbers,
+		testLanguage: params.language,
+		keySpacing: keySpacing(state.keystrokes),
+		keyDuration: [],
+		duration: durationMs,
+	}).then(
+		() => "saved" as const,
+		() => {
+			toast.error("Could not save your result", {
+				description: "Check your connection and try again.",
+			});
+			return "failed" as const;
+		},
+	);
+}
 
 function PracticeContent() {
-	const [mode] = usePracticeParam("mode");
-	const [subMode] = usePracticeParam("subMode");
-	const [language] = usePracticeParam("language");
-	const [punctuation] = usePracticeParam("punctuation");
-	const [numbers] = usePracticeParam("numbers");
+	const [params] = usePracticeParams();
+	const { mode, subMode, language, punctuation, numbers } = params;
+	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+	const modalOpen = useUIStore((s) => s.modal.isOpen);
+	const openModal = useUIStore((s) => s.openModal);
+	const inputRef = useRef<TypingInputHandle>(null);
 
-	const {
-		setCurrentWordIndex,
-		setReset,
-		countdown,
-		restart,
-		setCountdown, // Need to expose this from store
-	} = usePracticeStore();
-
-	const [wordRequest, setWordRequest] = useState<WordsRequest>({
-		count: subMode,
-		language: language,
-		numbers: numbers,
-		punctuation,
+	const request = { language, punctuation, numbers };
+	const { state, ready, type, backspace, restart } = useTypingSession({
+		resetKey: `${mode}:${subMode}:${language}:${punctuation}:${numbers}`,
+		loadText: () => getWords({ ...request, count: initialWordCount(params) }),
+		loadMore:
+			mode === "time" ? () => getWords({ ...request, count: 50 }) : undefined,
 	});
-	const startTimeRef = useRef<number | null>(null);
-	const completedRef = useRef(false);
-	const finishRef = useRef<() => void>(() => {});
-	const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-	const { openModal } = useUIStore();
-
-	const {
-		handleKeyPress,
-		handleRestart,
-		words,
-		currentWordIndex,
-		currentLetterIndex,
-	} = useKeyPress({
-		setWordIndex: setCurrentWordIndex,
-		wordRequest,
-		onComplete: mode === "words" ? () => finishRef.current() : undefined,
-	});
+	const timeLimit = mode === "time" ? subMode : null;
+	const remaining = useCountdown(
+		state.startedAt,
+		timeLimit,
+		state.finishedAt !== null,
+	);
+	const timeUp =
+		timeLimit !== null && state.startedAt !== null && remaining === 0;
+	const done = timeUp || state.finishedAt !== null;
+	const wordsDone = completedWordCount(state);
 
 	const finish = useCallback(() => {
-		if (completedRef.current) {
-			return;
-		}
-
-		completedRef.current = true;
+		if (state.startedAt === null) return;
 		const durationMs =
-			startTimeRef.current === null
-				? subMode * 1000
-				: Math.max(Date.now() - startTimeRef.current, 1);
-		const completedWords =
-			mode === "time" ? words : words.slice(0, currentWordIndex + 1);
-		const analysisResult = analyzer(completedWords, durationMs, mode);
+			timeLimit !== null
+				? timeLimit * 1000
+				: Math.max((state.finishedAt ?? Date.now()) - state.startedAt, 1);
+		const deadline = state.startedAt + durationMs;
+		const analysis = analyzer(
+			timeLimit !== null ? attemptedWords(state) : state.words,
+			durationMs,
+			`${mode} ${subMode} · ${language}`,
+			state.keystrokes.filter((k) => k.t <= deadline),
+		);
 
-		void post("/result", {
-			attemptId: crypto.randomUUID(),
-			wpm: analysisResult.wpm,
-			rawWpm: analysisResult.rawWpm,
-			accuracy: analysisResult.accuracy,
-			charactersTotal: analysisResult.totalCharacters,
-			mode: mode === "time" ? "TIME" : "WORDS",
-			submode: subMode,
-			punctuation,
-			numbers,
-			testLanguage: language,
-			keySpacing: [],
-			keyDuration: [],
-			duration: durationMs,
-		}).catch(() => undefined);
+		const save: Promise<SaveState> | SaveState = isAuthenticated
+			? saveResult(params, state, durationMs, analysis)
+			: "guest";
 
-		openModal("Result", <Result analysisResult={analysisResult} />);
-		restart(subMode);
+		openModal(
+			"Test complete",
+			<Result analysisResult={analysis} save={save} />,
+		);
+		restart();
 	}, [
-		currentWordIndex,
+		isAuthenticated,
 		language,
 		mode,
-		numbers,
 		openModal,
-		punctuation,
+		params,
 		restart,
+		state,
 		subMode,
-		words,
+		timeLimit,
 	]);
 
-	finishRef.current = finish;
-
-	// handleRestart is recreated every render; register a stable wrapper once
-	// so updating the store doesn't re-render us into an infinite loop.
-	const handleRestartRef = useRef(handleRestart);
-	handleRestartRef.current = handleRestart;
+	// Finish exactly once per attempt (identified by its start time).
+	const finishedAttempt = useRef<number | null>(null);
 	useEffect(() => {
-		setReset(() => handleRestartRef.current());
-	}, [setReset]);
-
-	useEffect(() => {
-		inputRef.current?.focus();
-	}, []);
-
-	useEffect(() => {
-		if (countdown === 0) {
+		if (done && state.startedAt !== finishedAttempt.current) {
+			finishedAttempt.current = state.startedAt;
 			finish();
 		}
-	}, [countdown, finish]);
+	}, [done, finish, state.startedAt]);
 
-	// Sync subMode (time) with countdown
+	// Return focus to the test when the result dialog closes.
 	useEffect(() => {
-		if (mode === "time") {
-			setCountdown(subMode);
-		}
-	}, [subMode, mode, setCountdown]);
+		if (!modalOpen) inputRef.current?.focus();
+	}, [modalOpen]);
 
-	useEffect(() => {
-		setWordRequest({
-			count: subMode,
-			language: language,
-			numbers: numbers,
-			punctuation,
-		});
-		// Also restart when config changes
-		startTimeRef.current = null;
-		completedRef.current = false;
-		restart();
-	}, [subMode, language, numbers, punctuation, restart]);
+	const progress =
+		timeLimit !== null
+			? ((timeLimit - (remaining ?? timeLimit)) / timeLimit) * 100
+			: (wordsDone / subMode) * 100;
 
 	return (
-		<main className="px-8 py-8 flex-grow">
-			<textarea
-				ref={inputRef}
-				aria-label="Typing practice input"
-				readOnly
-				value=""
-				className="sr-only"
-				onKeyDown={(event) => {
-					if (
-						startTimeRef.current === null &&
-						(event.key.length === 1 || event.key === "Backspace")
-					) {
-						startTimeRef.current = Date.now();
-					}
-
-					handleKeyPress(event);
-				}}
-			/>
-			<div className="flex flex-col gap-4 focus:outline-none items-center">
+		<main className="flex-grow px-4 md:px-8 py-8">
+			<div className="mx-auto flex max-w-5xl flex-col items-center gap-8">
 				<ControlPanel />
-				<TypingArea
-					words={words}
-					currentWordIndex={currentWordIndex}
-					currentLetterIndex={currentLetterIndex}
-				/>
+
+				<div className="flex w-full items-center gap-6">
+					<span
+						className="w-20 text-3xl font-bold tabular-nums text-primary"
+						aria-live="off"
+					>
+						{timeLimit !== null ? remaining : `${wordsDone}/${subMode}`}
+					</span>
+					<ProgressBar value={progress} />
+				</div>
+
+				<TypingInput
+					ref={inputRef}
+					label="Typing practice input"
+					onChar={type}
+					onBackspace={backspace}
+					onEscape={restart}
+					disabled={!ready || modalOpen || done}
+				>
+					<TypingArea
+						words={state.words}
+						currentWordIndex={state.wordIndex}
+						currentLetterIndex={state.letterIndex}
+					/>
+				</TypingInput>
+
+				<div className="flex flex-col items-center gap-2">
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={restart}
+						aria-label="Restart test"
+						title="Restart (Esc)"
+					>
+						<RotateCcw className="h-6 w-6" />
+					</Button>
+					<p className="text-xs text-muted-foreground">
+						<kbd className="rounded border border-border px-1">esc</kbd> restart
+						{!isAuthenticated && " · log in to save your results"}
+					</p>
+				</div>
 			</div>
 		</main>
 	);
@@ -169,7 +196,7 @@ function PracticeContent() {
 
 export default function Practice() {
 	return (
-		<Suspense fallback={<div>Loading options...</div>}>
+		<Suspense fallback={null}>
 			<PracticeContent />
 		</Suspense>
 	);

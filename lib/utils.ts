@@ -11,7 +11,7 @@ export function parseText(text: string[]): WordType[] {
 
 	text.forEach((word) => {
 		word = word.trim();
-		const letters: LetterType[] = word.split("").map((char) => ({
+		const letters: LetterType[] = Array.from(word).map((char) => ({
 			char,
 			status: "pending",
 		}));

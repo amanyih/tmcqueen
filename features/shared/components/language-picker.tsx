@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Globe } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,25 +14,17 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { type Language, languages } from "@/features/practice/search-params";
 import { cn } from "@/lib/utils";
 
-type Language = { value: string; label: string };
-
-const languages: Language[] = [
-	{ value: "english_10k.json", label: "English" },
-	{ value: "amharic.json", label: "Amharic" },
-];
-
 type LanguagePickerProps = {
-	value: string;
-	setValue: (language: string) => void;
+	value: Language;
+	setValue: (language: Language) => void;
 };
 
-export function LanguagePicker({
-	value,
-	setValue,
-}: LanguagePickerProps): JSX.Element {
+export function LanguagePicker({ value, setValue }: LanguagePickerProps) {
 	const [open, setOpen] = React.useState(false);
+	const current = languages.find((lang) => lang.value === value);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -40,20 +32,25 @@ export function LanguagePicker({
 				<Button
 					variant="outline"
 					role="combobox"
-					className="w-[200px] justify-between bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700"
+					aria-expanded={open}
+					aria-label="Language"
+					className="w-[150px] justify-between"
 				>
-					{languages.find((lang) => lang.value === value)?.label ||
-						"Select Language"}
+					<span className="flex items-center gap-2">
+						<Globe className="h-4 w-4 opacity-60" />
+						{current?.label ?? "Language"}
+					</span>
 					<ChevronsUpDown className="h-4 w-4 opacity-50" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[200px] p-0 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700">
+			<PopoverContent className="w-[150px] p-0">
 				<Command>
 					<CommandList>
 						<CommandGroup>
 							{languages.map((lang) => (
 								<CommandItem
 									key={lang.value}
+									value={lang.value}
 									onSelect={() => {
 										setValue(lang.value);
 										setOpen(false);

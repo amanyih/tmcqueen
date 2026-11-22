@@ -2,7 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
 	testDir: "./tests/e2e",
-	timeout: 30_000,
+	timeout: 45_000,
+	// The dev server compiles routes on demand and hashes passwords slowly.
+	expect: { timeout: 10_000 },
 	retries: process.env.CI ? 1 : 0,
 	use: {
 		baseURL: "http://localhost:3000",

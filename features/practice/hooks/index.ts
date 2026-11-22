@@ -1,1 +1,1 @@
-export * from "./useKeyPress";
+export * from "./use-typing-session";

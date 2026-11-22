@@ -21,6 +21,7 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
+    --success: 142 72% 29%;
     --border: 12 90% 85%;
     --input: 12 90% 85%;
     --ring: 40 100% 50%;
@@ -35,6 +36,10 @@
   }
 
   /* Lightning McQueen Theme */
+  .dark {
+    --success: 142 60% 55%;
+  }
+
   [data-theme="lightning-mcqueen"] {
     --background: 0 0% 100%; /* White */
     --foreground: 222.2 84% 4.9%; /* Dark Text */

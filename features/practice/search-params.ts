@@ -1,17 +1,89 @@
 import type { ModeType, SubModeType } from "./types";
 
+export type Language = "english" | "amharic";
+
 export type PracticeParams = {
 	mode: ModeType;
 	subMode: SubModeType;
-	language: "english" | "amharic";
+	language: Language;
 	punctuation: boolean;
 	numbers: boolean;
 };
 
+export const subModesByMode: Record<ModeType, SubModeType[]> = {
+	time: [15, 30, 60, 120],
+	words: [25, 50, 100],
+};
+
+export const defaultSubMode: Record<ModeType, SubModeType> = {
+	time: 30,
+	words: 25,
+};
+
+export const languages: { value: Language; label: string }[] = [
+	{ value: "english", label: "English" },
+	{ value: "amharic", label: "Amharic" },
+];
+
 export const practiceDefaults: PracticeParams = {
 	mode: "time",
-	subMode: 15,
+	subMode: defaultSubMode.time,
 	language: "english",
 	punctuation: false,
 	numbers: false,
 };
+
+type Readable = { get(name: string): string | null };
+
+/** Parses URL search params into valid practice settings. */
+export function parsePracticeParams(search: Readable): PracticeParams {
+	const mode: ModeType = search.get("mode") === "words" ? "words" : "time";
+	const subModeRaw = Number.parseInt(search.get("subMode") ?? "", 10);
+	const subMode = subModesByMode[mode].includes(subModeRaw as SubModeType)
+		? (subModeRaw as SubModeType)
+		: defaultSubMode[mode];
+	const language = languages.some((l) => l.value === search.get("language"))
+		? (search.get("language") as Language)
+		: practiceDefaults.language;
+
+	return {
+		mode,
+		subMode,
+		language,
+		punctuation: search.get("punctuation") === "true",
+		numbers: search.get("numbers") === "true",
+	};
+}
+
+/**
+ * Merges a partial update into the current settings. Switching mode resets the
+ * sub-mode to that mode's default unless one is given.
+ */
+export function mergePracticeParams(
+	current: PracticeParams,
+	update: Partial<PracticeParams>,
+): PracticeParams {
+	const next = { ...current, ...update };
+	if (update.mode && update.mode !== current.mode && !update.subMode) {
+		next.subMode = defaultSubMode[next.mode];
+	}
+	if (!subModesByMode[next.mode].includes(next.subMode)) {
+		next.subMode = defaultSubMode[next.mode];
+	}
+	return next;
+}
+
+/** Serialises settings to a query string, omitting defaults. */
+export function serializePracticeParams(params: PracticeParams): string {
+	const query = new URLSearchParams();
+	if (params.mode !== practiceDefaults.mode) query.set("mode", params.mode);
+	if (params.subMode !== defaultSubMode[params.mode]) {
+		query.set("subMode", String(params.subMode));
+	}
+	if (params.language !== practiceDefaults.language) {
+		query.set("language", params.language);
+	}
+	if (params.punctuation) query.set("punctuation", "true");
+	if (params.numbers) query.set("numbers", "true");
+	return query.toString();
+}

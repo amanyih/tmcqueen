@@ -21,6 +21,12 @@ async function latestLink(to: string, subject: RegExp): Promise<string> {
 	throw new Error(`No "${subject}" email for ${to}`);
 }
 
+/** Navigate and wait for hydration so filled inputs aren't reset. */
+async function open(page: Page, path: string) {
+	await page.goto(path);
+	await page.waitForLoadState("networkidle");
+}
+
 async function signOut(page: Page) {
 	await page.getByRole("button", { name: "Account menu" }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
@@ -41,7 +47,7 @@ test("sign up, verify email, sign out, and return to a protected page", async ({
 	const email = `e2e-${Date.now()}@example.test`;
 	const password = "password123";
 
-	await page.goto("/signup");
+	await open(page, "/signup");
 	await page.getByLabel("Name").fill("E2E Racer");
 	await page.getByLabel("Email").fill(email);
 	await page.getByLabel("Password").fill(password);
@@ -75,17 +81,17 @@ test("reset a forgotten password", async ({ page, request }) => {
 		headers: { Origin: "http://localhost:3000" },
 	});
 
-	await page.goto("/login");
+	await open(page, "/login");
 	await page.getByLabel("Email").fill(email);
 	await page.getByRole("button", { name: "Forgot your password?" }).click();
 	await expect(page.getByRole("status")).toContainText("reset link");
 
-	await page.goto(await latestLink(email, /Reset/));
+	await open(page, await latestLink(email, /Reset/));
 	await page.getByLabel("New password").fill("brandnew789");
 	await page.getByRole("button", { name: "Update password" }).click();
 	await expect(page.getByRole("status")).toContainText("updated");
 
-	await page.goto("/login");
+	await open(page, "/login");
 	await page.getByLabel("Email").fill(email);
 	await page.getByLabel("Password").fill("brandnew789");
 	await page.getByRole("button", { name: "Login", exact: true }).click();

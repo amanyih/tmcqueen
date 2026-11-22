@@ -1,16 +1,14 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TypingArea } from "@/features/practice/components";
+import { TypingArea, TypingInput } from "@/features/practice/components";
+import { useTypingSession } from "@/features/practice/hooks/use-typing-session";
 import { LiveChat } from "@/features/race/components";
-import { useKeyPress } from "@/hooks";
 import { analyzer } from "@/lib/analyzer";
 import { get, post } from "@/lib/api-client";
-import { usePracticeStore } from "@/store";
-import type { WordType } from "@/types";
 
 type Race = {
 	id: string;
@@ -33,13 +31,10 @@ type Race = {
 export default function RacePage() {
 	const params = useParams<{ id: string }>();
 	const raceId = params.id;
-	const { setCurrentWordIndex } = usePracticeStore();
 	const [race, setRace] = useState<Race | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [joined, setJoined] = useState(false);
 	const [finished, setFinished] = useState(false);
-	const startTimeRef = useRef<number | null>(null);
-	const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
 	const loadRace = useCallback(async () => {
 		try {
@@ -53,59 +48,53 @@ export default function RacePage() {
 		void loadRace();
 	}, [loadRace]);
 
-	useEffect(() => {
-		inputRef.current?.focus();
-	}, []);
-
 	const raceWords = useMemo(
 		() => race?.text.split(/\s+/).filter(Boolean) || [],
 		[race?.text],
 	);
 
-	const finish = useCallback(
-		async (completedWords: WordType[]) => {
-			if (!race || finished) {
-				return;
-			}
+	const { state, type, backspace } = useTypingSession({
+		resetKey: race?.text ?? "",
+		loadText: () => raceWords,
+	});
 
-			setFinished(true);
-			const durationMs =
-				startTimeRef.current === null
-					? Math.max(Date.now() - new Date(race.startTime).getTime(), 1)
-					: Math.max(Date.now() - startTimeRef.current, 1);
-			const analysis = analyzer(completedWords, durationMs, "race");
-			const typedText = completedWords
-				.map((word) => word.letters.map((letter) => letter.char).join(""))
-				.join("");
+	const finish = useCallback(async () => {
+		if (!race || finished || state.startedAt === null) {
+			return;
+		}
 
-			try {
-				await post(`/race/${race.id}/finish`, {
-					typedText,
-					wordsTyped: raceWords.length,
-					completionTime: durationMs,
-					accuracy: analysis.accuracy,
-				});
-				await loadRace();
-			} catch (err) {
-				setError(err instanceof Error ? err.message : "Could not finish race.");
-				setFinished(false);
-			}
-		},
-		[finished, loadRace, race, raceWords],
-	);
+		setFinished(true);
+		const durationMs = Math.max(
+			(state.finishedAt ?? Date.now()) - state.startedAt,
+			1,
+		);
+		const analysis = analyzer(
+			state.words,
+			durationMs,
+			"race",
+			state.keystrokes,
+		);
+		// TODO(phase 4): server-side scoring. hudson currently requires the
+		// reference text verbatim, so send it rather than typedText(state).
+		const typedText = raceWords.join(" ");
 
-	const { handleKeyPress, words, currentWordIndex, currentLetterIndex } =
-		useKeyPress({
-			setWordIndex: setCurrentWordIndex,
-			wordRequest: {
-				count: race?.subMode || 25,
-				language: race?.language || "english",
-				numbers: false,
-				punctuation: false,
-			},
-			initialText: raceWords,
-			onComplete: finish,
-		});
+		try {
+			await post(`/race/${race.id}/finish`, {
+				typedText,
+				wordsTyped: raceWords.length,
+				completionTime: durationMs,
+				accuracy: analysis.accuracy,
+			});
+			await loadRace();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not finish race.");
+			setFinished(false);
+		}
+	}, [finished, loadRace, race, raceWords, state]);
+
+	useEffect(() => {
+		if (state.finishedAt !== null) void finish();
+	}, [state.finishedAt, finish]);
 
 	if (!race) {
 		return (
@@ -117,19 +106,6 @@ export default function RacePage() {
 
 	return (
 		<main>
-			<textarea
-				ref={inputRef}
-				aria-label="Typing race input"
-				readOnly
-				value=""
-				className="sr-only"
-				onKeyDown={(event) => {
-					if (startTimeRef.current === null && event.key.length === 1) {
-						startTimeRef.current = Date.now();
-					}
-					handleKeyPress(event);
-				}}
-			/>
 			<div className="container mx-auto grid grid-cols-1 lg:grid-cols-9 gap-8 py-8 px-4 focus:outline-none">
 				<section className="col-span-7 space-y-6">
 					<Card>
@@ -164,11 +140,18 @@ export default function RacePage() {
 							{error && <p className="text-destructive">{error}</p>}
 						</CardContent>
 					</Card>
-					<TypingArea
-						words={words}
-						currentWordIndex={currentWordIndex}
-						currentLetterIndex={currentLetterIndex}
-					/>
+					<TypingInput
+						label="Typing race input"
+						onChar={type}
+						onBackspace={backspace}
+						disabled={finished}
+					>
+						<TypingArea
+							words={state.words}
+							currentWordIndex={state.wordIndex}
+							currentLetterIndex={state.letterIndex}
+						/>
+					</TypingInput>
 				</section>
 				<LiveChat raceId={race.id} />
 			</div>

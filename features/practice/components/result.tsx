@@ -1,88 +1,151 @@
 "use client";
 
 import {
+	Activity,
 	CheckCircle,
 	Clock,
+	CloudOff,
+	CloudUpload,
 	Gauge,
-	LucideParkingMeter,
+	Loader2,
 	Target,
+	Zap,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { AnalysisType } from "@/types";
 
-export function Result({ analysisResult }: { analysisResult: AnalysisType }) {
-	const { wpm, accuracy, consistency, rawWpm, testType } = analysisResult;
+export type SaveState = "saving" | "saved" | "failed" | "guest";
+
+type Props = {
+	analysisResult: AnalysisType;
+	/** Resolves when the result has been stored (or failed to be). */
+	save: Promise<SaveState> | SaveState;
+};
+
+function Stat({
+	icon,
+	label,
+	value,
+	big,
+}: {
+	icon: React.ReactNode;
+	label: string;
+	value: string;
+	big?: boolean;
+}) {
+	return (
+		<div className="flex flex-col items-center gap-1 rounded-lg bg-muted/40 p-3">
+			<span className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+				{icon}
+				{label}
+			</span>
+			<span
+				className={
+					big ? "text-4xl font-bold text-primary" : "text-xl font-semibold"
+				}
+			>
+				{value}
+			</span>
+		</div>
+	);
+}
+
+function SaveStatus({ save }: { save: Props["save"] }) {
+	const [state, setState] = useState<SaveState>(
+		typeof save === "string" ? save : "saving",
+	);
+	useEffect(() => {
+		if (typeof save === "string") return;
+		let active = true;
+		save.then((s) => active && setState(s));
+		return () => {
+			active = false;
+		};
+	}, [save]);
+
+	const content = {
+		saving: [
+			<Loader2 key="i" className="h-4 w-4 animate-spin" />,
+			"Saving result...",
+		],
+		saved: [
+			<CloudUpload key="i" className="h-4 w-4 text-success" />,
+			"Saved to your profile.",
+		],
+		failed: [
+			<CloudOff key="i" className="h-4 w-4 text-destructive" />,
+			"Could not save this result.",
+		],
+		guest: [<CloudOff key="i" className="h-4 w-4" />, null],
+	}[state];
 
 	return (
-		<Card className="p-6 bg-muted/20 rounded-lg shadow-md">
-			<CardHeader>
-				<CardTitle className="text-xl font-bold flex items-center space-x-2">
-					<LucideParkingMeter className="w-6 h-6 text-primary" />
-					<span>Typing Results</span>
-				</CardTitle>
-			</CardHeader>
+		<p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+			{content[0]}
+			{state === "guest" ? (
+				<span>
+					<Link
+						href="/login?callbackURL=/typing/practice"
+						className="underline text-foreground"
+					>
+						Log in
+					</Link>{" "}
+					to save results and climb the leaderboard.
+				</span>
+			) : (
+				content[1]
+			)}
+		</p>
+	);
+}
 
-			<Separator className="my-4" />
+export function Result({ analysisResult, save }: Props) {
+	const { wpm, rawWpm, accuracy, consistency, testType, timeTaken } =
+		analysisResult;
 
-			<CardContent className="grid grid-cols-2 gap-4">
-				<div className="flex flex-col items-center">
-					<Gauge className="w-6 h-6 text-secondary" />
-					<span className="text-sm font-medium text-muted-foreground">WPM</span>
-					<Badge className="text-lg bg-primary/10 text-primary">{wpm}</Badge>
-				</div>
-
-				<div className="flex flex-col items-center">
-					<CheckCircle className="w-6 h-6 text-green-500" />
-					<span className="text-sm font-medium text-muted-foreground">
-						Accuracy
-					</span>
-					<Badge className="text-lg bg-green-500/10 text-green-500">
-						{Math.round(accuracy)}%
-					</Badge>
-				</div>
-
-				<div className="flex flex-col items-center">
-					<Clock className="w-6 h-6 text-muted-foreground" />
-					<span className="text-sm font-medium text-muted-foreground">
-						Time Taken
-					</span>
-					<Badge className="text-lg bg-muted/10 text-muted-foreground">
-						{Math.round((analysisResult.timeTaken || 0) / 1000)}s
-					</Badge>
-				</div>
-
-				<div className="flex flex-col items-center">
-					<Target className="w-6 h-6 text-blue-500" />
-					<span className="text-sm font-medium text-muted-foreground">
-						Test Type
-					</span>
-					<Badge className="text-lg bg-blue-500/10 text-blue-500">
-						{testType}
-					</Badge>
-				</div>
-
-				<div className="flex flex-col items-center">
-					<Gauge className="w-6 h-6 text-orange-500" />
-					<span className="text-sm font-medium text-muted-foreground">
-						Consistency
-					</span>
-					<Badge className="text-lg bg-orange-500/10 text-orange-500">
-						{consistency}%
-					</Badge>
-				</div>
-
-				<div className="flex flex-col items-center">
-					<LucideParkingMeter className="w-6 h-6 text-purple-500" />
-					<span className="text-sm font-medium text-muted-foreground">
-						Raw Speed
-					</span>
-					<Badge className="text-lg bg-purple-500/10 text-purple-500">
-						{rawWpm}
-					</Badge>
-				</div>
-			</CardContent>
-		</Card>
+	return (
+		<div className="space-y-4">
+			<div className="grid grid-cols-2 gap-3">
+				<Stat
+					icon={<Gauge className="h-3 w-3" />}
+					label="WPM"
+					value={String(Math.round(wpm))}
+					big
+				/>
+				<Stat
+					icon={<CheckCircle className="h-3 w-3" />}
+					label="Accuracy"
+					value={`${Math.round(accuracy)}%`}
+					big
+				/>
+				<Stat
+					icon={<Zap className="h-3 w-3" />}
+					label="Raw"
+					value={String(Math.round(rawWpm))}
+				/>
+				<Stat
+					icon={<Activity className="h-3 w-3" />}
+					label="Consistency"
+					value={`${Math.round(consistency)}%`}
+				/>
+				<Stat
+					icon={<Clock className="h-3 w-3" />}
+					label="Time"
+					value={`${Math.round((timeTaken ?? 0) / 1000)}s`}
+				/>
+				<Stat
+					icon={<Target className="h-3 w-3" />}
+					label="Characters"
+					value={`${analysisResult.correctCharacters}/${analysisResult.incorrectCharacters}`}
+				/>
+			</div>
+			{testType && (
+				<p className="text-center text-xs uppercase tracking-wide text-muted-foreground">
+					{testType}
+				</p>
+			)}
+			<SaveStatus save={save} />
+		</div>
 	);
 }
