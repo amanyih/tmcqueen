@@ -30,6 +30,37 @@
     --accent-dark: 218 90% 68%;
   }
 
+  [data-theme="sally"] {
+    --hue: 182;
+    --accent-light: 182 85% 27%;
+    --accent-dark: 178 70% 48%;
+  }
+
+  [data-theme="ramone"] {
+    --hue: 268;
+    --accent-light: 268 60% 50%;
+    --accent-dark: 268 85% 72%;
+  }
+
+  [data-theme="mater"] {
+    --hue: 30;
+    --accent-light: 28 90% 38%;
+    --accent-dark: 36 95% 58%;
+  }
+
+  [data-theme="flo"] {
+    --hue: 332;
+    --accent-light: 332 75% 44%;
+    --accent-dark: 330 85% 70%;
+  }
+
+  /* Graphite: no color, just ink. */
+  [data-theme="graphite"] {
+    --hue: 220;
+    --accent-light: 220 12% 22%;
+    --accent-dark: 220 10% 85%;
+  }
+
   /* ---- light ---- */
   :root {
     --background: var(--hue) 20% 99%;
@@ -167,6 +198,35 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
+/* Caret and word highlight follow typing preferences (data-* on the area). */
+.typing-caret {
+  left: -1.5px;
+  top: 14%;
+  height: 72%;
+  width: 3px;
+}
+[data-caret="block"] .typing-caret {
+  left: 0;
+  top: 10%;
+  height: 80%;
+  width: 0.62em;
+  border-radius: 3px;
+  opacity: 0.35;
+}
+[data-caret="underline"] .typing-caret {
+  left: 0;
+  top: auto;
+  bottom: 6%;
+  height: 3px;
+  width: 0.62em;
+}
+[data-blink="off"] .typing-caret {
+  animation: none;
+}
+[data-highlight="off"] .typing-active {
+  background: transparent;
+}
+
 .gauge-sweep {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -187,6 +247,14 @@
   to {
     visibility: hidden;
   }
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

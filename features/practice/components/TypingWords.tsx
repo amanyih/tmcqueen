@@ -30,7 +30,7 @@ function TypingWordImpl({
 			className={cn(
 				"inline-block rounded-md leading-[1.7] transition-colors duration-150",
 				isSpace ? "w-[0.42em]" : "px-[0.06em]",
-				isActive && !isSpace && "bg-primary/[0.08]",
+				isActive && !isSpace && "typing-active bg-primary/[0.08]",
 			)}
 		>
 			{word.letters.map((letter, letterIndex) => (
@@ -45,7 +45,7 @@ function TypingWordImpl({
 				>
 					{isActive && letterIndex === currentLetterIndex && (
 						<span
-							className="absolute -left-[1.5px] top-[14%] h-[72%] w-[3px] rounded-full bg-caret shadow-[0_0_10px_hsl(var(--caret)/0.6)] animate-blink"
+							className="typing-caret absolute rounded-full bg-caret shadow-[0_0_10px_hsl(var(--caret)/0.6)] animate-blink"
 							aria-hidden="true"
 						/>
 					)}

@@ -37,6 +37,8 @@ import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
 import { useRaceSound } from "@/features/race/lib/sound";
 import { ordinal, standings } from "@/features/race/lib/standings";
 import type { RaceState } from "@/features/race/types";
+import { keyTick } from "@/features/shared/lib/key-sound";
+import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
@@ -285,6 +287,7 @@ export default function RacePage() {
 	}, [searchParams, connection, race, meId, join]);
 
 	const sound = useRaceSound();
+	const keySound = usePreferences((s) => s.keySound);
 	const [rematching, setRematching] = useState(false);
 	const me = race?.participants.find((p) => p.id === meId);
 	const running = race?.status === "RUNNING";
@@ -546,7 +549,16 @@ export default function RacePage() {
 							<div className="relative">
 								<TypingInput
 									label="Typing race input"
-									onChar={type}
+									onChar={(char) => {
+										if (keySound) {
+											const expected =
+												typing.words[typing.wordIndex]?.letters[
+													typing.letterIndex
+												]?.char;
+											keyTick(expected === char);
+										}
+										type(char);
+									}}
 									onBackspace={backspace}
 									disabled={!canType}
 								>

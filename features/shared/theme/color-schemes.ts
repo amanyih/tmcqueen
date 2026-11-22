@@ -25,6 +25,43 @@ export const COLOR_SCHEMES = [
 			"hsl(218, 10%, 20%)",
 		],
 	},
+	{
+		name: "sally",
+		label: "Sally (teal)",
+		swatches: [
+			"hsl(182, 85%, 27%)",
+			"hsl(178, 70%, 48%)",
+			"hsl(182, 10%, 20%)",
+		],
+	},
+	{
+		name: "ramone",
+		label: "Ramone (purple)",
+		swatches: [
+			"hsl(268, 60%, 50%)",
+			"hsl(268, 85%, 72%)",
+			"hsl(268, 10%, 20%)",
+		],
+	},
+	{
+		name: "mater",
+		label: "Mater (amber)",
+		swatches: ["hsl(28, 90%, 38%)", "hsl(36, 95%, 58%)", "hsl(30, 10%, 20%)"],
+	},
+	{
+		name: "flo",
+		label: "Flo (pink)",
+		swatches: [
+			"hsl(332, 75%, 44%)",
+			"hsl(330, 85%, 70%)",
+			"hsl(332, 10%, 20%)",
+		],
+	},
+	{
+		name: "graphite",
+		label: "Graphite",
+		swatches: ["hsl(220, 12%, 22%)", "hsl(220, 10%, 85%)", "hsl(220, 8%, 16%)"],
+	},
 ] as const;
 
 export type ColorScheme = (typeof COLOR_SCHEMES)[number]["name"];

@@ -13,6 +13,7 @@ import {
 	SheetTrigger,
 } from "@/components/ui/sheet";
 import { Logo } from "@/features/shared/components/Logo";
+import { useTypingFocus } from "@/features/shared/store/preferences";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { Notification } from "./notification";
@@ -27,13 +28,19 @@ const LINKS = [
 
 export function Navbar() {
 	const { user, loading } = useAuth();
+	const focusing = useTypingFocus((s) => s.active);
 	const pathname = usePathname();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const isActive = (href: string) =>
 		pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		<header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
+		<header
+			className={cn(
+				"sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md transition-opacity duration-300 supports-[backdrop-filter]:bg-background/65",
+				focusing && "pointer-events-none opacity-0",
+			)}
+		>
 			<div className="container flex h-14 items-center gap-4">
 				<div className="flex flex-1 items-center gap-1">
 					<Sheet open={menuOpen} onOpenChange={setMenuOpen}>

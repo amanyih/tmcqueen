@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
+import { useTypingFocus } from "@/features/shared/store/preferences";
+import { cn } from "@/lib/utils";
 import { LogoMark } from "./Logo";
 
 const LINKS = [
@@ -11,8 +13,15 @@ const LINKS = [
 ];
 
 export const Footer = () => {
+	const focusing = useTypingFocus((s) => s.active);
 	return (
-		<footer id="footer" className="mt-auto border-t border-border/70">
+		<footer
+			id="footer"
+			className={cn(
+				"mt-auto border-t border-border/70 transition-opacity duration-300",
+				focusing && "pointer-events-none opacity-0",
+			)}
+		>
 			<div className="container flex flex-col items-center gap-4 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
 				<div className="flex items-center gap-2">
 					<LogoMark className="h-5 w-5" />

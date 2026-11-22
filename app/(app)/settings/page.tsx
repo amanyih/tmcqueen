@@ -6,10 +6,27 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { subModesByMode } from "@/features/practice/search-params";
+import { Switch } from "@/components/ui/switch";
+import { TypingArea } from "@/features/practice/components/typing-area";
+import {
+	createEngine,
+	typeChar as engineType,
+} from "@/features/practice/engine/typing-engine";
+import {
+	formatLength,
+	isValidSubMode,
+	subModesByMode,
+} from "@/features/practice/search-params";
 import { useRaceSound } from "@/features/race/lib/sound";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
+import {
+	type CaretStyle,
+	type TextSize,
+	type TypingFont,
+	usePreferences,
+} from "@/features/shared/store/preferences";
 import {
 	applyColorScheme,
 	COLOR_SCHEMES,
@@ -72,6 +89,112 @@ function Setting({
 	);
 }
 
+function Toggle({
+	label,
+	hint,
+	checked,
+	onChange,
+}: {
+	label: string;
+	hint?: string;
+	checked: boolean;
+	onChange: (value: boolean) => void;
+}) {
+	return (
+		<Setting label={label} hint={hint}>
+			<Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
+		</Setting>
+	);
+}
+
+/** A sample line in the current typing preferences, mid-test. */
+function TypingPreview() {
+	let state = createEngine([
+		"the",
+		"quick",
+		"brown",
+		"fox",
+		"jumps",
+		"over",
+		"the",
+		"lazy",
+		"dog",
+		"and",
+		"keeps",
+		"on",
+		"racing",
+	]);
+	for (const [i, ch] of Array.from("the quixk br").entries())
+		state = engineType(state, ch, i);
+	return (
+		<div className="rounded-xl border bg-card px-5 py-4" aria-hidden>
+			<TypingArea
+				words={state.words}
+				currentWordIndex={state.wordIndex}
+				currentLetterIndex={state.letterIndex}
+				lines={2}
+			/>
+		</div>
+	);
+}
+
+/** Preset lengths plus a number box for anything else. */
+function LengthSetting({
+	label,
+	mode,
+	value,
+	onChange,
+}: {
+	label: string;
+	mode: "time" | "words";
+	value: number;
+	onChange: (value: number) => void;
+}) {
+	const [custom, setCustom] = useState("");
+	const presets = subModesByMode[mode];
+	useEffect(
+		() => setCustom(presets.includes(value) ? "" : String(value)),
+		[presets, value],
+	);
+	const commit = () => {
+		const n = Number(custom);
+		if (!custom || n === value) return;
+		if (!isValidSubMode(mode, n)) {
+			toast.error(mode === "time" ? "5–3600 seconds" : "5–1000 words");
+			setCustom(presets.includes(value) ? "" : String(value));
+			return;
+		}
+		onChange(n);
+	};
+	return (
+		<Setting label={label} hint={formatLength(mode, value)}>
+			<div className="flex flex-wrap items-center justify-end gap-2">
+				<Segmented
+					label={label}
+					value={value}
+					options={presets.map((v) => ({
+						value: v as number,
+						label: formatLength(mode, v),
+					}))}
+					onChange={onChange}
+				/>
+				<Input
+					type="number"
+					aria-label={`Custom ${label.toLowerCase()}`}
+					placeholder={mode === "time" ? "secs" : "words"}
+					className="h-8 w-20"
+					value={custom}
+					onChange={(e) => setCustom(e.target.value)}
+					onBlur={commit}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") e.currentTarget.blur();
+					}}
+				/>
+			</div>
+		</Setting>
+	);
+}
+
 /** A tiny page mock in the scheme's colors. */
 function SchemePreview({ swatches }: { swatches: readonly string[] }) {
 	return (
@@ -97,6 +220,7 @@ export default function SettingsPage() {
 	const [scheme, setScheme] = useState<ColorScheme | null>(null);
 	useEffect(() => setScheme(readColorScheme()), []);
 	const sound = useRaceSound();
+	const prefs = usePreferences();
 	const user = useAuthStore((s) => s.user);
 	const mounted = useMounted();
 
@@ -156,7 +280,7 @@ export default function SettingsPage() {
 						<Skeleton className="h-8 w-48" />
 					)}
 				</Setting>
-				<div className="grid gap-3 sm:grid-cols-3">
+				<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
 					{COLOR_SCHEMES.map((option) => {
 						const active = scheme === option.name;
 						return (
@@ -187,8 +311,102 @@ export default function SettingsPage() {
 			</Section>
 
 			<Section
+				title="Typing"
+				description="How the text and caret look and behave. Saved in this browser."
+			>
+				<TypingPreview />
+				<Setting label="Font">
+					<Segmented
+						label="Typing font"
+						value={prefs.typingFont}
+						options={[
+							{ value: "sans" as TypingFont, label: "Sans" },
+							{ value: "mono" as TypingFont, label: "Mono" },
+							{ value: "serif" as TypingFont, label: "Serif" },
+						]}
+						onChange={(typingFont) => prefs.set({ typingFont })}
+					/>
+				</Setting>
+				<Setting label="Text size">
+					<Segmented
+						label="Text size"
+						value={prefs.textSize}
+						options={[
+							{ value: "sm" as TextSize, label: "S" },
+							{ value: "md" as TextSize, label: "M" },
+							{ value: "lg" as TextSize, label: "L" },
+							{ value: "xl" as TextSize, label: "XL" },
+						]}
+						onChange={(textSize) => prefs.set({ textSize })}
+					/>
+				</Setting>
+				<Setting label="Caret">
+					<Segmented
+						label="Caret style"
+						value={prefs.caret}
+						options={[
+							{ value: "line" as CaretStyle, label: "Line" },
+							{ value: "block" as CaretStyle, label: "Block" },
+							{ value: "underline" as CaretStyle, label: "Underline" },
+						]}
+						onChange={(caret) => prefs.set({ caret })}
+					/>
+				</Setting>
+				<Setting label="Visible lines">
+					<Segmented
+						label="Visible lines"
+						value={prefs.lines}
+						options={[2, 3, 4].map((n) => ({
+							value: n as 2 | 3 | 4,
+							label: String(n),
+						}))}
+						onChange={(lines) => prefs.set({ lines })}
+					/>
+				</Setting>
+				<Toggle
+					label="Blinking caret"
+					checked={prefs.caretBlink}
+					onChange={(caretBlink) => prefs.set({ caretBlink })}
+				/>
+				<Toggle
+					label="Highlight the current word"
+					checked={prefs.highlightWord}
+					onChange={(highlightWord) => prefs.set({ highlightWord })}
+				/>
+				<Toggle
+					label="Live speed and accuracy"
+					hint="Show wpm and accuracy while you type"
+					checked={prefs.liveStats}
+					onChange={(liveStats) => prefs.set({ liveStats })}
+				/>
+				<Toggle
+					label="Stop on errors"
+					hint="Practice only: the caret waits for the right key"
+					checked={prefs.stopOnError}
+					onChange={(stopOnError) => prefs.set({ stopOnError })}
+				/>
+				<Toggle
+					label="Focus mode"
+					hint="Hide everything but the text while a test runs"
+					checked={prefs.focusMode}
+					onChange={(focusMode) => prefs.set({ focusMode })}
+				/>
+				<Toggle
+					label="Key sounds"
+					hint="A soft tick per key, lower for mistakes"
+					checked={prefs.keySound}
+					onChange={(keySound) => prefs.set({ keySound })}
+				/>
+				<div className="flex justify-end">
+					<Button variant="ghost" size="sm" onClick={prefs.reset}>
+						Reset typing settings
+					</Button>
+				</div>
+			</Section>
+
+			<Section
 				title="Practice"
-				description="The test that loads when you open Practice."
+				description="The test that loads when you open Practice. Pick a preset or type any length."
 			>
 				{!config.data ? (
 					<Skeleton className="h-28 w-full" />
@@ -205,33 +423,23 @@ export default function SettingsPage() {
 								onChange={(mode) => save.mutate({ mode })}
 							/>
 						</Setting>
-						<Setting label="Timed length">
-							<Segmented
-								label="Timed length"
-								value={config.data.time}
-								options={subModesByMode.time.map((v) => ({
-									value: v as number,
-									label: `${v} seconds`,
-								}))}
-								onChange={(time) => save.mutate({ time })}
-							/>
-						</Setting>
-						<Setting label="Word count">
-							<Segmented
-								label="Word count"
-								value={config.data.words}
-								options={subModesByMode.words.map((v) => ({
-									value: v as number,
-									label: `${v} words`,
-								}))}
-								onChange={(words) => save.mutate({ words })}
-							/>
-						</Setting>
+						<LengthSetting
+							label="Timed length"
+							mode="time"
+							value={config.data.time}
+							onChange={(time) => save.mutate({ time })}
+						/>
+						<LengthSetting
+							label="Word count"
+							mode="words"
+							value={config.data.words}
+							onChange={(words) => save.mutate({ words })}
+						/>
 					</>
 				)}
 			</Section>
 
-			<Section title="Races" description="Saved in this browser.">
+			<Section title="Races & motion" description="Saved in this browser.">
 				<Setting label="Countdown sound" hint="A short beep on 3 · 2 · 1 · GO">
 					<ChipSwitch
 						label={sound.enabled ? "On" : "Off"}
@@ -246,6 +454,12 @@ export default function SettingsPage() {
 						onToggle={sound.toggle}
 					/>
 				</Setting>
+				<Toggle
+					label="Reduce motion"
+					hint="Calm animations, confetti and speed lines"
+					checked={prefs.reduceMotion}
+					onChange={(reduceMotion) => prefs.set({ reduceMotion })}
+				/>
 			</Section>
 		</main>
 	);

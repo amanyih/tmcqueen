@@ -1,6 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { usePreferences } from "@/features/shared/store/preferences";
+import { cn } from "@/lib/utils";
 import type { WordType } from "@/types";
 import { TypingWord } from "./TypingWords";
 
@@ -17,8 +19,10 @@ export function TypingArea({
 	words,
 	currentWordIndex,
 	currentLetterIndex,
-	lines = 3,
+	lines,
 }: TypingAreaProps) {
+	const prefs = usePreferences();
+	const visibleLines = lines ?? prefs.lines;
 	const textRef = useRef<HTMLDivElement>(null);
 	const [offset, setOffset] = useState(0);
 	const [lineHeight, setLineHeight] = useState<number | null>(null);
@@ -36,16 +40,23 @@ export function TypingArea({
 		const height = active.offsetHeight;
 		setLineHeight(height);
 		setOffset(Math.max(0, active.offsetTop - height));
-	}, [currentWordIndex, words.length]);
+	}, [currentWordIndex, words.length, prefs.textSize, prefs.typingFont]);
 
 	return (
 		<div
 			className="relative w-full max-w-5xl overflow-hidden"
-			style={{ height: lineHeight ? lineHeight * lines : undefined }}
+			style={{ height: lineHeight ? lineHeight * visibleLines : undefined }}
+			data-caret={prefs.caret}
+			data-blink={prefs.caretBlink ? "on" : "off"}
+			data-highlight={prefs.highlightWord ? "on" : "off"}
 		>
 			<div
 				ref={textRef}
-				className="relative select-none text-[24px] font-normal tracking-[-0.01em] text-foreground transition-transform duration-200 ease-out md:text-[30px]"
+				className={cn(
+					"relative select-none font-normal tracking-[-0.01em] text-foreground transition-transform duration-200 ease-out",
+					fontClass[prefs.typingFont],
+					sizeClass[prefs.textSize],
+				)}
 				style={{ transform: `translateY(-${offset}px)` }}
 			>
 				{groupWords(words).map((group) => (
@@ -67,6 +78,19 @@ export function TypingArea({
 		</div>
 	);
 }
+
+const fontClass = {
+	sans: "font-sans",
+	mono: "font-mono",
+	serif: "font-serif",
+} as const;
+
+const sizeClass = {
+	sm: "text-[19px] md:text-[22px]",
+	md: "text-[24px] md:text-[30px]",
+	lg: "text-[28px] md:text-[36px]",
+	xl: "text-[32px] md:text-[44px]",
+} as const;
 
 /** Index groups: each word followed by its separating space(s). */
 function groupWords(words: WordType[]): number[][] {

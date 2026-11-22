@@ -34,8 +34,14 @@ import { stashPendingResult } from "@/features/practice/lib/pending-result";
 import { submitResult } from "@/features/practice/lib/submit-result";
 import type { PracticeParams } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
+import { keyTick } from "@/features/shared/lib/key-sound";
+import {
+	usePreferences,
+	useTypingFocus,
+} from "@/features/shared/store/preferences";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { get } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { getWords } from "@/lib/word-reader";
 import { useAuthStore } from "@/store";
 
@@ -147,7 +153,16 @@ function PracticeContent() {
 
 	const request = { language, punctuation, numbers };
 	const resetKey = `${mode}:${subMode}:${language}:${punctuation}:${numbers}`;
-	const { state, ready, type, backspace, restart } = useTypingSession({
+	const prefs = usePreferences();
+	const setFocusing = useTypingFocus((s) => s.setActive);
+	const {
+		state,
+		ready,
+		type: typeChar,
+		backspace,
+		restart,
+	} = useTypingSession({
+		strict: prefs.stopOnError,
 		resetKey,
 		loadText: () => getWords({ ...request, count: initialWordCount(params) }),
 		loadMore:
@@ -157,6 +172,19 @@ function PracticeContent() {
 	// Changing the test settings leaves the results screen.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the trigger
 	useEffect(() => setFinished(null), [resetKey]);
+
+	// Key sound: compare with the expected letter before the engine moves on.
+	const type = useCallback(
+		(char: string) => {
+			if (prefs.keySound) {
+				const expected =
+					state.words[state.wordIndex]?.letters[state.letterIndex]?.char;
+				keyTick(expected === char);
+			}
+			typeChar(char);
+		},
+		[prefs.keySound, state.words, state.wordIndex, state.letterIndex, typeChar],
+	);
 
 	const timeLimit = mode === "time" ? subMode : null;
 	const remaining = useCountdown(
@@ -168,6 +196,14 @@ function PracticeContent() {
 		timeLimit !== null && state.startedAt !== null && remaining === 0;
 	const done = timeUp || state.finishedAt !== null;
 	const wordsDone = completedWordCount(state);
+
+	// Focus mode: hide everything but the text while a test is running.
+	const focusing =
+		prefs.focusMode && state.startedAt !== null && !done && !finished;
+	useEffect(() => {
+		setFocusing(focusing);
+		return () => setFocusing(false);
+	}, [focusing, setFocusing]);
 
 	const finish = useCallback(() => {
 		if (state.startedAt === null) return;
@@ -280,7 +316,12 @@ function PracticeContent() {
 	return (
 		<main className="container flex-grow py-8 md:py-12">
 			<div className="mx-auto max-w-5xl space-y-6">
-				<ControlPanel />
+				<ControlPanel
+					className={cn(
+						"transition-opacity duration-300",
+						focusing && "pointer-events-none opacity-0",
+					)}
+				/>
 
 				{finished ? (
 					<PracticeResults
@@ -326,6 +367,7 @@ function PracticeContent() {
 								startedAt={state.startedAt}
 								keystrokes={state.keystrokes}
 								onRestart={() => startNew()}
+								liveStats={prefs.liveStats}
 							/>
 						</section>
 						<p className="text-center text-xs text-subtle">
@@ -335,22 +377,29 @@ function PracticeContent() {
 					</>
 				)}
 
-				<SessionPanel
-					laps={session.laps}
-					best={currentBest}
-					signedIn={isAuthenticated}
-					testLabel={describeTest({
-						mode,
-						subMode,
-						language,
-						punctuation,
-						numbers,
-					})
-						.split(" · ")
-						.slice(0, 2)
-						.join(" · ")}
-					onDrill={(keys) => startNew(drillWords(params, keys))}
-				/>
+				<div
+					className={cn(
+						"transition-opacity duration-300",
+						focusing && "pointer-events-none opacity-0",
+					)}
+				>
+					<SessionPanel
+						laps={session.laps}
+						best={currentBest}
+						signedIn={isAuthenticated}
+						testLabel={describeTest({
+							mode,
+							subMode,
+							language,
+							punctuation,
+							numbers,
+						})
+							.split(" · ")
+							.slice(0, 2)
+							.join(" · ")}
+						onDrill={(keys) => startNew(drillWords(params, keys))}
+					/>
+				</div>
 			</div>
 		</main>
 	);

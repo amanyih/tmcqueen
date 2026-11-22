@@ -1,4 +1,5 @@
 import { Footer, Navbar } from "@/features/shared/components";
+import { PreferencesEffects } from "@/features/shared/components/preferences-effects";
 import { VerifyEmailBanner } from "@/features/shared/components/verify-email-banner";
 
 export default function AppLayout({
@@ -14,6 +15,7 @@ export default function AppLayout({
 			>
 				Skip to content
 			</a>
+			<PreferencesEffects />
 			<Navbar />
 			<VerifyEmailBanner />
 			<div

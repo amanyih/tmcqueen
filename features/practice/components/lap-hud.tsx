@@ -38,6 +38,7 @@ export function LapHud({
 	startedAt,
 	keystrokes,
 	onRestart,
+	liveStats = true,
 }: {
 	leftLabel: string;
 	leftValue: string;
@@ -45,6 +46,7 @@ export function LapHud({
 	startedAt: number | null;
 	keystrokes: Keystroke[];
 	onRestart: () => void;
+	liveStats?: boolean;
 }) {
 	const now = useNow(startedAt !== null);
 	const elapsed = startedAt === null ? 0 : Math.max(now - startedAt, 1);
@@ -59,8 +61,12 @@ export function LapHud({
 		<div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t px-6 py-4 md:px-10">
 			<div className="flex items-center gap-6">
 				<Readout label={leftLabel} value={leftValue} />
-				<Readout label="wpm" value={startedAt ? String(wpm) : "–"} />
-				<Readout label="acc" value={startedAt ? `${accuracy}%` : "–"} />
+				{liveStats && (
+					<>
+						<Readout label="wpm" value={startedAt ? String(wpm) : "–"} />
+						<Readout label="acc" value={startedAt ? `${accuracy}%` : "–"} />
+					</>
+				)}
 			</div>
 			<div
 				className="relative h-6 min-w-[8rem] flex-1"
