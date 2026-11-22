@@ -40,7 +40,7 @@ test("usernames, friend requests and friends-only invites", async ({
 
 	// Bob can't discover Alice by a partial name when inviting...
 	await bob.goto("/typing/race");
-	await bob.getByRole("button", { name: "Create race" }).click();
+	await bob.getByRole("button", { name: "New race" }).click();
 	const finder = bob.getByLabel("Find players to invite");
 	await finder.fill(`ally_${tag.slice(0, 3)}`);
 	await expect(
@@ -51,7 +51,6 @@ test("usernames, friend requests and friends-only invites", async ({
 	await expect(
 		bob.getByRole("button", { name: new RegExp(`@${aliceName}.*exact match`) }),
 	).toBeVisible();
-	await bob.keyboard.press("Escape");
 
 	// Bob sends a friend request from her public profile.
 	await bob.goto(`/u/${aliceName}`);
@@ -73,7 +72,7 @@ test("usernames, friend requests and friends-only invites", async ({
 
 	// Now Alice shows up as a friend in Bob's invite list without searching.
 	await bob.goto("/typing/race");
-	await bob.getByRole("button", { name: "Create race" }).click();
+	await bob.getByRole("button", { name: "New race" }).click();
 	await expect(
 		bob.getByRole("button", { name: new RegExp(`@${aliceName}.*friend`) }),
 	).toBeVisible();

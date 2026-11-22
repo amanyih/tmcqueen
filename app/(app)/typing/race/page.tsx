@@ -1,10 +1,16 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Link2, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CreateRace, RaceCard, RacerAvatar } from "@/features/race/components";
+import { Input } from "@/components/ui/input";
+import {
+	NewRaceButton,
+	RaceRow,
+	RacerAvatar,
+} from "@/features/race/components";
 import type { RaceListItem } from "@/features/race/types";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -30,8 +36,41 @@ type MyRaceResult = {
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
 
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+/** Paste a race link (or id) to jump straight into its lobby. */
+function JoinByLink() {
+	const router = useRouter();
+	const [value, setValue] = useState("");
+	const id = value.match(UUID)?.[0];
+	return (
+		<form
+			className="flex gap-2"
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (id) router.push(`/typing/race/${id}`);
+			}}
+		>
+			<div className="relative flex-1">
+				<Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+				<Input
+					aria-label="Race link"
+					placeholder="Paste a race link to join"
+					className="pl-9"
+					value={value}
+					onChange={(e) => setValue(e.target.value)}
+				/>
+			</div>
+			<Button type="submit" variant="outline" disabled={!id}>
+				Go
+			</Button>
+		</form>
+	);
+}
+
 export default function RaceArenaPage() {
 	const signedIn = useAuthStore((s) => s.isAuthenticated);
+	const [tab, setTab] = useState<"open" | "live">("open");
 	const [races, setRaces] = useState<RaceListItem[] | null>(null);
 	const [board, setBoard] = useState<RaceBoardEntry[]>([]);
 	const [history, setHistory] = useState<MyRaceResult[]>([]);
@@ -62,17 +101,79 @@ export default function RaceArenaPage() {
 			.catch(() => undefined);
 	}, [signedIn]);
 
+	const open = useMemo(
+		() => (races ?? []).filter((r) => r.status === "WAITING"),
+		[races],
+	);
+	const live = useMemo(
+		() => (races ?? []).filter((r) => r.status !== "WAITING"),
+		[races],
+	);
+	const shown = tab === "open" ? open : live;
+
 	return (
 		<main className="container grid grid-cols-1 gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
 			<div className="min-w-0 space-y-8">
-				<header className="flex flex-wrap items-end justify-between gap-4">
-					<div>
-						<h1 className="text-2xl font-semibold tracking-tight">Races</h1>
-						<p className="mt-1 text-sm text-muted-foreground">
-							Join an open lobby or start your own and invite friends.
-						</p>
+				<header className="relative overflow-hidden rounded-2xl border bg-card p-6 md:p-8">
+					<div
+						aria-hidden
+						className="pointer-events-none absolute -right-6 top-0 h-full w-40 -skew-x-12 bg-[repeating-linear-gradient(90deg,hsl(var(--primary)/0.10)_0_10px,transparent_10px_22px)]"
+					/>
+					<div className="relative space-y-5">
+						<div>
+							<h1 className="text-2xl font-semibold tracking-tight">Races</h1>
+							<p className="mt-1 max-w-md text-sm text-muted-foreground">
+								Line up against friends in real time. Start a lobby in one click
+								— it&apos;s named and set up for you, change anything you like.
+							</p>
+						</div>
+						<div className="flex flex-wrap items-center gap-3">
+							{signedIn ? (
+								<NewRaceButton size="lg" />
+							) : (
+								<Button asChild size="lg">
+									<Link href="/login?callbackURL=/typing/race">
+										Sign in to race
+									</Link>
+								</Button>
+							)}
+							<div className="min-w-[16rem] flex-1">
+								<JoinByLink />
+							</div>
+						</div>
 					</div>
-					<div className="flex gap-2">
+				</header>
+
+				<section aria-labelledby="race-list" className="space-y-3">
+					<div className="flex items-center justify-between">
+						<div className="flex items-center gap-1" role="tablist">
+							<h2 id="race-list" className="sr-only">
+								Races
+							</h2>
+							{(
+								[
+									["open", "Open", open.length],
+									["live", "On track", live.length],
+								] as const
+							).map(([key, label, count]) => (
+								<button
+									key={key}
+									type="button"
+									role="tab"
+									aria-selected={tab === key}
+									onClick={() => setTab(key)}
+									className={cn(
+										"flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors",
+										tab === key
+											? "bg-secondary font-medium text-foreground"
+											: "text-muted-foreground hover:text-foreground",
+									)}
+								>
+									{label}
+									<span className="font-mono text-xs text-subtle">{count}</span>
+								</button>
+							))}
+						</div>
 						<Button
 							variant="ghost"
 							size="icon"
@@ -81,51 +182,42 @@ export default function RaceArenaPage() {
 						>
 							<RefreshCw className="h-4 w-4" />
 						</Button>
-						{signedIn ? (
-							<CreateRace />
-						) : (
-							<Button asChild>
-								<Link href="/login?callbackURL=/typing/race">
-									Sign in to race
-								</Link>
-							</Button>
-						)}
 					</div>
-				</header>
-
-				<section aria-labelledby="open-races" className="space-y-3">
-					<h2
-						id="open-races"
-						className="text-xs font-medium uppercase tracking-wider text-subtle"
-					>
-						Open races
-					</h2>
 					{error && <p className="text-sm text-destructive">{error}</p>}
-					{races === null && !error && (
-						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+					{races === null && !error ? (
+						<div className="space-y-2">
 							{[0, 1, 2].map((i) => (
 								<div
 									key={i}
-									className="h-28 animate-pulse rounded-xl bg-muted"
+									className="h-14 animate-pulse rounded-xl bg-muted"
 								/>
 							))}
 						</div>
-					)}
-					{races?.length === 0 && (
+					) : shown.length === 0 ? (
 						<div className="rounded-xl border border-dashed px-6 py-12 text-center">
-							<p className="font-medium">No open races right now</p>
+							<p className="font-medium">
+								{tab === "open"
+									? "No open lobbies right now"
+									: "Nobody is racing right now"}
+							</p>
 							<p className="mt-1 text-sm text-muted-foreground">
 								{signedIn
-									? "Create one and invite your friends."
-									: "Sign in to create one and invite your friends."}
+									? "Start one — it only takes a click."
+									: "Sign in to start one and invite your friends."}
 							</p>
+							{signedIn && tab === "open" && (
+								<NewRaceButton variant="outline" className="mt-4">
+									Start a race
+								</NewRaceButton>
+							)}
 						</div>
+					) : (
+						<ul className="divide-y overflow-hidden rounded-xl border bg-card">
+							{shown.map((race) => (
+								<RaceRow key={race.id} race={race} />
+							))}
+						</ul>
 					)}
-					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-						{races?.map((race) => (
-							<RaceCard key={race.id} race={race} />
-						))}
-					</div>
 				</section>
 			</div>
 

@@ -2,7 +2,6 @@
 
 import {
 	ArrowLeft,
-	Copy,
 	Crown,
 	Flag,
 	Loader2,
@@ -27,9 +26,11 @@ import { useTypingSession } from "@/features/practice/hooks/use-typing-session";
 import {
 	LiveChat,
 	LivePosition,
+	LobbyInvite,
 	RaceCountdown,
 	RaceFinish,
 	RacerAvatar,
+	RaceSetup,
 	RaceTrack,
 } from "@/features/race/components";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
@@ -132,40 +133,36 @@ function Lobby({
 					Waiting for more…
 				</li>
 			</ul>
-			<div className="flex flex-wrap items-center gap-2">
-				{isHost && (
-					<>
-						<Button onClick={onStart} disabled={!enough}>
-							<Play className="mr-2 h-4 w-4" /> Start race
+			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+				<p className="text-sm text-muted-foreground">
+					{isHost
+						? enough
+							? "Everyone in? Start the race — a short countdown follows."
+							: "Invite a friend or share the link, then start when they're in."
+						: "Waiting for the host to start the race."}
+				</p>
+				<div className="flex items-center gap-2">
+					{isHost && (
+						<>
+							<Button variant="ghost" onClick={onCancel}>
+								<XCircle className="mr-2 h-4 w-4" /> Cancel race
+							</Button>
+							<Button onClick={onStart} disabled={!enough}>
+								<Play className="mr-2 h-4 w-4" /> Start race
+							</Button>
+						</>
+					)}
+					{isParticipant && !isHost && (
+						<Button variant="outline" onClick={onLeave}>
+							<LogOut className="mr-2 h-4 w-4" /> Leave
 						</Button>
-						<Button variant="ghost" onClick={onCancel}>
-							<XCircle className="mr-2 h-4 w-4" /> Cancel race
-						</Button>
-					</>
-				)}
-				{isParticipant && !isHost && (
-					<Button variant="outline" onClick={onLeave}>
-						<LogOut className="mr-2 h-4 w-4" /> Leave
-					</Button>
-				)}
-				<Button
-					variant="outline"
-					onClick={() => {
-						void navigator.clipboard
-							.writeText(window.location.href)
-							.then(() => toast.success("Race link copied"));
-					}}
-				>
-					<Copy className="mr-2 h-4 w-4" /> Copy invite link
-				</Button>
+					)}
+				</div>
 			</div>
-			<p className="text-sm text-muted-foreground">
-				{isHost
-					? enough
-						? "Everyone in? Start the race — a short countdown follows."
-						: "Share the link or invite friends, then start when they're in."
-					: "Waiting for the host to start the race."}
-			</p>
+			<div className="grid gap-4 md:grid-cols-2">
+				<RaceSetup race={race} editable={isHost} />
+				{isParticipant && <LobbyInvite race={race} />}
+			</div>
 		</section>
 	);
 }

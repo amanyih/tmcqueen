@@ -37,16 +37,23 @@ test("two players race in real time", async ({ browser }) => {
 
 	// Host creates a race.
 	await host.goto("/typing/race");
-	await host.getByRole("button", { name: "Create race" }).click();
-	await host.getByLabel("Name").fill(raceName);
-	await host
-		.getByRole("dialog")
-		.getByRole("button", { name: "Create race" })
-		.click();
+	await host.getByRole("button", { name: "New race" }).click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	// The lobby comes pre-named; the host renames it in place.
+	await expect(host.getByLabel("Race name")).not.toHaveValue("");
+	await host.getByLabel("Race name").fill(raceName);
+	await host.getByLabel("Race name").press("Enter");
+	await expect(host.getByRole("heading", { name: raceName })).toBeVisible();
 	const raceUrl = host.url();
 	await expect(host.getByText("Racers (1)")).toBeVisible();
 	await expect(host.getByRole("button", { name: "Start race" })).toBeDisabled();
+	// Settings changes reach everyone.
+	await host.getByRole("radio", { name: "50 words" }).click();
+	await host.getByRole("radio", { name: "25 words" }).click();
+	await expect(host.getByRole("radio", { name: "25 words" })).toHaveAttribute(
+		"data-state",
+		"on",
+	);
 
 	// Guest finds it in the arena and joins; the host sees them arrive live.
 	await guest.goto("/typing/race");
@@ -136,13 +143,13 @@ test("guests can browse races but sign in to join", async ({ browser }) => {
 	const host = await signedInPage(browser, "Lister");
 	const raceName = `Open Lobby ${crypto.randomUUID().slice(0, 8)}`;
 	await host.goto("/typing/race");
-	await host.getByRole("button", { name: "Create race" }).click();
-	await host.getByLabel("Name").fill(raceName);
-	await host
-		.getByRole("dialog")
-		.getByRole("button", { name: "Create race" })
-		.click();
+	await host.getByRole("button", { name: "New race" }).click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	// The lobby comes pre-named; the host renames it in place.
+	await expect(host.getByLabel("Race name")).not.toHaveValue("");
+	await host.getByLabel("Race name").fill(raceName);
+	await host.getByLabel("Race name").press("Enter");
+	await expect(host.getByRole("heading", { name: raceName })).toBeVisible();
 
 	const guest = await (await browser.newContext()).newPage();
 	await guest.goto("/typing/race");

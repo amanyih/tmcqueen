@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Hash, Quote } from "lucide-react";
+import { ChevronDown, Hash, Quote } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ChipSwitch } from "@/features/shared/components/choice";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { cn } from "@/lib/utils";
 import type { ModeType, SubModeType } from "@/types";
@@ -34,36 +35,6 @@ function Token({
 		>
 			{children}
 			<ChevronDown className="h-3.5 w-3.5 text-subtle transition-transform group-data-[state=open]:rotate-180" />
-		</button>
-	);
-}
-
-function Switch({
-	on,
-	label,
-	icon,
-	onToggle,
-}: {
-	on: boolean;
-	label: string;
-	icon: React.ReactNode;
-	onToggle: () => void;
-}) {
-	return (
-		<button
-			type="button"
-			aria-pressed={on}
-			aria-label={label}
-			onClick={onToggle}
-			className={cn(
-				"inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-				on
-					? "border-primary/40 bg-primary/10 text-primary"
-					: "border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground",
-			)}
-		>
-			{on ? <Check className="h-3.5 w-3.5" /> : icon}
-			{label}
 		</button>
 	);
 }
@@ -144,13 +115,13 @@ export function ControlPanel({ className }: { className?: string }) {
 				</DropdownMenu>
 			</p>
 			<div className="flex items-center gap-2">
-				<Switch
+				<ChipSwitch
 					on={params.punctuation}
 					label="Punctuation"
 					icon={<Quote className="h-3.5 w-3.5" />}
 					onToggle={() => setParams({ punctuation: !params.punctuation })}
 				/>
-				<Switch
+				<ChipSwitch
 					on={params.numbers}
 					label="Numbers"
 					icon={<Hash className="h-3.5 w-3.5" />}
