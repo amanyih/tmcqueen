@@ -58,9 +58,9 @@ function ResetPasswordForm() {
 	};
 
 	return (
-		<Card className="mx-auto max-w-sm">
+		<Card className="mx-auto w-full max-w-sm border-border/80 bg-card/90 shadow-xl shadow-black/[0.03] backdrop-blur">
 			<CardHeader>
-				<CardTitle>Reset password</CardTitle>
+				<CardTitle className="text-xl">Reset password</CardTitle>
 				<CardDescription>
 					Choose a new password for your account.
 				</CardDescription>

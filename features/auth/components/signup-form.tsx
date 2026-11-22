@@ -67,11 +67,11 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 			: `/login?callbackURL=${encodeURIComponent(callbackURL)}`;
 
 	return (
-		<Card className="mx-auto w-full max-w-sm">
+		<Card className="mx-auto w-full max-w-sm border-border/80 bg-card/90 shadow-xl shadow-black/[0.03] backdrop-blur">
 			<CardHeader>
-				<CardTitle className="text-2xl">Sign up for an account</CardTitle>
+				<CardTitle className="text-xl">Create your account</CardTitle>
 				<CardDescription>
-					Enter your information below to create an account
+					Takes ten seconds. You can pick your @username later.
 				</CardDescription>
 			</CardHeader>
 			<CardContent>

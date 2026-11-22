@@ -55,10 +55,10 @@ export function UserMenu({ user }: { user: User }) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
-				className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 				aria-label="Account menu"
 			>
-				<Avatar>
+				<Avatar className="h-8 w-8 text-xs">
 					<AvatarImage src={getAvatar(user)} alt={name} />
 					<AvatarFallback>
 						{initials(name) || (
@@ -70,7 +70,9 @@ export function UserMenu({ user }: { user: User }) {
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuLabel className="font-normal">
 					<p className="text-sm font-medium truncate">{name}</p>
-					<p className="text-xs text-muted-foreground truncate">{user.email}</p>
+					<p className="text-xs text-muted-foreground truncate">
+						{user.username ? `@${user.username}` : user.email}
+					</p>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem asChild>

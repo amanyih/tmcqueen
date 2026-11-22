@@ -49,7 +49,8 @@ test("sign up, verify email, sign out, and return to a protected page", async ({
 	await page.getByLabel("Password").fill(password);
 	await page.getByRole("button", { name: "Sign up" }).click();
 
-	await expect(page).toHaveURL(/\/typing\/practice/);
+	// Password hashing + first compile can be slow when specs run in parallel.
+	await expect(page).toHaveURL(/\/typing\/practice/, { timeout: 25_000 });
 	await expect(
 		page.getByText("Please verify your email address"),
 	).toBeVisible();

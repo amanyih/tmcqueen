@@ -1,18 +1,39 @@
 "use client";
+
+import Link from "next/link";
 import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
+import { LogoMark } from "./Logo";
+
+const LINKS = [
+	{ href: "/about", label: "About" },
+	{ href: "/leaderboard", label: "Leaderboard" },
+	{ href: "/typing/race", label: "Races" },
+];
 
 export const Footer = () => {
 	return (
-		<footer id="footer" className="bg-background text-foreground mt-auto">
-			<hr className="w-11/12 mx-auto border-secondary" />
-
-			<section className="container py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-				<h3 className="text-sm text-muted-foreground text-center">
-					&copy; {new Date().getFullYear()} Typing McQueen. All rights reserved.
-				</h3>
-
+		<footer id="footer" className="mt-auto border-t border-border/70">
+			<div className="container flex flex-col items-center gap-4 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
+				<div className="flex items-center gap-2">
+					<LogoMark className="h-5 w-5" />
+					<span>&copy; {new Date().getFullYear()} Typing McQueen</span>
+				</div>
+				<nav aria-label="Footer">
+					<ul className="flex items-center gap-5">
+						{LINKS.map(({ href, label }) => (
+							<li key={href}>
+								<Link
+									href={href}
+									className="transition-colors hover:text-foreground"
+								>
+									{label}
+								</Link>
+							</li>
+						))}
+					</ul>
+				</nav>
 				<ThemeSwitcher />
-			</section>
+			</div>
 		</footer>
 	);
 };

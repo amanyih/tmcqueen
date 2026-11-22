@@ -99,9 +99,7 @@ function Rows({
 							<Trophy
 								className={cn(
 									"mx-auto h-4 w-4",
-									["text-yellow-500", "text-slate-400", "text-amber-700"][
-										row.rank - 1
-									],
+									["text-gold", "text-silver", "text-bronze"][row.rank - 1],
 								)}
 								aria-label={`Rank ${row.rank}`}
 							/>

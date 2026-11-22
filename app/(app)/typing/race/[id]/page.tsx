@@ -80,7 +80,7 @@ function Lobby({
 								{racer.id === meId && " (you)"}
 							</span>
 							{racer.id === race.host.id && (
-								<Crown className="h-4 w-4 text-yellow-500" aria-label="host" />
+								<Crown className="h-4 w-4 text-gold" aria-label="host" />
 							)}
 							{!racer.connected && (
 								<WifiOff

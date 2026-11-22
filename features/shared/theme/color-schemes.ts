@@ -5,24 +5,24 @@ export const COLOR_SCHEMES = [
 	{
 		name: "lightning-mcqueen",
 		label: "Lightning (red)",
-		swatches: ["hsl(12, 90%, 55%)", "hsl(40, 100%, 50%)", "hsl(28, 90%, 60%)"],
+		swatches: ["hsl(4, 80%, 46%)", "hsl(4, 88%, 63%)", "hsl(4, 10%, 20%)"],
 	},
 	{
 		name: "chick-hicks",
 		label: "Chick (green)",
 		swatches: [
-			"hsl(150, 90%, 40%)",
-			"hsl(150, 70%, 50%)",
-			"hsl(110, 90%, 55%)",
+			"hsl(152, 75%, 27%)",
+			"hsl(152, 55%, 48%)",
+			"hsl(152, 10%, 20%)",
 		],
 	},
 	{
 		name: "strip-weathers",
 		label: "The King (blue)",
 		swatches: [
-			"hsl(220, 85%, 55%)",
-			"hsl(200, 70%, 45%)",
-			"hsl(240, 80%, 60%)",
+			"hsl(218, 83%, 50%)",
+			"hsl(218, 90%, 68%)",
+			"hsl(218, 10%, 20%)",
 		],
 	},
 ] as const;

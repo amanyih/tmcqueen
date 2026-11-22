@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -24,13 +25,12 @@ export function Modal() {
 				</DialogHeader>
 				<div>{modal.content}</div>
 				<DialogFooter>
-					<button
-						type="button"
-						className="bg-secondary py-2 px-4 rounded-md text-white hover:bg-secondary/90 cursor-pointer"
+					<Button
+						variant="secondary"
 						onClick={() => (modal.isOpen ? closeModal() : null)}
 					>
 						Close
-					</button>
+					</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

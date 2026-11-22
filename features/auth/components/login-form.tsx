@@ -79,11 +79,11 @@ export function LoginForm({ callbackURL, socialProviders }: Props) {
 			: `/signup?callbackURL=${encodeURIComponent(callbackURL)}`;
 
 	return (
-		<Card className="mx-auto w-full max-w-sm">
+		<Card className="mx-auto w-full max-w-sm border-border/80 bg-card/90 shadow-xl shadow-black/[0.03] backdrop-blur">
 			<CardHeader>
-				<CardTitle className="text-2xl">Login</CardTitle>
+				<CardTitle className="text-xl">Welcome back</CardTitle>
 				<CardDescription>
-					Enter your email below to login to your account
+					Sign in to save results, climb the leaderboard and race friends.
 				</CardDescription>
 			</CardHeader>
 			<CardContent>

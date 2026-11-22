@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { RaceResultEntry } from "../types";
 import { RacerAvatar } from "./racer-avatar";
 
-const medal = ["text-yellow-500", "text-slate-400", "text-amber-700"];
+const medal = ["text-gold", "text-silver", "text-bronze"];
 
 /** One decimal so a single typo never rounds up to a perfect 100%. */
 export const formatAccuracy = (accuracy: number) =>

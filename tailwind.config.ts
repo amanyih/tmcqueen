@@ -13,13 +13,36 @@ const config = {
 	theme: {
 		container: {
 			center: true,
-			padding: "2rem",
+			padding: "1rem",
 			screens: {
 				"2xl": "1400px",
 			},
 		},
 		extend: {
+			fontFamily: {
+				sans: [
+					"var(--font-geist-sans)",
+					"ui-sans-serif",
+					"system-ui",
+					"sans-serif",
+				],
+				mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+			},
 			colors: {
+				surface: "hsl(var(--surface-2))",
+				subtle: "hsl(var(--text-subtle))",
+				caret: "hsl(var(--caret))",
+				error: "hsl(var(--error))",
+				gold: "hsl(var(--gold))",
+				silver: "hsl(var(--silver))",
+				bronze: "hsl(var(--bronze))",
+				chart: {
+					1: "hsl(var(--chart-1))",
+					2: "hsl(var(--chart-2))",
+					3: "hsl(var(--chart-3))",
+					4: "hsl(var(--chart-4))",
+					5: "hsl(var(--chart-5))",
+				},
 				border: "hsl(var(--border))",
 				input: "hsl(var(--input))",
 				ring: "hsl(var(--ring))",
@@ -69,8 +92,13 @@ const config = {
 					from: { height: "var(--radix-accordion-content-height)" },
 					to: { height: "0" },
 				},
+				"fade-up": {
+					from: { opacity: "0", transform: "translateY(6px)" },
+					to: { opacity: "1", transform: "translateY(0)" },
+				},
 			},
 			animation: {
+				"fade-up": "fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both",
 				"accordion-down": "accordion-down 0.2s ease-out",
 				"accordion-up": "accordion-up 0.2s ease-out",
 			},
