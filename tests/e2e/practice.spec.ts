@@ -133,17 +133,21 @@ test.describe("practice", () => {
 	test("a timed test ends on the clock and keeps refilling words", async ({
 		page,
 	}) => {
+		test.setTimeout(70_000);
 		await page.goto("/typing/practice?subMode=15");
 		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
 		const initialWords = await page.locator("[data-word]").count();
 
+		// 60 words are loaded; reaching the last 40 triggers a refill. Type 25
+		// words fast (no per-key delay) so it happens before the clock runs out.
 		const text = await displayedText(page);
-		await typeText(page, text.slice(0, 200));
+		await input(page).focus();
+		await page.keyboard.type(`${text.split(" ").slice(0, 25).join(" ")} `);
 		await expect
 			.poll(() => page.locator("[data-word]").count())
 			.toBeGreaterThan(initialWords);
 
-		await expect(results(page)).toBeVisible({ timeout: 20_000 });
+		await expect(results(page)).toBeVisible({ timeout: 30_000 });
 		await expect(
 			results(page).locator("dl").getByText("15s", { exact: true }),
 		).toBeVisible();

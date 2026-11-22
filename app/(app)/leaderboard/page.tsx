@@ -39,7 +39,9 @@ const placeTone = ["text-gold", "text-silver", "text-bronze"];
 const placeBar = ["bg-gold", "bg-silver", "bg-bronze"];
 
 function Podium({ rows, meId }: { rows: Row[]; meId?: string }) {
-	const order = [1, 0, 2].filter((i) => rows[i]);
+	// Stacked on phones: 1, 2, 3. Side by side: 2, 1, 3 like a podium.
+	const order = [0, 1, 2].filter((i) => rows[i]);
+	const placeOrder = ["sm:order-2", "sm:order-1", "sm:order-3"];
 	return (
 		<ol className="grid gap-3 sm:grid-cols-3" aria-label="Top three">
 			{order.map((i) => {
@@ -49,6 +51,7 @@ function Podium({ rows, meId }: { rows: Row[]; meId?: string }) {
 						key={row.userId}
 						className={cn(
 							"relative overflow-hidden rounded-xl border bg-card p-4",
+							placeOrder[i],
 							i === 0 && "sm:-translate-y-2",
 							row.userId === meId && "border-primary/40",
 						)}

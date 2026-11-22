@@ -12,7 +12,7 @@ type TypingWordProps = {
 const statusClass = {
 	correct: "text-foreground",
 	incorrect: "text-error underline decoration-error/50 underline-offset-4",
-	pending: "text-subtle",
+	pending: "text-pending",
 } as const;
 
 function TypingWordImpl({

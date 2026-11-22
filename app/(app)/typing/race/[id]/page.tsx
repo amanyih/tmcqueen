@@ -520,6 +520,7 @@ export default function RacePage() {
 							<div
 								className="flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-primary/[0.05] px-5 py-4 animate-pop-in"
 								data-testid="finish-banner"
+								aria-live="polite"
 							>
 								<div className="flex items-center gap-3">
 									<Flag className="h-5 w-5 text-primary" />

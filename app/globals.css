@@ -57,14 +57,15 @@
     --ring: var(--accent-light);
     --radius: 0.5rem;
 
-    /* typing */
-    --text-subtle: var(--hue) 5% 62%;
+    /* small labels (AA) and untyped text in tests (AA for large text) */
+    --text-subtle: var(--hue) 5% 46%;
+    --text-pending: var(--hue) 5% 55%;
     --caret: var(--accent-light);
     --error: 0 72% 46%;
 
     /* placements */
-    --gold: 40 85% 40%;
-    --silver: 220 8% 52%;
+    --gold: 40 85% 34%;
+    --silver: 220 8% 45%;
     --bronze: 24 60% 42%;
 
     /* charts */
@@ -97,7 +98,8 @@
     --input: var(--hue) 7% 21%;
     --ring: var(--accent-dark);
 
-    --text-subtle: var(--hue) 5% 42%;
+    --text-subtle: var(--hue) 5% 52%;
+    --text-pending: var(--hue) 5% 45%;
     --caret: var(--accent-dark);
     --error: 0 80% 64%;
 

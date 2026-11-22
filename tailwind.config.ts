@@ -31,6 +31,7 @@ const config = {
 			colors: {
 				surface: "hsl(var(--surface-2))",
 				subtle: "hsl(var(--text-subtle))",
+				pending: "hsl(var(--text-pending))",
 				caret: "hsl(var(--caret))",
 				error: "hsl(var(--error))",
 				gold: "hsl(var(--gold))",
