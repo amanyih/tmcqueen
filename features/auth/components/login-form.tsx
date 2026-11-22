@@ -3,15 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthFrame } from "@/features/auth/components/auth-frame";
 import type { SocialProvider } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { FormMessage, type FormMessageState } from "./form-message";
@@ -79,80 +73,83 @@ export function LoginForm({ callbackURL, socialProviders }: Props) {
 			: `/signup?callbackURL=${encodeURIComponent(callbackURL)}`;
 
 	return (
-		<Card className="mx-auto w-full max-w-sm border-border/80 bg-card/90 shadow-xl shadow-black/[0.03] backdrop-blur">
-			<CardHeader>
-				<CardTitle className="text-xl">Welcome back</CardTitle>
-				<CardDescription>
-					Sign in to save results, climb the leaderboard and race friends.
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleLogin}>
-					<div className="grid gap-4">
-						<div className="grid gap-2">
-							<Label htmlFor="email">Email</Label>
-							<Input
-								id="email"
-								type="email"
-								name="email"
-								autoComplete="email"
-								placeholder="m@example.com"
-								required
-								value={email}
-								onChange={(e) => setEmail(e.target.value)}
-							/>
-						</div>
-						<div className="grid gap-2">
-							<div className="flex items-center">
-								<Label htmlFor="password">Password</Label>
-								<button
-									type="button"
-									onClick={handlePasswordReset}
-									disabled={loading}
-									className="ml-auto inline-block text-sm underline"
-								>
-									Forgot your password?
-								</button>
-							</div>
-							<Input
-								id="password"
-								type="password"
-								name="password"
-								autoComplete="current-password"
-								required
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-							/>
-						</div>
-						<FormMessage message={message} />
-						<Button type="submit" className="w-full" disabled={loading}>
-							{loading ? "Logging in..." : "Login"}
-						</Button>
-						<SocialButtons
-							providers={socialProviders}
-							callbackURL={callbackURL}
-							disabled={loading}
-							onStart={() => {
-								setLoading(true);
-								setMessage(null);
-							}}
-							onError={fail}
+		<AuthFrame
+			title="Welcome back"
+			description={
+				<>Sign in to save results, climb the leaderboard and race friends.</>
+			}
+		>
+			<form onSubmit={handleLogin}>
+				<div className="grid gap-4">
+					<div className="grid gap-2">
+						<Label htmlFor="email">Email</Label>
+						<Input
+							id="email"
+							type="email"
+							name="email"
+							autoComplete="email"
+							placeholder="m@example.com"
+							required
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
 						/>
 					</div>
-					<div className="mt-4 text-center text-sm">
-						Don&apos;t have an account?{" "}
-						<Link href={signupHref} className="underline">
-							Sign up
-						</Link>
+					<div className="grid gap-2">
+						<div className="flex items-center">
+							<Label htmlFor="password">Password</Label>
+							<button
+								type="button"
+								onClick={handlePasswordReset}
+								disabled={loading}
+								className="ml-auto inline-block text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+							>
+								Forgot your password?
+							</button>
+						</div>
+						<Input
+							id="password"
+							type="password"
+							name="password"
+							autoComplete="current-password"
+							required
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+						/>
 					</div>
-					<div className="mt-4 text-center text-sm">
-						Or{" "}
-						<Link href="/typing/practice" className="underline">
-							practice as a guest
-						</Link>
-					</div>
-				</form>
-			</CardContent>
-		</Card>
+					<FormMessage message={message} />
+					<Button type="submit" size="lg" className="w-full" disabled={loading}>
+						{loading ? "Logging in..." : "Login"}
+					</Button>
+					<SocialButtons
+						providers={socialProviders}
+						callbackURL={callbackURL}
+						disabled={loading}
+						onStart={() => {
+							setLoading(true);
+							setMessage(null);
+						}}
+						onError={fail}
+					/>
+				</div>
+				<div className="mt-5 text-center text-sm text-muted-foreground">
+					Don&apos;t have an account?{" "}
+					<Link
+						href={signupHref}
+						className="font-medium text-foreground underline-offset-4 hover:underline"
+					>
+						Sign up
+					</Link>
+				</div>
+				<div className="mt-5 text-center text-sm text-muted-foreground">
+					Or{" "}
+					<Link
+						href="/typing/practice"
+						className="font-medium text-foreground underline-offset-4 hover:underline"
+					>
+						practice as a guest
+					</Link>
+				</div>
+			</form>
+		</AuthFrame>
 	);
 }

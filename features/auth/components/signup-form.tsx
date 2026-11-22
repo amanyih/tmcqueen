@@ -4,15 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthFrame } from "@/features/auth/components/auth-frame";
 import type { SocialProvider } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { FormMessage, type FormMessageState } from "./form-message";
@@ -67,84 +61,85 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 			: `/login?callbackURL=${encodeURIComponent(callbackURL)}`;
 
 	return (
-		<Card className="mx-auto w-full max-w-sm border-border/80 bg-card/90 shadow-xl shadow-black/[0.03] backdrop-blur">
-			<CardHeader>
-				<CardTitle className="text-xl">Create your account</CardTitle>
-				<CardDescription>
-					Takes ten seconds. You can pick your @username later.
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleSignup}>
-					<div className="grid gap-4">
-						<div className="grid gap-2">
-							<Label htmlFor="name">Name</Label>
-							<Input
-								id="name"
-								type="text"
-								autoComplete="name"
-								placeholder="John Doe"
-								required
-								value={name}
-								onChange={(e) => setName(e.target.value)}
-							/>
-						</div>
-						<div className="grid gap-2">
-							<Label htmlFor="email">Email</Label>
-							<Input
-								id="email"
-								type="email"
-								autoComplete="email"
-								placeholder="m@example.com"
-								required
-								value={email}
-								onChange={(e) => setEmail(e.target.value)}
-							/>
-						</div>
-						<div className="grid gap-2">
-							<Label htmlFor="password">Password</Label>
-							<Input
-								id="password"
-								type="password"
-								autoComplete="new-password"
-								required
-								minLength={MIN_PASSWORD}
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-							/>
-							<p className="text-xs text-muted-foreground">
-								At least {MIN_PASSWORD} characters.
-							</p>
-						</div>
-						<FormMessage message={message} />
-						<Button type="submit" className="w-full" disabled={loading}>
-							{loading ? "Signing up..." : "Sign up"}
-						</Button>
-						<SocialButtons
-							providers={socialProviders}
-							callbackURL={callbackURL}
-							disabled={loading}
-							onStart={() => {
-								setLoading(true);
-								setMessage(null);
-							}}
-							onError={fail}
+		<AuthFrame
+			title="Create your account"
+			description={<>Takes ten seconds. You can pick your @username later.</>}
+		>
+			<form onSubmit={handleSignup}>
+				<div className="grid gap-4">
+					<div className="grid gap-2">
+						<Label htmlFor="name">Name</Label>
+						<Input
+							id="name"
+							type="text"
+							autoComplete="name"
+							placeholder="John Doe"
+							required
+							value={name}
+							onChange={(e) => setName(e.target.value)}
 						/>
 					</div>
-					<div className="mt-4 text-center text-sm">
-						Already have an account?{" "}
-						<Link href={loginHref} className="underline">
-							Login
-						</Link>
+					<div className="grid gap-2">
+						<Label htmlFor="email">Email</Label>
+						<Input
+							id="email"
+							type="email"
+							autoComplete="email"
+							placeholder="m@example.com"
+							required
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
+						/>
 					</div>
-					<div className="mt-4 text-center text-sm">
-						Or{" "}
-						<Link href="/typing/practice" className="underline">
-							practice as a guest
-						</Link>
+					<div className="grid gap-2">
+						<Label htmlFor="password">Password</Label>
+						<Input
+							id="password"
+							type="password"
+							autoComplete="new-password"
+							required
+							minLength={MIN_PASSWORD}
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+						/>
+						<p className="text-xs text-muted-foreground">
+							At least {MIN_PASSWORD} characters.
+						</p>
 					</div>
-				</form>
-			</CardContent>
-		</Card>
+					<FormMessage message={message} />
+					<Button type="submit" size="lg" className="w-full" disabled={loading}>
+						{loading ? "Signing up..." : "Sign up"}
+					</Button>
+					<SocialButtons
+						providers={socialProviders}
+						callbackURL={callbackURL}
+						disabled={loading}
+						onStart={() => {
+							setLoading(true);
+							setMessage(null);
+						}}
+						onError={fail}
+					/>
+				</div>
+				<div className="mt-5 text-center text-sm text-muted-foreground">
+					Already have an account?{" "}
+					<Link
+						href={loginHref}
+						className="font-medium text-foreground underline-offset-4 hover:underline"
+					>
+						Login
+					</Link>
+				</div>
+				<div className="mt-5 text-center text-sm text-muted-foreground">
+					Or{" "}
+					<Link
+						href="/typing/practice"
+						className="font-medium text-foreground underline-offset-4 hover:underline"
+					>
+						practice as a guest
+					</Link>
+				</div>
+			</form>
+		</AuthFrame>
 	);
 }

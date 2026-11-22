@@ -17,7 +17,7 @@ export default async function Page({
 	}
 
 	return (
-		<div className="flex min-h-screen w-full items-center justify-center px-4">
+		<div className="flex w-full justify-center">
 			<SignupForm
 				callbackURL={callbackURL}
 				socialProviders={enabledSocialProviders}

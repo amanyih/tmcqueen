@@ -109,6 +109,12 @@ const config = {
 						opacity: "0.9",
 					},
 				},
+				lap: {
+					"0%": { left: "0%", opacity: "0" },
+					"8%": { opacity: "1" },
+					"92%": { opacity: "1" },
+					"100%": { left: "100%", opacity: "0" },
+				},
 				"pop-in": {
 					"0%": { opacity: "0", transform: "scale(0.92) translateY(8px)" },
 					"100%": { opacity: "1", transform: "scale(1) translateY(0)" },
@@ -118,6 +124,7 @@ const config = {
 				"fade-up": "fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both",
 				countdown: "countdown 1s cubic-bezier(0.2, 0.7, 0.2, 1) both",
 				confetti: "confetti 2.4s cubic-bezier(0.3, 0.6, 0.5, 1) forwards",
+				lap: "lap 6s linear infinite",
 				"pop-in": "pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both",
 				"accordion-down": "accordion-down 0.2s ease-out",
 				"accordion-up": "accordion-up 0.2s ease-out",

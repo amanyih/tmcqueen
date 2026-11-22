@@ -11,18 +11,15 @@ import {
 
 export default function LandingPage() {
 	return (
-		<main className="relative h-screen w-full overflow-hidden bg-black text-white selection:bg-primary selection:text-white">
+		<main className="dark relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#0b0a0a] text-white selection:bg-primary selection:text-primary-foreground lg:h-screen lg:overflow-hidden">
 			<HeroBackground />
-
 			<LandingHeader />
-
 			<CallToAction />
-
-			<PodiumList />
-
-			<StatisticsList />
-
-			<LandingFooter />
+			<div className="relative z-10 grid gap-4 px-4 pb-6 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:items-end lg:px-12 lg:pb-10">
+				<PodiumList />
+				<LandingFooter />
+				<StatisticsList />
+			</div>
 		</main>
 	);
 }
