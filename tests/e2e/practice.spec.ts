@@ -239,6 +239,7 @@ test.describe("practice", () => {
 test.describe("with hudson", () => {
 	requireHudson();
 	test("signed-in results are saved to hudson", async ({ page }) => {
+		test.setTimeout(80_000); // types a full test at human pace
 		const email = `e2e-practice-${Date.now()}@example.test`;
 		const signup = await page.request.post("/api/auth/sign-up/email", {
 			data: { email, password: "password123", name: "Saver" },
