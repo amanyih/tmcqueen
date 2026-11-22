@@ -45,7 +45,7 @@ export function TypingArea({
 		>
 			<div
 				ref={textRef}
-				className="relative font-mono text-xl md:text-3xl tracking-wide text-foreground select-none transition-transform duration-150"
+				className="relative select-none text-[24px] font-normal tracking-[-0.01em] text-foreground transition-transform duration-200 ease-out md:text-[30px]"
 				style={{ transform: `translateY(-${offset}px)` }}
 			>
 				{groupWords(words).map((group) => (

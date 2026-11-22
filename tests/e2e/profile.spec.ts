@@ -60,9 +60,8 @@ test("saved practice defaults load when opening practice", async ({ page }) => {
 
 	// An explicit URL still wins over the saved default.
 	await page.goto("/typing/practice?subMode=60");
-	await expect(page.getByRole("radio", { name: "60" })).toHaveAttribute(
-		"data-state",
-		"on",
+	await expect(page.getByRole("button", { name: "Test length" })).toHaveText(
+		/for 60 seconds/,
 	);
 });
 

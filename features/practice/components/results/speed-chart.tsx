@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	Area,
 	CartesianGrid,
 	ComposedChart,
 	Line,
@@ -69,7 +70,6 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 	const data = series.map((s) => ({ ...s, errorMark: s.raw }));
 	// Only seconds with mistakes get a mark (null points would still render).
 	const errorPoints = data.filter((s) => s.errors > 0);
-	const dots = data.length <= 20;
 
 	return (
 		<figure className="space-y-2">
@@ -85,7 +85,7 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 				</span>
 			</figcaption>
 			<div
-				className="h-44 w-full"
+				className="h-40 w-full"
 				role="img"
 				aria-label="Typing speed for each second of the test"
 			>
@@ -94,6 +94,20 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 						data={data}
 						margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
 					>
+						<defs>
+							<linearGradient id="wpm-fill" x1="0" y1="0" x2="0" y2="1">
+								<stop
+									offset="0%"
+									stopColor="hsl(var(--primary))"
+									stopOpacity={0.28}
+								/>
+								<stop
+									offset="100%"
+									stopColor="hsl(var(--primary))"
+									stopOpacity={0}
+								/>
+							</linearGradient>
+						</defs>
 						<CartesianGrid
 							vertical={false}
 							stroke="hsl(var(--border))"
@@ -122,16 +136,12 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 							activeDot={{ r: 3, strokeWidth: 0 }}
 							isAnimationActive={false}
 						/>
-						<Line
+						<Area
 							type="monotone"
 							dataKey="wpm"
 							stroke="hsl(var(--primary))"
 							strokeWidth={2}
-							dot={
-								dots
-									? { r: 2.5, strokeWidth: 0, fill: "hsl(var(--primary))" }
-									: false
-							}
+							fill="url(#wpm-fill)"
 							activeDot={{
 								r: 4,
 								stroke: "hsl(var(--background))",

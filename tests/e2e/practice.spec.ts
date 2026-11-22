@@ -22,25 +22,32 @@ test.describe("practice", () => {
 		page.on("pageerror", (e) => errors.push(e.message));
 		await page.goto("/typing/practice");
 
-		await page.getByRole("radio", { name: "Words" }).click();
-		await expect(page).toHaveURL(/mode=words/);
-		await expect(page.getByRole("radio", { name: "25" })).toHaveAttribute(
-			"data-state",
-			"on",
-		);
+		const length = page.getByRole("button", { name: "Test length" });
+		const pick = async (name: string) => {
+			await length.click();
+			await page.getByRole("menuitemradio", { name }).click();
+		};
 
-		await page.getByRole("radio", { name: "50" }).click();
+		await pick("25 words");
+		await expect(page).toHaveURL(/mode=words/);
+		await expect(length).toHaveText(/25 words/);
+
+		await pick("50 words");
 		await expect(page).toHaveURL(/mode=words&subMode=50/);
 
 		await page.getByRole("button", { name: "Punctuation" }).click();
 		await page.getByRole("button", { name: "Numbers" }).click();
 		await expect(page).toHaveURL(/punctuation=true/);
 		await expect(page).toHaveURL(/numbers=true/);
+		await expect(page.getByRole("button", { name: "Numbers" })).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
 
-		await page.getByRole("combobox", { name: "Language" }).click();
-		await page.getByRole("option", { name: "Amharic" }).click();
+		await page.getByRole("button", { name: "Language" }).click();
+		await page.getByRole("menuitemradio", { name: "Amharic" }).click();
 		await expect(page).toHaveURL(/language=amharic/);
-		await expect(page.getByRole("combobox", { name: "Language" })).toHaveText(
+		await expect(page.getByRole("button", { name: "Language" })).toHaveText(
 			/Amharic/,
 		);
 		// Numbers are on, so some tokens are digits; Amharic words must appear.
@@ -48,8 +55,9 @@ test.describe("practice", () => {
 			page.locator("[data-word]").filter({ hasText: /[ሀ-፿]/ }).first(),
 		).toBeVisible();
 
-		await page.getByRole("radio", { name: "Time" }).click();
+		await pick("30 seconds");
 		await expect(page).toHaveURL(/^[^?]*\?(?!.*mode=)(?!.*subMode=)/);
+		await expect(length).toHaveText(/for 30 seconds/);
 		expect(errors).toEqual([]);
 	});
 

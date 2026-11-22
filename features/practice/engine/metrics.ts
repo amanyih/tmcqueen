@@ -36,6 +36,8 @@ export type PracticeMetrics = {
 	/** One point per second of the test. */
 	series: SecondSample[];
 	worstKeys: KeyStat[];
+	/** Every key attempted, for the keyboard heatmap. */
+	keys: KeyStat[];
 	slowestWords: WordSpeed[];
 	/** Milliseconds between consecutive keystrokes. */
 	keySpacing: number[];
@@ -114,6 +116,7 @@ export function computeMetrics({
 	const wrongKeys = keystrokes.length - correctKeys;
 	const series = perSecond(keystrokes, startedAt, duration);
 	const speeds = wordSpeeds(words, keystrokes);
+	const keys = keyStats(keystrokes);
 
 	return {
 		wpm: round(netChars / 5 / minutes),
@@ -132,7 +135,11 @@ export function computeMetrics({
 		},
 		words: { correct: correctWords, incorrect: incorrectWords },
 		series,
-		worstKeys: worstKeys(keystrokes),
+		worstKeys: keys
+			.filter((k) => k.misses > 0)
+			.sort((a, b) => b.rate - a.rate || b.misses - a.misses)
+			.slice(0, 5),
+		keys,
 		slowestWords: [...speeds]
 			.sort((a, b) => a.wpm - b.wpm)
 			.slice(0, 3)
@@ -223,7 +230,7 @@ function wordSpeeds(words: WordType[], keystrokes: Keystroke[]): WordSpeed[] {
 	return speeds;
 }
 
-function worstKeys(keystrokes: Keystroke[], limit = 5): KeyStat[] {
+function keyStats(keystrokes: Keystroke[]): KeyStat[] {
 	const stats = new Map<
 		string,
 		{ attempts: number; misses: number; typed: Map<string, number> }
@@ -243,17 +250,13 @@ function worstKeys(keystrokes: Keystroke[], limit = 5): KeyStat[] {
 		}
 		stats.set(key, entry);
 	}
-	return [...stats]
-		.filter(([, s]) => s.misses > 0)
-		.map(([key, s]) => ({
-			key,
-			attempts: s.attempts,
-			misses: s.misses,
-			rate: round(s.misses / s.attempts),
-			typedAs: [...s.typed].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
-		}))
-		.sort((a, b) => b.rate - a.rate || b.misses - a.misses)
-		.slice(0, limit);
+	return [...stats].map(([key, s]) => ({
+		key,
+		attempts: s.attempts,
+		misses: s.misses,
+		rate: round(s.misses / s.attempts),
+		typedAs: [...s.typed].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+	}));
 }
 
 function lastAttemptedIndex(words: WordType[]) {

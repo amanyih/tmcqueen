@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { PracticeMetrics } from "../../engine/metrics";
+import { AccuracyRing, SpeedGauge } from "./gauges";
+import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
 
 export type SaveState = "saving" | "saved" | "failed" | "guest";
@@ -75,36 +77,6 @@ function useSaveState(save: Props["save"]) {
 		};
 	}, [save]);
 	return state;
-}
-
-function Stat({
-	label,
-	value,
-	hint,
-	className,
-}: {
-	label: string;
-	value: ReactNode;
-	hint?: string;
-	className?: string;
-}) {
-	const body = (
-		<div className={cn("min-w-0", className)}>
-			<dt className="text-xs text-muted-foreground">{label}</dt>
-			<dd className="mt-0.5 font-mono text-xl tabular-nums text-foreground">
-				{value}
-			</dd>
-		</div>
-	);
-	if (!hint) return body;
-	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<div className="cursor-help">{body}</div>
-			</TooltipTrigger>
-			<TooltipContent>{hint}</TooltipContent>
-		</Tooltip>
-	);
 }
 
 function BestChip({
@@ -179,7 +151,73 @@ function SaveLine({ state }: { state: SaveState }) {
 	);
 }
 
-/** The finished-test screen: shown in place of the text, not in a dialog. */
+function Tile({
+	label,
+	value,
+	hint,
+}: {
+	label: string;
+	value: ReactNode;
+	hint?: string;
+}) {
+	const body = (
+		<div className="rounded-xl bg-surface px-3.5 py-3">
+			<dt className="text-[11px] uppercase tracking-wider text-subtle">
+				{label}
+			</dt>
+			<dd className="mt-1 font-mono text-xl tabular-nums">{value}</dd>
+		</div>
+	);
+	if (!hint) return body;
+	return (
+		<Tooltip>
+			<TooltipTrigger asChild>
+				<div className="cursor-help">{body}</div>
+			</TooltipTrigger>
+			<TooltipContent>{hint}</TooltipContent>
+		</Tooltip>
+	);
+}
+
+/** Correct / mistakes left / mistakes fixed as one proportional bar. */
+function CharacterBar({ chars }: { chars: PracticeMetrics["chars"] }) {
+	const total = chars.correct + chars.incorrect + chars.corrected || 1;
+	const parts = [
+		{ label: "correct", value: chars.correct, className: "bg-foreground/80" },
+		{ label: "left wrong", value: chars.incorrect, className: "bg-error" },
+		{ label: "fixed", value: chars.corrected, className: "bg-gold" },
+	];
+	return (
+		<div className="space-y-2">
+			<h3 className="text-xs uppercase tracking-wider text-subtle">
+				characters
+			</h3>
+			<div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+				{parts.map(
+					(p) =>
+						p.value > 0 && (
+							<span
+								key={p.label}
+								className={p.className}
+								style={{ width: `${(p.value / total) * 100}%` }}
+							/>
+						),
+				)}
+			</div>
+			<ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+				{parts.map((p) => (
+					<li key={p.label} className="flex items-center gap-1.5">
+						<span className={cn("h-2 w-2 rounded-full", p.className)} />
+						{p.label}
+						<span className="font-mono text-foreground">{p.value}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+/** The finished-test screen: a lap report shown in place of the text. */
 export function PracticeResults({
 	metrics,
 	test,
@@ -207,154 +245,124 @@ export function PracticeResults({
 
 	return (
 		<TooltipProvider delayDuration={150}>
-			<section
-				aria-label="Test results"
-				className="w-full space-y-8 animate-fade-up"
-			>
-				<div className="grid gap-8 md:grid-cols-[13rem_1fr] md:items-end">
-					<div className="space-y-4">
-						<div>
-							<p className="text-sm text-muted-foreground">wpm</p>
-							<p
-								className="font-mono text-7xl font-medium leading-none tracking-tight text-primary tabular-nums"
-								data-testid="result-wpm"
-							>
-								{Math.round(metrics.wpm)}
-							</p>
-						</div>
-						<div>
-							<p className="text-sm text-muted-foreground">accuracy</p>
-							<p className="font-mono text-4xl leading-none tracking-tight tabular-nums">
-								{formatPercent(metrics.accuracy)}
-							</p>
+			<section aria-label="Test results" className="space-y-4 animate-fade-up">
+				<div className="overflow-hidden rounded-2xl border bg-card">
+					<header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+						<div className="flex items-center gap-3">
+							<span className="flex h-6 items-center gap-1" aria-hidden>
+								<span className="h-full w-1 -skew-x-12 rounded-sm bg-primary" />
+								<span className="h-full w-1 -skew-x-12 rounded-sm bg-primary/50" />
+							</span>
+							<div>
+								<p className="text-sm font-semibold">Lap report</p>
+								<p className="text-xs text-muted-foreground">
+									{describeTest(test)}
+								</p>
+							</div>
 						</div>
 						<BestChip wpm={metrics.wpm} previous={previousBest} />
-					</div>
-					<SpeedChart series={metrics.series} />
-				</div>
+					</header>
 
-				<dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-5 sm:grid-cols-3 lg:grid-cols-6">
-					<Stat
-						label="raw"
-						value={Math.round(metrics.rawWpm)}
-						hint="Every keystroke per minute, including ones you corrected"
-					/>
-					<Stat
-						label="consistency"
-						value={`${Math.round(metrics.consistency)}%`}
-						hint="How steady your speed was from second to second"
-					/>
-					<Stat
-						label="burst"
-						value={Math.round(metrics.burst)}
-						hint="Your fastest single word"
-					/>
-					<Stat
-						label="characters"
-						value={
-							<span>
-								<span className="text-foreground">{metrics.chars.correct}</span>
-								<span className="text-subtle">/</span>
-								<span className="text-error">{metrics.chars.incorrect}</span>
-								<span className="text-subtle">/</span>
-								<span className="text-muted-foreground">
-									{metrics.chars.corrected}
-								</span>
-							</span>
-						}
-						hint="correct / mistakes left / mistakes fixed"
-					/>
-					<Stat
-						label="time"
-						value={`${Math.round(metrics.durationMs / 1000)}s`}
-					/>
-					<Stat
-						label="test"
-						value={
-							<span className="block truncate font-sans text-sm leading-7">
-								{describeTest(test)}
-							</span>
-						}
-					/>
-				</dl>
-
-				<div className="grid gap-6 sm:grid-cols-2">
-					<div>
-						<h3 className="text-xs text-muted-foreground">weak keys</h3>
-						{metrics.worstKeys.length ? (
-							<ul className="mt-2 flex flex-wrap gap-2">
-								{metrics.worstKeys.map((k) => (
-									<li
-										key={k.key}
-										className="flex items-center gap-2 rounded-md border px-2 py-1"
-										title={`${k.misses} of ${k.attempts} wrong${k.typedAs ? ` · often typed “${k.typedAs}”` : ""}`}
-									>
-										<kbd className="font-mono text-base text-foreground">
-											{k.key}
-										</kbd>
-										<span className="font-mono text-xs text-error">
-											{Math.round(k.rate * 100)}%
-										</span>
-									</li>
-								))}
-							</ul>
-						) : (
-							<p className="mt-2 text-sm text-muted-foreground">
-								No mistakes. Clean run.
-							</p>
-						)}
+					<div className="grid gap-6 p-6 lg:grid-cols-[auto_1fr]">
+						<div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+							<SpeedGauge wpm={metrics.wpm} best={previousBest} />
+							<div className="flex flex-col items-center gap-4">
+								<AccuracyRing
+									value={metrics.accuracy}
+									label={formatPercent(metrics.accuracy)}
+								/>
+							</div>
+						</div>
+						<div className="min-w-0 space-y-4">
+							<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+								<Tile
+									label="raw"
+									value={Math.round(metrics.rawWpm)}
+									hint="Every keystroke per minute, including ones you corrected"
+								/>
+								<Tile
+									label="consistency"
+									value={`${Math.round(metrics.consistency)}%`}
+									hint="How steady your speed was from second to second"
+								/>
+								<Tile
+									label="burst"
+									value={Math.round(metrics.burst)}
+									hint="Your fastest single word"
+								/>
+								<Tile
+									label="time"
+									value={`${Math.round(metrics.durationMs / 1000)}s`}
+								/>
+							</dl>
+							<SpeedChart series={metrics.series} />
+						</div>
 					</div>
-					<div>
-						<h3 className="text-xs text-muted-foreground">slowest words</h3>
-						{metrics.slowestWords.length ? (
-							<ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-								{metrics.slowestWords.map((w) => (
-									<li key={w.word} className="font-mono text-sm">
-										{w.word}{" "}
-										<span className="text-xs text-muted-foreground">
-											{Math.round(w.wpm)} wpm
-										</span>
-									</li>
-								))}
-							</ul>
-						) : (
-							<p className="mt-2 text-sm text-muted-foreground">—</p>
-						)}
-					</div>
-				</div>
 
-				<div className="flex flex-col items-center gap-4">
-					<div className="flex flex-wrap items-center justify-center gap-2">
-						<Button ref={nextRef} onClick={onNext} className="gap-2">
-							Next test <ArrowRight className="h-4 w-4" />
-						</Button>
-						<Button variant="outline" onClick={onRetry} className="gap-2">
-							<RotateCcw className="h-4 w-4" /> Retry same text
-						</Button>
-						{weakKeys.length > 0 && (
-							<Button
-								variant="outline"
-								onClick={() => onDrill(weakKeys)}
-								className="gap-2"
-							>
-								<Target className="h-4 w-4" /> Practice weak keys
+					<div className="grid gap-8 border-t p-6 md:grid-cols-2">
+						<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
+						<div className="space-y-6">
+							<CharacterBar chars={metrics.chars} />
+							<div className="space-y-2">
+								<h3 className="text-xs uppercase tracking-wider text-subtle">
+									slowest words
+								</h3>
+								{metrics.slowestWords.length ? (
+									<ul className="space-y-1.5">
+										{metrics.slowestWords.map((w) => (
+											<li
+												key={w.word}
+												className="flex items-center justify-between gap-4 text-sm"
+											>
+												<span>{w.word}</span>
+												<span className="font-mono text-xs text-muted-foreground">
+													{Math.round(w.wpm)} wpm
+												</span>
+											</li>
+										))}
+									</ul>
+								) : (
+									<p className="text-sm text-muted-foreground">—</p>
+								)}
+							</div>
+						</div>
+					</div>
+
+					<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
+						<div className="flex flex-wrap items-center gap-2">
+							<Button ref={nextRef} onClick={onNext} className="gap-2">
+								Next lap <ArrowRight className="h-4 w-4" />
 							</Button>
-						)}
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={copy}
-							aria-label="Copy result"
-						>
-							<Copy className="h-4 w-4" />
-						</Button>
-					</div>
-					<p className="text-xs text-subtle">
-						<kbd className="rounded border px-1 font-mono">enter</kbd> next ·{" "}
-						<kbd className="rounded border px-1 font-mono">esc</kbd> next
-					</p>
-					<SaveLine state={saveState} />
+							<Button variant="outline" onClick={onRetry} className="gap-2">
+								<RotateCcw className="h-4 w-4" /> Retry same text
+							</Button>
+							{weakKeys.length > 0 && (
+								<Button
+									variant="outline"
+									onClick={() => onDrill(weakKeys)}
+									className="gap-2"
+								>
+									<Target className="h-4 w-4" /> Drill weak keys
+								</Button>
+							)}
+						</div>
+						<div className="flex items-center gap-3">
+							<span className="hidden text-xs text-subtle sm:inline">
+								<kbd className="rounded border px-1 font-mono">enter</kbd> next
+								lap
+							</span>
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={copy}
+								aria-label="Copy result"
+							>
+								<Copy className="h-4 w-4" />
+							</Button>
+						</div>
+					</footer>
 				</div>
+				<SaveLine state={saveState} />
 			</section>
 		</TooltipProvider>
 	);

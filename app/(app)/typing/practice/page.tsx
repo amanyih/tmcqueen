@@ -1,15 +1,14 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
 	ControlPanel,
 	TypingArea,
 	TypingInput,
 	type TypingInputHandle,
 } from "@/features/practice/components";
+import { LapHud } from "@/features/practice/components/lap-hud";
 import {
 	PracticeResults,
 	type SaveState,
@@ -32,7 +31,6 @@ import { stashPendingResult } from "@/features/practice/lib/pending-result";
 import { submitResult } from "@/features/practice/lib/submit-result";
 import type { PracticeParams } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
-import { ProgressBar } from "@/features/shared/components";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { get } from "@/lib/api-client";
 import { getWords } from "@/lib/word-reader";
@@ -252,8 +250,8 @@ function PracticeContent() {
 			: (wordsDone / subMode) * 100;
 
 	return (
-		<main className="flex-grow px-4 py-10 md:px-8">
-			<div className="mx-auto flex max-w-5xl flex-col items-center gap-10">
+		<main className="container flex-grow py-8 md:py-12">
+			<div className="mx-auto max-w-5xl space-y-6">
 				<ControlPanel />
 
 				{finished ? (
@@ -269,46 +267,43 @@ function PracticeContent() {
 					/>
 				) : (
 					<>
-						<div className="flex w-full flex-col gap-3">
-							<span
-								className="font-mono text-2xl tabular-nums text-primary"
-								aria-live="off"
-							>
-								{timeLimit !== null ? remaining : `${wordsDone}/${subMode}`}
-							</span>
-							<ProgressBar value={progress} />
-						</div>
-
-						<TypingInput
-							ref={inputRef}
-							label="Typing practice input"
-							onChar={type}
-							onBackspace={backspace}
-							onEscape={() => startNew()}
-							disabled={!ready || done}
+						<section
+							aria-label="Typing test"
+							className="overflow-hidden rounded-2xl border bg-card"
 						>
-							<TypingArea
-								words={state.words}
-								currentWordIndex={state.wordIndex}
-								currentLetterIndex={state.letterIndex}
+							<div className="px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10">
+								<TypingInput
+									ref={inputRef}
+									label="Typing practice input"
+									onChar={type}
+									onBackspace={backspace}
+									onEscape={() => startNew()}
+									disabled={!ready || done}
+								>
+									<TypingArea
+										words={state.words}
+										currentWordIndex={state.wordIndex}
+										currentLetterIndex={state.letterIndex}
+									/>
+								</TypingInput>
+							</div>
+							<LapHud
+								leftLabel={timeLimit !== null ? "time" : "words"}
+								leftValue={
+									timeLimit !== null
+										? `${remaining}s`
+										: `${wordsDone}/${subMode}`
+								}
+								progress={progress}
+								startedAt={state.startedAt}
+								keystrokes={state.keystrokes}
+								onRestart={() => startNew()}
 							/>
-						</TypingInput>
-
-						<div className="flex flex-col items-center gap-2">
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={() => startNew()}
-								aria-label="Restart test"
-								title="Restart (Esc)"
-							>
-								<RotateCcw className="h-5 w-5" />
-							</Button>
-							<p className="text-xs text-subtle">
-								<kbd className="rounded border px-1 font-mono">esc</kbd> restart
-								{!isAuthenticated && " · log in to save your results"}
-							</p>
-						</div>
+						</section>
+						<p className="text-center text-xs text-subtle">
+							<kbd className="rounded border px-1 font-mono">esc</kbd> restart
+							{!isAuthenticated && " · log in to save your results"}
+						</p>
 					</>
 				)}
 			</div>
