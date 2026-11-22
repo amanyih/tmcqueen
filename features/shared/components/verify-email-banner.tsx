@@ -5,14 +5,17 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useMounted } from "@/hooks/use-mounted";
 import { authClient } from "@/lib/auth-client";
 
 export function VerifyEmailBanner() {
 	const { data: session } = authClient.useSession();
 	const pathname = usePathname();
 	const [sending, setSending] = useState(false);
+	// The session is only known in the browser; avoid a hydration mismatch.
+	const mounted = useMounted();
 
-	if (!session?.user || session.user.emailVerified) return null;
+	if (!mounted || !session?.user || session.user.emailVerified) return null;
 
 	const resend = async () => {
 		setSending(true);

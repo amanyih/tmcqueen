@@ -1,72 +1,33 @@
-import { BarChart, Keyboard, Trophy, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-interface FeatureProps {
-	icon: JSX.Element;
-	title: string;
-	description: string;
-}
-
-const features: FeatureProps[] = [
+const steps = [
 	{
-		icon: <Keyboard className="w-12 h-12 text-primary" />,
-		title: "Practice Typing",
-		description:
-			"Start by practicing your typing skills. Improve your speed and accuracy at your own pace.",
+		title: "Warm up",
+		description: "Pick a length and language and type. No account needed.",
 	},
 	{
-		icon: <Users className="w-12 h-12 text-primary" />,
-		title: "Join a Race",
+		title: "Read your lap",
 		description:
-			"Compete with other online typists in real-time races to climb the global leaderboard.",
+			"See exactly where you lost time, then drill your weak keys or retry the same text.",
 	},
 	{
-		icon: <BarChart className="w-12 h-12 text-primary" />,
-		title: "Track Your Progress",
+		title: "Line up",
 		description:
-			"Monitor your WPM, accuracy, and improvement over time with our detailed analytics.",
-	},
-	{
-		icon: <Trophy className="w-12 h-12 text-primary" />,
-		title: "Achieve Milestones",
-		description:
-			"Unlock badges, earn XP, and compete for top positions on the leaderboard.",
+			"Sign in, add friends, start a race in one click and chase the podium.",
 	},
 ];
 
-export const HowItWorks = () => {
-	return (
-		<section id="howItWorks" className="container text-center py-24 sm:py-32">
-			<h2 className="text-3xl md:text-4xl font-bold leading-tight">
-				How{" "}
-				<span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-					Typing McQueen{" "}
-				</span>
-				Works
-			</h2>
-			<p className="md:w-3/4 mx-auto mt-4 mb-8 text-lg text-muted-foreground">
-				Boost your typing speed, compete with others, and track your progress in
-				just a few simple steps.
-			</p>
-
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-				{features.map(({ icon, title, description }: FeatureProps) => (
-					<Card
-						key={title}
-						className="bg-muted/50 shadow-md hover:shadow-lg transition-all duration-300"
-					>
-						<CardHeader>
-							<CardTitle className="grid gap-4 place-items-center text-foreground">
-								{icon}
-								<span className="text-xl font-semibold">{title}</span>
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="text-muted-foreground">
-							{description}
-						</CardContent>
-					</Card>
-				))}
-			</div>
-		</section>
-	);
-};
+export const HowItWorks = () => (
+	<section id="howItWorks" className="space-y-6">
+		<h2 className="text-xl font-semibold tracking-tight">How it works</h2>
+		<ol className="grid gap-3 md:grid-cols-3">
+			{steps.map((step, i) => (
+				<li key={step.title} className="rounded-xl bg-surface p-5">
+					<span className="font-mono text-sm text-primary">0{i + 1}</span>
+					<h3 className="mt-2 font-medium">{step.title}</h3>
+					<p className="mt-1 text-sm text-muted-foreground">
+						{step.description}
+					</p>
+				</li>
+			))}
+		</ol>
+	</section>
+);

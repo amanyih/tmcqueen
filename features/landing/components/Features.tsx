@@ -1,91 +1,47 @@
-import { BarChart, LayoutGrid, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { BarChart3, Flag, Languages, UserPlus } from "lucide-react";
 
-interface FeatureProps {
-	title: string;
-	description: string;
-	icon: JSX.Element;
-}
-
-const features: FeatureProps[] = [
+const features = [
 	{
-		title: "Real-Time Typing Races",
+		icon: BarChart3,
+		title: "Lap reports",
 		description:
-			"Compete with others in real time. Race to type the text as quickly and accurately as possible and climb the leaderboards.",
-		icon: <Users className="w-10 h-10 text-primary" />,
+			"Speed, raw speed, accuracy, consistency and burst — plus a per-second chart, a keyboard heatmap of missed keys and your slowest words.",
 	},
 	{
-		title: "Accurate Speed & Accuracy Tracking",
+		icon: Flag,
+		title: "Real-time races",
 		description:
-			"Track your Words Per Minute (WPM) and typing accuracy after every test to monitor your progress.",
-		icon: <BarChart className="w-10 h-10 text-primary" />,
+			"One click opens a lobby. Watch every racer's car move live, see your position, and get a podium when the flag drops.",
 	},
 	{
-		title: "Create Custom Races",
+		icon: UserPlus,
+		title: "Friends and invites",
 		description:
-			"Host your own typing races by creating custom lobbies and inviting friends to join the challenge.",
-		icon: <LayoutGrid className="w-10 h-10 text-primary" />,
+			"Add friends by @username and invite them straight into a race. Strangers never show up in search.",
+	},
+	{
+		icon: Languages,
+		title: "English and Amharic",
+		description:
+			"Both languages for practice and races. Amharic works with your system's input method.",
 	},
 ];
 
-const featureList: string[] = [
-	"Real-Time Races",
-	"Custom Race Creation",
-	"Leaderboard Rankings",
-	"Dark/Light Theme",
-	"Typing Statistics",
-	"Accurate WPM & Accuracy",
-	"English & Amharic",
-	"Responsive Design",
-	"Minimalist UI",
-];
-
-export const Features = () => {
-	return (
-		<section id="features" className="container py-24 sm:py-32 space-y-8">
-			<h2 className="text-3xl lg:text-4xl font-bold md:text-center">
-				Many{" "}
-				<span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-					Great Features
-				</span>
-			</h2>
-
-			<div className="flex flex-wrap md:justify-center gap-4">
-				{featureList.map((feature: string) => (
-					<div key={feature}>
-						<Badge variant="default" className="text-sm">
-							{feature}
-						</Badge>
-					</div>
-				))}
-			</div>
-
-			<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-				{features.map(({ title, description, icon }: FeatureProps) => (
-					<Card
-						key={title}
-						className="hover:shadow-lg transition-all duration-300"
-					>
-						<CardHeader className="flex flex-row items-center gap-4">
-							<div className="bg-primary/10 p-3 rounded-xl">{icon}</div>
-							<CardTitle className="text-xl">{title}</CardTitle>
-						</CardHeader>
-
-						<CardContent className="text-muted-foreground">
-							{description}
-						</CardContent>
-
-						<CardFooter className="text-center"></CardFooter>
-					</Card>
-				))}
-			</div>
-		</section>
-	);
-};
+export const Features = () => (
+	<section id="features" className="space-y-6">
+		<h2 className="text-xl font-semibold tracking-tight">What you get</h2>
+		<div className="grid gap-3 md:grid-cols-2">
+			{features.map(({ icon: Icon, title, description }) => (
+				<div key={title} className="rounded-xl border bg-card p-5">
+					<span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+						<Icon className="h-[18px] w-[18px]" />
+					</span>
+					<h3 className="mt-4 font-medium">{title}</h3>
+					<p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+						{description}
+					</p>
+				</div>
+			))}
+		</div>
+	</section>
+);

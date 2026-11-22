@@ -2,10 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FriendButton } from "@/features/friends/components";
-import { BadgeGrid, ProfileHeader } from "@/features/profile/components";
+import {
+	BadgeGrid,
+	ProfileHeader,
+	ProfileSection,
+} from "@/features/profile/components";
 import type { Profile } from "@/features/profile/types";
 import { get } from "@/lib/api-client";
 import { useAuthStore } from "@/store";
@@ -38,7 +41,7 @@ export default function PublicProfilePage() {
 
 	const isMe = myId === profile.data.id;
 	return (
-		<main className="container mx-auto space-y-6 px-4 py-8">
+		<main className="container max-w-5xl space-y-6 py-8">
 			<ProfileHeader
 				profile={profile.data}
 				action={
@@ -50,14 +53,9 @@ export default function PublicProfilePage() {
 					) : undefined
 				}
 			/>
-			<Card>
-				<CardHeader>
-					<CardTitle>Badges</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<BadgeGrid profile={profile.data} />
-				</CardContent>
-			</Card>
+			<ProfileSection title="Badges">
+				<BadgeGrid profile={profile.data} />
+			</ProfileSection>
 		</main>
 	);
 }

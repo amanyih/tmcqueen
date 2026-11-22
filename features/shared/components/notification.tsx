@@ -6,13 +6,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-	SheetTrigger,
-} from "@/components/ui/sheet";
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import { useFriendActions, useFriends } from "@/features/friends/api";
 import { get, patch } from "@/lib/api-client";
 import { createHudsonSocket } from "@/lib/hudson-socket";
 import { cn } from "@/lib/utils";
@@ -57,16 +55,21 @@ function isToday(iso: string) {
 	return new Date(iso).toDateString() === new Date().toDateString();
 }
 
-/** Bell with live unread count; only rendered for signed-in users. */
+type Tab = "all" | "unread";
+
+/** Bell with a live unread count; opens an anchored panel. */
 export const Notification = () => {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
+	const [tab, setTab] = useState<Tab>("all");
 	const queryClient = useQueryClient();
 	const list = useQuery({
 		queryKey: ["notifications"],
 		queryFn: () => get<NotificationItem[]>("/notification?limit=30"),
 		refetchOnWindowFocus: true,
 	});
+	const friends = useFriends(open);
+	const friendActions = useFriendActions();
 
 	// Server pushes a ping whenever our notifications change.
 	useEffect(() => {
@@ -74,6 +77,7 @@ export const Notification = () => {
 		socket.on("notification:changed", () => {
 			void queryClient.invalidateQueries({ queryKey: ["notifications"] });
 			void queryClient.invalidateQueries({ queryKey: ["me"] });
+			void queryClient.invalidateQueries({ queryKey: ["friends"] });
 		});
 		socket.connect();
 		return () => {
@@ -95,15 +99,30 @@ export const Notification = () => {
 
 	const items = list.data ?? [];
 	const unread = items.filter((item) => !item.readAt).length;
-
+	const visible = tab === "unread" ? items.filter((i) => !i.readAt) : items;
 	const groups = [
-		{ label: "Today", items: items.filter((i) => isToday(i.createdAt)) },
-		{ label: "Earlier", items: items.filter((i) => !isToday(i.createdAt)) },
+		{ label: "Today", items: visible.filter((i) => isToday(i.createdAt)) },
+		{ label: "Earlier", items: visible.filter((i) => !isToday(i.createdAt)) },
 	].filter((g) => g.items.length);
 
+	const go = (item: NotificationItem) => {
+		if (!item.readAt) markRead.mutate(item.id);
+		setOpen(false);
+		if (item.targetUrl) router.push(item.targetUrl);
+	};
+
+	/** Pending friend request this notification refers to, if any. */
+	const requestFor = (item: NotificationItem) => {
+		const username = item.targetUrl?.match(/^\/u\/([a-z0-9_]+)$/)?.[1];
+		if (!username || item.title !== "Friend request") return null;
+		return (
+			friends.data?.incoming.find((e) => e.user.username === username) ?? null
+		);
+	};
+
 	return (
-		<Sheet open={open} onOpenChange={setOpen}>
-			<SheetTrigger asChild>
+		<Popover open={open} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
 				<Button
 					variant="ghost"
 					size="icon"
@@ -119,30 +138,52 @@ export const Notification = () => {
 						</span>
 					)}
 				</Button>
-			</SheetTrigger>
+			</PopoverTrigger>
 
-			<SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-sm">
-				<SheetHeader className="flex-row items-center justify-between space-y-0 border-b px-5 py-4 text-left">
-					<div>
-						<SheetTitle className="text-base">Notifications</SheetTitle>
-						<SheetDescription className="text-xs">
-							{unread ? `${unread} unread` : "You're all caught up"}
-						</SheetDescription>
+			<PopoverContent
+				align="end"
+				sideOffset={10}
+				className="flex max-h-[min(32rem,calc(100vh-5rem))] w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl p-0 shadow-2xl shadow-black/15 sm:w-[24rem]"
+				aria-label="Notifications"
+			>
+				<div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+					<div className="flex items-center gap-1">
+						{(
+							[
+								["all", "All"],
+								["unread", `Unread${unread ? ` ${unread}` : ""}`],
+							] as const
+						).map(([key, label]) => (
+							<button
+								key={key}
+								type="button"
+								onClick={() => setTab(key)}
+								aria-pressed={tab === key}
+								className={cn(
+									"h-7 rounded-md px-2.5 text-[13px] transition-colors",
+									tab === key
+										? "bg-secondary font-medium text-foreground"
+										: "text-muted-foreground hover:text-foreground",
+								)}
+							>
+								{label}
+							</button>
+						))}
 					</div>
 					<Button
 						variant="ghost"
 						size="sm"
-						className="mr-6"
+						className="-mr-2 h-7"
 						disabled={unread === 0 || markAll.isPending}
 						onClick={() => markAll.mutate()}
 					>
 						Mark all as read
 					</Button>
-				</SheetHeader>
+				</div>
 
-				<div className="flex-1 overflow-y-auto px-2 py-2">
+				<div className="flex-1 overflow-y-auto p-1.5">
 					{list.isLoading && (
-						<div className="space-y-2 p-3">
+						<div className="space-y-1.5 p-2">
 							{[0, 1, 2].map((i) => (
 								<div
 									key={i}
@@ -156,31 +197,31 @@ export const Notification = () => {
 							Couldn&apos;t load notifications.
 						</p>
 					)}
-					{!list.isLoading && !list.error && items.length === 0 && (
-						<div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
+					{!list.isLoading && !list.error && visible.length === 0 && (
+						<div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
 							<Bell className="h-6 w-6 text-subtle" />
-							<p className="text-sm font-medium">Nothing here yet</p>
+							<p className="text-sm font-medium">
+								{tab === "unread" ? "You're all caught up" : "Nothing here yet"}
+							</p>
 							<p className="text-xs text-muted-foreground">
 								Race invites, friend requests and badges show up here.
 							</p>
 						</div>
 					)}
 					{groups.map((group) => (
-						<section key={group.label} className="py-1">
-							<h3 className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-subtle">
+						<section key={group.label}>
+							<h3 className="px-2.5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-subtle">
 								{group.label}
 							</h3>
 							<ul>
-								{group.items.map((item) => (
-									<li key={item.id}>
-										<button
-											type="button"
-											onClick={() => {
-												if (!item.readAt) markRead.mutate(item.id);
-												setOpen(false);
-												if (item.targetUrl) router.push(item.targetUrl);
-											}}
-											className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-accent"
+								{group.items.map((item) => {
+									const request = requestFor(item);
+									const isInvite =
+										item.title === "Race invitation" && !!item.targetUrl;
+									return (
+										<li
+											key={item.id}
+											className="group relative flex items-start gap-3 rounded-lg px-2.5 py-2.5 transition-colors hover:bg-accent"
 										>
 											<span
 												className={cn(
@@ -191,21 +232,69 @@ export const Notification = () => {
 												{icon[item.type]}
 											</span>
 											<span className="min-w-0 flex-1">
-												<span
-													className={cn(
-														"block text-sm",
-														item.readAt
-															? "text-muted-foreground"
-															: "font-medium text-foreground",
-													)}
+												<button
+													type="button"
+													onClick={() => go(item)}
+													className="block w-full text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
 												>
-													{item.title}
-												</span>
-												<span className="block text-[13px] leading-snug text-muted-foreground">
-													{item.description}
-												</span>
-												<span className="mt-0.5 block text-xs text-subtle">
-													{timeAgo(item.createdAt)}
+													<span
+														className={cn(
+															"block text-sm",
+															item.readAt
+																? "text-muted-foreground"
+																: "font-medium text-foreground",
+														)}
+													>
+														{item.title}
+													</span>
+													<span className="block text-[13px] leading-snug text-muted-foreground">
+														{item.description}
+													</span>
+												</button>
+												<span className="mt-1 flex items-center gap-2">
+													<span className="text-xs text-subtle">
+														{timeAgo(item.createdAt)}
+													</span>
+													{request && (
+														<span className="relative z-10 flex gap-1.5">
+															<Button
+																size="sm"
+																className="h-6 px-2 text-xs"
+																disabled={friendActions.accept.isPending}
+																onClick={() => {
+																	friendActions.accept.mutate(
+																		request.friendshipId,
+																	);
+																	if (!item.readAt) markRead.mutate(item.id);
+																}}
+															>
+																Accept
+															</Button>
+															<Button
+																size="sm"
+																variant="outline"
+																className="h-6 px-2 text-xs"
+																disabled={friendActions.remove.isPending}
+																onClick={() => {
+																	friendActions.remove.mutate(
+																		request.friendshipId,
+																	);
+																	if (!item.readAt) markRead.mutate(item.id);
+																}}
+															>
+																Decline
+															</Button>
+														</span>
+													)}
+													{isInvite && (
+														<Button
+															size="sm"
+															className="relative z-10 h-6 px-2 text-xs"
+															onClick={() => go(item)}
+														>
+															Join race
+														</Button>
+													)}
 												</span>
 											</span>
 											{!item.readAt && (
@@ -213,14 +302,14 @@ export const Notification = () => {
 													<span className="sr-only">unread</span>
 												</span>
 											)}
-										</button>
-									</li>
-								))}
+										</li>
+									);
+								})}
 							</ul>
 						</section>
 					))}
 				</div>
-			</SheetContent>
-		</Sheet>
+			</PopoverContent>
+		</Popover>
 	);
 };

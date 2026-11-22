@@ -1,59 +1,34 @@
-import { Globe, Keyboard, Users } from "lucide-react";
-import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/features/shared/components/Logo";
 
-export const About = () => {
-	return (
-		<section id="about" className="container py-24 sm:py-32">
-			<Card className="bg-muted/50 border rounded-lg shadow-lg overflow-hidden">
-				<CardContent className="px-6 py-12 flex flex-col-reverse md:flex-row gap-8 md:gap-12">
-					<div className="flex justify-center md:justify-start">
-						<Image
-							src={"/images/95.png"}
-							width={300}
-							height={300}
-							alt="Typing McQueen"
-							className="w-[280px] sm:w-[300px] object-contain rounded-lg"
-							priority
-						/>
-					</div>
-
-					<div className="flex flex-col justify-between">
-						<div className="space-y-6">
-							<h2 className="text-2xl sm:text-3xl font-bold text-primary">
-								About Typing McQueen
-							</h2>
-							<p className="text-lg text-muted-foreground leading-relaxed">
-								Typing McQueen is the premier platform for improving typing
-								speed and accuracy. With real-time races, engaging typing races,
-								and a vibrant community, you can hone your skills while climbing
-								the global leaderboard.
-							</p>
-
-							<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-								<div className="flex items-center gap-4">
-									<Keyboard className="w-8 h-8 text-primary" />
-									<span className="text-lg text-muted-foreground">
-										Practice Typing
-									</span>
-								</div>
-								<div className="flex items-center gap-4">
-									<Globe className="w-8 h-8 text-primary" />
-									<span className="text-lg text-muted-foreground">
-										Global Leaderboard
-									</span>
-								</div>
-								<div className="flex items-center gap-4">
-									<Users className="w-8 h-8 text-primary" />
-									<span className="text-lg text-muted-foreground">
-										Community Races
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</CardContent>
-			</Card>
-		</section>
-	);
-};
+export const About = () => (
+	<section
+		id="about"
+		className="relative overflow-hidden rounded-2xl border bg-card px-6 py-12 md:px-12 md:py-16"
+	>
+		<div
+			aria-hidden
+			className="pointer-events-none absolute -right-10 top-0 h-full w-56 -skew-x-12 bg-[repeating-linear-gradient(90deg,hsl(var(--primary)/0.10)_0_12px,transparent_12px_28px)]"
+		/>
+		<div className="relative max-w-2xl space-y-6">
+			<LogoMark className="h-10 w-10" />
+			<h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+				Typing, treated like a race.
+			</h1>
+			<p className="text-lg leading-relaxed text-muted-foreground">
+				Typing McQueen helps you get faster and cleaner at the keyboard — in
+				English or Amharic. Practice on your own with a detailed lap report
+				after every test, then line up against friends in real-time races.
+			</p>
+			<div className="flex flex-wrap gap-3">
+				<Button asChild size="lg">
+					<Link href="/typing/practice">Start typing</Link>
+				</Button>
+				<Button asChild size="lg" variant="outline">
+					<Link href="/typing/race">See open races</Link>
+				</Button>
+			</div>
+		</div>
+	</section>
+);

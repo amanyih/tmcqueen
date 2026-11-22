@@ -59,15 +59,16 @@ test("usernames, friend requests and friends-only invites", async ({
 		bob.getByRole("button", { name: "Cancel request" }),
 	).toBeVisible();
 
-	// Alice is notified and accepts from her profile.
+	// Alice is notified and accepts right from the notification.
 	await alice.goto("/profile");
-	await expect(
-		alice.getByRole("button", { name: /Notifications \(\d+ unread\)/ }),
-	).toBeVisible();
 	await alice
-		.getByRole("button", { name: /^Accept @/ })
-		.first()
+		.getByRole("button", { name: /Notifications \(\d+ unread\)/ })
 		.click();
+	await alice
+		.getByRole("dialog", { name: "Notifications" })
+		.getByRole("button", { name: "Accept" })
+		.click();
+	await alice.getByRole("tab", { name: "Friends" }).click();
 	await expect(alice.getByText(/Friends · 1/)).toBeVisible();
 
 	// Now Alice shows up as a friend in Bob's invite list without searching.

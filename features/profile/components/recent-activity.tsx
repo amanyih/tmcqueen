@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { testLabel } from "../format";
 import type { PracticeResult, RaceHistoryRow } from "../types";
 
@@ -19,7 +18,7 @@ export function RecentPractice({ results }: { results: PracticeResult[] }) {
 			{results.map((result) => (
 				<li key={result.id} className="flex items-center justify-between gap-2">
 					<div>
-						<p className="font-medium tabular-nums">
+						<p className="font-mono tabular-nums">
 							{Math.round(result.wpm)} WPM
 						</p>
 						<p className="text-xs text-muted-foreground">
@@ -27,7 +26,9 @@ export function RecentPractice({ results }: { results: PracticeResult[] }) {
 							{new Date(result.createdAt).toLocaleDateString()}
 						</p>
 					</div>
-					<Badge variant="secondary">{result.accuracy.toFixed(1)}%</Badge>
+					<span className="font-mono text-xs text-muted-foreground">
+						{result.accuracy.toFixed(1)}%
+					</span>
 				</li>
 			))}
 		</ul>
@@ -51,14 +52,14 @@ export function RecentRaces({ races }: { races: RaceHistoryRow[] }) {
 				<li key={race.id}>
 					<Link
 						href={`/typing/race/${race.race.id}`}
-						className="flex items-center justify-between gap-2 hover:underline"
+						className="flex items-center justify-between gap-2 hover:text-foreground"
 					>
-						<span className="truncate font-medium">{race.race.name}</span>
-						<Badge variant="outline" className="shrink-0">
+						<span className="truncate">{race.race.name}</span>
+						<span className="shrink-0 font-mono text-xs text-muted-foreground">
 							{race.completionTime === null
 								? "DNF"
-								: `${race.isWinner ? "🏆 " : ""}#${race.rank}/${race.race.racers} · ${Math.round(race.wpm)} wpm`}
-						</Badge>
+								: `#${race.rank}/${race.race.racers} · ${Math.round(race.wpm)} wpm`}
+						</span>
 					</Link>
 				</li>
 			))}

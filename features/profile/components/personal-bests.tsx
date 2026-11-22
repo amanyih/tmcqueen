@@ -17,35 +17,27 @@ export function PersonalBests({ rows }: { rows: PersonalBestRow[] }) {
 			a.submode - b.submode,
 	);
 	return (
-		<table className="w-full text-sm" aria-label="Personal bests">
-			<thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-				<tr>
-					<th className="py-2">Test</th>
-					<th className="py-2">Language</th>
-					<th className="py-2 text-right">WPM</th>
-					<th className="py-2 text-right">Accuracy</th>
-				</tr>
-			</thead>
-			<tbody>
-				{sorted.map((row) => (
-					<tr
-						key={`${row.mode}-${row.submode}-${row.testLanguage}`}
-						className="border-t border-border"
-					>
-						<td className="py-2">{testLabel(row.mode, row.submode)}</td>
-						<td className="py-2">
-							{languages.find((l) => l.value === row.testLanguage)?.label ??
-								row.testLanguage}
-						</td>
-						<td className="py-2 text-right font-semibold tabular-nums">
-							{Math.round(row.wpm)}
-						</td>
-						<td className="py-2 text-right tabular-nums">
-							{row.accuracy.toFixed(1)}%
-						</td>
-					</tr>
-				))}
-			</tbody>
-		</table>
+		<ul
+			className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+			aria-label="Personal bests"
+		>
+			{sorted.map((row) => (
+				<li
+					key={`${row.mode}-${row.submode}-${row.testLanguage}`}
+					className="rounded-xl bg-surface px-3.5 py-3"
+				>
+					<p className="text-xs text-muted-foreground">
+						{testLabel(row.mode, row.submode)} ·{" "}
+						{languages.find((l) => l.value === row.testLanguage)?.label ??
+							row.testLanguage}
+					</p>
+					<p className="mt-1 font-mono text-2xl tabular-nums">
+						{Math.round(row.wpm)}
+						<span className="ml-1 text-xs text-muted-foreground">wpm</span>
+					</p>
+					<p className="text-xs text-subtle">{row.accuracy.toFixed(1)}% acc</p>
+				</li>
+			))}
+		</ul>
 	);
 }

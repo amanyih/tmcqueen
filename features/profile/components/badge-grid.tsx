@@ -45,24 +45,22 @@ export function BadgeGrid({ profile }: { profile: Profile }) {
 					<li
 						key={badge.id}
 						className={cn(
-							"flex items-start gap-3 rounded-lg border p-3",
-							at
-								? "border-primary/40 bg-primary/5"
-								: "border-border opacity-60",
+							"flex items-start gap-3 rounded-xl border p-3.5",
+							at ? "border-transparent bg-surface" : "border-dashed opacity-60",
 						)}
 					>
 						<span
 							className={cn(
 								"rounded-full p-2",
 								at
-									? "bg-primary text-primary-foreground"
+									? "bg-primary/15 text-primary"
 									: "bg-muted text-muted-foreground",
 							)}
 						>
 							{at ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
 						</span>
 						<div className="space-y-0.5">
-							<p className="text-sm font-semibold">
+							<p className="text-sm font-medium">
 								{badge.name}{" "}
 								<span className="text-xs font-normal text-muted-foreground">
 									+{badge.xp} XP
@@ -72,7 +70,7 @@ export function BadgeGrid({ profile }: { profile: Profile }) {
 								{badge.description}
 							</p>
 							{at && (
-								<p className="text-xs text-primary">
+								<p className="text-xs text-subtle">
 									Unlocked {new Date(at).toLocaleDateString()}
 								</p>
 							)}
