@@ -47,9 +47,14 @@ type Props = {
 	save: Promise<SaveState> | SaveState;
 	/** Best WPM for this test before this attempt; null = none yet, undefined = unknown. */
 	previousBest?: number | null;
-	onNext: () => void;
-	onRetry: () => void;
-	onDrill: (keys: string[]) => void;
+	onNext?: () => void;
+	onRetry?: () => void;
+	onDrill?: (keys: string[]) => void;
+	/**
+	 * A saved result opened from history: no actions, and only what results
+	 * store (no mix-ups or per-word speeds).
+	 */
+	saved?: { date: string };
 };
 
 /** 45 → "45s", 300 → "5 min", 150 → "2:30". */
@@ -237,6 +242,7 @@ export function PracticeResults({
 	onNext,
 	onRetry,
 	onDrill,
+	saved,
 }: Props) {
 	const saveState = useSaveState(save);
 	const nextRef = useRef<HTMLButtonElement>(null);
@@ -265,7 +271,9 @@ export function PracticeResults({
 								<span className="h-full w-1 -skew-x-12 rounded-sm bg-primary/50" />
 							</span>
 							<div>
-								<p className="text-sm font-semibold">Lap report</p>
+								<p className="text-sm font-semibold">
+									{saved ? `Lap report · ${saved.date}` : "Lap report"}
+								</p>
 								<p className="text-xs text-muted-foreground">
 									{describeTest(test)}
 								</p>
@@ -320,8 +328,8 @@ export function PracticeResults({
 						<div className="space-y-6 md:col-span-2 xl:col-span-1">
 							<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
 							<div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
-								<MixUps metrics={metrics} />
-								<div className="space-y-6">
+								{!saved && <MixUps metrics={metrics} />}
+								<div className={cn("space-y-6", saved && "hidden")}>
 									<div className="space-y-2">
 										<h3 className="text-xs uppercase tracking-wider text-subtle">
 											slowest words
@@ -349,41 +357,43 @@ export function PracticeResults({
 						</div>
 					</div>
 
-					<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
-						<div className="flex flex-wrap items-center gap-2">
-							<Button ref={nextRef} onClick={onNext} className="gap-2">
-								Next lap <ArrowRight className="h-4 w-4" />
-							</Button>
-							<Button variant="outline" onClick={onRetry} className="gap-2">
-								<RotateCcw className="h-4 w-4" /> Retry same text
-							</Button>
-							{weakKeys.length > 0 && (
-								<Button
-									variant="outline"
-									onClick={() => onDrill(weakKeys)}
-									className="gap-2"
-								>
-									<Target className="h-4 w-4" /> Drill weak keys
+					{!saved && onNext && onRetry && onDrill && (
+						<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
+							<div className="flex flex-wrap items-center gap-2">
+								<Button ref={nextRef} onClick={onNext} className="gap-2">
+									Next lap <ArrowRight className="h-4 w-4" />
 								</Button>
-							)}
-						</div>
-						<div className="flex items-center gap-3">
-							<span className="hidden text-xs text-subtle sm:inline">
-								<kbd className="rounded border px-1 font-mono">enter</kbd> next
-								lap
-							</span>
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={copy}
-								aria-label="Copy result"
-							>
-								<Copy className="h-4 w-4" />
-							</Button>
-						</div>
-					</footer>
+								<Button variant="outline" onClick={onRetry} className="gap-2">
+									<RotateCcw className="h-4 w-4" /> Retry same text
+								</Button>
+								{weakKeys.length > 0 && (
+									<Button
+										variant="outline"
+										onClick={() => onDrill(weakKeys)}
+										className="gap-2"
+									>
+										<Target className="h-4 w-4" /> Drill weak keys
+									</Button>
+								)}
+							</div>
+							<div className="flex items-center gap-3">
+								<span className="hidden text-xs text-subtle sm:inline">
+									<kbd className="rounded border px-1 font-mono">enter</kbd>{" "}
+									next lap
+								</span>
+								<Button
+									variant="ghost"
+									size="icon"
+									onClick={copy}
+									aria-label="Copy result"
+								>
+									<Copy className="h-4 w-4" />
+								</Button>
+							</div>
+						</footer>
+					)}
 				</div>
-				<SaveLine state={saveState} />
+				{!saved && <SaveLine state={saveState} />}
 			</section>
 		</TooltipProvider>
 	);

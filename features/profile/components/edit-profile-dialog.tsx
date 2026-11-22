@@ -17,7 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-	AVATAR_PRESETS,
+	AVATAR_ICONS,
+	AVATAR_KEYS,
 	UserAvatar,
 } from "@/features/shared/components/user-avatar";
 import { get, patch } from "@/lib/api-client";
@@ -233,14 +234,14 @@ export function EditProfileDialog({ profile }: { profile: Profile }) {
 									>
 										<UserAvatar name={name} className="h-10 w-10" />
 									</button>
-									{Object.keys(AVATAR_PRESETS).map((key) => {
+									{AVATAR_KEYS.map((key) => {
 										const value = `preset:${key}`;
 										const active = form.avatar === value;
 										return (
 											<button
 												key={key}
 												type="button"
-												aria-label={`${key} avatar`}
+												aria-label={`${AVATAR_ICONS[key]?.label ?? key} avatar`}
 												aria-pressed={active}
 												onClick={() => {
 													setImageMode(false);

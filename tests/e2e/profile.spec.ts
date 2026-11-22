@@ -84,7 +84,12 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await row.getByRole("link", { name }).click();
 	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
-	await expect(page.getByText("Accuracy Master")).toBeVisible();
+	// Public profiles show the same dashboard.
+	await expect(page.getByText("avg speed")).toBeVisible();
+	await page.getByRole("tab", { name: "Badges" }).click();
+	await expect(
+		page.getByRole("tabpanel").getByText("Accuracy Master"),
+	).toBeVisible();
 });
 
 test("profile shows stats and can be edited", async ({ page }) => {
@@ -92,11 +97,15 @@ test("profile shows stats and can be edited", async ({ page }) => {
 	for (const wpm of [40, 55, 61]) await saveResult(page, headers, wpm);
 
 	await page.goto("/profile");
-	await expect(page.getByText("Best WPM").locator("..")).toContainText("61");
-	await expect(
-		page.getByRole("list", { name: "Personal bests" }),
-	).toContainText("50 words");
-	await expect(page.getByRole("img", { name: /WPM per test/ })).toBeVisible();
+	const identity = page.getByRole("region", { name: "Profile" });
+	await expect(identity).toContainText("61");
+	await expect(identity).toContainText("3");
+	// Dashboard: best speed, a breakdown row and the keyboard section.
+	await expect(page.getByText("best speed").locator("..")).toContainText("61");
+	await expect(page.getByRole("table", { name: "By test" })).toContainText(
+		"50 words",
+	);
+	await expect(page.getByText(/^Keyboard · /)).toBeVisible();
 
 	await page.getByRole("button", { name: "Edit profile" }).click();
 	await page.getByLabel("Display name").fill("Edited Racer");
@@ -148,4 +157,44 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 	await page.getByText("Badge unlocked: 50 WPM").click();
 	await expect(page.getByRole("dialog")).toBeHidden();
 	await expect(page).toHaveURL(/\/profile$/);
+});
+
+test("full history sorts, filters and opens a saved lap report", async ({
+	page,
+}) => {
+	const headers = await signUp(page, "Historian");
+	for (const wpm of [42, 77, 58]) await saveResult(page, headers, wpm);
+
+	await page.goto("/profile");
+	await page.getByRole("link", { name: "Full history" }).click();
+	await expect(page).toHaveURL(/\/profile\/history$/);
+	const rows = page
+		.getByRole("table", { name: "Practice history" })
+		.locator("tbody tr");
+	await expect(rows).toHaveCount(3);
+	await expect(page.getByText("1–3 of 3")).toBeVisible();
+
+	await page.getByRole("button", { name: "WPM" }).click();
+	await expect(rows.first()).toContainText("77");
+	await page.getByRole("button", { name: "WPM" }).click();
+	await expect(rows.first()).toContainText("42");
+
+	await page.getByRole("combobox", { name: "Practice" }).selectOption("drill");
+	await expect(page.getByText("No results match these filters.")).toBeVisible();
+	await page.getByRole("combobox", { name: "Practice" }).selectOption("");
+
+	await rows.first().click();
+	await expect(page).toHaveURL(/\/profile\/history\/[0-9a-f-]{36}$/);
+	const report = page.getByRole("region", { name: "Test results" });
+	await expect(report.getByText(/Lap report · /)).toBeVisible();
+	await expect(report.getByRole("button", { name: /Next lap/ })).toHaveCount(0);
+
+	// The public history (no row links) has the same rows.
+	const me = await (
+		await page.request.get(`${HUDSON_URL}/user/me`, { headers })
+	).json();
+	await page.goto(`/u/${me.data.username}/history`);
+	await expect(
+		page.getByRole("table", { name: "Practice history" }).locator("tbody tr"),
+	).toHaveCount(3);
 });

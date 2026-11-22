@@ -180,3 +180,20 @@ test("guests can browse races but sign in to join", async ({ browser }) => {
 	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
 	await expect(guest).toHaveURL(/\/login\?callbackURL=%2Ftyping%2Frace%2F/);
 });
+
+test("racers pick their car in the lobby", async ({ browser }) => {
+	const host = await signedInPage(browser, "Carpicker");
+	await host.goto("/typing/race");
+	await host.getByRole("button", { name: "New race" }).click();
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const seat = host.getByRole("listitem").filter({ hasText: "you" });
+	// The button has a car icon; the avatar adds a second one once picked.
+	const cars = seat.locator("svg.lucide-car-front");
+	await expect(cars).toHaveCount(1);
+	await seat.getByRole("button", { name: "Pick your car" }).click();
+	await host.getByRole("button", { name: "Race car avatar" }).click();
+	// The lobby refreshes with the new car (pushed by the server).
+	await expect(cars).toHaveCount(2);
+	await host.reload();
+	await expect(cars).toHaveCount(2);
+});

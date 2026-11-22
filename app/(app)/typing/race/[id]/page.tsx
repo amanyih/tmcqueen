@@ -38,6 +38,7 @@ import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
 import { useRaceSound } from "@/features/race/lib/sound";
 import { ordinal, standings } from "@/features/race/lib/standings";
 import type { RaceState } from "@/features/race/types";
+import { PickYourCar } from "@/features/shared/components/avatar-picker";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
@@ -116,9 +117,17 @@ function LobbyGrid({
 							)}
 						>
 							<div className="flex items-center justify-between">
-								<span className="font-mono text-xs text-white/40">
-									P{i + 1}
-								</span>
+								{me && race.status === "WAITING" ? (
+									<PickYourCar
+										name={racer.displayName}
+										avatar={racer.avatar}
+										className="-ml-1.5 text-white/60 hover:text-white"
+									/>
+								) : (
+									<span className="font-mono text-xs text-white/40">
+										P{i + 1}
+									</span>
+								)}
 								<span className="flex items-center gap-1.5">
 									{racer.id === race.host.id && (
 										<Crown

@@ -6,8 +6,11 @@ export function ProfileSection({
 	title,
 	children,
 	className,
+	action,
 }: {
 	title: string;
+	/** A control shown at the right of the title. */
+	action?: ReactNode;
 	children: ReactNode;
 	className?: string;
 }) {
@@ -15,7 +18,10 @@ export function ProfileSection({
 		<section
 			className={cn("space-y-4 rounded-2xl border bg-card p-5", className)}
 		>
-			<h2 className="text-sm font-semibold">{title}</h2>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<h2 className="text-sm font-semibold">{title}</h2>
+				{action}
+			</div>
 			{children}
 		</section>
 	);
