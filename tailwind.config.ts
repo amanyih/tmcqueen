@@ -96,9 +96,29 @@ const config = {
 					from: { opacity: "0", transform: "translateY(6px)" },
 					to: { opacity: "1", transform: "translateY(0)" },
 				},
+				countdown: {
+					"0%": { opacity: "0", transform: "scale(1.6)" },
+					"25%": { opacity: "1", transform: "scale(1)" },
+					"80%": { opacity: "1" },
+					"100%": { opacity: "0.15", transform: "scale(0.9)" },
+				},
+				confetti: {
+					"0%": { transform: "translate3d(0,0,0) rotate(0deg)", opacity: "1" },
+					"100%": {
+						transform: "translate3d(var(--drift),105vh,0) rotate(var(--spin))",
+						opacity: "0.9",
+					},
+				},
+				"pop-in": {
+					"0%": { opacity: "0", transform: "scale(0.92) translateY(8px)" },
+					"100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+				},
 			},
 			animation: {
 				"fade-up": "fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+				countdown: "countdown 1s cubic-bezier(0.2, 0.7, 0.2, 1) both",
+				confetti: "confetti 2.4s cubic-bezier(0.3, 0.6, 0.5, 1) forwards",
+				"pop-in": "pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both",
 				"accordion-down": "accordion-down 0.2s ease-out",
 				"accordion-up": "accordion-up 0.2s ease-out",
 			},

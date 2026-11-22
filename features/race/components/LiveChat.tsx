@@ -35,15 +35,19 @@ export const LiveChat = ({ messages, meId, canChat, onSend }: Props) => {
 	};
 
 	return (
-		<section className="flex h-[420px] flex-col gap-2 rounded-lg border border-border bg-card p-4">
-			<h2 className="text-lg font-semibold text-primary">Live chat</h2>
+		<section className="flex h-72 flex-col gap-3 rounded-xl border bg-card p-4 lg:h-[min(70vh,32rem)]">
+			<h2 className="text-xs font-medium uppercase tracking-wider text-subtle">
+				Chat
+			</h2>
 			<div
 				ref={listRef}
-				className="flex-1 space-y-2 overflow-y-auto rounded-md border border-border p-2"
+				className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1"
 				aria-live="polite"
 			>
 				{messages.length === 0 && (
-					<p className="text-sm text-muted-foreground">No messages yet.</p>
+					<p className="text-sm text-muted-foreground">
+						No messages yet. Say good luck!
+					</p>
 				)}
 				{messages.map((message) => (
 					<p key={message.id} className="text-sm break-words">

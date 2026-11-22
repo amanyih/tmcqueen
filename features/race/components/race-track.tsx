@@ -1,77 +1,104 @@
 import { Flag, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { RaceParticipant, RaceProgressEvent } from "../types";
+import { ordinal, type Standing } from "../lib/standings";
 import { RacerAvatar } from "./racer-avatar";
 
 type Props = {
-	participants: RaceParticipant[];
-	progress: Record<string, RaceProgressEvent>;
-	textLength: number;
+	/** Lanes in a stable order (participants order); ranks come from standings. */
+	lanes: Standing[];
 	meId?: string;
+	started?: boolean;
 };
 
-/** One lane per racer showing live position and speed. */
-export function RaceTrack({ participants, progress, textLength, meId }: Props) {
+const placeTone = ["text-gold", "text-silver", "text-bronze"];
+
+/** One lane per racer: a car (avatar) sliding toward the flag. */
+export function RaceTrack({ lanes, meId, started = true }: Props) {
 	return (
-		<ul className="space-y-3" aria-label="Race track">
-			{participants.map((racer) => {
-				const live = progress[racer.id];
-				const position = racer.finished
-					? textLength
-					: (live?.position ?? racer.position);
-				const wpm = live?.wpm ?? racer.wpm;
-				const percent = textLength
-					? Math.min(100, (position / textLength) * 100)
-					: 0;
+		<ul className="space-y-1" aria-label="Race track">
+			{lanes.map(({ racer, percent, wpm, rank, finished }) => {
+				const me = racer.id === meId;
 				return (
 					<li
 						key={racer.id}
-						className="flex items-center gap-3"
 						data-testid={`lane-${racer.displayName}`}
+						className={cn(
+							"grid grid-cols-[2.25rem_minmax(0,9rem)_1fr_3.5rem] items-center gap-3 rounded-lg px-2 py-2",
+							me && "bg-primary/[0.06]",
+						)}
 					>
-						<RacerAvatar racer={racer} />
-						<div className="flex-1 space-y-1">
-							<div className="flex items-center justify-between text-sm">
-								<span
+						<span
+							className={cn(
+								"font-mono text-sm tabular-nums",
+								finished
+									? (placeTone[(racer.place ?? 9) - 1] ?? "text-foreground")
+									: "text-subtle",
+							)}
+							title={
+								finished
+									? `Finished ${ordinal(racer.place ?? rank)}`
+									: `Position ${rank}`
+							}
+						>
+							{finished
+								? ordinal(racer.place ?? rank)
+								: started
+									? `P${rank}`
+									: "–"}
+						</span>
+						<span
+							className={cn(
+								"flex min-w-0 items-center gap-1.5 truncate text-sm",
+								me ? "font-medium text-foreground" : "text-muted-foreground",
+							)}
+						>
+							<span className="truncate">{racer.displayName}</span>
+							{me && <span className="text-xs text-subtle">you</span>}
+							{!racer.connected && (
+								<WifiOff
+									className="h-3 w-3 shrink-0 text-subtle"
+									aria-label="disconnected"
+								/>
+							)}
+						</span>
+						<div className="relative h-7">
+							<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
+							<div
+								className={cn(
+									"absolute left-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full transition-[width] duration-200 ease-out",
+									me ? "bg-primary" : "bg-foreground/40",
+								)}
+								style={{ width: `${percent}%` }}
+								role="progressbar"
+								aria-valuenow={Math.round(percent)}
+								aria-valuemin={0}
+								aria-valuemax={100}
+								aria-label={`${racer.displayName} progress`}
+							/>
+							<div
+								className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-200 ease-out"
+								style={{ left: `${percent}%` }}
+							>
+								<RacerAvatar
+									racer={racer}
 									className={cn(
-										"font-medium",
-										racer.id === meId && "text-primary",
+										"h-6 w-6 ring-2 ring-background",
+										me && "ring-primary/60",
 									)}
-								>
-									{racer.displayName}
-									{racer.id === meId && " (you)"}
-									{!racer.connected && (
-										<WifiOff
-											className="ml-2 inline h-3 w-3 text-muted-foreground"
-											aria-label="disconnected"
-										/>
-									)}
-								</span>
-								<span className="tabular-nums text-muted-foreground">
-									{Math.round(wpm)} wpm
-								</span>
-							</div>
-							<div className="relative h-2 rounded-full bg-muted">
-								<div
-									className={cn(
-										"absolute inset-y-0 left-0 rounded-full transition-[width] duration-200",
-										racer.finished ? "bg-success" : "bg-primary",
-									)}
-									style={{ width: `${percent}%` }}
-									role="progressbar"
-									aria-valuenow={Math.round(percent)}
-									aria-valuemin={0}
-									aria-valuemax={100}
-									aria-label={`${racer.displayName} progress`}
 								/>
 							</div>
+							<Flag
+								className={cn(
+									"absolute -right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2",
+									finished ? "text-primary" : "text-subtle",
+								)}
+								aria-hidden
+							/>
 						</div>
-						<Flag
-							className={cn(
-								"h-4 w-4",
-								racer.finished ? "text-success" : "text-muted-foreground/40",
-							)}
-						/>
+						<span className="text-right font-mono text-sm tabular-nums text-muted-foreground">
+							{Math.round(wpm)}
+							<span className="ml-0.5 text-[10px] text-subtle">wpm</span>
+						</span>
 					</li>
 				);
 			})}

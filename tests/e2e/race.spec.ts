@@ -88,7 +88,12 @@ test("two players race in real time", async ({ browser }) => {
 		)
 		.toBeGreaterThan(10);
 	await hostTyping;
+	await expect(host.getByTestId("finish-banner")).toContainText(
+		"You finished 1st!",
+	);
 	await expect(host.getByText(/waiting for the others/)).toBeVisible();
+	// The guest sees the host has crossed the line while still racing.
+	await expect(guest.getByTestId("lane-Hosty")).toContainText("1st");
 
 	// Guest finishes with one mistake.
 	await typeRace(guest, `#${text.slice(1)}`);
@@ -105,8 +110,46 @@ test("two players race in real time", async ({ browser }) => {
 		await expect(rows.nth(1)).toContainText(/9\d\.\d%/);
 	}
 
+	// The result is announced: the winner knows, and so does everyone else.
+	await expect(host.getByTestId("winner")).toHaveText(/You won!/);
+	await expect(host.getByTestId("my-placement")).toContainText("1st of 2");
+	await expect(guest.getByTestId("winner")).toHaveText(/Hosty wins/);
+	await expect(guest.getByTestId("my-placement")).toContainText("2nd of 2");
+
+	// Rematch: the guest starts it, the host follows the link into the lobby.
+	await guest.getByRole("button", { name: "Rematch" }).click();
+	await expect(guest).not.toHaveURL(raceUrl);
+	await expect(guest).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const rematchUrl = guest.url();
+	await host.getByRole("link", { name: "Join the rematch" }).click();
+	await expect(host).toHaveURL(rematchUrl);
+	await expect(host.getByText("Racers (2)")).toBeVisible();
+	await expect(guest.getByText("Racers (2)")).toBeVisible();
+
 	// The win shows up in the arena sidebar for the host.
 	await host.goto("/typing/race");
 	await expect(host.getByText(raceName)).toBeVisible();
 	await expect(host.getByText(/#1\/2/)).toBeVisible();
+});
+
+test("guests can browse races but sign in to join", async ({ browser }) => {
+	const host = await signedInPage(browser, "Lister");
+	const raceName = `Open Lobby ${crypto.randomUUID().slice(0, 8)}`;
+	await host.goto("/typing/race");
+	await host.getByRole("button", { name: "Create race" }).click();
+	await host.getByLabel("Name").fill(raceName);
+	await host
+		.getByRole("dialog")
+		.getByRole("button", { name: "Create race" })
+		.click();
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+
+	const guest = await (await browser.newContext()).newPage();
+	await guest.goto("/typing/race");
+	await expect(guest).toHaveURL(/\/typing\/race$/);
+	await expect(
+		guest.getByRole("link", { name: "Sign in to race" }),
+	).toBeVisible();
+	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
+	await expect(guest).toHaveURL(/\/login\?callbackURL=%2Ftyping%2Frace%2F/);
 });

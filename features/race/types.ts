@@ -13,6 +13,8 @@ export type RaceProfile = {
 };
 
 export type RaceParticipant = RaceProfile & {
+	/** Finishing order (1 = first across the line), null while racing. */
+	place: number | null;
 	position: number;
 	wpm: number;
 	finished: boolean;
@@ -50,6 +52,8 @@ export type RaceState = {
 	endsAt: string | null;
 	serverTime: string;
 	results: RaceResultEntry[];
+	/** Set once someone starts a rematch. */
+	rematchId: string | null;
 	createdAt: string;
 };
 

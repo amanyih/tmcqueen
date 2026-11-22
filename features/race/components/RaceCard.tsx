@@ -1,12 +1,5 @@
-import { Globe, Lock, Users } from "lucide-react";
+import { Lock, Users } from "lucide-react";
 import Link from "next/link";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { RaceListItem } from "../types";
 import { RacerAvatar } from "./racer-avatar";
@@ -19,52 +12,50 @@ const statusLabel: Record<RaceListItem["status"], string> = {
 	CANCELLED: "Cancelled",
 };
 
-export const RaceCard = ({ race }: { race: RaceListItem }) => {
-	const open = race.status === "WAITING";
-	return (
-		<Link
-			href={`/typing/race/${race.id}`}
-			className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-		>
-			<Card className="h-full transition hover:-translate-y-0.5 hover:shadow-lg">
-				<CardHeader className="pb-2">
-					<CardTitle className="flex items-start justify-between gap-2 text-lg text-primary">
-						<span className="truncate">{race.name}</span>
-						<span
-							className={cn(
-								"shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-								open
-									? "bg-success/15 text-success"
-									: "bg-muted text-muted-foreground",
-							)}
-						>
-							{statusLabel[race.status]}
-						</span>
-					</CardTitle>
-					<CardDescription className="flex items-center gap-2">
-						<RacerAvatar racer={race.host} className="h-6 w-6" />
-						<span className="text-foreground">{race.host.displayName}</span>
-					</CardDescription>
-				</CardHeader>
-				<CardContent className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-					<span className="flex items-center gap-1">
-						<Users className="h-4 w-4" />
-						{race.participantCount}
-					</span>
-					<span>{race.subMode} words</span>
-					<span className="capitalize">{race.language}</span>
-					{race.hasPunctuation && <span>punctuation</span>}
-					{race.hasNumbers && <span>numbers</span>}
-					<span className="flex items-center gap-1">
-						{race.isPublic ? (
-							<Globe className="h-4 w-4" />
-						) : (
-							<Lock className="h-4 w-4" />
-						)}
-						{race.isPublic ? "Public" : "Invite only"}
-					</span>
-				</CardContent>
-			</Card>
-		</Link>
-	);
+const statusDot: Record<RaceListItem["status"], string> = {
+	WAITING: "bg-success",
+	COUNTDOWN: "bg-gold animate-pulse",
+	RUNNING: "bg-primary animate-pulse",
+	FINISHED: "bg-subtle",
+	CANCELLED: "bg-subtle",
 };
+
+export const RaceCard = ({ race }: { race: RaceListItem }) => (
+	<Link
+		href={`/typing/race/${race.id}`}
+		className="group flex h-full flex-col justify-between gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+	>
+		<div className="space-y-1">
+			<div className="flex items-center justify-between gap-2">
+				<span className="truncate font-medium">{race.name}</span>
+				<span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+					<span
+						className={cn("h-1.5 w-1.5 rounded-full", statusDot[race.status])}
+					/>
+					{statusLabel[race.status]}
+				</span>
+			</div>
+			<p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+				<span>{race.subMode} words</span>
+				<span className="capitalize">{race.language}</span>
+				{race.hasPunctuation && <span>punctuation</span>}
+				{race.hasNumbers && <span>numbers</span>}
+				{!race.isPublic && (
+					<span className="flex items-center gap-1">
+						<Lock className="h-3 w-3" /> invite only
+					</span>
+				)}
+			</p>
+		</div>
+		<div className="flex items-center justify-between text-sm">
+			<span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+				<RacerAvatar racer={race.host} className="h-5 w-5" />
+				<span className="truncate">{race.host.displayName}</span>
+			</span>
+			<span className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+				<Users className="h-3.5 w-3.5" />
+				{race.participantCount}
+			</span>
+		</div>
+	</Link>
+);

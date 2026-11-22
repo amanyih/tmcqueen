@@ -80,6 +80,7 @@ test.describe("practice", () => {
 	test("retry replays the same text; next test and esc load new text", async ({
 		page,
 	}) => {
+		test.setTimeout(90_000); // types three full tests
 		await page.goto("/typing/practice?mode=words");
 		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
 		const text = await displayedText(page);
