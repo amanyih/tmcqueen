@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
+import { HUDSON_URL, originHeaders, requireHudson } from "./env";
+
+requireHudson();
 
 // Requires tmcqueen + hudson dev servers.
-const HUDSON = process.env.HUDSON_URL ?? "http://localhost:5000/api";
 
 async function signUp(page: Page, name: string) {
 	const res = await page.request.post("/api/auth/sign-up/email", {
@@ -10,7 +12,7 @@ async function signUp(page: Page, name: string) {
 			password: "password123",
 			name,
 		},
-		headers: { Origin: "http://localhost:3000" },
+		headers: originHeaders,
 	});
 	expect(res.ok(), await res.text()).toBe(true);
 	const { token } = await (await page.request.get("/api/auth/token")).json();
@@ -22,7 +24,7 @@ async function saveResult(
 	headers: Record<string, string>,
 	wpm: number,
 ) {
-	const res = await page.request.post(`${HUDSON}/result`, {
+	const res = await page.request.post(`${HUDSON_URL}/result`, {
 		headers,
 		data: {
 			wpm,

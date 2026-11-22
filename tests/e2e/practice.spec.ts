@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { HUDSON_URL, originHeaders, requireHudson } from "./env";
 
 const input = (page: Page) => page.getByLabel("Typing practice input");
 
@@ -40,7 +41,10 @@ test.describe("practice", () => {
 		await expect(page.getByRole("combobox", { name: "Language" })).toHaveText(
 			/Amharic/,
 		);
-		await expect(page.locator("[data-word]").first()).toHaveText(/[ሀ-፿]/);
+		// Numbers are on, so some tokens are digits; Amharic words must appear.
+		await expect(
+			page.locator("[data-word]").filter({ hasText: /[ሀ-፿]/ }).first(),
+		).toBeVisible();
 
 		await page.getByRole("radio", { name: "Time" }).click();
 		await expect(page).toHaveURL(/^[^?]*\?(?!.*mode=)(?!.*subMode=)/);
@@ -122,34 +126,37 @@ test.describe("practice", () => {
 	});
 });
 
-test("signed-in results are saved to hudson", async ({ page }) => {
-	const email = `e2e-practice-${Date.now()}@example.test`;
-	const signup = await page.request.post("/api/auth/sign-up/email", {
-		data: { email, password: "password123", name: "Saver" },
-		headers: { Origin: "http://localhost:3000" },
+test.describe("with hudson", () => {
+	requireHudson();
+	test("signed-in results are saved to hudson", async ({ page }) => {
+		const email = `e2e-practice-${Date.now()}@example.test`;
+		const signup = await page.request.post("/api/auth/sign-up/email", {
+			data: { email, password: "password123", name: "Saver" },
+			headers: originHeaders,
+		});
+		expect(signup.ok()).toBe(true);
+
+		await page.goto("/typing/practice?mode=words");
+		await expect(
+			page.getByRole("button", { name: "Account menu" }),
+		).toBeVisible();
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		// Human pace: hudson rejects implausible (>350 WPM) results.
+		await input(page).focus();
+		await page.keyboard.type(await displayedText(page), { delay: 45 });
+
+		const dialog = page.getByRole("dialog");
+		await expect(dialog.getByText("Saved to your profile.")).toBeVisible();
+
+		const { token } = await (await page.request.get("/api/auth/token")).json();
+		const backend = HUDSON_URL;
+		const results = await (
+			await page.request.get(`${backend}/result/me`, {
+				headers: { Authorization: `Bearer ${token}` },
+			})
+		).json();
+		expect(results.data).toHaveLength(1);
+		expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
+		expect(results.data[0].accuracy).toBe(100);
 	});
-	expect(signup.ok()).toBe(true);
-
-	await page.goto("/typing/practice?mode=words");
-	await expect(
-		page.getByRole("button", { name: "Account menu" }),
-	).toBeVisible();
-	await expect(page.locator("[data-word]").first()).not.toBeEmpty();
-	// Human pace: hudson rejects implausible (>350 WPM) results.
-	await input(page).focus();
-	await page.keyboard.type(await displayedText(page), { delay: 45 });
-
-	const dialog = page.getByRole("dialog");
-	await expect(dialog.getByText("Saved to your profile.")).toBeVisible();
-
-	const { token } = await (await page.request.get("/api/auth/token")).json();
-	const backend = process.env.HUDSON_URL ?? "http://localhost:5000/api";
-	const results = await (
-		await page.request.get(`${backend}/result/me`, {
-			headers: { Authorization: `Bearer ${token}` },
-		})
-	).json();
-	expect(results.data).toHaveLength(1);
-	expect(results.data[0]).toMatchObject({ mode: "WORDS", submode: 25 });
-	expect(results.data[0].accuracy).toBe(100);
 });

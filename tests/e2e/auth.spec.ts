@@ -1,17 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
+import { BASE_URL, MAILPIT_URL, originHeaders, requireMailpit } from "./env";
 
 // Requires the dev stack: tmcqueen + hudson + Mailpit (see compose.yml).
-const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
 async function latestLink(to: string, subject: RegExp): Promise<string> {
 	for (let attempt = 0; attempt < 20; attempt++) {
-		const res = await fetch(`${MAILPIT}/api/v1/search?query=to:${to}`);
+		const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=to:${to}`);
 		const { messages } = (await res.json()) as {
 			messages: { ID: string; Subject: string }[];
 		};
 		const message = messages.find((m) => subject.test(m.Subject));
 		if (message) {
-			const detail = await fetch(`${MAILPIT}/api/v1/message/${message.ID}`);
+			const detail = await fetch(`${MAILPIT_URL}/api/v1/message/${message.ID}`);
 			const { Text } = (await detail.json()) as { Text: string };
 			const link = Text.match(/https?:\/\/\S+/)?.[0];
 			if (link) return link;
@@ -30,18 +30,12 @@ async function open(page: Page, path: string) {
 async function signOut(page: Page) {
 	await page.getByRole("button", { name: "Account menu" }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
-	await expect(page).toHaveURL(/localhost:3000\/$/);
+	await expect(page).toHaveURL(`${BASE_URL}/`);
 	await page.goto("/typing/practice");
 	await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
 }
 
-test.beforeAll(async () => {
-	const ok = await fetch(`${MAILPIT}/api/v1/info`).then(
-		(r) => r.ok,
-		() => false,
-	);
-	test.skip(!ok, "Mailpit is not running");
-});
+requireMailpit();
 
 test("sign up, verify email, sign out, and return to a protected page", async ({
 	page,
@@ -80,7 +74,7 @@ test("reset a forgotten password", async ({ page, request }) => {
 	const email = `e2e-reset-${Date.now()}@example.test`;
 	await request.post("/api/auth/sign-up/email", {
 		data: { email, password: "password123", name: "Reset Racer" },
-		headers: { Origin: "http://localhost:3000" },
+		headers: originHeaders,
 	});
 
 	await open(page, "/login");

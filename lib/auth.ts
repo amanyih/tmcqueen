@@ -27,6 +27,13 @@ export const enabledSocialProviders: SocialProvider[] = [
 
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
+	// On by default in production; AUTH_RATE_LIMIT=off only for test stacks
+	// that create many accounts from one IP.
+	rateLimit: {
+		enabled:
+			process.env.AUTH_RATE_LIMIT !== "off" &&
+			process.env.NODE_ENV === "production",
+	},
 	database: drizzleAdapter(db, {
 		provider: "pg",
 	}),

@@ -15,6 +15,7 @@ const apiClient = axios.create({
 		"Content-Type": "application/json",
 	},
 	withCredentials: true,
+	timeout: 15_000,
 });
 
 apiClient.interceptors.request.use(async (config) => {
@@ -25,6 +26,26 @@ apiClient.interceptors.request.use(async (config) => {
 	}
 
 	return config;
+});
+
+// A cached token can be rejected (expired, keys rotated): drop it and retry
+// the request once with a fresh one.
+apiClient.interceptors.response.use(undefined, async (error) => {
+	const config = error.config as
+		| (AxiosRequestConfig & { _retried?: boolean })
+		| undefined;
+	if (
+		axios.isAxiosError(error) &&
+		error.response?.status === 401 &&
+		config &&
+		!config._retried &&
+		cachedToken
+	) {
+		cachedToken = null;
+		config._retried = true;
+		return apiClient(config);
+	}
+	throw error;
 });
 
 /** Short-lived Better Auth JWT for hudson (cached ~4 minutes). */

@@ -1,4 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { originHeaders, requireHudson } from "./env";
+
+requireHudson();
 
 // Requires tmcqueen + hudson dev servers (default race timing: 5s countdown,
 // 350 WPM plausibility cap — so typing below is deliberately human-paced).
@@ -10,7 +13,7 @@ async function signedInPage(browser: Browser, name: string) {
 	const email = `e2e-race-${name.toLowerCase()}-${crypto.randomUUID()}@example.test`;
 	const res = await page.request.post("/api/auth/sign-up/email", {
 		data: { email, password: "password123", name },
-		headers: { Origin: "http://localhost:3000" },
+		headers: originHeaders,
 	});
 	expect(res.ok(), await res.text()).toBe(true);
 	return page;
