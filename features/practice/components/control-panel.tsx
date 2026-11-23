@@ -1,89 +1,83 @@
 "use client";
-import { Bold } from "lucide-react";
+import { AtSign, Clock, Hash, Type } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { LanguagePicker } from "@/features/shared/components";
-import { usePracticeParam } from "@/hooks/use-practice-params";
+import { usePracticeParams } from "@/hooks/use-practice-params";
 import type { ControlPanelOptionType, ModeType, SubModeType } from "@/types";
+import { subModesByMode } from "../search-params";
 import { ControlPanelOption } from "./control-panel-option";
 
-export function ControlPanel(): JSX.Element {
-	const [mode, setMode] = usePracticeParam("mode");
-	const [subMode, setSubMode] = usePracticeParam("subMode");
-	const [punctuation, setPunctuation] = usePracticeParam("punctuation");
-	const [numbers, setNumbers] = usePracticeParam("numbers");
-	const [language, setLanguage] = usePracticeParam("language");
+const extras: ControlPanelOptionType[] = [
+	{ label: "Punctuation", value: "punctuation", icon: <AtSign size={16} /> },
+	{ label: "Numbers", value: "numbers", icon: <Hash size={16} /> },
+];
 
-	const extraCharacters: ControlPanelOptionType[] = [
-		{ label: "Punctuation", value: "punctuation", icon: <Bold size={18} /> },
-		{ label: "Numbers", value: "numbers", icon: <Bold size={18} /> },
-	];
+const modes: ControlPanelOptionType[] = [
+	{ label: "Time", value: "time", icon: <Clock size={16} /> },
+	{ label: "Words", value: "words", icon: <Type size={16} /> },
+];
 
-	const modes: ControlPanelOptionType[] = [
-		{ label: "Time", value: "time", icon: <Bold size={18} /> },
-		{ label: "Text", value: "text", icon: <Bold size={18} /> },
-	];
+export function ControlPanel() {
+	const [params, setParams] = usePracticeParams();
 
-	const timeOptions: ControlPanelOptionType[] = [
-		{ label: "15", value: "15" },
-		{ label: "30", value: "30" },
-		{ label: "60", value: "60" },
-	];
-
-	const textOptions: ControlPanelOptionType[] = [
-		{ label: "25", value: "25" },
-		{ label: "50", value: "50" },
-		{ label: "100", value: "100" },
-	];
+	const subModes: ControlPanelOptionType[] = subModesByMode[params.mode].map(
+		(value) => ({ label: String(value), value: String(value) }),
+	);
 
 	return (
-		<div className="flex items-center justify-center gap-3 p-3 rounded-full bg-white dark:bg-gray-900 shadow-md border border-gray-300 dark:border-gray-700 scale-[0.8]">
+		<div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl md:rounded-full bg-card shadow-md border border-border text-sm">
 			<ControlPanelOption
 				type="multiple"
-				items={extraCharacters}
-				onSelect={(value: string | string[]) => {
+				items={extras}
+				onSelect={(value) => {
+					// Only send the toggle that changed: the group reports its whole
+					// selection, which may lag behind a just-made, uncommitted change.
 					const values = Array.isArray(value) ? value : [value];
-					setNumbers(values.includes("numbers") || null);
-					setPunctuation(values.includes("punctuation") || null);
+					for (const key of ["punctuation", "numbers"] as const) {
+						if (values.includes(key) !== params[key]) {
+							setParams({ [key]: values.includes(key) });
+						}
+					}
 				}}
 				value={[
-					...(punctuation ? ["punctuation"] : []),
-					...(numbers ? ["numbers"] : []),
+					...(params.punctuation ? ["punctuation"] : []),
+					...(params.numbers ? ["numbers"] : []),
 				]}
 			/>
 
-			<Separator
-				orientation="vertical"
-				className="bg-gray-300 dark:bg-gray-700 h-6"
-			/>
+			<Separator orientation="vertical" className="h-6 hidden md:block" />
 
 			<ControlPanelOption
 				type="single"
 				items={modes}
-				onSelect={(value: string | string[]) => {
-					const selectedValue = Array.isArray(value) ? value[0] : value;
-					setMode(selectedValue as ModeType);
-					// Default submodes when switching mode
-					setSubMode(selectedValue === "time" ? 30 : 25);
+				onSelect={(value) => {
+					// Re-clicking the active toggle yields "" — keep the current mode.
+					if (value) setParams({ mode: value as ModeType });
 				}}
-				value={mode}
+				value={params.mode}
 			/>
 
-			<Separator
-				orientation="vertical"
-				className="bg-gray-300 dark:bg-gray-700 h-6"
-			/>
+			<Separator orientation="vertical" className="h-6 hidden md:block" />
 
 			<ControlPanelOption
 				type="single"
-				items={mode === "time" ? timeOptions : textOptions}
-				onSelect={(value: string | string[]) => {
-					const selectedValue = Array.isArray(value) ? value[0] : value;
-					setSubMode(parseInt(selectedValue, 10) as SubModeType);
+				items={subModes}
+				onSelect={(value) => {
+					if (value) {
+						setParams({
+							subMode: Number.parseInt(value as string, 10) as SubModeType,
+						});
+					}
 				}}
-				value={subMode.toString()}
+				value={String(params.subMode)}
 			/>
 
-			<LanguagePicker value={language} setValue={setLanguage} />
+			<Separator orientation="vertical" className="h-6 hidden md:block" />
+
+			<LanguagePicker
+				value={params.language}
+				setValue={(language) => setParams({ language })}
+			/>
 		</div>
 	);
 }

@@ -1,14 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-
-const TOP_RACERS = [
-	{ rank: "01", name: "SpeedDemon", wpm: 242 },
-	{ rank: "02", name: "DriftKing", wpm: 238 },
-	{ rank: "03", name: "ShiftMaster", wpm: 235 },
-];
+import Link from "next/link";
+import { usePublicStats } from "../hooks/use-public-stats";
 
 export const PodiumList = () => {
+	const { data } = usePublicStats();
+	if (!data) return null;
+	const racers = data.podium.map((racer, i) => ({
+		rank: String(i + 1).padStart(2, "0"),
+		name: racer.displayName,
+		wpm: Math.round(racer.wpm),
+		userId: racer.userId,
+	}));
+
 	return (
 		<div className="absolute bottom-16 left-10 md:bottom-20 md:left-20 z-10 hidden lg:block">
 			<div className="flex flex-col gap-8 text-left">
@@ -22,9 +27,17 @@ export const PodiumList = () => {
 						Podium
 					</h3>
 					<div className="flex flex-col gap-6">
-						{TOP_RACERS.map((racer, i) => (
+						{racers.length === 0 && (
+							<Link
+								href="/typing/practice"
+								className="text-[10px] uppercase tracking-[0.25em] text-white/70 hover:text-primary"
+							>
+								The podium is empty — be first
+							</Link>
+						)}
+						{racers.map((racer, i) => (
 							<motion.div
-								key={racer.rank}
+								key={racer.userId}
 								initial={{ opacity: 0, x: -20 }}
 								animate={{ opacity: 1, x: 0 }}
 								transition={{

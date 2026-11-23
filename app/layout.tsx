@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { Providers } from "@/features/shared/providers";
+import {
+	colorSchemeScript,
+	DEFAULT_COLOR_SCHEME,
+} from "@/features/shared/theme/color-schemes";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-	title: "Typing McQueen",
-	description: "A typing practice and racing game",
+	title: { default: "Typing McQueen", template: "%s · Typing McQueen" },
+	description:
+		"Practice touch typing in English or Amharic and race friends in real time.",
 };
 
 export default function RootLayout({
@@ -16,8 +18,13 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en">
-			<body className={`${inter.className} flex flex-col min-h-screen`}>
+		// next-themes and the color-scheme script adjust <html> before hydration.
+		<html lang="en" data-theme={DEFAULT_COLOR_SCHEME} suppressHydrationWarning>
+			<head>
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party script */}
+				<script dangerouslySetInnerHTML={{ __html: colorSchemeScript }} />
+			</head>
+			<body className="flex min-h-screen flex-col bg-background text-foreground">
 				<Providers>{children}</Providers>
 			</body>
 		</html>

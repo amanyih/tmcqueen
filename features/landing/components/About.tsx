@@ -25,9 +25,9 @@ export const About = () => {
 							</h2>
 							<p className="text-lg text-muted-foreground leading-relaxed">
 								Typing McQueen is the premier platform for improving typing
-								speed and accuracy. With real-time challenges, engaging typing
-								races, and a vibrant community, you can hone your skills while
-								climbing the global leaderboard.
+								speed and accuracy. With real-time races, engaging typing races,
+								and a vibrant community, you can hone your skills while climbing
+								the global leaderboard.
 							</p>
 
 							<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">

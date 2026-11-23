@@ -1,6 +1,7 @@
 import { Footer, Navbar } from "@/features/shared/components";
+import { VerifyEmailBanner } from "@/features/shared/components/verify-email-banner";
 
-export default function RootLayout({
+export default function AppLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
@@ -8,6 +9,7 @@ export default function RootLayout({
 	return (
 		<>
 			<Navbar />
+			<VerifyEmailBanner />
 			{children}
 			<Footer />
 		</>

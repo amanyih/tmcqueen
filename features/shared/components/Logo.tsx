@@ -7,14 +7,14 @@ export function Logo({ className: _className }: { className?: string }) {
 			<div className={`flex items-center space-x-2 `}>
 				<Image
 					src="/images/95.png"
-					alt="Logo"
+					alt=""
 					width={40}
 					height={40}
 					priority
 					className="w-10 h-10 object-contain hover:scale-110 transition-transform duration-300"
 				/>
 
-				<span className=" text-4xl font-bold tracking-tight inline bg-gradient-to-r from-primary via-accent to-secondary text-transparent bg-clip-text">
+				<span className="hidden text-3xl font-bold tracking-tight sm:inline lg:text-4xl bg-gradient-to-r from-primary via-accent to-secondary text-transparent bg-clip-text">
 					McQueen
 				</span>
 			</div>

@@ -1,8 +1,10 @@
 "use client";
 
-import { Info, Keyboard, Trophy, User, Users } from "lucide-react";
+import { Info, Keyboard, Menu, Trophy, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
 	NavigationMenu,
 	NavigationMenuItem,
@@ -10,81 +12,114 @@ import {
 	NavigationMenuList,
 	navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { Logo } from "@/features/shared/components";
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
+import { Logo } from "@/features/shared/components/Logo";
 import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
 import { Notification } from "./notification";
 import { ThemeToggle } from "./theme-toggle";
+import { UserMenu } from "./user-menu";
+
+const LINKS = [
+	{ href: "/typing/practice", label: "Practice", icon: Keyboard },
+	{ href: "/typing/race", label: "Race", icon: Users },
+	{ href: "/leaderboard", label: "Leaderboard", icon: Trophy },
+	{ href: "/about", label: "About", icon: Info },
+];
 
 export function Navbar() {
-	const { user } = useAuth();
+	const { user, loading } = useAuth();
+	const pathname = usePathname();
+	const [menuOpen, setMenuOpen] = useState(false);
+	const isActive = (href: string) =>
+		pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		<nav className="bg-background border-b border-border ">
-			<div className="container mx-auto flex justify-between items-center py-4">
-				<Logo />
+		<nav className="border-b border-border bg-background">
+			<div className="container mx-auto flex items-center justify-between gap-4 px-4 py-4">
+				<div className="flex items-center gap-2">
+					<Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+						<SheetTrigger asChild>
+							<Button
+								variant="ghost"
+								size="icon"
+								className="md:hidden"
+								aria-label="Open menu"
+							>
+								<Menu className="h-5 w-5" />
+							</Button>
+						</SheetTrigger>
+						<SheetContent side="left" className="w-64">
+							<SheetHeader>
+								<SheetTitle>Menu</SheetTitle>
+							</SheetHeader>
+							<ul className="mt-6 space-y-1">
+								{LINKS.map(({ href, label, icon: Icon }) => (
+									<li key={href}>
+										<Link
+											href={href}
+											onClick={() => setMenuOpen(false)}
+											aria-current={isActive(href) ? "page" : undefined}
+											className={cn(
+												"flex items-center gap-3 rounded-md px-3 py-2 font-medium hover:bg-muted",
+												isActive(href) && "bg-muted text-primary",
+											)}
+										>
+											<Icon className="h-5 w-5" />
+											{label}
+										</Link>
+									</li>
+								))}
+							</ul>
+						</SheetContent>
+					</Sheet>
+					<Logo />
+				</div>
 
-				<NavigationMenu>
-					<NavigationMenuList className="flex gap-x-6 text-lg font-medium">
-						<NavigationMenuItem>
-							<Link href="/typing/practice" legacyBehavior passHref>
-								<NavigationMenuLink className={navigationMenuTriggerStyle()}>
-									<Keyboard className="inline-block mr-2 h-5 w-5" />
-									Practice
+				<NavigationMenu className="hidden md:flex">
+					<NavigationMenuList className="gap-x-2 text-lg font-medium lg:gap-x-6">
+						{LINKS.map(({ href, label, icon: Icon }) => (
+							<NavigationMenuItem key={href}>
+								<NavigationMenuLink
+									asChild
+									active={isActive(href)}
+									className={cn(
+										navigationMenuTriggerStyle(),
+										isActive(href) && "text-primary",
+									)}
+								>
+									<Link
+										href={href}
+										aria-current={isActive(href) ? "page" : undefined}
+									>
+										<Icon className="mr-2 inline-block h-5 w-5" />
+										{label}
+									</Link>
 								</NavigationMenuLink>
-							</Link>
-						</NavigationMenuItem>
-
-						{user && (
-							<NavigationMenuItem>
-								<Link href="/typing/race" legacyBehavior passHref>
-									<NavigationMenuLink className={navigationMenuTriggerStyle()}>
-										<Users className="inline-block mr-2 h-5 w-5" />
-										Race
-									</NavigationMenuLink>
-								</Link>
 							</NavigationMenuItem>
-						)}
-
-						<NavigationMenuItem>
-							<Link href="/leaderboard" legacyBehavior passHref>
-								<NavigationMenuLink className={navigationMenuTriggerStyle()}>
-									<Trophy className="inline-block mr-2 h-5 w-5" />
-									Leaderboard
-								</NavigationMenuLink>
-							</Link>
-						</NavigationMenuItem>
-
-						<NavigationMenuItem>
-							<Link href="/about" legacyBehavior passHref>
-								<NavigationMenuLink className={navigationMenuTriggerStyle()}>
-									<Info className="inline-block mr-2 h-5 w-5" />
-									About
-								</NavigationMenuLink>
-							</Link>
-						</NavigationMenuItem>
+						))}
 					</NavigationMenuList>
 				</NavigationMenu>
 
-				<div className="flex items-center gap-4">
+				<div className="flex items-center gap-2 sm:gap-4">
 					<ThemeToggle />
-					<Notification />
-					{user ? (
-						<Link href="/profile" className="cursor-pointer">
-							<Avatar>
-								{/* <AvatarImage src={user.image ?? undefined} alt={user.name} /> */}
-								<AvatarFallback>
-									<User className="h-5 w-5 text-muted-foreground" />
-								</AvatarFallback>
-							</Avatar>
-						</Link>
+					{user && <Notification />}
+					{loading ? (
+						<div className="h-10 w-10" aria-hidden />
+					) : user ? (
+						<UserMenu user={user} />
 					) : (
-						<Link href="/login">
-							<button
-								type="button"
-								className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary/90 transition-all duration-300"
-							>
-								Sign In
-							</button>
+						<Link
+							href="/login"
+							className="whitespace-nowrap rounded-md bg-primary px-3 py-2 font-semibold text-primary-foreground sm:px-4 transition-all duration-300 hover:bg-primary/90"
+						>
+							Sign In
 						</Link>
 					)}
 				</div>

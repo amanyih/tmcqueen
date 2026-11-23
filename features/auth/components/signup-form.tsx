@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -12,60 +13,61 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { SocialProvider } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
+import { FormMessage, type FormMessageState } from "./form-message";
+import { SocialButtons } from "./social-buttons";
 
-export default function SignupForm() {
+const MIN_PASSWORD = 8;
+
+type Props = {
+	callbackURL: string;
+	socialProviders: SocialProvider[];
+};
+
+export default function SignupForm({ callbackURL, socialProviders }: Props) {
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	const [message, setMessage] = useState<FormMessageState | null>(null);
 	const router = useRouter();
+
+	const fail = (text: string) => {
+		setMessage({ kind: "error", text });
+		setLoading(false);
+	};
 
 	const handleSignup = async (e: React.FormEvent) => {
 		e.preventDefault();
+		if (password.length < MIN_PASSWORD) {
+			fail(`Password must be at least ${MIN_PASSWORD} characters.`);
+			return;
+		}
 		setLoading(true);
-		setError(null);
+		setMessage(null);
 		await authClient.signUp.email(
-			{
-				email,
-				password,
-				name,
-			},
+			{ email, password, name, callbackURL },
 			{
 				onSuccess: () => {
-					router.push("/");
+					toast.success("Welcome to TMQueen!", {
+						description: `We sent a verification link to ${email}.`,
+					});
+					router.replace(callbackURL);
+					router.refresh();
 				},
-				onError: (ctx) => {
-					setError(ctx.error.message);
-					setLoading(false);
-				},
+				onError: (ctx) => fail(ctx.error.message),
 			},
 		);
 	};
 
-	const handleSocialLogin = async (provider: "google" | "github") => {
-		setLoading(true);
-		setError(null);
-		await authClient.signIn.social(
-			{
-				provider,
-				callbackURL: "/",
-			},
-			{
-				onSuccess: () => {
-					// Redirect handled by callbackURL
-				},
-				onError: (ctx) => {
-					setError(ctx.error.message);
-					setLoading(false);
-				},
-			},
-		);
-	};
+	const loginHref =
+		callbackURL === "/typing/practice"
+			? "/login"
+			: `/login?callbackURL=${encodeURIComponent(callbackURL)}`;
 
 	return (
-		<Card className="mx-auto max-w-sm">
+		<Card className="mx-auto w-full max-w-sm">
 			<CardHeader>
 				<CardTitle className="text-2xl">Sign up for an account</CardTitle>
 				<CardDescription>
@@ -80,6 +82,7 @@ export default function SignupForm() {
 							<Input
 								id="name"
 								type="text"
+								autoComplete="name"
 								placeholder="John Doe"
 								required
 								value={name}
@@ -91,6 +94,7 @@ export default function SignupForm() {
 							<Input
 								id="email"
 								type="email"
+								autoComplete="email"
 								placeholder="m@example.com"
 								required
 								value={email}
@@ -98,52 +102,45 @@ export default function SignupForm() {
 							/>
 						</div>
 						<div className="grid gap-2">
-							<div className="flex items-center">
-								<Label htmlFor="password">Password</Label>
-							</div>
+							<Label htmlFor="password">Password</Label>
 							<Input
 								id="password"
 								type="password"
+								autoComplete="new-password"
 								required
+								minLength={MIN_PASSWORD}
 								value={password}
 								onChange={(e) => setPassword(e.target.value)}
 							/>
+							<p className="text-xs text-muted-foreground">
+								At least {MIN_PASSWORD} characters.
+							</p>
 						</div>
-						{error && <div className="text-red-500 text-xs">{error}</div>}
+						<FormMessage message={message} />
 						<Button type="submit" className="w-full" disabled={loading}>
 							{loading ? "Signing up..." : "Sign up"}
 						</Button>
-						<div className="grid grid-cols-2 gap-4">
-							<Button
-								variant="outline"
-								className="w-full"
-								disabled={loading}
-								type="button"
-								onClick={() => handleSocialLogin("google")}
-							>
-								Google
-							</Button>
-							<Button
-								variant="outline"
-								className="w-full"
-								disabled={loading}
-								type="button"
-								onClick={() => handleSocialLogin("github")}
-							>
-								GitHub
-							</Button>
-						</div>
+						<SocialButtons
+							providers={socialProviders}
+							callbackURL={callbackURL}
+							disabled={loading}
+							onStart={() => {
+								setLoading(true);
+								setMessage(null);
+							}}
+							onError={fail}
+						/>
 					</div>
 					<div className="mt-4 text-center text-sm">
 						Already have an account?{" "}
-						<Link href="/login" className="underline">
+						<Link href={loginHref} className="underline">
 							Login
 						</Link>
 					</div>
 					<div className="mt-4 text-center text-sm">
-						Continue as a{" "}
-						<Link href="/" className="underline">
-							Guest?
+						Or{" "}
+						<Link href="/typing/practice" className="underline">
+							practice as a guest
 						</Link>
 					</div>
 				</form>

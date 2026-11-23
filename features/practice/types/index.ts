@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-export type ModeType = "text" | "time";
+export type ModeType = "words" | "time";
 
-export type SubModeType = 15 | 30 | 60 | 25 | 50 | 100;
+export type SubModeType = 15 | 30 | 60 | 120 | 25 | 50 | 100;
 
 export type AnalysisType = {
 	testType?: string;
@@ -29,6 +29,8 @@ export type WordsRequest = {
 export type LetterType = {
 	char: string;
 	status: "correct" | "incorrect" | "pending";
+	/** What the user actually typed at this position, if anything. */
+	typed?: string;
 };
 
 export type WordType = {

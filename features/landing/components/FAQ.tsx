@@ -51,8 +51,14 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Can I see my typing statistics?",
 		answer:
-			"Absolutely! Your typing speed (WPM), accuracy, and progress are tracked in real time. View them at the end of each test.",
+			"Yes. Every test shows your WPM, accuracy and consistency. Signed-in racers also get a profile with progress charts, personal bests and badges.",
 		value: "item-7",
+	},
+	{
+		question: "Which languages can I practice in?",
+		answer:
+			"English and Amharic, for both practice tests and races. Amharic works with your system's Amharic keyboard (input method).",
+		value: "item-8",
 	},
 ];
 
@@ -77,17 +83,6 @@ export const FAQ = () => {
 					</AccordionItem>
 				))}
 			</Accordion>
-
-			<h3 className="font-medium mt-4">
-				Still have questions?{" "}
-				<a
-					rel="noreferrer noopener"
-					href="/contact"
-					className="text-primary transition-all border-primary hover:border-b-2"
-				>
-					Contact us
-				</a>
-			</h3>
 		</section>
 	);
 };

@@ -23,7 +23,7 @@ export const LandingHeader = () => {
 			<div className="flex-1 flex justify-end">
 				<nav className="flex items-center gap-6 md:gap-10">
 					<Link
-						href="/typing/leaderboard"
+						href="/leaderboard"
 						className="text-[10px] uppercase tracking-[0.25em] font-medium text-white/60 hover:text-primary transition-colors duration-300"
 					>
 						Leaderboard

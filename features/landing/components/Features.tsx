@@ -42,7 +42,7 @@ const featureList: string[] = [
 	"Dark/Light Theme",
 	"Typing Statistics",
 	"Accurate WPM & Accuracy",
-	"Daily Challenges",
+	"English & Amharic",
 	"Responsive Design",
 	"Minimalist UI",
 ];

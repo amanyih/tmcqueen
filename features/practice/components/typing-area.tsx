@@ -1,10 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui";
-import { ProgressBar, TimeCountDown } from "@/features/shared/components";
-import { usePracticeParam } from "@/hooks/use-practice-params";
-import { usePracticeStore } from "@/store";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { WordType } from "@/types";
 import { TypingWord } from "./TypingWords";
 
@@ -12,48 +8,73 @@ type TypingAreaProps = {
 	words: WordType[];
 	currentWordIndex: number;
 	currentLetterIndex: number;
+	/** Visible lines; the caret's line is kept second from the top. */
+	lines?: number;
 };
 
+/** Renders the words in a fixed-height window that scrolls with the caret. */
 export function TypingArea({
 	words,
 	currentWordIndex,
 	currentLetterIndex,
-}: TypingAreaProps): JSX.Element {
-	const [subMode] = usePracticeParam("subMode");
-	const { countdown, restart } = usePracticeStore();
+	lines = 3,
+}: TypingAreaProps) {
+	const textRef = useRef<HTMLDivElement>(null);
+	const [offset, setOffset] = useState(0);
+	const [lineHeight, setLineHeight] = useState<number | null>(null);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when words are appended (layout can shift)
+	useLayoutEffect(() => {
+		const container = textRef.current;
+		const active = container?.querySelector<HTMLElement>(
+			`[data-word="${currentWordIndex}"]`,
+		);
+		if (!container || !active) {
+			setOffset(0);
+			return;
+		}
+		const height = active.offsetHeight;
+		setLineHeight(height);
+		setOffset(Math.max(0, active.offsetTop - height));
+	}, [currentWordIndex, words.length]);
 
 	return (
-		<div className="flex flex-col items-center justify-center gap-6 p-6 h-full my-auto">
-			<div className="w-full max-w-4xl flex justify-between items-center ">
-				<TimeCountDown />
-				<ProgressBar value={((subMode - countdown) / subMode) * 100} />
-			</div>
-
-			<div className="relative w-full max-w-7xl flex flex-col items-center justify-center ">
-				<p
-					className="font-mono text-lg md:text-3xl leading-snug md:leading-normal tracking-wide text-foreground text-center select-none"
-					style={{
-						wordSpacing: "0.25em",
-						lineHeight: "1.6",
-					}}
-				>
-					{words.map((word, wordIndex) => (
-						<TypingWord
-							key={wordIndex}
-							word={word}
-							wordIndex={wordIndex}
-							currentWordIndex={currentWordIndex}
-							currentLetterIndex={currentLetterIndex}
-						/>
-					))}
-				</p>
-
-				<div className="mt-6">
-					<Button variant="ghost" size="icon" onClick={() => restart(subMode)}>
-						<RotateCcw className="w-6 h-6 text-foreground" />
-					</Button>
-				</div>
+		<div
+			className="relative w-full max-w-5xl overflow-hidden"
+			style={{ height: lineHeight ? lineHeight * lines : undefined }}
+		>
+			<div
+				ref={textRef}
+				className="relative font-mono text-xl md:text-3xl tracking-wide text-foreground select-none transition-transform duration-150"
+				style={{ transform: `translateY(-${offset}px)` }}
+			>
+				{groupWords(words).map((group) => (
+					// A word and its trailing space wrap together, so lines never
+					// start with a space.
+					<span key={group[0]} className="inline-block whitespace-nowrap">
+						{group.map((wordIndex) => (
+							<TypingWord
+								key={wordIndex}
+								word={words[wordIndex]}
+								wordIndex={wordIndex}
+								currentWordIndex={currentWordIndex}
+								currentLetterIndex={currentLetterIndex}
+							/>
+						))}
+					</span>
+				))}
 			</div>
 		</div>
 	);
+}
+
+/** Index groups: each word followed by its separating space(s). */
+function groupWords(words: WordType[]): number[][] {
+	const groups: number[][] = [];
+	words.forEach((word, index) => {
+		const isSpace = word.letters.length === 1 && word.letters[0].char === " ";
+		if (isSpace && groups.length) groups[groups.length - 1].push(index);
+		else groups.push([index]);
+	});
+	return groups;
 }
