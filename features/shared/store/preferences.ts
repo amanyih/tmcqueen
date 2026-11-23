@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { LayoutId } from "../keyboard/layouts";
 
 export type TypingFont = "sans" | "mono" | "serif";
 export type TextSize = "sm" | "md" | "lg" | "xl";
@@ -21,6 +22,12 @@ export type Preferences = {
 	/** Hide everything but the text while a test is running. */
 	focusMode: boolean;
 	reduceMotion: boolean;
+	/** Practice: on-screen keyboard showing the next key. */
+	keyboardGuide: boolean;
+	/** Practice: hands under the keyboard showing which finger to use. */
+	keyboardHands: boolean;
+	/** Physical layout for the guide and heatmaps ("auto" = the language's). */
+	keyboardLayout: LayoutId | "auto";
 };
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -36,6 +43,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
 	keySound: false,
 	focusMode: false,
 	reduceMotion: false,
+	keyboardGuide: true,
+	keyboardHands: true,
+	keyboardLayout: "auto",
 };
 
 type Store = Preferences & {

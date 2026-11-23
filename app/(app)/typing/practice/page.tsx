@@ -1,7 +1,14 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import {
+	Suspense,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { toast } from "sonner";
 import {
 	ControlPanel,
@@ -10,6 +17,7 @@ import {
 	type TypingInputHandle,
 } from "@/features/practice/components";
 import { CoachPanel } from "@/features/practice/components/coach-panel";
+import { KeyboardGuide } from "@/features/practice/components/keyboard-guide";
 import { LapHud } from "@/features/practice/components/lap-hud";
 import { ModeRail } from "@/features/practice/components/mode-rail";
 import {
@@ -58,6 +66,7 @@ import {
 	usesLength,
 } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
+import { languageInfo } from "@/features/shared/languages";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import {
 	usePreferences,
@@ -425,6 +434,41 @@ function PracticeContent() {
 		return () => window.removeEventListener("keydown", onKey);
 	}, [finished, startNew]);
 
+	// The keyboard guide: next key, the last wrong key, and Ctrl/⌘+K.
+	const setPrefs = usePreferences((s) => s.set);
+	const toggleGuide = useCallback(
+		() => setPrefs({ keyboardGuide: !usePreferences.getState().keyboardGuide }),
+		[setPrefs],
+	);
+	useEffect(() => {
+		const onKey = (event: KeyboardEvent) => {
+			if (
+				(event.ctrlKey || event.metaKey) &&
+				!event.altKey &&
+				event.key.toLowerCase() === "k"
+			) {
+				event.preventDefault();
+				toggleGuide();
+			}
+		};
+		window.addEventListener("keydown", onKey, { capture: true });
+		return () =>
+			window.removeEventListener("keydown", onKey, { capture: true });
+	}, [toggleGuide]);
+	const guideLayout = languageInfo(language).layout
+		? prefs.keyboardLayout === "auto"
+			? languageInfo(language).layout
+			: prefs.keyboardLayout
+		: null;
+	const nextChar =
+		state.words[state.wordIndex]?.letters[state.letterIndex]?.char;
+	const wrongKey = useMemo(() => {
+		const last = state.keystrokes[state.keystrokes.length - 1];
+		return last && !last.correct
+			? { char: last.typed, n: state.keystrokes.length }
+			: null;
+	}, [state.keystrokes]);
+
 	// Back to the text: focus it once it's loaded.
 	useEffect(() => {
 		if (!finished && ready) inputRef.current?.focus();
@@ -542,8 +586,18 @@ function PracticeContent() {
 									keystrokes={state.keystrokes}
 									onRestart={() => startNew()}
 									liveStats={prefs.liveStats}
+									guide={{ on: prefs.keyboardGuide, toggle: toggleGuide }}
 								/>
 							</section>
+							{prefs.keyboardGuide && (
+								<KeyboardGuide
+									next={nextChar}
+									layout={guideLayout}
+									hands={prefs.keyboardHands}
+									wrong={wrongKey}
+									onHide={toggleGuide}
+								/>
+							)}
 							<p className="text-center text-xs text-subtle">
 								<kbd className="rounded border px-1 font-mono">esc</kbd> new
 								round

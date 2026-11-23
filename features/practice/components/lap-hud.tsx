@@ -1,6 +1,6 @@
 "use client";
 
-import { Keyboard, RotateCcw } from "lucide-react";
+import { CircleHelp, Keyboard, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +8,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import type { Keystroke } from "../engine/typing-engine";
 
 /** Re-renders every `ms` while active, for live readouts. */
@@ -28,6 +29,7 @@ const SHORTCUTS: [string[], string][] = [
 	[["Esc"], "Restart"],
 	[["Tab", "Enter"], "Restart"],
 	[["Enter"], "Next lap (on results)"],
+	[["Ctrl / ⌘", "K"], "Show or hide the keyboard"],
 ];
 
 function Readout({ label, value }: { label: string; value: string }) {
@@ -53,6 +55,7 @@ export function LapHud({
 	keystrokes,
 	onRestart,
 	liveStats = true,
+	guide,
 }: {
 	leftLabel: string;
 	leftValue: string;
@@ -61,6 +64,8 @@ export function LapHud({
 	keystrokes: Keystroke[];
 	onRestart: () => void;
 	liveStats?: boolean;
+	/** The keyboard guide toggle. */
+	guide?: { on: boolean; toggle: () => void };
 }) {
 	const now = useNow(startedAt !== null);
 	const elapsed = startedAt === null ? 0 : Math.max(now - startedAt, 1);
@@ -104,7 +109,7 @@ export function LapHud({
 			<Popover>
 				<PopoverTrigger asChild>
 					<Button variant="ghost" size="icon" aria-label="Keyboard shortcuts">
-						<Keyboard className="h-4 w-4" />
+						<CircleHelp className="h-4 w-4" />
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent align="end" className="w-72 text-sm">
@@ -131,6 +136,19 @@ export function LapHud({
 					</dl>
 				</PopoverContent>
 			</Popover>
+			{guide && (
+				<Button
+					variant="ghost"
+					size="icon"
+					onClick={guide.toggle}
+					aria-pressed={guide.on}
+					aria-label={guide.on ? "Hide keyboard" : "Show keyboard"}
+					title={`${guide.on ? "Hide" : "Show"} keyboard (Ctrl/⌘ K)`}
+					className={cn("hidden md:inline-flex", guide.on && "text-primary")}
+				>
+					<Keyboard className="h-4 w-4" />
+				</Button>
+			)}
 			<Button
 				variant="ghost"
 				size="icon"

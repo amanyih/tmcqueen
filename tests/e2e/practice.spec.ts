@@ -104,6 +104,38 @@ test.describe("practice", () => {
 		await expect(results(page)).toContainText("100%");
 	});
 
+	test("the keyboard guide shows the next key and can be hidden", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words&subMode=10");
+		const guide = page.getByRole("region", { name: "Keyboard guide" });
+		await expect(guide).toBeVisible();
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		const text = await displayedText(page);
+		await expect(guide).toHaveAttribute("data-next-key", text[0].toLowerCase());
+		// After a letter the guide moves on, with the finger for it.
+		await typeText(page, text[0]);
+		await expect(guide).toHaveAttribute("data-next-key", text[1].toLowerCase());
+		await expect(guide).not.toHaveAttribute("data-finger", "");
+
+		// The HUD button hides it; Ctrl+K brings it back; the choice sticks.
+		await page.getByRole("button", { name: "Hide keyboard" }).first().click();
+		await expect(guide).toHaveCount(0);
+		await input(page).focus();
+		await page.keyboard.press("Control+k");
+		await expect(guide).toBeVisible();
+		await page.keyboard.press("Control+k");
+		await expect(guide).toHaveCount(0);
+		await page.reload();
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		await expect(
+			page.getByRole("region", { name: "Keyboard guide" }),
+		).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Show keyboard" }),
+		).toBeVisible();
+	});
+
 	test("custom lengths beyond the presets", async ({ page }) => {
 		await page.goto("/typing/practice");
 		const length = page.getByRole("button", { name: "Test length" });
