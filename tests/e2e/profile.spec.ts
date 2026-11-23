@@ -195,9 +195,32 @@ test("full history sorts, filters and opens a saved lap report", async ({
 	await page.getByRole("button", { name: "WPM" }).click();
 	await expect(rows.first()).toContainText("42");
 
-	await page.getByRole("combobox", { name: "Practice" }).selectOption("drill");
+	// Filters live in the left rail as chips, like the rest of the site.
+	const filters = page.getByRole("region", { name: "Filters" });
+	const practice = filters.getByRole("group", { name: "Practice" });
+	await practice.getByRole("button", { name: "Drill", exact: true }).click();
 	await expect(page.getByText("No results match these filters.")).toBeVisible();
-	await page.getByRole("combobox", { name: "Practice" }).selectOption("");
+	await practice.getByRole("button", { name: "All", exact: true }).click();
+	await expect(rows).toHaveCount(3);
+
+	// Date presets and a custom calendar range.
+	const date = filters.getByRole("group", { name: "Date" });
+	await date.getByRole("button", { name: "7 days" }).click();
+	await expect(rows).toHaveCount(3);
+	await date.getByRole("button", { name: /Custom/ }).click();
+	const calendar = page.getByRole("dialog");
+	await calendar
+		.getByRole("gridcell", { name: "1", exact: true })
+		.first()
+		.click();
+	await calendar
+		.getByRole("gridcell", { name: "2", exact: true })
+		.first()
+		.click();
+	await expect(page.getByText("No results match these filters.")).toBeVisible();
+	await expect(date.getByRole("button", { name: /– / })).toBeVisible();
+	await filters.getByRole("button", { name: "Clear filters" }).click();
+	await expect(rows).toHaveCount(3);
 
 	await rows.first().click();
 	await expect(page).toHaveURL(/\/profile\/history\/[0-9a-f-]{36}$/);

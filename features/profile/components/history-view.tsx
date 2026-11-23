@@ -10,9 +10,13 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+	ChipGroup,
+	DateRangeFilter,
+	Rail,
+} from "@/features/shared/components/filters";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
 import { languageInfo } from "@/features/shared/languages";
@@ -124,19 +128,149 @@ function SortHeader({
 	);
 }
 
-const select =
-	"h-8 rounded-lg bg-muted px-2.5 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const LENGTHS = {
+	TIME: [15, 30, 60, 120],
+	WORDS: [10, 25, 50, 100],
+} as const;
 
-function PracticeHistory({ who, linkRows }: { who: Who; linkRows: boolean }) {
+const DEFAULT_FILTERS: HistoryFilters = {
+	page: 0,
+	limit: LIMIT,
+	sort: "date",
+	order: "desc",
+};
+
+/** Practice filters in the left rail: chips, language and date range. */
+function PracticeFilters({
+	filters,
+	set,
+	total,
+}: {
+	filters: HistoryFilters;
+	set: (update: Partial<HistoryFilters>) => void;
+	total?: number;
+}) {
+	const active = Boolean(
+		filters.kind ||
+			filters.mode ||
+			filters.language ||
+			filters.from ||
+			filters.to,
+	);
+	const mode = filters.mode as keyof typeof LENGTHS | undefined;
+	return (
+		<Rail
+			title="Filters"
+			action={
+				active ? (
+					<button
+						type="button"
+						onClick={() =>
+							set({
+								kind: undefined,
+								mode: undefined,
+								submode: undefined,
+								language: undefined,
+								from: undefined,
+								to: undefined,
+							})
+						}
+						className="text-xs text-muted-foreground hover:text-foreground"
+					>
+						Clear filters
+					</button>
+				) : undefined
+			}
+		>
+			<div className="space-y-5">
+				<ChipGroup
+					label="Practice"
+					value={filters.kind}
+					allLabel="All"
+					options={[
+						{ value: "ranked", label: "Counts for bests" },
+						...Object.entries(KIND_NAMES).map(([value, label]) => ({
+							value,
+							label,
+						})),
+					]}
+					onChange={(kind) => set({ kind })}
+				/>
+				<ChipGroup
+					label="Test"
+					value={mode}
+					allLabel="Any"
+					options={[
+						{ value: "TIME", label: "Timed" },
+						{ value: "WORDS", label: "Word count" },
+					]}
+					onChange={(next) => set({ mode: next, submode: undefined })}
+				/>
+				{mode && (
+					<ChipGroup
+						label={mode === "TIME" ? "Length (seconds)" : "Length (words)"}
+						value={filters.submode}
+						allLabel="Any"
+						options={LENGTHS[mode].map((n) => ({
+							value: n,
+							label: mode === "TIME" ? `${n}s` : String(n),
+						}))}
+						onChange={(submode) => set({ submode })}
+					/>
+				)}
+				<div className="space-y-1.5">
+					<p className="text-sm text-muted-foreground">Language</p>
+					<div className="flex flex-wrap items-center gap-2">
+						<LanguageSelect
+							value={filters.language ?? ""}
+							onChange={(language) => set({ language })}
+						>
+							<LanguageButton
+								language={filters.language ?? "english"}
+								label="Language filter"
+								display={filters.language ? undefined : "All languages"}
+							/>
+						</LanguageSelect>
+						{filters.language && (
+							<button
+								type="button"
+								onClick={() => set({ language: undefined })}
+								className="text-xs text-muted-foreground hover:text-foreground"
+							>
+								All languages
+							</button>
+						)}
+					</div>
+				</div>
+				<DateRangeFilter
+					value={{ from: filters.from, to: filters.to }}
+					onChange={({ from, to }) => set({ from, to })}
+				/>
+				{total !== undefined && (
+					<p className="border-t pt-3 text-xs text-muted-foreground">
+						<span className="font-mono text-foreground">{total}</span>{" "}
+						{total === 1 ? "test matches" : "tests match"}
+					</p>
+				)}
+			</div>
+		</Rail>
+	);
+}
+
+function PracticeHistory({
+	who,
+	linkRows,
+	filters,
+	set,
+	setPage,
+}: {
+	who: Who;
+	linkRows: boolean;
+	filters: HistoryFilters;
+	set: (update: Partial<HistoryFilters>) => void;
+	setPage: (page: number) => void;
+}) {
 	const router = useRouter();
-	const [filters, setFilters] = useState<HistoryFilters>({
-		page: 0,
-		limit: LIMIT,
-		sort: "date",
-		order: "desc",
-	});
-	const set = (update: Partial<HistoryFilters>) =>
-		setFilters((f) => ({ ...f, page: 0, ...update }));
 	const query = useHistory(who, filters);
 	const onSort = (field: Sort) =>
 		set({
@@ -147,101 +281,6 @@ function PracticeHistory({ who, linkRows }: { who: Who; linkRows: boolean }) {
 
 	return (
 		<div className="space-y-4">
-			<div className="flex flex-wrap items-center gap-2">
-				<select
-					aria-label="Practice"
-					className={select}
-					value={filters.kind ?? ""}
-					onChange={(e) => set({ kind: e.target.value || undefined })}
-				>
-					<option value="">All practice</option>
-					<option value="ranked">Tests that count for bests</option>
-					{Object.entries(KIND_NAMES).map(([value, label]) => (
-						<option key={value} value={value}>
-							{label}
-						</option>
-					))}
-				</select>
-				<select
-					aria-label="Test type"
-					className={select}
-					value={filters.mode ?? ""}
-					onChange={(e) =>
-						set({ mode: e.target.value || undefined, submode: undefined })
-					}
-				>
-					<option value="">Time & words</option>
-					<option value="TIME">Timed</option>
-					<option value="WORDS">Word count</option>
-				</select>
-				{filters.mode && (
-					<Input
-						aria-label={filters.mode === "TIME" ? "Seconds" : "Words"}
-						type="number"
-						min={1}
-						placeholder={filters.mode === "TIME" ? "seconds" : "words"}
-						className="h-8 w-24"
-						value={filters.submode ?? ""}
-						onChange={(e) =>
-							set({
-								submode: e.target.value ? Number(e.target.value) : undefined,
-							})
-						}
-					/>
-				)}
-				<LanguageSelect
-					value={filters.language ?? ""}
-					onChange={(language) => set({ language })}
-				>
-					<LanguageButton
-						language={filters.language ?? "english"}
-						label="Language filter"
-						display={filters.language ? undefined : "All languages"}
-					/>
-				</LanguageSelect>
-				{filters.language && (
-					<button
-						type="button"
-						onClick={() => set({ language: undefined })}
-						className="text-xs text-muted-foreground hover:text-foreground"
-					>
-						All languages
-					</button>
-				)}
-				<span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-					From
-					<Input
-						type="date"
-						aria-label="From date"
-						className="h-8 w-36"
-						value={filters.from?.slice(0, 10) ?? ""}
-						onChange={(e) =>
-							set({
-								from: e.target.value
-									? new Date(`${e.target.value}T00:00:00`).toISOString()
-									: undefined,
-							})
-						}
-					/>
-				</span>
-				<span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-					To
-					<Input
-						type="date"
-						aria-label="To date"
-						className="h-8 w-36"
-						value={filters.to?.slice(0, 10) ?? ""}
-						onChange={(e) =>
-							set({
-								to: e.target.value
-									? new Date(`${e.target.value}T23:59:59`).toISOString()
-									: undefined,
-							})
-						}
-					/>
-				</span>
-			</div>
-
 			<div className="overflow-x-auto rounded-2xl border bg-card">
 				<table className="w-full min-w-[44rem] text-sm">
 					<caption className="sr-only">Practice history</caption>
@@ -368,7 +407,7 @@ function PracticeHistory({ who, linkRows }: { who: Who; linkRows: boolean }) {
 					page={filters.page}
 					total={query.data.total}
 					limit={LIMIT}
-					onPage={(page) => setFilters((f) => ({ ...f, page }))}
+					onPage={setPage}
 				/>
 			)}
 		</div>
@@ -489,41 +528,69 @@ export function HistoryView({
 	const search = useSearchParams();
 	const router = useRouter();
 	const tab = search.get("tab") === "races" ? "races" : "practice";
+	const [filters, setFilters] = useState<HistoryFilters>(DEFAULT_FILTERS);
+	const set = (update: Partial<HistoryFilters>) =>
+		setFilters((f) => ({ ...f, page: 0, ...update }));
+	const total = useHistory(who, filters).data?.total;
 	return (
-		<main className="container flex-grow space-y-5 py-6 md:py-8">
-			<div>
-				<Link
-					href={backHref}
-					className="text-sm text-muted-foreground hover:text-foreground"
-				>
-					← Profile
-				</Link>
-				<h1 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h1>
+		<main className="container flex-grow py-6 md:py-8">
+			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
+					{tab === "practice" ? (
+						<PracticeFilters filters={filters} set={set} total={total} />
+					) : (
+						<Rail title="Races">
+							<p className="text-sm text-muted-foreground">
+								Every race you lined up for, newest first. Open one to see its
+								full results.
+							</p>
+						</Rail>
+					)}
+				</aside>
+				<div className="order-1 min-w-0 space-y-5 lg:order-none">
+					<div>
+						<Link
+							href={backHref}
+							className="text-sm text-muted-foreground hover:text-foreground"
+						>
+							← Profile
+						</Link>
+						<h1 className="mt-1 text-2xl font-semibold tracking-tight">
+							{title}
+						</h1>
+					</div>
+					<Tabs
+						value={tab}
+						onValueChange={(next) =>
+							router.replace(next === "races" ? "?tab=races" : "?", {
+								scroll: false,
+							})
+						}
+						className="space-y-5"
+					>
+						<TabsList className={tabListClass}>
+							<TabsTrigger value="practice" className={tabClass}>
+								Practice
+							</TabsTrigger>
+							<TabsTrigger value="races" className={tabClass}>
+								Races
+							</TabsTrigger>
+						</TabsList>
+						<TabsContent value="practice" className="mt-0">
+							<PracticeHistory
+								who={who}
+								linkRows={who === "me"}
+								filters={filters}
+								set={set}
+								setPage={(page) => setFilters((f) => ({ ...f, page }))}
+							/>
+						</TabsContent>
+						<TabsContent value="races" className="mt-0">
+							<RaceHistory who={who} />
+						</TabsContent>
+					</Tabs>
+				</div>
 			</div>
-			<Tabs
-				value={tab}
-				onValueChange={(next) =>
-					router.replace(next === "races" ? "?tab=races" : "?", {
-						scroll: false,
-					})
-				}
-				className="space-y-5"
-			>
-				<TabsList className={tabListClass}>
-					<TabsTrigger value="practice" className={tabClass}>
-						Practice
-					</TabsTrigger>
-					<TabsTrigger value="races" className={tabClass}>
-						Races
-					</TabsTrigger>
-				</TabsList>
-				<TabsContent value="practice" className="mt-0">
-					<PracticeHistory who={who} linkRows={who === "me"} />
-				</TabsContent>
-				<TabsContent value="races" className="mt-0">
-					<RaceHistory who={who} />
-				</TabsContent>
-			</Tabs>
 		</main>
 	);
 }

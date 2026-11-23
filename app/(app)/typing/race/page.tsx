@@ -31,10 +31,10 @@ import {
 } from "@/features/race/rules";
 import type { RaceListItem, RacePulse } from "@/features/race/types";
 import { Segmented } from "@/features/shared/components/choice";
+import { FilterChip, Rail } from "@/features/shared/components/filters";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
 import { get } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 
 type Filters = {
@@ -59,54 +59,6 @@ function useDebounced<T>(value: T, ms = 250) {
 		return () => clearTimeout(t);
 	}, [value, ms]);
 	return v;
-}
-
-function Rail({
-	title,
-	children,
-	className,
-}: {
-	title: string;
-	children: React.ReactNode;
-	className?: string;
-}) {
-	return (
-		<section
-			aria-label={title}
-			className={cn("rounded-2xl border bg-card p-4", className)}
-		>
-			<h2 className="mb-3 text-xs uppercase tracking-wider text-subtle">
-				{title}
-			</h2>
-			{children}
-		</section>
-	);
-}
-
-function Chip({
-	active,
-	onClick,
-	children,
-}: {
-	active: boolean;
-	onClick: () => void;
-	children: React.ReactNode;
-}) {
-	return (
-		<button
-			type="button"
-			aria-pressed={active}
-			onClick={onClick}
-			className={cn(
-				"rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
-				active
-					? "bg-primary/10 text-foreground ring-1 ring-primary/40"
-					: "bg-muted text-muted-foreground hover:text-foreground",
-			)}
-		>
-			{children}
-		</button>
-	);
 }
 
 function Stat({
@@ -325,13 +277,13 @@ export default function RacesPage() {
 									className="flex flex-wrap gap-1.5"
 								>
 									{RULE_ORDER.map((r) => (
-										<Chip
+										<FilterChip
 											key={r}
 											active={f.winRule === r}
 											onClick={() => set({ winRule: f.winRule === r ? "" : r })}
 										>
 											{WIN_RULES[r].short}
-										</Chip>
+										</FilterChip>
 									))}
 								</fieldset>
 							</div>
@@ -345,7 +297,7 @@ export default function RacesPage() {
 										...RACE_TEMPLATES.map((t) => ({ id: t.id, name: t.name })),
 										{ id: "custom", name: "Custom" },
 									].map((t) => (
-										<Chip
+										<FilterChip
 											key={t.id}
 											active={f.template === t.id}
 											onClick={() =>
@@ -353,7 +305,7 @@ export default function RacesPage() {
 											}
 										>
 											{t.name}
-										</Chip>
+										</FilterChip>
 									))}
 								</fieldset>
 							</div>
@@ -367,13 +319,13 @@ export default function RacesPage() {
 								>
 									{(Object.keys(LENGTHS) as (keyof typeof LENGTHS)[]).map(
 										(k) => (
-											<Chip
+											<FilterChip
 												key={k}
 												active={f.length === k}
 												onClick={() => set({ length: f.length === k ? "" : k })}
 											>
 												{LENGTHS[k].label}
-											</Chip>
+											</FilterChip>
 										),
 									)}
 								</fieldset>
