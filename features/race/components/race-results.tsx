@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
 import type { RaceResultEntry } from "../types";
 import { RacerAvatar } from "./racer-avatar";
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
+const PAGE = 20;
 
 /** One decimal so a single typo never rounds up to a perfect 100%. */
 export const formatAccuracy = (accuracy: number) =>
@@ -18,6 +22,16 @@ export function RaceResults({
 	results: RaceResultEntry[];
 	meId?: string;
 }) {
+	// Big races: the first 20, plus your row if you're further down.
+	const [all, setAll] = useState(false);
+	const mine = results.find((r) => r.userId === meId);
+	const top = results.slice(0, PAGE);
+	const shown =
+		all || results.length <= PAGE
+			? results
+			: mine && !top.includes(mine)
+				? [...top, mine]
+				: top;
 	return (
 		<div className="overflow-x-auto">
 			<table className="w-full text-sm" aria-label="Race results">
@@ -33,7 +47,7 @@ export function RaceResults({
 					</tr>
 				</thead>
 				<tbody>
-					{results.map((result) => {
+					{shown.map((result) => {
 						const dnf = result.completionTime === null;
 						const me = result.userId === meId;
 						return (
@@ -88,6 +102,15 @@ export function RaceResults({
 					})}
 				</tbody>
 			</table>
+			{results.length > PAGE && (
+				<button
+					type="button"
+					onClick={() => setAll((a) => !a)}
+					className="mt-2 w-full rounded-lg py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+				>
+					{all ? "Show the top 20" : `Show all ${results.length} racers`}
+				</button>
+			)}
 		</div>
 	);
 }

@@ -1,6 +1,14 @@
+"use client";
+
 import { Flag, WifiOff } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { gapToLeader, ordinal, type Standing } from "../lib/standings";
+import {
+	focusRows,
+	gapToLeader,
+	ordinal,
+	type Standing,
+} from "../lib/standings";
 import { RacerAvatar } from "./racer-avatar";
 
 function Tile({
@@ -115,70 +123,103 @@ export function LiveStandings({
 	meId?: string;
 	started: boolean;
 }) {
+	const [all, setAll] = useState(false);
+	const big = rows.length > 10;
+	const shown = big && !all ? focusRows(rows, meId) : rows;
 	return (
 		<section aria-label="Standings" className="rounded-2xl border bg-card p-4">
-			<h2 className="mb-3 text-xs uppercase tracking-wider text-subtle">
-				Standings
-			</h2>
-			<ol className="space-y-2.5">
-				{rows.map(({ racer, rank, percent, wpm, finished }) => {
+			<div className="mb-3 flex items-baseline justify-between">
+				<h2 className="text-xs uppercase tracking-wider text-subtle">
+					Standings
+					{big && (
+						<span className="ml-1.5 font-mono normal-case tracking-normal">
+							{rows.length}
+						</span>
+					)}
+				</h2>
+				{big && (
+					<button
+						type="button"
+						onClick={() => setAll((a) => !a)}
+						className="text-xs text-muted-foreground hover:text-foreground"
+					>
+						{all ? "Show fewer" : `Show all ${rows.length}`}
+					</button>
+				)}
+			</div>
+			<ol
+				className={cn(
+					"space-y-2.5",
+					all && big && "max-h-[28rem] overflow-y-auto pr-1",
+				)}
+			>
+				{shown.map(({ racer, rank, percent, wpm, finished }, i) => {
 					const me = racer.id === meId;
+					const gap = i > 0 && shown[i - 1].rank < rank - 1;
 					return (
 						<li
 							key={racer.id}
+							data-gap={gap || undefined}
 							className={cn(
-								"rounded-xl px-2 py-1.5",
-								me && "bg-primary/[0.07]",
+								gap &&
+									"relative mt-5 before:absolute before:-top-4 before:left-9 before:text-xs before:text-subtle before:content-['···']",
 							)}
 						>
-							<div className="flex items-center gap-2.5">
-								<span
-									className={cn(
-										"w-7 font-mono text-sm tabular-nums",
-										finished
-											? (placeTone[(racer.place ?? rank) - 1] ?? "")
-											: "text-subtle",
-									)}
-								>
-									{finished
-										? ordinal(racer.place ?? rank)
-										: started
-											? `P${rank}`
-											: "–"}
-								</span>
-								<RacerAvatar racer={racer} className="h-6 w-6" />
-								<span
-									className={cn(
-										"min-w-0 flex-1 truncate text-sm",
-										me && "font-medium",
-									)}
-								>
-									{racer.displayName}
-								</span>
-								{!racer.connected && (
-									<WifiOff
-										className="h-3 w-3 text-subtle"
-										aria-label="disconnected"
-									/>
+							<div
+								className={cn(
+									"rounded-xl px-2 py-1.5",
+									me && "bg-primary/[0.07]",
 								)}
-								{finished && (
-									<Flag
-										className="h-3.5 w-3.5 text-primary"
-										aria-label="finished"
-									/>
-								)}
-								<span className="font-mono text-xs tabular-nums text-muted-foreground">
-									{Math.round(wpm)}
-								</span>
-							</div>
-							<div className="ml-9 mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-								<div
-									className={cn(
-										"h-full rounded-full transition-[width] duration-200",
-										me ? "bg-primary" : "bg-foreground/40",
+							>
+								<div className="flex items-center gap-2.5">
+									<span
+										className={cn(
+											"w-7 font-mono text-sm tabular-nums",
+											finished
+												? (placeTone[(racer.place ?? rank) - 1] ?? "")
+												: "text-subtle",
+										)}
+									>
+										{finished
+											? ordinal(racer.place ?? rank)
+											: started
+												? `P${rank}`
+												: "–"}
+									</span>
+									<RacerAvatar racer={racer} className="h-6 w-6" />
+									<span
+										className={cn(
+											"min-w-0 flex-1 truncate text-sm",
+											me && "font-medium",
+										)}
+									>
+										{racer.displayName}
+									</span>
+									{!racer.connected && (
+										<WifiOff
+											className="h-3 w-3 text-subtle"
+											aria-label="disconnected"
+										/>
 									)}
-									style={{ width: `${percent}%` }}
-								/>
+									{finished && (
+										<Flag
+											className="h-3.5 w-3.5 text-primary"
+											aria-label="finished"
+										/>
+									)}
+									<span className="font-mono text-xs tabular-nums text-muted-foreground">
+										{Math.round(wpm)}
+									</span>
+								</div>
+								<div className="ml-9 mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
+									<div
+										className={cn(
+											"h-full rounded-full transition-[width] duration-200",
+											me ? "bg-primary" : "bg-foreground/40",
+										)}
+										style={{ width: `${percent}%` }}
+									/>
+								</div>
 							</div>
 						</li>
 					);

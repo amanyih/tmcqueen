@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RaceParticipant } from "../types";
-import { gapToLeader, ordinal, standings } from "./standings";
+import { focusRows, gapToLeader, ordinal, standings } from "./standings";
 
 const racer = (
 	id: string,
@@ -66,5 +66,31 @@ describe("race standings", () => {
 			"22nd",
 			"103rd",
 		]);
+	});
+});
+
+describe("focusRows", () => {
+	const many = (n: number) =>
+		Array.from({ length: n }, (_, i) => ({
+			racer: { id: `r${i}` },
+			rank: i + 1,
+		})) as unknown as Parameters<typeof focusRows>[0];
+
+	it("keeps everyone in small races", () => {
+		expect(focusRows(many(6), "r5")).toHaveLength(6);
+	});
+
+	it("shows the top five and the racers around you in big races", () => {
+		const ids = focusRows(many(50), "r30").map((r) => r.racer.id);
+		expect(ids).toEqual(["r0", "r1", "r2", "r3", "r4", "r29", "r30", "r31"]);
+	});
+
+	it("doesn't duplicate when you're near the top", () => {
+		const ids = focusRows(many(50), "r2").map((r) => r.racer.id);
+		expect(ids).toEqual(["r0", "r1", "r2", "r3", "r4"]);
+	});
+
+	it("handles watchers (no racer of yours)", () => {
+		expect(focusRows(many(50), undefined)).toHaveLength(5);
 	});
 });

@@ -56,3 +56,24 @@ export function ordinal(n: number) {
 	if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
 	return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
 }
+
+/** Most racers on one grid (mirrors hudson's MAX_RACERS). */
+export const MAX_RACERS = 50;
+/** Up to this many racers, everyone gets a full lane. */
+export const FULL_LANES = 8;
+
+/**
+ * Who gets a full lane in a big race: the top five, you and the racers
+ * either side of you, in race order. Small races keep everyone.
+ */
+export function focusRows(
+	rows: Standing[],
+	meId: string | undefined,
+	max = FULL_LANES,
+): Standing[] {
+	if (rows.length <= max) return rows;
+	const keep = new Set<number>([0, 1, 2, 3, 4]);
+	const mine = rows.findIndex((r) => r.racer.id === meId);
+	if (mine >= 0) for (const i of [mine - 1, mine, mine + 1]) keep.add(i);
+	return rows.filter((_, i) => keep.has(i)).slice(0, max);
+}

@@ -1,6 +1,7 @@
 import { Eye, Lock, LogIn } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { MAX_RACERS } from "../lib/standings";
 import { ago, describeRace, templateName, WIN_RULES } from "../rules";
 import type { RaceListItem } from "../types";
 import { RacerAvatar } from "./racer-avatar";
@@ -83,10 +84,7 @@ export function RaceRow({ race, meId }: { race: RaceListItem; meId?: string }) {
 					<div className="text-xs leading-tight">
 						<p className="font-mono tabular-nums">
 							{race.participantCount}
-							<span className="text-subtle">
-								{" "}
-								racer{race.participantCount === 1 ? "" : "s"}
-							</span>
+							<span className="text-subtle">/{MAX_RACERS} racers</span>
 						</p>
 						<p
 							className="text-muted-foreground"

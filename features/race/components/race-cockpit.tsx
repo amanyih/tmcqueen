@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { gapToLeader, ordinal, type Standing } from "../lib/standings";
 import { WIN_RULES } from "../rules";
 import type { RaceState } from "../types";
+import { RacePack } from "./race-pack";
 import { RacerAvatar } from "./racer-avatar";
 
 /** Big lanes: each car (avatar) leaves a trail toward the checkered flag. */
@@ -21,13 +22,16 @@ function CockpitTrack({
 	lanes,
 	meId,
 	started,
+	compact,
 }: {
 	lanes: Standing[];
 	meId?: string;
 	started: boolean;
+	/** Thinner lanes for big races. */
+	compact?: boolean;
 }) {
 	return (
-		<ul className="space-y-2" aria-label="Race track">
+		<ul className={compact ? "space-y-1" : "space-y-2"} aria-label="Race track">
 			{lanes.map(({ racer, percent, wpm, rank, finished }) => {
 				const me = racer.id === meId;
 				return (
@@ -35,7 +39,8 @@ function CockpitTrack({
 						key={racer.id}
 						data-testid={`lane-${racer.displayName}`}
 						className={cn(
-							"grid grid-cols-[2.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 sm:grid-cols-[3rem_minmax(0,10rem)_1fr_4rem] sm:gap-4",
+							"grid grid-cols-[2.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-1 rounded-xl px-3 sm:grid-cols-[3rem_minmax(0,10rem)_1fr_4rem] sm:gap-4",
+							compact ? "py-0.5" : "py-2",
 							me ? "bg-primary/[0.12]" : "bg-white/[0.03]",
 						)}
 					>
@@ -59,7 +64,12 @@ function CockpitTrack({
 						>
 							{racer.displayName}
 						</span>
-						<div className="relative col-span-3 row-start-2 mr-2 h-9 sm:col-span-1 sm:row-start-auto sm:mr-0 sm:h-10">
+						<div
+							className={cn(
+								"relative col-span-3 row-start-2 mr-2 sm:col-span-1 sm:row-start-auto sm:mr-0",
+								compact ? "h-7" : "h-9 sm:h-10",
+							)}
+						>
 							<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/10" />
 							<div
 								className={cn(
@@ -82,7 +92,7 @@ function CockpitTrack({
 								<RacerAvatar
 									racer={racer}
 									className={cn(
-										"h-8 w-8 ring-2 sm:h-9 sm:w-9",
+										compact ? "h-6 w-6 ring-2" : "h-8 w-8 ring-2 sm:h-9 sm:w-9",
 										me ? "ring-primary" : "ring-white/20",
 									)}
 								/>
@@ -280,7 +290,19 @@ export function RaceCockpit({
 
 			{/* Track */}
 			<section className="relative px-4 sm:px-6 md:px-10">
-				<CockpitTrack lanes={lanes} meId={meId} started={started} />
+				{rows.length > lanes.length && (
+					<RacePack
+						rows={rows}
+						meId={meId}
+						className="mb-3 [&_*]:border-white/10 [&>div:first-child]:text-white/60"
+					/>
+				)}
+				<CockpitTrack
+					lanes={lanes}
+					meId={meId}
+					started={started}
+					compact={rows.length > lanes.length}
+				/>
 			</section>
 
 			{/* Text */}

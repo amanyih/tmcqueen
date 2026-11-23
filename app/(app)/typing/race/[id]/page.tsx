@@ -33,10 +33,17 @@ import { LobbySeats } from "@/features/race/components/lobby-seats";
 import { focusPanel, LobbySteps } from "@/features/race/components/lobby-steps";
 import { RaceCockpit } from "@/features/race/components/race-cockpit";
 import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
+import { RacePack } from "@/features/race/components/race-pack";
 import { RaceSummary } from "@/features/race/components/race-summary";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
 import { useRaceSound } from "@/features/race/lib/sound";
-import { ordinal, standings } from "@/features/race/lib/standings";
+import {
+	FULL_LANES,
+	focusRows,
+	MAX_RACERS,
+	ordinal,
+	standings,
+} from "@/features/race/lib/standings";
 import { describeRace } from "@/features/race/rules";
 import type { RaceState } from "@/features/race/types";
 import { keyTick } from "@/features/shared/lib/key-sound";
@@ -54,6 +61,7 @@ function JoinPrompt({
 }) {
 	const [joining, setJoining] = useState(false);
 	const invited = race.invitedUsers.length > 0;
+	const full = race.participants.length >= MAX_RACERS;
 	return (
 		<section
 			className="relative overflow-hidden rounded-2xl border bg-card p-6 animate-fade-up md:p-8"
@@ -73,7 +81,7 @@ function JoinPrompt({
 					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
 						Hosted by {race.host.displayName} · {describeRace(race)} ·{" "}
-						{race.participants.length} on the grid
+						{race.participants.length}/{MAX_RACERS} on the grid
 					</p>
 				</div>
 				<div className="flex -space-x-2">
@@ -85,10 +93,15 @@ function JoinPrompt({
 						/>
 					))}
 				</div>
+				{full && (
+					<p className="text-sm text-muted-foreground">
+						This race is full ({MAX_RACERS} racers). You can watch it live.
+					</p>
+				)}
 				<div className="flex flex-wrap gap-2">
 					<Button
 						size="lg"
-						disabled={joining}
+						disabled={joining || full}
 						onClick={async () => {
 							setJoining(true);
 							await onJoin();
@@ -218,13 +231,17 @@ export default function RacePage() {
 		() => (race ? standings(race.participants, progress, textLength) : []),
 		[race, progress, textLength],
 	);
-	// Lanes keep the join order; ranks come from the live standings.
+	// Small races: a lane each, in join order. Big ones: lanes for the top
+	// five and the racers around you, plus a strip with the whole field.
+	const bigRace = rows.length > FULL_LANES;
 	const lanes = useMemo(
 		() =>
-			(race?.participants ?? [])
-				.map((p) => rows.find((r) => r.racer.id === p.id))
-				.filter((r) => r !== undefined),
-		[race?.participants, rows],
+			bigRace
+				? focusRows(rows, meId)
+				: (race?.participants ?? [])
+						.map((p) => rows.find((r) => r.racer.id === p.id))
+						.filter((r) => r !== undefined),
+		[bigRace, race?.participants, rows, meId],
 	);
 
 	// The full-screen race view: on by default, the racer can leave it.
@@ -443,6 +460,9 @@ export default function RacePage() {
 								aria-label="Track"
 								className="rounded-2xl border bg-card p-4"
 							>
+								{bigRace && (
+									<RacePack rows={rows} meId={meId} className="mb-3" />
+								)}
 								<RaceTrack lanes={lanes} meId={meId} started={running} />
 							</section>
 							{me && doneTyping ? (
