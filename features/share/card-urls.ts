@@ -8,5 +8,5 @@ export const CARD_VERSION = 3;
 export const raceCardImage = (id: string, status: string) =>
 	`/api/card/race/${id}?s=${status.toLowerCase()}&v=${CARD_VERSION}`;
 
-export const testCardImage = (query: string) =>
-	`/api/card/test?${query}&v=${CARD_VERSION}`;
+export const resultCardImage = (id: string) =>
+	`/api/card/result/${id}?v=${CARD_VERSION}`;

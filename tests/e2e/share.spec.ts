@@ -9,41 +9,58 @@ async function displayedText(page: Page) {
 	return words.join("").replace(/ /g, " ");
 }
 
-test("a test result shares as a card with a link to the same test", async ({
+test("a shared test links to the saved result, not editable numbers", async ({
 	page,
 	context,
+	request,
 }) => {
 	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 	await page.goto("/typing/practice?mode=words&subMode=10");
 	await expect(page.locator("[data-word]").first()).not.toBeEmpty();
 	const text = await displayedText(page);
 	await page.getByLabel("Typing practice input").focus();
-	await page.keyboard.type(text, { delay: 5 });
+	// A believable speed: results over 350 wpm aren't saved.
+	await page.keyboard.type(text, { delay: 60 });
 
+	// A guest shares: the result is saved and gets its own link.
 	const report = page.getByRole("region", { name: "Test results" });
 	await report.getByRole("button", { name: "Share" }).click();
 	const dialog = page.getByRole("dialog", { name: "Share your result" });
+	await expect(dialog.getByTestId("share-link")).toHaveText(
+		/\/result\/[0-9a-f-]{36}$/,
+	);
 	const card = dialog.getByRole("img", { name: "Your share card" });
-	await expect(card).toBeVisible();
 	await expect
 		.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth))
 		.toBe(1200);
 	await dialog.getByRole("button", { name: "Copy link" }).click();
 	const copied = await page.evaluate(() => navigator.clipboard.readText());
 	const link = copied.match(/https?:\/\/\S+/)?.[0] ?? "";
-	expect(link).toContain("/share/test?");
+	expect(link).toMatch(/\/result\/[0-9a-f-]{36}$/);
+	expect(link).not.toContain("?");
 
-	// The shared page: the card, a challenge, and the same test one click away.
+	// The link shows the real lap report, who typed it, and a challenge.
 	await page.goto(link);
 	await expect(
-		page.getByRole("heading", { name: /Can you beat \d+ wpm\?/ }),
+		page.getByRole("heading", { name: /typed \d+ wpm/ }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("region", { name: "Test results" }),
 	).toBeVisible();
 	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
 		"content",
-		/\/api\/card\/test\?/,
+		/\/api\/card\/result\/[0-9a-f-]{36}/,
 	);
-	await page.getByRole("link", { name: "Take the same test" }).click();
+	const image = await request.get(
+		`/api/card/result/${new URL(link).pathname.split("/").pop()}`,
+	);
+	expect(image.headers()["content-type"]).toContain("image/png");
+	await page.getByRole("link", { name: /Take the same test/ }).click();
 	await expect(page).toHaveURL(/mode=words&subMode=10/);
+
+	// Results nobody shared aren't there.
+	const missing = await request.get(`/result/${crypto.randomUUID()}`);
+	expect(missing.status()).toBe(404);
 });
 
 test("a race link previews as an invitation", async ({ page, request }) => {
