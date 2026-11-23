@@ -5,6 +5,7 @@ import {
 	appendWords,
 	backspace,
 	createEngine,
+	deleteWord,
 	type EngineState,
 	typeChar,
 } from "../engine/typing-engine";
@@ -12,7 +13,8 @@ import {
 type Action =
 	| { type: "load"; text: string[]; strict: boolean }
 	| { type: "append"; text: string[] }
-	| { type: "char"; char: string; now: number }
+	| { type: "char"; char: string; now: number; code?: string }
+	| { type: "deleteWord"; now: number }
 	| { type: "backspace"; now: number };
 
 function reducer(state: EngineState, action: Action): EngineState {
@@ -22,7 +24,9 @@ function reducer(state: EngineState, action: Action): EngineState {
 		case "append":
 			return appendWords(state, action.text);
 		case "char":
-			return typeChar(state, action.char, action.now);
+			return typeChar(state, action.char, action.now, action.code);
+		case "deleteWord":
+			return deleteWord(state, action.now);
 		case "backspace":
 			return backspace(state, action.now);
 	}
@@ -91,9 +95,13 @@ export function useTypingSession({
 		});
 	}, [ready, state.wordIndex, state.words.length]);
 
-	const type = useCallback((char: string) => {
-		dispatch({ type: "char", char, now: Date.now() });
+	const type = useCallback((char: string, code?: string) => {
+		dispatch({ type: "char", char, now: Date.now(), code });
 	}, []);
+	const eraseWord = useCallback(
+		() => dispatch({ type: "deleteWord", now: Date.now() }),
+		[],
+	);
 	const erase = useCallback(
 		() => dispatch({ type: "backspace", now: Date.now() }),
 		[],
@@ -104,7 +112,14 @@ export function useTypingSession({
 		setGeneration((g) => g + 1);
 	}, []);
 
-	return { state, ready, type, backspace: erase, restart };
+	return {
+		state,
+		ready,
+		type,
+		backspace: erase,
+		deleteWord: eraseWord,
+		restart,
+	};
 }
 
 /** Seconds remaining for a timed test, ticking while it runs. */

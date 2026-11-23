@@ -25,7 +25,7 @@ export const Footer = () => {
 			<div className="container flex flex-col items-center gap-4 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
 				<div className="flex items-center gap-2">
 					<LogoMark className="h-5 w-5" />
-					<span>&copy; {new Date().getFullYear()} Typing McQueen</span>
+					<span>&copy; {new Date().getFullYear()} Keys</span>
 				</div>
 				<nav aria-label="Footer">
 					<ul className="flex items-center gap-5">

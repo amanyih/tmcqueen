@@ -1,0 +1,962 @@
+{
+	"code": "es",
+	"license": "Public domain (Project Gutenberg)",
+	"sources": [
+		{ "title": "Don Quijote de la Mancha", "author": "Miguel de Cervantes" },
+		{ "title": "Fortunata y Jacinta", "author": "Benito Pérez Galdós" }
+	],
+	"short": [
+		[
+			"\"Sostener otra cosa es renegar del catolicismo y volver a la mitología... esta es la cosa\".",
+			1
+		],
+		[
+			"Se levantó, y Fortunata le tiró del vestido para hacerla sentar otra vez. \"Una duda me queda, señora. Sáqueme de ella\".",
+			1
+		],
+		[
+			"- Señor, este animal no responde ni da noticia de las cosas que están por venir; de las pasadas sabe algo, y de las presentes, algún tanto.",
+			0
+		],
+		[
+			"Jugando está a las tablas don Gaiferos, que ya de Melisendra está olvidado.",
+			0
+		],
+		[
+			"- La respuesta está en la mano -respondió don Quijote-: más es resucitar a un muerto.",
+			0
+		],
+		[
+			"- Ya te he dicho, Sancho -respondió don Quijote-, que sabes poco de achaque de aventuras; lo que yo digo es verdad, y ahora lo verás.",
+			0
+		],
+		[
+			"Esta última frase llevó la conversación al primitivo terreno, del cual se había desviado un poco con aquello de la panacea.",
+			1
+		],
+		[
+			"Con esto, andaba tan solícito y tan contento que se le olvidaba la pesadumbre de caminar a pie.",
+			0
+		],
+		[
+			"- No, por cierto -respondió don Quijote-; a lo menos, en estos tres días que yo he estado con ellos, ninguno ha pegado el ojo, ni yo tampoco.",
+			0
+		],
+		[
+			"- No, no -replicó la duquesa-, buena está ésta, y quiero que el duque la vea.",
+			0
+		],
+		["El mozo respondió que era el músico y panegírico de la noche antes.", 0],
+		[
+			"Volviendo a acordarse de Feijoo, repitió ella: \"Lo principal es no hacer tonterías\".",
+			1
+		],
+		[
+			"\"Lo segundo es que tengas mucho cuidado en elegir, esto es esencialísimo; mucho cuidado en ver con quién... en ver a quién...\".",
+			1
+		],
+		[
+			"\"Amiguita, usted no está buena, quiero decir, a usted le ha pasado algo muy gordo. Confiese usted a mí, que soy un amigo leal, y le daré buenos consejos\".",
+			1
+		],
+		[
+			"\"Vamos, niña, estate quieta. Mira que le cuento todo a la tía. Me encargó que tuviera cuidado contigo, y que si te movías de la cocina, te diera dos coscorrones\".",
+			1
+		],
+		[
+			"- Haz lo que te mando -replicó don Quijote-, que no todas las cosas deste castillo han de ser guiadas por encantamento.",
+			0
+		],
+		[
+			"\"Denme todos la enhorabuena... Ya... al fin... No ha sido favor, sino justicia. Pero estoy muy agradecido a las personas que...\".",
+			1
+		],
+		[
+			"- Sí -respondió don Quijote-, y muchos; y es razón que los haya, para adorno de la grandeza de los príncipes y para ostentación de la majestad real.",
+			0
+		],
+		[
+			"- Di como quisieres -respondió don Quijote-; que, pues la suerte quiere que no pueda dejar de escucharte, prosigue.",
+			0
+		],
+		[
+			"Con estas y otras razones dio que reír Sancho a los del sarao, y dio con su amo en la cama, arropándole para que sudase la frialdad de su baile.",
+			0
+		],
+		[
+			"- Por mí no quedará -respondió don Quijote-: ved, señora, qué es lo que tengo de hacer, que el ánimo está muy pronto para serviros.",
+			0
+		],
+		[
+			"Jacinta se iba convenciendo, y cada vez sentía menos fuerza para oponerse a las razones de aquel excelente hombre.",
+			1
+		],
+		["Esto es lo que hay que decir de maese Pedro y de su mono.", 0],
+		[
+			"Entró Fortunata con la lámpara encendida, y la tarasca empezó a mostrar mantones de Manila, un tapiz japonés, una colcha de malla y felpilla.",
+			1
+		],
+		[
+			"- Harto reposo será para mí -dijo Dorotea- entretener el tiempo oyendo algún cuento, pues aún no tengo el espíritu tan sosegado que me conceda dormir cuando fuera razón.",
+			0
+		],
+		[
+			"- Pues, aunque mováis más brazos que los del gigante Briareo, me lo habéis de pagar.",
+			0
+		],
+		["Cuando la viuda volvió a la sala, ya eran más de las diez.", 1],
+		[
+			"Fortunata no sabía qué palabras eran aquellas que le habían consolado; pero lo mismo daba. Hizo un signo afirmativo, y adelante.",
+			1
+		],
+		[
+			"- Por vida de mi señora Dulcinea del Toboso, que son requesones los que aquí me has puesto, traidor, bergante y mal mirado escudero.",
+			0
+		],
+		[
+			"- Alguno destos dos señores que aquí vienen, que no conocen las partes, dirá lo que se ha de hacer en nuestra apuesta.",
+			0
+		],
+		[
+			"Y, en esto, oyeron que la ama y la sobrina, que ya habían dejado la conversación, daban grandes voces en el patio, y acudieron todos al ruido.",
+			0
+		],
+		[
+			"Jacinta se reía, porque le ocurrió dar a su marido un bromazo muy chusco.",
+			1
+		],
+		[
+			"Abrumada por su conciencia, Fortunata no pudo contestar nada. Si doña Lupe se hubiera abalanzado a ella para pegarle, se habría dejado castigar.",
+			1
+		],
+		[
+			"Respondióle el huésped que no tenía pollos, porque los milanos los tenían asolados.",
+			0
+		],
+		[
+			"- Déme vuestra merced sus manos, mi señora doña Teresa, bien así como mujer legítima y particular del señor don Sancho Panza, gobernador propio de la ínsula Barataria.",
+			0
+		],
+		[
+			"- Los gentiles -respondió don Quijote- sin duda están en el infierno; los cristianos, si fueron buenos cristianos, o están en el purgatorio o en el cielo.",
+			0
+		],
+		[
+			"La muerte de este D. Nicolás Rubín y el acabamiento de la tienda fueron simultáneos.",
+			1
+		],
+		[
+			"- Ella tiene razón -dijo el hombre-, y yo me doy por rendido y sin fuerzas, y confieso que las mías no son bastantes para quitársela, y déjola.",
+			0
+		],
+		[
+			"Algo se tranquilizaba Aurora con este lenguaje, y sonriendo contestó: \"Hija, con tantas ocupaciones, no tiene una tiempo para visitas. Pensé ir a verte... Pero siéntate\".",
+			1
+		],
+		[
+			"- Señor gobernador, este que parece hombre no lo es, sino mujer, y no fea, que viene vestida en hábito de hombre.",
+			0
+		],
+		[
+			"- Así es verdad -dijo el cura-, pero nosotros buscaremos por ahí pastoras mañeruelas, que si no nos cuadraren, nos esquinen.",
+			0
+		],
+		[
+			"Acabóse la plática, vistióse don Quijote, comió con los duques, y partióse aquella tarde.",
+			0
+		],
+		[
+			"El frío aquel de fiebre se trocó de improviso en calor violentísimo, y la risa convulsiva en explosión de llanto.",
+			1
+		],
+		[
+			"Fortunata creyó prudente mandarla callar, pues aquel concepto se armonizaba mal con la santidad de que hacía gala su amiga.",
+			1
+		],
+		[
+			"Pero no había tenido tiempo de decirlo cuando una peladilla de arroyo le rozó la cara. Si le da de lleno la descalabra.",
+			1
+		],
+		[
+			"Fortunata estaba como si le hubieran vaciado sobre el cráneo una cesta de piedras. Cada palabra de Guillermina fue como un guijarro.",
+			1
+		],
+		[
+			"- Ellas son tales -dijo don Quijote-, que, a no ser yo quien soy, también me asombraran; y así, ven: ayudarte he a subir donde dices.",
+			0
+		],
+		[
+			"Volvió el bárbaro a cogerle, y Jacinta se despidió, haciendo propósito firme de volver con el refuerzo de su amiga.",
+			1
+		],
+		[
+			"\"Es preciso que lo sepas pronto. Todo lo que tardes en saberlo, tardas en regenerarte\".",
+			1
+		],
+		[
+			"Se miraron ambas. Dentro de los cóncavos y amoratados huecos de los ojos, acechaban las pupilas de Mauricia con ferocidad de pájaro cazador.",
+			1
+		],
+		[
+			"- En la manta no hice yo cabriolas -respondió Sancho-; en el aire sí, y aun más de las que yo quisiera.",
+			0
+		],
+		[
+			"\"Vaya por Dios\" repitió Patria, como si dijera: \"Tanto repulgo para caerse luego...\".",
+			1
+		],
+		[
+			"Contó don Quijote por menudo todo el suceso del gobierno de Sancho, con que dio gran gusto a los oyentes.",
+			0
+		],
+		[
+			"A Estupiñá le llevaban un bastón que tenía por puño la cabeza de una cotorra.",
+			1
+		],
+		[
+			"- Señor, lo que significa ir este caballero desta manera, dígalo él, porque nosotros no lo sabemos.",
+			0
+		],
+		[
+			"- Así es -dijo el mayordomo-. Vea vuestra merced, señor gobernador, qué es lo que se ha de hacer destos hombres.",
+			0
+		],
+		["- Venid y lavadme a mí, y mirad que no se os acabe el agua.", 0],
+		[
+			"- Yo, señores -respondió don Quijote-, os lo agradezco, pero no puedo detenerme un punto, porque pensamientos y sucesos tristes me hacen parecer descortés y caminar más que de paso.",
+			0
+		],
+		[
+			"- Eclipse se llama, amigo, que no cris, el escurecerse esos dos luminares mayores -dijo don Quijote.",
+			0
+		],
+		[
+			"Volviose y vio a su lado a Estupiñá, calado hasta las orejas el gorro negro de punto, señalando la imagen con gesto de cicerone.",
+			1
+		],
+		[
+			"- Todo es al pie de la letra como vuestra merced lo va relatando -dijo a está sazón el canónigo.",
+			0
+		],
+		[
+			"- Yo no sé, cabeza, qué preguntarte; sólo querría saber de ti si gozaré muchos años de buen marido.",
+			0
+		],
+		[
+			"- Menos por ésta que por los versos se puede sacar más de que quien la escribió es algún desdeñado amante.",
+			0
+		],
+		[
+			"Aprobadas la partición propuesta por Juan Pablo y la cancelación del crédito de Samaniego.",
+			1
+		],
+		[
+			"Entraron al patio principal del castillo, y viéronle aderezado y puesto de manera que les acrecentó la admiración y les dobló el miedo, como se verá en el siguiente capítulo.",
+			0
+		],
+		[
+			"Maximiliano callaba, no quitándole los ojos a la santa, a quien nunca había visto tan de cerca.",
+			1
+		],
+		[
+			"Iba a decir náufraga; pero temiendo no pronunciar bien palabra tan difícil, la guardó para otra ocasión, diciendo para sí: \"No metamos la pata sin necesidad\".",
+			1
+		],
+		[
+			"Revelaba la tal mujer un gran escepticismo, y lo que hacía la muy pícara era tomar a risa la pasión del joven.",
+			1
+		],
+		[
+			"- Decid Sarra -replicó don Quijote, no pudiendo sufrir el trocar de los vocablos del cabrero.",
+			0
+		],
+		[
+			"- Sería algún villano -dijo doña Rodríguez, la dueña-, que si él fuera hidalgo y bien nacido, él las pusiera sobre el cuerno de la luna.",
+			0
+		],
+		[
+			"\"Tendré que dejarme morir de hambre... es horrible... Mi casa llena de enemigos. Las personas que más me querían antes, ahora desean mi muerte\".",
+			1
+		],
+		[
+			"Apartóse Sancho y dejóla ir, contentísimo de haber salido bien de su enredo.",
+			0
+		],
+		[
+			"- Engáñaste, Sancho -dijo don Quijote-; según aquello, quando caput dolet..., etcétera.",
+			0
+		],
+		[
+			"- Pues, aunque estuviera más, gustara yo de caminallas, a trueco de hacer tan buena obra.",
+			0
+		],
+		[
+			"La nena cogió el tenedor, y después de comerse la pechuga, volvió a reír.",
+			1
+		],
+		[
+			"- Los tres tocadores sí llevo; pero las ligas, como por los cerros de Úbeda.",
+			0
+		],
+		[
+			"- No digo eso -respondió Sancho-, sino que es gente que, por sus delitos, va condenada a servir al rey en las galeras de por fuerza.",
+			0
+		],
+		[
+			"- De modo -dijo Sancho- que no dejaréis de dormir por otra cosa que por vuestra voluntad, y no por contravenir a la mía.",
+			0
+		],
+		[
+			"Y lo apretó contra sí tan enérgicamente, que el Pituso no pudo menos de protestar con un chillido.",
+			1
+		],
+		[
+			"- Prosiga vuestra merced, señora, y acabe de decirnos lo que le ha sucedido, que nos tienen a todos suspensos sus palabras y sus lágrimas.",
+			0
+		]
+	],
+	"medium": [
+		[
+			"- Pues vayan todos al corral -dijo el cura-; que, a trueco de quemar a la reina Pintiquiniestra, y al pastor Darinel, y a sus églogas, y a las endiabladas y revueltas razones de su autor, quemaré con ellos al padre que me engendró, si anduviera en figura de caballero andante.",
+			0
+		],
+		[
+			"- Señor, debajo destos lienzos están unas imágines de relieve y entabladura que han de servir en un retablo que hacemos en nuestra aldea; llevámoslas cubiertas, porque no se desfloren, y en hombros, porque no se quiebren.",
+			0
+		],
+		[
+			"Y se lo llevó sin que él hiciese resistencia. Después de guardarlo con llave en un baúl lleno de cosas viejas, volvió al lado de su marido, que se había quedado absorto, midiendo sin duda con azorado pensamiento la enorme distancia que en su ser había entre los arranques de la voluntad y la ineficacia de su desmayada acción.",
+			1
+		],
+		[
+			"Nicolás que tenía un oído sutilísimo, después de callar un rato y hacer callar a todos, dijo: \"Pero, tía, no sea usted chiflada. Si no hay tal pregón de extraordinario. Lo que dice la voz, claramente se oye... El freeeesero... fresa\".",
+			1
+		],
+		[
+			"Sin quitarse el mantón, había cogido al chiquillo, disponiéndose a aplacar su gran necesidad. Se sentó en la cama, para dejar a Guillermina la única silla que en la alcoba había. La santa no atendía más que al pequeñuelo, observando si la ansiedad con que mamaba iba acompañada de satisfacción: \"Me temo que con esos arrebatos se quede usted sin leche\".",
+			1
+		],
+		[
+			"Quedose dormida, dejando caer al suelo la naranja. Despertó al sentir sobre su frente la mano de su amante esposo, que había subido a comer, y enterado de que estaba indispuesta, se asustó mucho, Doña Lupe quiso hacerle concebir esperanzas de sucesión; pero él, moviendo la cabeza con expresión escéptica y desconsolada, entró en la alcoba y le palpó la frente a su mujer.",
+			1
+		],
+		[
+			"- Bien puede vuestra merced, señor, concederle el don que pide, que no es cosa de nada: sólo es matar a un gigantazo, y esta que lo pide es la alta princesa Micomicona, reina del gran reino Micomicón de Etiopía.",
+			0
+		],
+		[
+			"No querría que vuestra merced tuviese trabacuentas de disgusto con esos mis señores, porque si vuestra merced se enoja con ellos, claro está que ha de redundar en mi daño, y no será bien que, pues se me da a mí por consejo que sea agradecido, que vuestra merced no lo sea con quien tantas mercedes le tiene hechas y con tanto regalo ha sido tratado en su castillo.",
+			0
+		],
+		[
+			"- Real y verdaderamente -respondió el del Bosque-, señor escudero, que tengo propuesto y determinado de dejar estas borracherías destos caballeros, y retirarme a mi aldea, y criar mis hijitos, que tengo tres como tres orientales perlas.",
+			0
+		],
+		[
+			"Púsose Mauricia de un salto en el rincón frontero al corredor donde las madres estaban, y desde allí las miró con insolencia, sacando y estirando la lengua, y haciendo muecas y gestos indecentísimos.",
+			1
+		],
+		[
+			"- Lo mejor es que no corran -respondió otro-, porque el flaco no se muela con el peso, ni el gordo se descarne; y échese la mitad de la apuesta en vino, y llevemos estos señores a la taberna de lo caro, y sobre mí la capa cuando llueva.",
+			0
+		],
+		[
+			"- Esta prevención que hago es porque querría pasar brevemente por el cuento de mis desgracias; que el traerlas a la memoria no me sirve de otra cosa que añadir otras de nuevo, y, mientras menos me preguntáredes, más presto acabaré yo de decillas, puesto que no dejaré por contar cosa alguna que sea de importancia para no satisfacer del todo a vuestro deseo.",
+			0
+		],
+		[
+			"- Si el piadoso cielo gusta y quiere que ya tengas algún descanso, leal, firme y hermosa señora mía, en ninguna parte creo yo que le tendrás más seguro que en estos brazos que ahora te reciben, y otro tiempo te recibieron, cuando la fortuna quiso que pudiese llamarte mía.",
+			0
+		],
+		[
+			"Así era la verdad, porque el pueblo, en nuestras sociedades, conserva las ideas y los sentimientos elementales en su tosca plenitud, como la cantera contiene el mármol, materia de la forma. El pueblo posee las verdades grandes y en bloque, y a él acude la civilización conforme se le van gastando las menudas, de que vive.",
+			1
+		],
+		[
+			"Y de tal manera aguijó el macho, que no tuvo lugar don Quijote de preguntarle qué maravillas eran las que pensaba decirles; y, como él era algo curioso y siempre le fatigaban deseos de saber cosas nuevas, ordenó que al momento se partiesen y fuesen a pasar la noche en la venta, sin tocar en la ermita, donde quisiera el primo que se quedaran.",
+			0
+		],
+		[
+			"Entonces advirtió que no había mojado la ropa. Su tarea estaba por empezar, y los rollos de camisas, chambras y demás prendas continuaban delante de ella, muertos de risa, lo mismo que el barreño de agua. Papitos, que entró en el comedor con los cuchillos ya limpios, fue el choque que la hizo salir de su abstracción.",
+			1
+		],
+		[
+			"- Esta parte de queso y pan que os doy -respondió Sancho-, que Dios sabe si me ha de hacer falta o no; porque os hago saber, amigo, que los escuderos de los caballeros andantes estamos sujetos a mucha hambre y a mala ventura, y aun a otras cosas que se sienten mejor que se dicen.",
+			0
+		],
+		[
+			"- No os dé mucha pena, señora mía, la incomodidad de regalo que aquí falta, pues es proprio de ventas no hallarse en ellas; pero, con todo esto, si gustáredes de pasar con nosotras -señalando a Luscinda-, quizá en el discurso de este camino habréis hallado otros no tan buenos acogimientos.",
+			0
+		],
+		[
+			"Y lo mismo confirmó Cardenio, don Fernando y sus camaradas; y aun el oidor, si no estuviera tan pensativo con el negocio de don Luis, ayudara, por su parte, a la burla; pero las veras de lo que pensaba le tenían tan suspenso, que poco o nada atendía a aquellos donaires.",
+			0
+		],
+		[
+			"Y salieron. Izquierdo, que aunque se tenía por caballería, preciábase de ser caballero, salió a despedirlas a la puerta de la calle, con el pequeño en brazos. Y le movía la manecita para hacerle saludar a las dos mujeres hasta que doblaron la esquina de la calle del Bastero.",
+			1
+		],
+		[
+			"Al volver a su casa, tenía la Delfina vivos deseos de saber si Guillermina había hecho algo. Llamola por el balcón; pero la fundadora no estaba. Probablemente, según dijo la criada, no regresaría hasta la noche porque había tenido que ir por tercera vez a la estación de las Pulgas, a la obra y al asilo de la calle de Alburquerque.",
+			1
+		],
+		[
+			"Guillermina empezó a dar palmadas, gritando: \"Hosanna... ya le tenemos cogido\". Y con vivacidad, semejante a la de una jovenzuela, echó mano a la llave que estaba puesta en uno de los cajones de la mesa.",
+			1
+		],
+		[
+			"- Yo, señor gobernador, me llamo el doctor Pedro Recio de Agüero, y soy natural de un lugar llamado Tirteafuera, que está entre Caracuel y Almodóvar del Campo, a la mano derecha, y tengo el grado de doctor por la universidad de Osuna.",
+			0
+		],
+		[
+			"Hizo de señas el maestresala al labrador que se saliese de la sala, el cual lo hizo cabizbajo y, al parecer, temeroso de que el gobernador no ejecutase su cólera, que el bellacón supo hacer muy bien su oficio.",
+			0
+		],
+		[
+			"- Todo puede ser -respondió Sancho-, que muchas veces sale de mí aquel olor que entonces me pareció que salía de su merced de la señora Dulcinea; pero no hay de qué maravillarse, que un diablo parece a otro.",
+			0
+		],
+		[
+			"A Fortunata le indignó esta idea; pero no se atrevió a contradecirla. Que dijera todo lo que quisiese. Su plan era no contestarle nada, a ver si se aburría y se marchaba pronto.",
+			1
+		],
+		[
+			"- Todo es menester -respondió don Quijote- para el oficio que trayo. - Ea, pues -dijo Sancho-, ponga vuestra merced en esotra vuelta la cédula de los tres pollinos y fírmela con mucha claridad, porque la conozcan en viéndola.",
+			0
+		],
+		[
+			"- Al mismo duque de Alba se la quitara para dársela al señor mase Pedro - respondió el ventero-; llegue el mono y el retablo, que gente hay esta noche en la venta que pagará el verle y las habilidades del mono.",
+			0
+		],
+		[
+			"Sin abandonar aquella actitud de desconfianza y miedo, Fortunata pareció alegrarse de ver a Guillermina, que la saludó con extremada amabilidad, demostrando un gran interés por ella y por su niño.",
+			1
+		],
+		[
+			"Reposa aquí Dulcinea; y, aunque de carnes rolliza, la volvió en polvo y ceniza la muerte espantable y fea. Fue de castiza ralea, y tuvo asomos de dama; del gran Quijote fue llama, y fue gloria de su aldea.",
+			0
+		],
+		[
+			"Se escabulló sin esperar la opinión de Segunda. Platón, comprendiendo por instinto antes que por criterio, que las órdenes de Estupiñá eran más prácticas que las de la placera, salió y fue presuroso a la calle del Ave María.",
+			1
+		],
+		[
+			"- Ha de saber, hermano, que tienen por costumbre los peleantes de la Andalucía, cuando son padrinos de alguna pendencia, no estarse ociosos mano sobre mano en tanto que sus ahijados riñen. Dígolo porque esté advertido que mientras nuestros dueños riñeren, nosotros también hemos de pelear y hacernos astillas.",
+			0
+		],
+		[
+			"- Así es la verdad -respondió la doncella-, pero sepan vuesas mercedes que la turbación que he tenido ha sido tanta, que no me ha dejado guardar el término que debía.",
+			0
+		],
+		[
+			"- Sí llaman -respondió Ginés-, mas yo haré que no me lo llamen, o me las pelaría donde yo digo entre mis dientes. Señor caballero, si tiene algo que darnos, dénoslo ya, y vaya con Dios, que ya enfada con tanto querer saber vidas ajenas; y si la mía quiere saber, sepa que yo soy Ginés de Pasamonte, cuya vida está escrita por estos pulgares.",
+			0
+		],
+		[
+			"- Por el mismo caso -respondió don Quijote-, no pondré los pies en Zaragoza, y así sacaré a la plaza del mundo la mentira dese historiador moderno, y echarán de ver las gentes como yo no soy el don Quijote que él dice.",
+			0
+		],
+		[
+			"- No me maravillaría de nada deso -replicó don Quijote-, porque, si bien te acuerdas, la otra vez que aquí estuvimos te dije yo que todo cuanto aquí sucedía eran cosas de encantamento, y no sería mucho que ahora fuese lo mesmo.",
+			0
+		],
+		[
+			"Rióse Roque del consejo de don Quijote, a quien, mudando plática, contó el trágico suceso de Claudia Jerónima, de que le pesó en estremo a Sancho, que no le había parecido mal la belleza, desenvoltura y brío de la moza.",
+			0
+		],
+		[
+			"- Mucho me pesa, Sancho, que hayas dicho y digas que yo fui el que te saqué de tus casillas, sabiendo que yo no me quedé en mis casas: juntos salimos, juntos fuimos y juntos peregrinamos; una misma fortuna y una misma suerte ha corrido por los dos: si a ti te mantearon una vez, a mí me han molido ciento, y esto es lo que te llevo de ventaja.",
+			0
+		],
+		[
+			"La chica cumplía estas órdenes al pie de la letra. Un domingo llamaron. \"Señorita, ahí está un hombre con barbas largas, muy aseñorado... y tiene la voz así, como respetosa\". Miró Fortunata por los agujeros de la chapa. Era Ballester. \"Dile que pase\". Se alegraba de verle para saber lo que ocurría en la familia, y para que le contara por qué demonios andaba suelto Maxi por esas calles.",
+			1
+		],
+		[
+			"- Si cortesías engendran cortesías, la vuestra, señor caballero, es hija o parienta muy cercana de las del gran Roque. Llevadme do quisiéredes, que yo no tendré otra voluntad que la vuestra, y más si la queréis ocupar en vuestro servicio.",
+			0
+		],
+		[
+			"- Señor comisario -dijo entonces el galeote-, váyase poco a poco, y no andemos ahora a deslindar nombres y sobrenombres. Ginés me llamo y no Ginesillo, y Pasamonte es mi alcurnia, y no Parapilla, como voacé dice; y cada uno se dé una vuelta a la redonda, y no hará poco.",
+			0
+		],
+		[
+			"Dijo la misa D. León, que parecía el padre fuguilla por la presteza con que despachaba. Había sido cura de tropa, y a las monjas no les acababa de gustar la marcial diligencia de su capellán. Más tarde celebraba don Hildebrando, cura francés de los de babero, el cual era lo contrario que Pintado, pues estiraba la misa hasta lo increíble.",
+			1
+		],
+		[
+			"- Dáselos, Sancho -dijo don Quijote-, no para tomar el mono, sino la mona; y docientos diera yo ahora en albricias a quien me dijera con certidumbre que la señora doña Melisendra y el señor don Gaiferos estaban ya en Francia y entre los suyos.",
+			0
+		],
+		[
+			"- Sancho amigo, mirad lo que decís, que, a lo que parece, vos no vistes la tierra, sino los hombres que andaban sobre ella; y está claro que si la tierra os pareció como un grano de mostaza, y cada hombre como una avellana, un hombre solo había de cubrir toda la tierra.",
+			0
+		],
+		[
+			"- Según eso, las camas de vuestra merced serán duras peñas, y su dormir, siempre velar; y siendo así, bien se puede apear, con seguridad de hallar en esta choza ocasión y ocasiones para no dormir en todo un año, cuanto más en una noche.",
+			0
+		],
+		[
+			"- No, no -dijo el barbero-, Sancho Panza; si vos no nos decís dónde queda, imaginaremos, como ya imaginamos, que vos le habéis muerto y robado, pues venís encima de su caballo. En verdad que nos habéis de dar el dueño del rocín, o sobre eso, morena.",
+			0
+		],
+		[
+			"- Bien veo, hermosa y engañada señora, que tú has sido la que me has muerto: pena no merecida ni debida a mis deseos, con los cuales, ni con mis obras, jamás quise ni supe ofenderte.",
+			0
+		],
+		[
+			"- No importa que no hayas jurado -dijo don Quijote-: basta que yo entiendo que de participantes no estás muy seguro, y, por sí o por no, no será malo proveernos de remedio.",
+			0
+		],
+		[
+			"Espero respuesta désta y la resolución de mi ida a la corte; y, con esto, Dios te me guarde más años que a mí o tantos, porque no querría dejarte sin mí en este mundo.",
+			0
+		],
+		[
+			"- Tanto es lo de más como lo de menos -respondió Sancho-; aunque sé decir al señor Carrasco que no echara mi señor el reino que me diera en saco roto, que yo he tomado el pulso a mí mismo, y me hallo con salud para regir reinos y gobernar ínsulas, y esto ya otras veces lo he dicho a mi señor.",
+			0
+		],
+		[
+			"Yo te prometo, sobrina -respondió don Quijote-, que si estos pensamientos caballerescos no me llevasen tras sí todos los sentidos, que no habría cosa que yo no hiciese, ni curiosidad que no saliese de mis manos, especialmente jaulas y palillos de dientes.",
+			0
+		],
+		[
+			"- Aun bien que yo casi no he hablado palabra hasta ahora, y no quisiera quedar con un escrúpulo que me roe y escarba la conciencia, nacido de lo que aquí el señor don Quijote ha dicho.",
+			0
+		],
+		[
+			"A este tiempo, llamaron a la puerta, y, preguntando quién llamaba, respondió Sancho Panza que él era; y, apenas le hubo conocido el ama, cuando corrió a esconderse por no verle: tanto le aborrecía. Abrióle la sobrina, salió a recebirle con los brazos abiertos su señor don Quijote, y encerráronse los dos en su aposento, donde tuvieron otro coloquio, que no le hace ventaja el pasado.",
+			0
+		],
+		[
+			"\"Ya sabes lo que te he dicho. Hoy no me sales a la calle... Y desde mañana empezarás a tomarme el aceite de hígado de bacalao, porque todo eso que te da no es más que debilidad del cerebro... Luego seguiremos con el fosfato, otra vez con el fosfato. No debiste dejar de tomarlo...\".",
+			1
+		],
+		[
+			"- Calla, Sancho amigo -dijo don Quijote-, que, pues esta señora dueña de tan lueñes tierras viene a buscarme, no debe ser de aquellas que el boticario tenía en su número, cuanto más que ésta es condesa, y cuando las condesas sirven de dueñas, será sirviendo a reinas y a emperatrices, que en sus casas son señorísimas que se sirven de otras dueñas.",
+			0
+		],
+		[
+			"Después hubo debate sobre quesos, diciendo D. Baldomero que los del Reino son también muy buenos. Luego tratose de las casas, que Moreno calificó de inhabitables. \"Por eso todo el mundo vive en la calle\".",
+			1
+		],
+		[
+			"A su lado estaba, durmiendo con plácido sueño, el recién venido personaje, cuyas precoces gracias quería mostrar a su amigo. Así lo hizo con más orgullo que vergüenza, y apartó las sábanas, dejando ver la carita sonrosada y los puños cerrados del tierno niño.",
+			1
+		],
+		[
+			"- Cuando yo se la iba a dar -respondió Sancho-, ella estaba en la fuga del meneo de una buena parte de trigo que tenía en la criba, y díjome: ''Poned, amigo, esa carta sobre aquel costal, que no la puedo leer hasta que acabe de acribar todo lo que aquí está''.",
+			0
+		],
+		[
+			"Y fue detrás de él, porque siempre que los dos amigos se encerraban, hacía ella los imposibles por oír lo que decían, poniendo su orejita rosada en el resquicio de la mal cerrada puerta. Jacinto esperó en el gabinete, y su tocaya entró a anunciarle.",
+			1
+		],
+		[
+			"- El mesmo es, señora -respondió Sancho-; y aquel escudero suyo que anda, o debe de andar, en la tal historia, a quien llaman Sancho Panza, soy yo, si no es que me trocaron en la cuna; quiero decir, que me trocaron en la estampa.",
+			0
+		],
+		[
+			"Finalmente, tanto hablaron y tanto bebieron los dos buenos escuderos, que tuvo necesidad el sueño de atarles las lenguas y templarles la sed, que quitársela fuera imposible; y así, asidos entrambos de la ya casi vacía bota, con los bocados a medio mascar en la boca, se quedaron dormidos, donde los dejaremos por ahora, por contar lo que el Caballero del Bosque pasó con el de la Triste Figura.",
+			0
+		],
+		[
+			"-En dulcísimos conceptos, la dulcísima Poesía, altos, graves y discretos, señora, el alma te envía envuelta entre mil sonetos. Si acaso no te importuna mi porfía, tu fortuna, de otras muchas invidiada, será por mí levantada sobre el cerco de la luna.",
+			0
+		],
+		[
+			"- Vuestra Excelencia, señor mío, tiene que dar cuenta a Nuestro Señor de lo que hace este buen hombre. Este don Quijote, o don Tonto, o como se llama, imagino yo que no debe de ser tan mentecato como Vuestra Excelencia quiere que sea, dándole ocasiones a la mano para que lleve adelante sus sandeces y vaciedades.",
+			0
+		],
+		[
+			"Pasado otro rato, y cuando los brazos soltaron las cinturas y ambas estaban limpiándose los dedos en sus respectivos pañuelos, Aurora volvió a decir: \"Pues sí, todos partieron esta tarde y el primo Moreno con ellos. Creo que van a San Juan de Luz\".",
+			1
+		],
+		[
+			"- Así es la verdad -respondió la doncella-, y esa hija soy yo; si la fama miente o no en mi hermosura ya os habréis, señores, desengañado, pues me habéis visto.",
+			0
+		],
+		[
+			"El ventero, que vio a su huésped a sus pies y oyó semejantes razones, estaba confuso mirándole, sin saber qué hacerse ni decirle, y porfiaba con él que se levantase, y jamás quiso, hasta que le hubo de decir que él le otorgaba el don que le pedía.",
+			0
+		],
+		[
+			"El joven farmacéutico tenía momentos de horrible tristeza, y cavilaba mucho. De tal estado pasó a la observación, desarrollándosele esta facultad de un modo pasmoso. Siempre que estaba en casa, no quitaba los ojos de su mujer, estudiándole los movimientos, las miradas, los pasos y hasta el respirar. Cuando comían, le examinaba la manera de comer; cuando estaban en el lecho, la manera de dormir.",
+			1
+		],
+		[
+			"- Así había de ser -dijo Sancho-, pero cuando a mí me manteaban como a miembro, se estaba mi cabeza detrás de las bardas, mirándome volar por los aires, sin sentir dolor alguno; y, pues los miembros están obligados a dolerse del mal de la cabeza, había de estar obligada ella a dolerse dellos.",
+			0
+		],
+		[
+			"- Eso pido -replicó Sancho-; y lo que quiero saber es que me diga, sin añadir ni quitar cosa ninguna, sino con toda verdad, como se espera que la han de decir y la dicen todos aquellos que profesan las armas, como vuestra merced las profesa, debajo de título de caballeros andantes...",
+			0
+		],
+		[
+			"y veis aquí donde salen a ejecutar la sentencia, aun bien apenas no habiendo sido puesta en ejecución la culpa; porque entre moros no hay \"traslado a la parte\", ni \"a prueba y estése\", como entre nosotros.",
+			0
+		],
+		[
+			"- No hay para qué, señor -respondió Sancho-, tomar venganza de nadie, pues no es de buenos cristianos tomarla de los agravios; cuanto más, que yo acabaré con mi asno que ponga su ofensa en las manos de mi voluntad, la cual es de vivir pacíficamente los días que los cielos me dieren de vida.",
+			0
+		],
+		[
+			"- A lo menos, señor -replicó el cabrero-, acogen hombres escarmentados; y para que creáis esta verdad y la toquéis con la mano, aunque parezca que sin ser rogado me convido, si no os enfadáis dello y queréis, señores, un breve espacio prestarme oído atento, os contaré una verdad que acredite lo que ese señor (señalando al cura) ha dicho, y la mía.",
+			0
+		],
+		[
+			"- Abran vuestras mercedes al señor Valdovinos y al señor marqués de Mantua, que viene malferido, y al señor moro Abindarráez, que trae cautivo el valeroso Rodrigo de Narváez, alcaide de Antequera.",
+			0
+		],
+		[
+			"- Tan buenas -respondió Sancho-, que no tiene más que hacer vuesa merced sino picar a Rocinante y salir a lo raso a ver a la señora Dulcinea del Toboso, que con otras dos doncellas suyas viene a ver a vuesa merced.",
+			0
+		],
+		[
+			"- No permita la suerte, Sancho amigo, que por el gusto mío pierdas tú la vida, que ha de servir para sustentar a tu mujer y a tus hijos: espere Dulcinea mejor coyuntura, que yo me contendré en los límites de la esperanza propincua, y esperaré que cobres fuerzas nuevas, para que se concluya este negocio a gusto de todos.",
+			0
+		],
+		[
+			"- Poca diferencia hay -respondió Sancho- de cananeas a hacaneas; pero, vengan sobre lo que vinieren, ellas vienen las más galanas señoras que se puedan desear, especialmente la princesa Dulcinea, mi señora, que pasma los sentidos.",
+			0
+		],
+		[
+			"- Conjúrote por todo aquello que puedo conjurarte como católico cristiano, que me digas quién eres; y si eres alma en pena, dime qué quieres que haga por ti; que, pues es mi profesión favorecer y acorrer a los necesitados deste mundo, también lo seré para acorrer y ayudar a los menesterosos del otro mundo, que no pueden ayudarse por sí propios.",
+			0
+		],
+		[
+			"\"Hijo, el pobre Plácido está muy desconsolado. No puede disimular su pena, y eso de salir a dar la noticia es para que no le conozcamos en la cara la hiel que está tragando\".",
+			1
+		],
+		[
+			"Doña Lupe se quedó desconcertada. A los peligros ya conocidos debían unirse los que ofrece por sí misma toda belleza superior dentro de la máquina del matrimonio. \"Las mujeres casadas no deben ser muy hermosas\" dijo la señora promulgando la frase con acento de convicción profunda.",
+			1
+		],
+		[
+			"- Vuestra grandeza imagine que no tuvo caballero andante en el mundo escudero más hablador ni más gracioso del que yo tengo, y él me sacará verdadero si algunos días quisiere vuestra gran celsitud servirse de mí.",
+			0
+		]
+	],
+	"long": [
+		[
+			"Bueno. Los que ejercen autoridad en los círculos o tertulias de café suelen sentarse en el diván, esto es, de espaldas a la pared, como si presidieran o constituyesen tribunal. Juan Pablo y Feijoo pertenecían a esta categoría; pero el segundo no se sentaba nunca en el diván, porque le daba calor la pana, sino en una de las sillas de fuera, tomando café en un ángulo de la mesa y volviendo la espalda a los individuos de la mesa inmediata.",
+			1
+		],
+		[
+			"El llamado Pater afectaba cierto magisterio episcopal con los otros dos; les reprendía cuando decían alguna barbaridad y les daba buenos consejos, profesando el principio de que todo era tolerable cuando se trataba en broma. Él, por ejemplo, hablaba y oía, sobre todo oía, muchas cosas malas; pero su vida permanecía pura. Tenía la cara redonda, blanca y risueña, y cuando estaba sin sombrero parecía una mujer cincuentona, ama de canónigo. No gustaba de que le armasen en la mesa disputas violentas, sino que se mantuviera la tertulia en el terreno de las hablillas sabrosas y de las chirigotas picantes, aunque fuesen sucias. Pues bien; en este círculo fue donde se coló Juan Pablo, con su clerofobia y su pegadizo saber de teología y filosofía católica.",
+			1
+		],
+		[
+			"Otro de sus temas era: No más pillos y pena de muerte al ladrón. O más claro: castigo inmediato y cruel a todos los que van al gobierno con el único fin de hacer chanchullos. La ráfaga de ambición que pasa por la mente de todo español con más o menos frecuencia haciéndole decir si yo fuera poder, le soplaba a Rubín dos o tres veces cada día, más bien como sueño que como esperanza; pero en sus horas de soledad se adormecía con aquella idea y la trabajaba, batiéndola, como se bate la clara de huevo para que crezca y se abulte y forme espumarajos. La conclusión de este meneo mental era que \"aquí lo que hace falta es un hombre de riñones, un tío de mucho talento con cada riñón como la cúpula del Escorial\".",
+			1
+		],
+		[
+			"Una tarde fueron a comer a un bodegón de Triana, porque decía Juanito que era preciso conocer todo de cerca y codearse con aquel originalísimo pueblo, artista nato, poeta que parece pintar lo que habla, y que recibió del Cielo el don de una filosofía muy socorrida, que consiste en tomar todas las cosas por el lado humorístico, y así la vida, una vez convertida en broma, se hace más llevadera. Bebió el Delfín muchas cañas, porque opinaba con gran sentido práctico que para asimilarse a Andalucía y sentirla bien en sí, es preciso introducir en el cuerpo toda la manzanilla que este pueda contener. Jacinta no hacía más que probarla y la encontraba áspera y acídula, sin conseguir apreciar el olorcillo a pero de Ronda que dicen que tiene aquella bebida.",
+			1
+		],
+		[
+			"Los sábados por la tarde, cuando los alumnos iban al ejercicio con su fusil al hombro, Maximiliano se iba tras ellos para verles maniobrar, y la fascinación de este espectáculo durábale hasta el lunes. En la clase misma, que por la placidez del local y la monotonía de la lección convidaba a la somnolencia, se ponía a jugar con la fantasía y a provocar y encender la ilusión. El resultado era un completo éxtasis, y al través de la explicación sobre las propiedades terapéuticas de las tinturas madres, veía a los alumnos militares en su estudio táctico de campo, como se puede ver un paisaje al través de una vidriera de colores.",
+			1
+		],
+		[
+			"- Eso está claro -respondió Sancho-, pero mire vuestra merced que la escoja hacia la marina, porque, si no me contentare la vivienda, pueda embarcar mis negros vasallos y hacer dellos lo que ya he dicho. Y vuestra merced no se cure de ir por agora a ver a mi señora Dulcinea, sino váyase a matar al gigante, y concluyamos este negocio; que por Dios que se me asienta que ha de ser de mucha honra y de mucho provecho.",
+			0
+		],
+		[
+			"- Así lo juro -respondió don Quijote-, y aun le echaré una losa encima, para más seguridad; porque quiero que sepa vuestra merced, señor don Antonio - que ya sabía su nombre-, que está hablando con quien, aunque tiene oídos para oír, no tiene lengua para hablar; así que, con seguridad puede vuestra merced trasladar lo que tiene en su pecho en el mío y hacer cuenta que lo ha arrojado en los abismos del silencio.",
+			0
+		],
+		[
+			"- Señor caballero, cantar en el ansia se dice, entre esta gente non santa, confesar en el tormento. A este pecador le dieron tormento y confesó su delito, que era ser cuatrero, que es ser ladrón de bestias, y, por haber confesado, le condenaron por seis años a galeras, amén de docientos azotes que ya lleva en las espaldas. Y va siempre pensativo y triste, porque los demás ladrones que allá quedan y aquí van le maltratan y aniquilan, y escarnecen y tienen en poco, porque confesó y no tuvo ánimo de decir nones. Porque dicen ellos que tantas letras tiene un no como un sí, y que harta ventura tiene un delincuente, que está en su lengua su vida o su muerte, y no en la de los testigos y probanzas; y para mí tengo que no van muy fuera de camino.",
+			0
+		],
+		[
+			"\"Óigame usted... tía. Yo la quiero a usted mucho; yo le debo a usted la vida, y aunque usted se empeñe en reñir conmigo, no lo ha de conseguir... Vamos a ver. Lo que yo hago ahora, lo que la tiene a usted tan enojada es, según voy viendo, una acción noble, y mi conciencia me la aprueba, y estoy satisfecho de ella como si tuviera a Dios dentro de mí diciéndome: bien, bien... Porque usted no me puede hacer creer que estamos en el mundo sólo para comer, dormir, digerir la comida y pasearnos. No; estamos para otra cosa. Y si yo siento dentro de mí una fuerza muy grande, pero muy grande, que me impulsa a la salvación de otra alma lo he de realizar, aunque se hunda el mundo\".",
+			1
+		],
+		[
+			"- No repares en eso, Sancho, que, como estas cosas y estas volaterías van fuera de los cursos ordinarios, de mil leguas verás y oirás lo que quisieres. Y no me aprietes tanto, que me derribas; y en verdad que no sé de qué te turbas ni te espantas, que osaré jurar que en todos los días de mi vida he subido en cabalgadura de paso más llano: no parece sino que no nos movemos de un lugar. Destierra, amigo, el miedo, que, en efecto, la cosa va como ha de ir y el viento llevamos en popa.",
+			0
+		],
+		[
+			"Allí don Quijote estaba atento, sin hablar palabra, considerando estos tan estraños sucesos, atribuyéndolos todos a quimeras de la andante caballería. Allí concertaron que el capitán y Zoraida se volviesen con su hermano a Sevilla y avisasen a su padre de su hallazgo y libertad, para que, como pudiese, viniese a hallarse en las bodas y bautismo de Zoraida, por no le ser al oidor posible dejar el camino que llevaba, a causa de tener nuevas que de allí a un mes partía la flota de Sevilla a la Nueva España, y fuérale de grande incomodidad perder el viaje.",
+			0
+		],
+		[
+			"- Señor cura, eche cata por ahí si hay alguien que vaya a Madrid, o a Toledo, para que me compre un verdugado redondo, hecho y derecho, y sea al uso y de los mejores que hubiere; que en verdad en verdad que tengo de honrar el gobierno de mi marido en cuanto yo pudiere, y aun que si me enojo, me tengo de ir a esa corte, y echar un coche, como todas; que la que tiene marido gobernador muy bien le puede traer y sustentar.",
+			0
+		],
+		[
+			"Al llegar aquí, D. Evaristo tenía que alzar mucho la voz para hacerse oír, porque en la calle se situó un pianito de manubrio, tocando polkas y walses. Las del tercero, que eran las amas o sobrinas del ecónomo de San Andrés, que allí vivía, se pusieron a bailar, y al poco rato hicieron lo propio de los del segundo de la derecha. En el principal y segundo de la casa de enfrente armose igual jaleo, y como los chicos alborotaban tanto en la calle, la gritería era espantosa y D. Evaristo y su amiga tuvieron que callarse, mirándose y riendo.",
+			1
+		],
+		[
+			"Lloraba Sancho la muerte de su señor, que aquella vez sin duda creía que llegaba en las garras de los leones; maldecía su ventura, y llamaba menguada la hora en que le vino al pensamiento volver a servirle; pero no por llorar y lamentarse dejaba de aporrear al rucio para que se alejase del carro. Viendo, pues, el leonero que ya los que iban huyendo estaban bien desviados, tornó a requerir y a intimar a don Quijote lo que ya le había requerido e intimado, el cual respondió que lo oía, y que no se curase de más intimaciones y requirimientos, que todo sería de poco fruto, y que se diese priesa.",
+			0
+		],
+		[
+			"No pudo concluir la frase, porque le vino de lo hondo del cuerpo a la boca una tan voluminosa cantidad de gases, que las palabras tuvieron que echarse a un lado para darle salida. Fue tan sonada la regurgitación, que doña Lupe tuvo que apartar la cara, aunque Nicolás se puso la palma de la mano delante de la boca a guisa de mampara. Este movimiento era una de las pocas cosas relativamente finas que sabía.",
+			1
+		],
+		[
+			"En las tertulias de los cafés hay siempre dos categorías de individuos, una es la de los que ponen la broza en la conversación, llevando noticias absurdas o diciendo bromas groseras sobre personas y cosas; otra es la de los que dan la última palabra sobre lo que se debate, soltando un juicio doctoral y reduciendo a su verdadero valor las bromas y los dicharachos. Donde quiera que hay hombres, hay autoridad, y estas autoridades de café, definiendo a veces, a veces profetizando y siempre influyendo, por la sensatez aparente de sus juicios, sobre la vulgar multitud, constituyen una especie de opinión, que suele traslucirse a la prensa, allí donde no existe otra de mejor ley.",
+			1
+		],
+		[
+			"Llegó, en esto, adonde los cuatro estaban un hermano de una de las dos pastoras, vestido asimismo de pastor, con la riqueza y galas que a las de las zagalas correspondía; contáronle ellas que el que con ellas estaba era el valeroso don Quijote de la Mancha, y el otro, su escudero Sancho, de quien tenía él ya noticia, por haber leído su historia. Ofreciósele el gallardo pastor, pidióle que se viniese con él a sus tiendas; húbolo de conceder don Quijote, y así lo hizo.",
+			0
+		],
+		[
+			"A doña Lupe sí que no se le escapaba nada, y de todo iba tomando notas. Hablose en la mesa del tiempo, del gran calor que se había metido, impropio de la estación, porque todavía no había entrado Julio, aunque faltaban pocos días; de los trenes de ida y vuelta, y de la mucha gente que salía para las provincias del Norte. Con cierta timidez, se aventuró Fortunata a decir que su marido debía dejarse de píldoras, y decidirse a ir a San Sebastián a tomar baños de mar. Mostrándose muy apático, dijo el pobre chico que lo mismo era tomarlos en Madrid con las algas marinas del Cantábrico, a lo que respondió su mujer con energía: \"Eso de las algas es conversación, y aunque no lo fuera, lo que más importa es tomar las brisas\".",
+			1
+		],
+		[
+			"- Dígote de verdad -respondió don Quijote- que tú has contado una de las más nuevas consejas, cuento o historia, que nadie pudo pensar en el mundo; y que tal modo de contarla ni dejarla, jamás se podrá ver ni habrá visto en toda la vida, aunque no esperaba yo otra cosa de tu buen discurso; mas no me maravillo, pues quizá estos golpes, que no cesan, te deben de tener turbado el entendimiento.",
+			0
+		],
+		[
+			"- \"Es, pues, el caso -dijo el labrador-, señor bueno, que un vecino deste lugar, tan gordo que pesa once arrobas, desafió a correr a otro su vecino, que no pesa más que cinco. Fue la condición que habían de correr una carrera de cien pasos con pesos iguales; y, habiéndole preguntado al desafiador cómo se había de igualar el peso, dijo que el desafiado, que pesa cinco arrobas, se pusiese seis de hierro a cuestas, y así se igualarían las once arrobas del flaco con las once del gordo.\"",
+			0
+		],
+		[
+			"- Señor -respondió don Quijote-, eso no puede ser menos en ninguna manera, y caería en mal caso el caballero andante que otra cosa hiciese; que ya está en uso y costumbre en la caballería andantesca que el caballero andante que, al acometer algún gran fecho de armas, tuviese su señora delante,vuelva a ella los ojos blanda y amorosamente, como que le pide con ellos le favorezca y ampare en el dudoso trance que acomete; y aun si nadie le oye, está obligado a decir algunas palabras entre dientes, en que de todo corazón se le encomiende; y desto tenemos innumerables ejemplos en las historias. Y no se ha de entender por esto que han de dejar de encomendarse a Dios; que tiempo y lugar les queda para hacerlo en el discurso de la obra.",
+			0
+		],
+		[
+			"Fortunata estaba pasando la pena negra con aquella visita de tantismo cumplido, y un color se le iba y otro se le venía, sin saber cómo contestar a las preguntas de doña Lupe ni si sonreír o ponerse seria. Lo que deseaba era que se largara pronto. Hablaron de la ida al convento, resolución que la tía de Maxi alabó mucho, esforzándose en sacar de su cabeza los conceptos más alambicados y los vocablos más requetefinos. A tal extremo hubo de llegar en esto, que Fortunata quedose en ayunas de muchas cosas que le oyó. Por fin llegó el instante de la despedida, que Fortunata deseaba con ansia y temía, considerándose incapaz de decir con claridad y sosiego todas aquellas fórmulas últimas y el ofrecimiento de la casa. La de Jáuregui lo hizo como persona corrida en esto; Fortunata tartamudeó, y todo lo dijo al revés.",
+			1
+		],
+		[
+			"La del alba sería cuando don Quijote salió de la venta, tan contento, tan gallardo, tan alborozado por verse ya armado caballero, que el gozo le reventaba por las cinchas del caballo. Mas, viniéndole a la memoria los consejos de su huésped cerca de las prevenciones tan necesarias que había de llevar consigo, especial la de los dineros y camisas, determinó volver a su casa y acomodarse de todo, y de un escudero, haciendo cuenta de recebir a un labrador vecino suyo, que era pobre y con hijos, pero muy a propósito para el oficio escuderil de la caballería. Con este pensamiento guió a Rocinante hacia su aldea, el cual, casi conociendo la querencia, con tanta gana comenzó a caminar, que parecía que no ponía los pies en el suelo.",
+			0
+		],
+		[
+			"Todo lo oía Camacho, y todo le tenía suspenso y confuso, sin saber qué hacer ni qué decir; pero las voces de los amigos de Basilio fueron tantas, pidiéndole que consintiese que Quiteria le diese la mano de esposa, porque su alma no se perdiese, partiendo desesperado desta vida, que le movieron, y aun forzaron, a decir que si Quiteria quería dársela, que él se contentaba, pues todo era dilatar por un momento el cumplimiento de sus deseos.",
+			0
+		],
+		[
+			"- Aún la cola falta por desollar -dijo Sancho-. Lo de hasta aquí son tortas y pan pintado; mas si vuestra merced quiere saber todo lo que hay acerca de las caloñas que le ponen, yo le traeré aquí luego al momento quien se las diga todas, sin que les falte una meaja; que anoche llegó el hijo de Bartolomé Carrasco, que viene de estudiar de Salamanca, hecho bachiller, y, yéndole yo a dar la bienvenida, me dijo que andaba ya en libros la historia de vuestra merced, con nombre del Ingenioso Hidalgo don Quijote de la Mancha; y dice que me mientan a mí en ella con mi mesmo nombre de Sancho Panza, y a la señora Dulcinea del Toboso, con otras cosas que pasamos nosotros a solas, que me hice cruces de espantado cómo las pudo saber el historiador que las escribió.",
+			0
+		],
+		[
+			"Detuvo la rienda el caminante, admirándose de la apostura y rostro de don Quijote, el cual iba sin celada, que la llevaba Sancho como maleta en el arzón delantero de la albarda del rucio; y si mucho miraba el de lo verde a don Quijote, mucho más miraba don Quijote al de lo verde, pareciéndole hombre de chapa. La edad mostraba ser de cincuenta años; las canas, pocas, y el rostro, aguileño; la vista, entre alegre y grave; finalmente, en el traje y apostura daba a entender ser hombre de buenas prendas.",
+			0
+		],
+		[
+			"Díjole también que en aquel su castillo no había capilla alguna donde poder velar las armas, porque estaba derribada para hacerla de nuevo; pero que, en caso de necesidad, él sabía que se podían velar dondequiera, y que aquella noche las podría velar en un patio del castillo; que a la mañana, siendo Dios servido, se harían las debidas ceremonias, de manera que él quedase armado caballero, y tan caballero que no pudiese ser más en el mundo.",
+			0
+		],
+		[
+			"Tuvo que ponerse rígido, porque desde el centro del cuerpo le subía por el pecho un bulto inmenso, una ola, algo que le cortaba la respiración. Alargó el brazo como quien acompaña del gesto un vocablo; pero el vocablo, expresión de angustia tal vez, o demanda de socorro, no pudo salir de sus labios. La onda crecía, la sintió pasar por la garganta y subir, subir siempre. Dejó de ver la luz. Puso ambas manos sobre el borde de la mesa, e inclinando la cabeza, apoyó la frente en ellas exhalando un sordo gemido. Dejose estar así, inmóvil, mudo. Y en aquella actitud de recogimiento y tristeza, expiró aquel infeliz hombre.",
+			1
+		],
+		[
+			"- Ésta, señores, es mi hija, más desdichada en sus sucesos que en su nombre. Ana Félix se llama, con el sobrenombre de Ricote, famosa tanto por su hermosura como por mi riqueza. Yo salí de mi patria a buscar en reinos estraños quien nos albergase y recogiese, y, habiéndole hallado en Alemania, volví en este hábito de peregrino, en compañía de otros alemanes, a buscar mi hija y a desenterrar muchas riquezas que dejé escondidas. No hallé a mi hija; hallé el tesoro, que conmigo traigo, y agora, por el estraño rodeo que habéis visto, he hallado el tesoro que más me enriquece, que es a mi querida hija. Si nuestra poca culpa y sus lágrimas y las mías, por la integridad de vuestra justicia, pueden abrir puertas a la misericordia, usadla con nosotros, que jamás tuvimos pensamiento de ofenderos, ni convenimos en ningún modo con la intención de los nuestros, que justamente han sido desterrados.",
+			0
+		],
+		[
+			"- El mono dice que parte de las cosas que vuesa merced vio, o pasó, en la dicha cueva son falsas, y parte verisímiles; y que esto es lo que sabe, y no otra cosa, en cuanto a esta pregunta; y que si vuesa merced quisiere saber más, que el viernes venidero responderá a todo lo que se le preguntare, que por ahora se le ha acabado la virtud, que no le vendrá hasta el viernes, como dicho tiene.",
+			0
+		],
+		[
+			"- Sí soy -respondió Sancho-; y soy quien la merece tan bien como otro cualquiera; soy quien \"júntate a los buenos y serás uno dellos\", y soy yo de aquellos \"no con quien naces, sino con quien paces\", y de los \"quien a buen árbol se arrima, buena sombra le cobija\". Yo me he arrimado a buen señor, y ha muchos meses que ando en su compañía, y he de ser otro como él, Dios queriendo; y viva él y viva yo: que ni a él le faltarán imperios que mandar ni a mí ínsulas que gobernar.",
+			0
+		],
+		[
+			"- Caballero de la Blanca Luna, cuyas hazañas hasta agora no han llegado a mi noticia, yo osaré jurar que jamás habéis visto a la ilustre Dulcinea; que si visto la hubiérades, yo sé que procurárades no poneros en esta demanda, porque su vista os desengañara de que no ha habido ni puede haber belleza que con la suya comparar se pueda; y así, no diciéndoos que mentís, sino que no acertáis en lo propuesto, con las condiciones que habéis referido, aceto vuestro desafío, y luego, porque no se pase el día que traéis determinado; y sólo exceto de las condiciones la de que se pase a mí la fama de vuestras hazañas, porque no sé cuáles ni qué tales sean: con las mías me contento, tales cuales ellas son. Tomad, pues, la parte del campo que quisiéredes, que yo haré lo mesmo, y a quien Dios se la diere, San Pedro se la bendiga.",
+			0
+		],
+		[
+			"- Reina y princesa y duquesa de la hermosura, vuestra altivez y grandeza sea servida de recebir en su gracia y buen talente al cautivo caballero vuestro, que allí está hecho piedra mármol, todo turbado y sin pulsos de verse ante vuestra magnífica presencia. Yo soy Sancho Panza, su escudero, y él es el asendereado caballero don Quijote de la Mancha, llamado por otro nombre el Caballero de la Triste Figura.",
+			0
+		],
+		[
+			"Deja, lector amable, ir en paz y en hora buena al buen Sancho, y espera dos fanegas de risa, que te ha de causar el saber cómo se portó en su cargo, y, en tanto, atiende a saber lo que le pasó a su amo aquella noche; que si con ello no rieres, por lo menos desplegarás los labios con risa de jimia, porque los sucesos de don Quijote, o se han de celebrar con admiración, o con risa.",
+			0
+		],
+		[
+			"Y, apeándose de Rocinante y asiendo de su lanza, se puso en la mitad del camino, a tiempo que ya el licenciado, con gentil donaire de cuerpo y compás de pies, se iba contra Corchuelo, que contra él se vino, lanzando, como decirse suele, fuego por los ojos. Los otros dos labradores del acompañamiento, sin apearse de sus pollinas, sirvieron de aspetatores en la mortal tragedia. Las cuchilladas, estocadas, altibajos, reveses y mandobles que tiraba Corchuelo eran sin número, más espesas que hígado y más menudas que granizo. Arremetía como un león irritado, pero salíale al encuentro un tapaboca de la zapatilla de la espada del licenciado, que en mitad de su furia le detenía, y se la hacía besar como si fuera reliquia, aunque no con tanta devoción como las reliquias deben y suelen besarse.",
+			0
+		],
+		[
+			"En esto, alzó los ojos y vio que su amo estaba parado, procurando con la punta del lanzón alzar no sé qué bulto que estaba caído en el suelo, por lo cual se dio priesa a llegar a ayudarle si fuese menester; y cuando llegó fue a tiempo que alzaba con la punta del lanzón un cojín y una maleta asida a él, medio podridos, o podridos del todo, y deshechos; mas, pesaba tanto, que fue necesario que Sancho se apease a tomarlos, y mandóle su amo que viese lo que en la maleta venía.",
+			0
+		],
+		[
+			"Y no le digas más, ni yo quiero decirte más a ti, sino advertirte que consideres que esta segunda parte de Don Quijote que te ofrezco es cortada del mismo artífice y del mesmo paño que la primera, y que en ella te doy a don Quijote dilatado, y, finalmente, muerto y sepultado, porque ninguno se atreva a levantarle nuevos testimonios, pues bastan los pasados y basta también que un hombre honrado haya dado noticia destas discretas locuras, sin querer de nuevo entrarse en ellas: que la abundancia de las cosas, aunque sean buenas, hace que no se estimen, y la carestía, aun de las malas, se estima en algo. Olvídaseme de decirte que esperes el Persiles, que ya estoy acabando, y la segunda parte de Galatea.",
+			0
+		],
+		[
+			"En los siguientes días notaba el pobre Maxi que su descaecimiento aumentaba de una manera alarmante como si le sangraran, y asustadísimo fue a consultar con Augusto Miquis, el cual le dijo que hubiera sido mejor consultara antes de casarse, pues en tal caso le habría ordenado terminantemente el celibato. Esto redobló sus tristezas; mas cuando Miquis le propuso como único remedio de su mal la rusticación, cobró esperanzas, confirmándose en la idea de abandonar la corte y sepultarse para siempre en sus estados de Molina.",
+			1
+		],
+		[
+			"- Venid vos acá, compañero mío y amigo mío, y conllevador de mis trabajos y miserias: cuando yo me avenía con vos y no tenía otros pensamientos que los que me daban los cuidados de remendar vuestros aparejos y de sustentar vuestro corpezuelo, dichosas eran mis horas, mis días y mis años; pero, después que os dejé y me subí sobre las torres de la ambición y de la soberbia, se me han entrado por el alma adentro mil miserias, mil trabajos y cuatro mil desasosiegos.",
+			0
+		],
+		[
+			"Dorotea, que era discreta y de gran donaire, como quien ya sabía el menguado humor de don Quijote y que todos hacían burla dél, sino Sancho Panza, no quiso ser para menos, y, viéndole tan enojado, le dijo: - Señor caballero, miémbresele a la vuestra merced el don que me tiene prometido, y que, conforme a él, no puede entremeterse en otra aventura, por urgente que sea; sosiegue vuestra merced el pecho, que si el señor licenciado supiera que por ese invicto brazo habían sido librados los galeotes, él se diera tres puntos en la boca, y aun se mordiera tres veces la lengua, antes que haber dicho palabra que en despecho de vuestra merced redundara.",
+			0
+		],
+		[
+			"Por fin no pudo resistir; colose dentro del ventorrillo, y tomando asiento junto a una de aquellas despintadas mesas, empezó a palmotear para que viniera el mozo, que era el mismo Tartera, un hombre gordísimo, con chaleco de Bayona y mandil de lanilla verde rayado de negro. No lejos de donde estaba Ido había un rescoldo dentro de enorme braserón, y encima una parrilla casi tan grande como la reja de una ventana. Allí se asaban las chuletas de ternera, que con la chamusquina en tan viva lumbre, despedían un olor apetitoso. \"Chuletas\" dijo D. José, y a punto vio entrar a un amigo, el cual le había visto a él y por eso sin duda entraba.",
+			1
+		],
+		[
+			"En resolución, todos estos cuentos y sucesos pararon en que Tosilos se recogiese, hasta ver en qué paraba su transformación; aclamaron todos la vitoria por don Quijote, y los más quedaron tristes y melancólicos de ver que no se habían hecho pedazos los tan esperados combatientes, bien así como los mochachos quedan tristes cuando no sale el ahorcado que esperan, porque le ha perdonado, o la parte, o la justicia. Fuese la gente, volviéronse el duque y don Quijote al castillo, encerraron a Tosilos, quedaron doña Rodríguez y su hija contentísimas de ver que, por una vía o por otra, aquel caso había de parar en casamiento, y Tosilos no esperaba menos.",
+			0
+		],
+		[
+			"- De esa manera, Antonio, bien podrás hacernos placer de cantar un poco, porque vea este señor huésped que tenemos quien; también por los montes y selvas hay quien sepa de música. Hémosle dicho tus buenas habilidades, y deseamos que las muestres y nos saques verdaderos; y así, te ruego por tu vida que te sientes y cantes el romance de tus amores que te compuso el beneficiado tu tío, que en el pueblo ha parecido muy bien.",
+			0
+		],
+		[
+			"- Ellos -respondió Sancho- son tres mil y trecientos y tantos; de ellos me he dado hasta cinco: quedan los demás; entren entre los tantos estos cinco, y vengamos a los tres mil y trecientos, que a cuartillo cada uno, que no llevaré menos si todo el mundo me lo mandase, montan tres mil y trecientos cuartillos, que son los tres mil, mil y quinientos medios reales, que hacen setecientos y cincuenta reales; y los trecientos hacen ciento y cincuenta medios reales, que vienen a hacer setenta y cinco reales, que, juntándose a los setecientos y cincuenta, son por todos ochocientos y veinte y cinco reales. Éstos desfalcaré yo de los que tengo de vuestra merced, y entraré en mi casa rico y contento, aunque bien azotado; porque no se toman truchas..., y no digo más.",
+			0
+		],
+		[
+			"Estando yo un día en el Alcaná de Toledo, llegó un muchacho a vender unos cartapacios y papeles viejos a un sedero; y, como yo soy aficionado a leer, aunque sean los papeles rotos de las calles, llevado desta mi natural inclinación, tomé un cartapacio de los que el muchacho vendía, y vile con caracteres que conocí ser arábigos. Y, puesto que, aunque los conocía, no los sabía leer, anduve mirando si parecía por allí algún morisco aljamiado que los leyese; y no fue muy dificultoso hallar intérprete semejante, pues, aunque le buscara de otra mejor y más antigua lengua, le hallara. En fin, la suerte me deparó uno, que, diciéndole mi deseo y poniéndole el libro en las manos, le abrió por medio, y, leyendo un poco en él, se comenzó a reír.",
+			0
+		],
+		[
+			"- Tú has dicho muy bien -dijo don Quijote-; y podrá llamarse el bachiller Sansón Carrasco, si entra en el pastoral gremio, como entrará sin duda, el pastor Sansonino, o ya el pastor Carrascón; el barbero Nicolás se podrá llamar Miculoso, como ya el antiguo Boscán se llamó Nemoroso; al cura no sé qué nombre le pongamos, si no es algún derivativo de su nombre, llamándole el pastor Curiambro. Las pastoras de quien hemos de ser amantes, como entre peras podremos escoger sus nombres; y, pues el de mi señora cuadra así al de pastora como al de princesa, no hay para qué cansarme en buscar otro que mejor le venga; tú, Sancho, pondrás a la tuya el que quisieres.",
+			0
+		],
+		[
+			"- No se sale -respondió ella-, sino por la puerta de su locura. Quiero decir, señor bachiller de mi ánima, que quiere salir otra vez, que con ésta será la tercera, a buscar por ese mundo lo que él llama venturas, que yo no puedo entender cómo les da este nombre. La vez primera nos le volvieron atravesado sobre un jumento, molido a palos. La segunda vino en un carro de bueyes, metido y encerrado en una jaula, adonde él se daba a entender que estaba encantado; y venía tal el triste, que no le conociera la madre que le parió: flaco, amarillo, los ojos hundidos en los últimos camaranchones del celebro, que, para haberle de volver algún tanto en sí, gasté más de seiscientos huevos, como lo sabe Dios y todo el mundo, y mis gallinas, que no me dejaran mentir.",
+			0
+		],
+		[
+			"- Altísimo y poderoso señor, a mí me llaman Trifaldín el de la Barba Blanca; soy escudero de la condesa Trifaldi, por otro nombre llamada la Dueña Dolorida, de parte de la cual traigo a vuestra grandeza una embajada, y es que la vuestra magnificencia sea servida de darla facultad y licencia para entrar a decirle su cuita, que es una de las más nuevas y más admirables que el más cuitado pensamiento del orbe pueda haber pensado. Y primero quiere saber si está en este vuestro castillo el valeroso y jamás vencido caballero don Quijote de la Mancha, en cuya busca viene a pie y sin desayunarse desde el reino de Candaya hasta este vuestro estado, cosa que se puede y debe tener a milagro o a fuerza de encantamento. Ella queda a la puerta desta fortaleza o casa de campo, y no aguarda para entrar sino vuestro beneplácito. Dije.",
+			0
+		],
+		[
+			"Ya en esto llegaron todos los de la compañía de don Quijote adonde él estaba; y más los de la procesión, que los vieron venir corriendo, y con ellos los cuadrilleros con sus ballestas, temieron algún mal suceso, y hiciéronse todos un remolino alrededor de la imagen; y, alzados los capirotes, empuñando las diciplinas, y los clérigos los ciriales, esperaban el asalto con determinación de defenderse, y aun ofender, si pudiesen, a sus acometedores; pero la fortuna lo hizo mejor que se pensaba, porque Sancho no hizo otra cosa que arrojarse sobre el cuerpo de su señor, haciendo sobre él el más doloroso y risueño llanto del mundo, creyendo que estaba muerto.",
+			0
+		],
+		[
+			"En fin, por caminos desusados, por atajos y sendas encubiertas, partieron Roque, don Quijote y Sancho con otros seis escuderos a Barcelona. Llegaron a su playa la víspera de San Juan en la noche, y, abrazando Roque a don Quijote y a Sancho, a quien dio los diez escudos prometidos, que hasta entonces no se los había dado, los dejó, con mil ofrecimientos que de la una a la otra parte se hicieron.",
+			0
+		],
+		[
+			"A fuer de hábil financiero, sabía pasar por generoso cuando el caso lo exigía. Jamás hizo locuras, y si alguna vez sus apetitos le llevaron a ciertas pendientes, supo agarrarse a tiempo para evitar un resbalón. Una de las más puras satisfacciones de los señores de Santa Cruz era saber a ciencia cierta que su hijo no tenía trampas, como la mayoría de los hijos de familia en estos depravados tiempos.",
+			1
+		],
+		[
+			"Cansada de su inútil escrutinio y guardando las llaves, que formaban apretado racimo, digno del arsenal de una compañía de ladrones, doña Lupe se sentó a meditar, y poniéndose una mano sobre el pecho de algodón y acariciándoselo, se rascó con los dedos de la otra la frente, allí donde principia el cabello, como quien estimula la generación de una idea, y dijo: \"Pues si efectivamente no le ha dado nada, hay que reconocer que ese hombre es el mayor de los indecentes\".",
+			1
+		],
+		[
+			"Así lo hizo, y no habiendo observado hasta más de media noche nada de particular, salió de puntillas, dando a la placera instrucciones por si la mamá o el niño tenían alguna novedad durante la noche. El modelo se fue también, y Segunda se metió en su cuchitril; mas apenas había descabezado el primer sueño, la llamó Encarnación de parte de la señorita, que se sentía mal. El chiquillo soltaba todos los registros de su voz y no había manera de acallarle. Agotó la madre todos sus medios y Encarnación los suyos, que eran cogerle en brazos y dar un paso adelante y otro atrás, como si bailara, tratando de persuadirle con amorosas palabras de que los niños deben estarse calladitos.",
+			1
+		],
+		[
+			"Al poco rato entró Aurora, la mayor de las Samaniegas, que era muy distinta de su hermana, pelinegra, bien parecida sin ser una hermosura, de esas que a un color anémico unen cierta robustez fofa y lozanía de carnes incoloras. Su pecho era desproporcionadamente abultado, su cuello corto, las caderas y el talle bien torneados, y las costuras de las mangas parecían próximas a reventar por causa de la gordura creciente de los brazos. La cabeza era bonita, de poco pelo y muy bien arreglada. Tenía más entendimiento que su hermana; vestía con esa sencillez airosa de las mujeres extranjeras que se ganan la vida en un mostrador de tienda elegante, o llevando la contabilidad de un restaurant. Su traje era siempre de un solo color, sin combinaciones, de un corte severo y como expeditivo, traje de mujer joven que sale sola a la calle y trabaja honradamente.",
+			1
+		],
+		[
+			"- Tan grandes -respondió el hombre que iba a la puerta del carro-, que no han pasado mayores, ni tan grandes, de Africa a España jamás; y yo soy el leonero, y he pasado otros, pero como éstos, ninguno. Son hembra y macho; el macho va en esta jaula primera, y la hembra en la de atrás; y ahora van hambrientos porque no han comido hoy; y así, vuesa merced se desvíe, que es menester llegar presto donde les demos de comer.",
+			0
+		],
+		[
+			"Quería decir dignidad; pero no dio con la palabra por el poco uso que en su vida había hecho de vocablos de esta naturaleza. Pero se dio sus mañas para expresar toscamente la idea, diciendo: \"Calcula que los que me conozcan te van a llamar el marido de la Fortunata, en vez de llamarte por tu nombre de pila. Yo te agradezco mucho lo que haces por mí; pero como te estimo no quiero verte con...\".",
+			1
+		],
+		[
+			"Otra visita notable fue la de Juan Pablo, a quien llevó su hermano. Doña Lupe y el mayor de los Rubines no se hablaban después de la marimorena que tuvieron al repartir la herencia. Con gran sorpresa de la novia, Juan Pablo estuvo afectuoso con ella. Creeríase que intentaba hacer rabiar a su tía, concediendo su benevolencia a la persona de quien aquella había dicho tantas perrerías. Durante la visita, que no fue breve, sentose Fortunata en el borde de una silla, como una paleta, algo atontada y no sabiendo qué decir para sostener la conversación con un hombre que se expresaba tan bien. Al despedirse, diole Juan Pablo un fuerte apretón de manos, diciéndole que asistiría a la boda.",
+			1
+		],
+		[
+			"Al polvo y al cansancio que don Quijote y Sancho sacaron del descomedimiento de los toros, socorrió una fuente clara y limpia que entre una fresca arboleda hallaron, en el margen de la cual, dejando libres, sin jáquima y freno, al rucio y a Rocinante, los dos asendereados amo y mozo se sentaron. Acudió Sancho a la repostería de su alforjas, y dellas sacó de lo que él solía llamar condumio; enjuagóse la boca, lavóse don Quijote el rostro, con cuyo refrigerio cobraron aliento los espíritus desalentados. No comía don Quijote, de puro pesaroso, ni Sancho no osaba tocar a los manjares que delante tenía, de puro comedido, y esperaba a que su señor hiciese la salva; pero, viendo que, llevado de sus imaginaciones, no se acordaba de llevar el pan a la boca, no abrió la suya, y, atropellando por todo género de crianza, comenzó a embaular en el estómago el pan y queso que se le ofrecía.",
+			0
+		],
+		[
+			"Sus defectos de pronunciación eran atroces. No había fuerza humana que le hiciera decir fragmento, magnífico, enigma y otras palabras usuales. Se esforzaba en vencer esta dificultad, riendo y machacando en ella; pero no lo conseguía. Las eses finales se le convertían en jotas, sin que ella misma lo notase ni evitarlo pudiera, y se comía muchas sílabas. Si supiera ella qué bonita boca se le ponía al comérselas, no intentara enmendar su graciosa incorrección. Pero Maximiliano se había erigido en maestro, con rigores de dómine e ínfulas de académico. No la dejaba vivir, y estaba en acecho de los solecismos para caer sobre ellos como el gato sobre el ratón. \"No se dice diferiencia, sino diferencia. No se dice Jacometrenzo, ni Espiritui Santo, ni indilugencias. Además escamón y escamarse son palabras muy feas, y llamar tiologías a todo lo que no se entiende es una barbaridad. Repetir a cada instante pa chasco es costumbre ordinaria\", etc...",
+			1
+		],
+		[
+			"Y no sólo se hablaba de asuntos políticos y de la guerra civil, sino de cosas del comercio. Recuerda la señora haber oído algo acerca de los primeros fósforos o mistos que vinieron al mercado, y aun haberlos visto. Era como una botellita en la cual se metía la cerilla, y salía echando lumbre. También oyó hablar de las primeras alfombras de moqueta, de los primeros colchones de muelles, y de los primeros ferrocarriles, que alguno de los tertulios había visto en el extranjero, pues aquí ni asomos de ellos había todavía. Algo se apuntó allí sobre el billete de Banco, que en Madrid no fue papel-moneda corriente hasta algunos años después, y sólo se usaba entonces para los pagos fuertes de la banca. Doña Bárbara se acuerda de haber visto el primer billete que llevaron a la tienda como un objeto de curiosidad, y todos convinieron en que era mejor una onza. El gas fue muy posterior a esto.",
+			1
+		],
+		[
+			"Para evitar cuestiones tan a deshora, la esposa fingió que dormía. Pero entreabriendo los ojos le vio encender la vela. Púsose Maxi la ropa necesaria para no levantarse desnudo, y se bajó de la cama cautelosamente. Cogiendo la vela, salió al pasillo. Fortunata le sintió reconociendo el cerrojo de la puerta, registrando el cuarto en que ella tenía su ropa, y después el comedor y la cocina. Tantas veces había hecho Maxi aquello mismo, que su mujer se había acostumbrado a tal extravagancia. Era que le acometía la pícara idea de que alguien entraba o quería entrar en la casa con intenciones de robarle su honor.",
+			1
+		],
+		[
+			"Al buen señor se le ponían los ojos encandilados oyéndole contar aquellas cosas con tan encantadora sinceridad. Sonrisa de alegría y esperanza contraía sus labios, mostrando su dentadura intachable. Su cara, que era siempre sonrosada, poníasele encendida, con verdaderos ardores de juventud en las mejillas. Era, en suma, el viejo más guapo, simpático y frescachón que se podía imaginar; limpio como los chorros del oro, el cabello rizado, el bigote como la pura plata; lo demás de la cara tan bien afeitadito, que daba gloria verle; la frente espaciosa y de color marfil, con las arrugas finas y bien rasgueadas. Pues de cuerpo, ya quisieran parecérsele la mayor parte de los muchachos de hoy. Otro más derecho y bien plantado no había.",
+			1
+		],
+		[
+			"Papitos entró, y su ama le dijo que hiciera una taza de té, porque tenía el estómago revuelto. La señora no se había quitado el manto ni los guantes; pero cuando se aligeraba, charlando, de la carga que en su espíritu tenía, pensó en mudarse de ropa. En la mano traía un lío. Eran varias cosillas que de paso compró para engolosinar a Maxi. Ballester había recomendado que se le diera carne cruda; pero como él se negaba a comerla, doña Lupe discurrió el darle menudillos, corazones de aves, y suprimir para él el cocido y los feculentos. Para postre le trajo bruños de Portugal.",
+			1
+		],
+		[
+			"Aceptólo Carrasco, y ofreciósele por escudero Tomé Cecial, compadre y vecino de Sancho Panza, hombre alegre y de lucios cascos. Armóse Sansón como queda referido y Tomé Cecial acomodó sobre sus naturales narices las falsas y de máscara ya dichas, porque no fuese conocido de su compadre cuando se viesen; y así, siguieron el mismo viaje que llevaba don Quijote, y llegaron casi a hallarse en la aventura del carro de la Muerte. Y, finalmente, dieron con ellos en el bosque, donde les sucedió todo lo que el prudente ha leído; y si no fuera por los pensamientos extraordinarios de don Quijote, que se dio a entender que el bachiller no era el bachiller, el señor bachiller quedara imposibilitado para siempre de graduarse de licenciado, por no haber hallado nidos donde pensó hallar pájaros.",
+			0
+		],
+		[
+			"- Por cierto, señor gobernador -dijo el maestresala-, que vuesa merced tiene mucha razón en cuanto ha dicho, y que yo ofrezco en nombre de todos los insulanos desta ínsula que han de servir a vuestra merced con toda puntualidad, amor y benevolencia, porque el suave modo de gobernar que en estos principios vuesa merced ha dado no les da lugar de hacer ni de pensar cosa que en deservicio de vuesa merced redunde.",
+			0
+		],
+		[
+			"- Yo iré y volveré presto -dijo Sancho-; y ensanche vuestra merced, señor mío, ese corazoncillo, que le debe de tener agora no mayor que una avellana, y considere que se suele decir que buen corazón quebranta mala ventura, y que donde no hay tocinos, no hay estacas; y también se dice: donde no piensa, salta la liebre. Dígolo porque si esta noche no hallamos los palacios o alcázares de mi señora, agora que es de día los pienso hallar, cuando menos los piense, y hallados, déjenme a mí con ella.",
+			0
+		],
+		[
+			"De allí a poco comenzaron a entrar por diversas partes de la enramada muchas y diferentes danzas, entre las cuales venía una de espadas, de hasta veinte y cuatro zagales de gallardo parecer y brío, todos vestidos de delgado y blanquísimo lienzo, con sus paños de tocar, labrados de varias colores de fina seda; y al que los guiaba, que era un ligero mancebo, preguntó uno de los de las yeguas si se había herido alguno de los danzantes.",
+			0
+		],
+		[
+			"Contó la duquesa al duque lo que le había pasado, de lo que se holgó mucho, y la duquesa, prosiguiendo con su intención de burlarse y recibir pasatiempo con don Quijote, despachó al paje que había hecho la figura de Dulcinea en el concierto de su desencanto -que tenía bien olvidado Sancho Panza con la ocupación de su gobierno- a Teresa Panza, su mujer, con la carta de su marido, y con otra suya, y con una gran sarta de corales ricos presentados.",
+			0
+		],
+		[
+			"- En esto poco que he visto he hallado tres cosas en este autor dignas de reprehensión. La primera es algunas palabras que he leído en el prólogo; la otra, que el lenguaje es aragonés, porque tal vez escribe sin artículos, y la tercera, que más le confirma por ignorante, es que yerra y se desvía de la verdad en lo más principal de la historia; porque aquí dice que la mujer de Sancho Panza mi escudero se llama Mari Gutiérrez, y no llama tal, sino Teresa Panza; y quien en esta parte tan principal yerra, bien se podrá temer que yerra en todas las demás de la historia.",
+			0
+		],
+		[
+			"Luego llegaron doce pajes con el maestresala, para llevarle a comer, que ya los señores le aguardaban. Cogiéronle en medio, y, lleno de pompa y majestad, le llevaron a otra sala, donde estaba puesta una rica mesa con solos cuatro servicios. La duquesa y el duque salieron a la puerta de la sala a recebirle, y con ellos un grave eclesiástico, destos que gobiernan las casas de los príncipes; destos que, como no nacen príncipes, no aciertan a enseñar cómo lo han de ser los que lo son; destos que quieren que la grandeza de los grandes se mida con la estrecheza de sus ánimos; destos que, queriendo mostrar a los que ellos gobiernan a ser limitados, les hacen ser miserables; destos tales, digo que debía de ser el grave religioso que con los duques salió a recebir a don Quijote. Hiciéronse mil corteses comedimientos, y, finalmente, cogiendo a don Quijote en medio, se fueron a sentar a la mesa.",
+			0
+		],
+		[
+			"- Siempre los escuderos -respondió doña Rodríguez- son enemigos nuestros; que, como son duendes de las antesalas y nos veen a cada paso, los ratos que no rezan, que son muchos, los gastan en murmurar de nosotras, desenterrándonos los huesos y enterrándonos la fama. Pues mándoles yo a los leños movibles, que, mal que les pese, hemos de vivir en el mundo, y en las casas principales, aunque muramos de hambre y cubramos con un negro monjil nuestras delicadas o no delicadas carnes, como quien cubre o tapa un muladar con un tapiz en día de procesión. A fe que si me fuera dado, y el tiempo lo pidiera, que yo diera a entender, no sólo a los presentes, sino a todo el mundo, cómo no hay virtud que no se encierre en una dueña.",
+			0
+		],
+		[
+			"El canto se acabó con un profundo suspiro, y los dos, con atención, volvieron a esperar si más se cantaba; pero, viendo que la música se había vuelto en sollozos y en lastimeros ayes, acordaron de saber quién era el triste, tan estremado en la voz como doloroso en los gemidos; y no anduvieron mucho, cuando, al volver de una punta de una peña, vieron a un hombre del mismo talle y figura que Sancho Panza les había pintado cuando les contó el cuento de Cardenio; el cual hombre, cuando los vio, sin sobresaltarse, estuvo quedo, con la cabeza inclinada sobre el pecho a guisa de hombre pensativo, sin alzar los ojos a mirarlos más de la vez primera, cuando de improviso llegaron.",
+			0
+		],
+		[
+			"Enterose la dama minuciosamente de cómo había pasado la noche, de quiénes se quedaron a velarla, de lo que había dicho el médico en la visita de la mañana. A todo contestó Severiana: el doctor había mandado que se le diera doble dosis de la nuez cómica, seguir con las cucharadas por la noche, las papeletitas por el día, y a sus horas el Jerez o Pajarete. Guillermina, sin dejar de oír esto, empezaba a poner su atención en otra cosa. Frente a la ventana y formando ángulo recto con la cama habían puesto la mesa, que debía ser altar, y en ella estaba de rodillas Juan Antonio, el marido de Severiana, fijando en la pared todos los clavos que creía necesarios para suspender la decoración proyectada.",
+			1
+		],
+		[
+			"- Esa oliva se haga luego rajas y se queme, que aun no queden della las cenizas; y esa palma de Ingalaterra se guarde y se conserve como a cosa única, y se haga para ello otra caja como la que halló Alejandro en los despojos de Dario, que la diputó para guardar en ella las obras del poeta Homero. Este libro, señor compadre, tiene autoridad por dos cosas: la una, porque él por sí es muy bueno, y la otra, porque es fama que le compuso un discreto rey de Portugal. Todas las aventuras del castillo de Miraguarda son bonísimas y de grande artificio; las razones, cortesanas y claras, que guardan y miran el decoro del que habla con mucha propriedad y entendimiento. Digo, pues, salvo vuestro buen parecer, señor maese Nicolás, que éste y Amadís de Gaula queden libres del fuego, y todos los demás, sin hacer más cala y cata, perezcan.",
+			0
+		],
+		[
+			"- He aquí, señor, rompidos y desbaratados estos agüeros, que no tienen que ver más con nuestros sucesos, según que yo imagino, aunque tonto, que con las nubes de antaño. Y si no me acuerdo mal, he oído decir al cura de nuestro pueblo que no es de personas cristianas ni discretas mirar en estas niñerías; y aun vuesa merced mismo me lo dijo los días pasados, dándome a entender que eran tontos todos aquellos cristianos que miraban en agüeros. Y no es menester hacer hincapié en esto, sino pasemos adelante y entremos en nuestra aldea.",
+			0
+		],
+		[
+			"- No, señor, no es así -respondió Sancho-, porque tengo más de limpio que de goloso, y mi señor don Quijote, que está delante, sabe bien que con un puño de bellotas, o de nueces, nos solemos pasar entrambos ocho días. Verdad es que si tal vez me sucede que me den la vaquilla, corro con la soguilla; quiero decir que como lo que me dan, y uso de los tiempos como los hallo; y quienquiera que hubiere dicho que yo soy comedor aventajado y no limpio, téngase por dicho que no acierta; y de otra manera dijera esto si no mirara a las barbas honradas que están a la mesa.",
+			0
+		],
+		[
+			"Tom se reía; pero en su interior rechazaba aquella superchería por dos móviles de conciencia, el móvil de la rectitud inglesa y el de la formalidad del aficionado a toros. Con el fraude propuesto por su amo se cometían dos graves faltas, engañar a una nación y ultrajar el respetable arte de la Tauromaquia, el verdadero sport trágico. No sé qué se decidió de esto. En tanto Rossini llenaba la casa de abanicos y panderetas, y Moreno escogía y pagaba, entreteniéndose luego en envolverlos en papeles y en ponerles rótulos con el nombre del destinatario.",
+			1
+		],
+		[
+			"- Siempre deja la ventura una puerta abierta en las desdichas, para dar remedio a ellas -dijo don Quijote-. Dígolo porque esa bestezuela podrá suplir ahora la falta de Rocinante, llevándome a mí desde aquí a algún castillo donde sea curado de mis feridas. Y más, que no tendré a deshonra la tal caballería, porque me acuerdo haber leído que aquel buen viejo Sileno, ayo y pedagogo del alegre dios de la risa, cuando entró en la ciudad de las cien puertas iba, muy a su placer, caballero sobre un muy hermoso asno.",
+			0
+		],
+		[
+			"Llegada la noche, y recogidas las Josefinas a su dormitorio, las madres permitieron que las Filomenas estuvieran en la huerta hasta más tarde de lo reglamentario, por ver si salía un poco de fresco. Eran ya las nueve, y la tierra abrasaba; el aire no se movía; las estrellas parecían más próximas según el fulgor vivísimo con que brillaban, y veíase entre las grandes y medianas mayor número, al parecer, de las pequeñitas, tantas, tantas que era como un polvo de plata esparcido sobre aquel azul intensísimo.",
+			1
+		],
+		[
+			"- Muerto sois, caballero, si no confesáis que la sin par Dulcinea del Toboso se aventaja en belleza a vuestra Casildea de Vandalia; y demás de esto habéis de prometer, si de esta contienda y caída quedárades con vida, de ir a la ciudad del Toboso y presentaros en su presencia de mi parte, para que haga de vos lo que más en voluntad le viniere; y si os dejare en la vuestra, asimismo habéis de volver a buscarme, que el rastro de mis hazañas os servirá de guía que os traiga donde yo estuviere, y a decirme lo que con ella hubiéredes pasado; condiciones que, conforme a las que pusimos antes de nuestra batalla, no salen de los términos de la andante caballería.",
+			0
+		]
+	]
+}

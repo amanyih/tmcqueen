@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { jwt } from "better-auth/plugins";
+import { anonymous, jwt } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import { linkEmail, sendMail } from "@/lib/mailer";
 
@@ -25,6 +25,44 @@ export const enabledSocialProviders: SocialProvider[] = [
 	...(github ? (["github"] as const) : []),
 ];
 
+/**
+ * Ask Hudson to move a guest's races onto the account that replaced it. The
+ * claim is signed here (only this server can), naming both identities.
+ */
+async function claimGuestRaces(
+	guestId: string,
+	user: { id: string; email: string; name: string; emailVerified: boolean },
+) {
+	try {
+		const { token } = await auth.api.signJWT({
+			body: {
+				payload: {
+					sub: user.id,
+					email: user.email,
+					name: user.name,
+					emailVerified: user.emailVerified,
+					purpose: "claim-guest",
+					claimGuest: guestId,
+					exp: Math.floor(Date.now() / 1000) + 120,
+				},
+			},
+		});
+		const backend =
+			process.env.HUDSON_INTERNAL_URL ??
+			process.env.NEXT_PUBLIC_BACKEND_URL ??
+			"http://localhost:5000/api";
+		const res = await fetch(`${backend}/user/claim-guest`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ token }),
+		});
+		if (!res.ok) console.error("Guest claim failed", res.status);
+	} catch (error) {
+		// Never block sign-up over this.
+		console.error("Guest claim failed", error);
+	}
+}
+
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
 	// On by default in production; AUTH_RATE_LIMIT=off only for test stacks
@@ -43,7 +81,7 @@ export const auth = betterAuth({
 		sendResetPassword: async ({ user, url }) => {
 			await sendMail({
 				to: user.email,
-				subject: "Reset your TMQueen password",
+				subject: "Reset your Keys password",
 				...linkEmail("Reset your password:", url),
 			});
 		},
@@ -55,7 +93,7 @@ export const auth = betterAuth({
 		sendVerificationEmail: async ({ user, url }) => {
 			await sendMail({
 				to: user.email,
-				subject: "Verify your TMQueen email",
+				subject: "Verify your Keys email",
 				...linkEmail("Confirm your email address:", url),
 			});
 		},
@@ -65,6 +103,16 @@ export const auth = betterAuth({
 		...(google ? { google } : {}),
 	},
 	plugins: [
+		// Guests race from a link without an account; signing up later
+		// replaces the guest session with a real one.
+		anonymous({
+			emailDomainName: "guest.keys.local",
+			generateName: () => `Guest ${Math.floor(1000 + Math.random() * 9000)}`,
+			// A guest who signs up or signs in keeps their races.
+			onLinkAccount: async ({ anonymousUser, newUser }) => {
+				await claimGuestRaces(anonymousUser.user.id, newUser.user);
+			},
+		}),
 		jwt({
 			jwt: {
 				issuer: process.env.BETTER_AUTH_JWT_ISSUER,
@@ -75,6 +123,9 @@ export const auth = betterAuth({
 					name: user.name,
 					image: user.image,
 					emailVerified: user.emailVerified,
+					isAnonymous: Boolean(
+						(user as { isAnonymous?: boolean | null }).isAnonymous,
+					),
 				}),
 			},
 		}),

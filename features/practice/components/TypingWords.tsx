@@ -37,6 +37,7 @@ function TypingWordImpl({
 				<span
 					key={letterIndex}
 					data-status={letter.status}
+					data-char={letter.char.toLocaleLowerCase()}
 					className={cn(
 						"relative",
 						statusClass[letter.status],

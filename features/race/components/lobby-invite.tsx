@@ -39,17 +39,24 @@ export function LobbyInvite({ race }: { race: RaceState }) {
 	};
 
 	return (
-		<section className="space-y-4 rounded-xl border p-5" aria-label="Invite">
+		<section
+			id="race-invite"
+			className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5"
+			aria-label="Invite"
+		>
 			<div className="flex items-baseline justify-between">
-				<h2 className="text-sm font-semibold">Invite</h2>
+				<h2 className="text-sm font-semibold">Invite friends</h2>
 				<Button
 					variant="ghost"
 					size="sm"
 					className="-mr-2"
 					onClick={() => {
-						void navigator.clipboard
-							.writeText(window.location.href)
-							.then(() => toast.success("Race link copied"));
+						void navigator.clipboard.writeText(window.location.href).then(() =>
+							toast.success("Race link copied", {
+								description:
+									"Anyone with the link can join, no account needed.",
+							}),
+						);
 					}}
 				>
 					<Copy className="mr-1.5 h-3.5 w-3.5" /> Copy invite link

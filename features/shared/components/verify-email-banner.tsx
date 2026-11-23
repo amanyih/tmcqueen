@@ -15,7 +15,13 @@ export function VerifyEmailBanner() {
 	// The session is only known in the browser; avoid a hydration mismatch.
 	const mounted = useMounted();
 
-	if (!mounted || !session?.user || session.user.emailVerified) return null;
+	if (
+		!mounted ||
+		!session?.user ||
+		session.user.emailVerified ||
+		(session.user as { isAnonymous?: boolean | null }).isAnonymous
+	)
+		return null;
 
 	const resend = async () => {
 		setSending(true);

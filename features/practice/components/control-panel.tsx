@@ -13,15 +13,27 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChipSwitch } from "@/features/shared/components/choice";
+import { LanguageSelect } from "@/features/shared/components/language-select";
+import { languageInfo } from "@/features/shared/languages";
 import { usePracticeParams } from "@/hooks/use-practice-params";
 import { cn } from "@/lib/utils";
 import type { ModeType, SubModeType } from "@/types";
+import { DRILLS, type DrillKind } from "../engine/drills";
 import {
 	formatLength,
-	type Language,
 	languages,
+	PASSAGE_LENGTHS,
+	type PassageLength,
 	subModesByMode,
+	usesLength,
 } from "../search-params";
+
+const PASSAGE_HINT: Record<PassageLength, string> = {
+	short: "12–30 words",
+	medium: "30–70 words",
+	long: "70–160 words",
+};
+
 import { CustomLengthDialog } from "./custom-length-dialog";
 
 export function describeLength(mode: ModeType, subMode: number) {
@@ -58,6 +70,9 @@ export function ControlPanel({ className }: { className?: string }) {
 	const [custom, setCustom] = useState(false);
 	const isPreset = subModesByMode[params.mode].includes(params.subMode);
 	const language = languages.find((l) => l.value === params.language);
+	const drill = DRILLS.find((d) => d.id === params.drill);
+	const hasLayout = !!languageInfo(params.language).layout;
+	const lengthKind = usesLength(params.kind);
 
 	return (
 		<div
@@ -67,81 +82,126 @@ export function ControlPanel({ className }: { className?: string }) {
 			)}
 		>
 			<p className="flex flex-wrap items-center gap-x-1 text-lg text-muted-foreground">
-				<span>Type</span>
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Token label="Test length">
-							{describeLength(params.mode, params.subMode)}
-						</Token>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-48">
-						<DropdownMenuRadioGroup
-							value={`${params.mode}:${params.subMode}`}
-							onValueChange={(value) => {
-								const [mode, sub] = value.split(":");
-								setParams({
-									mode: mode as ModeType,
-									subMode: Number(sub) as SubModeType,
-								});
-							}}
-						>
-							<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-								Against the clock
-							</DropdownMenuLabel>
-							{subModesByMode.time.map((s) => (
-								<DropdownMenuRadioItem key={`t${s}`} value={`time:${s}`}>
-									{s} seconds
-								</DropdownMenuRadioItem>
-							))}
-							<DropdownMenuSeparator />
-							<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-								Fixed distance
-							</DropdownMenuLabel>
-							{subModesByMode.words.map((s) => (
-								<DropdownMenuRadioItem key={`w${s}`} value={`words:${s}`}>
-									{s} words
-								</DropdownMenuRadioItem>
-							))}
-							{!isPreset && (
-								<>
+				{params.kind === "drill" ? (
+					<>
+						<span>Drill</span>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Token label="Drill">{drill?.label.toLowerCase()}</Token>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start" className="w-56">
+								<DropdownMenuRadioGroup
+									value={params.drill}
+									onValueChange={(value) =>
+										setParams({ drill: value as DrillKind })
+									}
+								>
+									{DRILLS.filter((d) => hasLayout || !d.needsLayout).map(
+										(d) => (
+											<DropdownMenuRadioItem key={d.id} value={d.id}>
+												{d.label}
+											</DropdownMenuRadioItem>
+										),
+									)}
+								</DropdownMenuRadioGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</>
+				) : params.kind === "lesson" ? (
+					<span>Lessons</span>
+				) : params.kind === "text" ? (
+					<>
+						<span>Type a</span>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Token label="Passage length">{params.passage}</Token>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start" className="w-48">
+								<DropdownMenuRadioGroup
+									value={params.passage}
+									onValueChange={(value) =>
+										setParams({ passage: value as PassageLength })
+									}
+								>
+									{PASSAGE_LENGTHS.map((p) => (
+										<DropdownMenuRadioItem key={p} value={p}>
+											{p}
+											<span className="ml-auto pl-3 text-xs text-muted-foreground">
+												{PASSAGE_HINT[p]}
+											</span>
+										</DropdownMenuRadioItem>
+									))}
+								</DropdownMenuRadioGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
+						<span>passage</span>
+					</>
+				) : (
+					<>
+						<span>Type</span>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Token label="Test length">
+									{describeLength(params.mode, params.subMode)}
+								</Token>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start" className="w-48">
+								<DropdownMenuRadioGroup
+									value={`${params.mode}:${params.subMode}`}
+									onValueChange={(value) => {
+										const [mode, sub] = value.split(":");
+										setParams({
+											mode: mode as ModeType,
+											subMode: Number(sub) as SubModeType,
+										});
+									}}
+								>
+									<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+										Against the clock
+									</DropdownMenuLabel>
+									{subModesByMode.time.map((s) => (
+										<DropdownMenuRadioItem key={`t${s}`} value={`time:${s}`}>
+											{s} seconds
+										</DropdownMenuRadioItem>
+									))}
 									<DropdownMenuSeparator />
-									<DropdownMenuRadioItem
-										value={`${params.mode}:${params.subMode}`}
-									>
-										{formatLength(params.mode, params.subMode)}
-									</DropdownMenuRadioItem>
-								</>
-							)}
-						</DropdownMenuRadioGroup>
-						<DropdownMenuSeparator />
-						<DropdownMenuItem onSelect={() => setCustom(true)}>
-							<SlidersHorizontal className="mr-2 h-4 w-4" />
-							Custom length…
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
+									<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+										Fixed distance
+									</DropdownMenuLabel>
+									{subModesByMode.words.map((s) => (
+										<DropdownMenuRadioItem key={`w${s}`} value={`words:${s}`}>
+											{s} words
+										</DropdownMenuRadioItem>
+									))}
+									{!isPreset && (
+										<>
+											<DropdownMenuSeparator />
+											<DropdownMenuRadioItem
+												value={`${params.mode}:${params.subMode}`}
+											>
+												{formatLength(params.mode, params.subMode)}
+											</DropdownMenuRadioItem>
+										</>
+									)}
+								</DropdownMenuRadioGroup>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem onSelect={() => setCustom(true)}>
+									<SlidersHorizontal className="mr-2 h-4 w-4" />
+									Custom length…
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</>
+				)}
 				<span>in</span>
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Token label="Language">{language?.label}</Token>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-40">
-						<DropdownMenuRadioGroup
-							value={params.language}
-							onValueChange={(value) =>
-								setParams({ language: value as Language })
-							}
-						>
-							{languages.map((l) => (
-								<DropdownMenuRadioItem key={l.value} value={l.value}>
-									{l.label}
-								</DropdownMenuRadioItem>
-							))}
-						</DropdownMenuRadioGroup>
-					</DropdownMenuContent>
-				</DropdownMenu>
+				<LanguageSelect
+					value={params.language}
+					onChange={(language) => setParams({ language })}
+				>
+					<Token label="Language">{language?.label}</Token>
+				</LanguageSelect>
 			</p>
-			<div className="flex items-center gap-2">
+			<div className={cn("flex items-center gap-2", !lengthKind && "hidden")}>
 				<ChipSwitch
 					on={params.punctuation}
 					label="Punctuation"

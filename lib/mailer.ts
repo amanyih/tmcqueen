@@ -37,7 +37,7 @@ export async function sendMail(mail: Mail) {
 	}
 
 	await getTransport().sendMail({
-		from: process.env.SMTP_FROM || "TMQueen <no-reply@tmqueen.local>",
+		from: process.env.SMTP_FROM || "Keys <no-reply@keys.local>",
 		...mail,
 	});
 }

@@ -13,7 +13,7 @@ import {
 	Trophy,
 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { PracticeMetrics } from "../../engine/metrics";
+import { FingerBars, MixUps, Rhythm, SlowestPairs } from "./deep-insights";
 import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
@@ -36,6 +37,8 @@ export type TestLabel = {
 	language: string;
 	punctuation: boolean;
 	numbers: boolean;
+	/** Practice kind label, e.g. "Lesson" or "Home row drill" (non-ranked). */
+	kind?: string;
 };
 
 type Props = {
@@ -44,9 +47,14 @@ type Props = {
 	save: Promise<SaveState> | SaveState;
 	/** Best WPM for this test before this attempt; null = none yet, undefined = unknown. */
 	previousBest?: number | null;
-	onNext: () => void;
-	onRetry: () => void;
-	onDrill: (keys: string[]) => void;
+	onNext?: () => void;
+	onRetry?: () => void;
+	onDrill?: (keys: string[]) => void;
+	/**
+	 * A saved result opened from history: no actions, and only what results
+	 * store (no mix-ups or per-word speeds).
+	 */
+	saved?: { date: string };
 };
 
 /** 45 → "45s", 300 → "5 min", 150 → "2:30". */
@@ -58,6 +66,7 @@ export function clock(seconds: number) {
 
 export function describeTest(test: TestLabel) {
 	return [
+		test.kind,
 		test.mode === "time" ? clock(test.subMode) : `${test.subMode} words`,
 		test.language,
 		test.punctuation && "punctuation",
@@ -233,17 +242,13 @@ export function PracticeResults({
 	onNext,
 	onRetry,
 	onDrill,
+	saved,
 }: Props) {
 	const saveState = useSaveState(save);
-	const nextRef = useRef<HTMLButtonElement>(null);
 	const weakKeys = metrics.worstKeys.map((k) => k.key);
 
-	useEffect(() => {
-		nextRef.current?.focus({ preventScroll: true });
-	}, []);
-
 	const copy = () => {
-		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Typing McQueen`;
+		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Keys`;
 		navigator.clipboard
 			.writeText(summary)
 			.then(() => toast.success("Result copied"))
@@ -261,7 +266,9 @@ export function PracticeResults({
 								<span className="h-full w-1 -skew-x-12 rounded-sm bg-primary/50" />
 							</span>
 							<div>
-								<p className="text-sm font-semibold">Lap report</p>
+								<p className="text-sm font-semibold">
+									{saved ? `Lap report · ${saved.date}` : "Lap report"}
+								</p>
 								<p className="text-xs text-muted-foreground">
 									{describeTest(test)}
 								</p>
@@ -270,18 +277,17 @@ export function PracticeResults({
 						<BestChip wpm={metrics.wpm} previous={previousBest} />
 					</header>
 
-					<div className="grid gap-6 p-6 lg:grid-cols-[auto_1fr]">
-						<div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
-							<SpeedGauge wpm={metrics.wpm} best={previousBest} />
-							<div className="flex flex-col items-center gap-4">
+					{/* Three columns on wide screens so the report fits one screen. */}
+					<div className="grid gap-x-8 gap-y-8 p-6 md:grid-cols-2 xl:grid-cols-[20rem_minmax(0,1fr)_19rem]">
+						<div className="space-y-5">
+							<div className="flex items-center justify-center gap-2 xl:justify-between">
+								<SpeedGauge wpm={metrics.wpm} best={previousBest} />
 								<AccuracyRing
 									value={metrics.accuracy}
 									label={formatPercent(metrics.accuracy)}
 								/>
 							</div>
-						</div>
-						<div className="min-w-0 space-y-4">
-							<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+							<dl className="grid grid-cols-2 gap-2">
 								<Tile
 									label="raw"
 									value={Math.round(metrics.rawWpm)}
@@ -302,74 +308,87 @@ export function PracticeResults({
 									value={`${Math.round(metrics.durationMs / 1000)}s`}
 								/>
 							</dl>
-							<SpeedChart series={metrics.series} />
-						</div>
-					</div>
-
-					<div className="grid gap-8 border-t p-6 md:grid-cols-2">
-						<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
-						<div className="space-y-6">
 							<CharacterBar chars={metrics.chars} />
-							<div className="space-y-2">
-								<h3 className="text-xs uppercase tracking-wider text-subtle">
-									slowest words
-								</h3>
-								{metrics.slowestWords.length ? (
-									<ul className="space-y-1.5">
-										{metrics.slowestWords.map((w) => (
-											<li
-												key={w.word}
-												className="flex items-center justify-between gap-4 text-sm"
-											>
-												<span>{w.word}</span>
-												<span className="font-mono text-xs text-muted-foreground">
-													{Math.round(w.wpm)} wpm
-												</span>
-											</li>
-										))}
-									</ul>
-								) : (
-									<p className="text-sm text-muted-foreground">—</p>
-								)}
+							<Rhythm metrics={metrics} />
+						</div>
+
+						<div className="min-w-0 space-y-6">
+							<SpeedChart series={metrics.series} />
+							<div className="grid gap-6 sm:grid-cols-2">
+								<SlowestPairs metrics={metrics} />
+								<FingerBars metrics={metrics} />
+							</div>
+						</div>
+
+						<div className="space-y-6 md:col-span-2 xl:col-span-1">
+							<KeyHeatmap keys={metrics.keys} worst={metrics.worstKeys} />
+							<div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
+								{!saved && <MixUps metrics={metrics} />}
+								<div className={cn("space-y-6", saved && "hidden")}>
+									<div className="space-y-2">
+										<h3 className="text-xs uppercase tracking-wider text-subtle">
+											slowest words
+										</h3>
+										{metrics.slowestWords.length ? (
+											<ul className="space-y-1">
+												{metrics.slowestWords.map((w) => (
+													<li
+														key={w.word}
+														className="flex items-center justify-between gap-4 text-sm"
+													>
+														<span>{w.word}</span>
+														<span className="font-mono text-xs text-muted-foreground">
+															{Math.round(w.wpm)} wpm
+														</span>
+													</li>
+												))}
+											</ul>
+										) : (
+											<p className="text-sm text-muted-foreground">—</p>
+										)}
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
 
-					<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
-						<div className="flex flex-wrap items-center gap-2">
-							<Button ref={nextRef} onClick={onNext} className="gap-2">
-								Next lap <ArrowRight className="h-4 w-4" />
-							</Button>
-							<Button variant="outline" onClick={onRetry} className="gap-2">
-								<RotateCcw className="h-4 w-4" /> Retry same text
-							</Button>
-							{weakKeys.length > 0 && (
-								<Button
-									variant="outline"
-									onClick={() => onDrill(weakKeys)}
-									className="gap-2"
-								>
-									<Target className="h-4 w-4" /> Drill weak keys
+					{!saved && onNext && onRetry && onDrill && (
+						<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
+							<div className="flex flex-wrap items-center gap-2">
+								<Button onClick={onNext} className="gap-2">
+									Next lap <ArrowRight className="h-4 w-4" />
 								</Button>
-							)}
-						</div>
-						<div className="flex items-center gap-3">
-							<span className="hidden text-xs text-subtle sm:inline">
-								<kbd className="rounded border px-1 font-mono">enter</kbd> next
-								lap
-							</span>
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={copy}
-								aria-label="Copy result"
-							>
-								<Copy className="h-4 w-4" />
-							</Button>
-						</div>
-					</footer>
+								<Button variant="outline" onClick={onRetry} className="gap-2">
+									<RotateCcw className="h-4 w-4" /> Retry same text
+								</Button>
+								{weakKeys.length > 0 && (
+									<Button
+										variant="outline"
+										onClick={() => onDrill(weakKeys)}
+										className="gap-2"
+									>
+										<Target className="h-4 w-4" /> Drill weak keys
+									</Button>
+								)}
+							</div>
+							<div className="flex items-center gap-3">
+								<span className="hidden text-xs text-subtle sm:inline">
+									<kbd className="rounded border px-1 font-mono">enter</kbd>{" "}
+									next lap
+								</span>
+								<Button
+									variant="ghost"
+									size="icon"
+									onClick={copy}
+									aria-label="Copy result"
+								>
+									<Copy className="h-4 w-4" />
+								</Button>
+							</div>
+						</footer>
+					)}
 				</div>
-				<SaveLine state={saveState} />
+				{!saved && <SaveLine state={saveState} />}
 			</section>
 		</TooltipProvider>
 	);

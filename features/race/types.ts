@@ -1,3 +1,5 @@
+import type { WinRule } from "./rules";
+
 export type RaceStatus =
 	| "WAITING"
 	| "COUNTDOWN"
@@ -10,6 +12,13 @@ export type RaceProfile = {
 	username: string;
 	displayName: string;
 	avatar: string;
+	/** Practice personal best. */
+	bestWpm?: number;
+	xp?: number;
+	races?: number;
+	wins?: number;
+	/** Racing as a guest (no account, no profile). */
+	guest?: boolean;
 };
 
 export type RaceParticipant = RaceProfile & {
@@ -24,6 +33,7 @@ export type RaceParticipant = RaceProfile & {
 export type RaceResultEntry = {
 	userId: string;
 	username: string;
+	guest?: boolean;
 	displayName: string;
 	avatar: string;
 	rank: number;
@@ -47,6 +57,9 @@ export type RaceState = {
 	hasNumbers: boolean;
 	hasPunctuation: boolean;
 	isPublic: boolean;
+	winRule: WinRule;
+	minAccuracy: number;
+	template: string | null;
 	text: string;
 	host: RaceProfile;
 	participants: RaceParticipant[];
@@ -70,8 +83,13 @@ export type RaceListItem = {
 	isPublic: boolean;
 	hasNumbers: boolean;
 	hasPunctuation: boolean;
+	winRule: WinRule;
+	minAccuracy: number;
+	template: string | null;
 	host: RaceProfile;
 	participantCount: number;
+	/** Average practice best of the racers on the grid. */
+	gridWpm: number;
 	/** The first few racers, for avatar stacks. */
 	racers: RaceProfile[];
 	createdAt: string;
@@ -81,6 +99,8 @@ export type RacePulse = {
 	open: number;
 	racing: number;
 	racersOnline: number;
+	racesToday: number;
+	fastestToday: { wpm: number; racer: RaceProfile } | null;
 	recent: {
 		raceId: string;
 		name: string;

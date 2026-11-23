@@ -21,6 +21,7 @@ import {
 } from "@/features/practice/search-params";
 import { useRaceSound } from "@/features/race/lib/sound";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
+import { LAYOUTS, type LayoutId } from "@/features/shared/keyboard/layouts";
 import {
 	type CaretStyle,
 	type TextSize,
@@ -59,7 +60,10 @@ function Section({
 	children: React.ReactNode;
 }) {
 	return (
-		<section className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[14rem_1fr]">
+		<section
+			aria-label={title}
+			className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[14rem_1fr]"
+		>
 			<div>
 				<h2 className="text-sm font-semibold">{title}</h2>
 				<p className="mt-1 text-sm text-muted-foreground">{description}</p>
@@ -374,6 +378,12 @@ export default function SettingsPage() {
 					onChange={(highlightWord) => prefs.set({ highlightWord })}
 				/>
 				<Toggle
+					label="Underline focus letters"
+					hint="In adaptive practice, mark the letters each round is working on"
+					checked={prefs.targetHighlight}
+					onChange={(targetHighlight) => prefs.set({ targetHighlight })}
+				/>
+				<Toggle
 					label="Live speed and accuracy"
 					hint="Show wpm and accuracy while you type"
 					checked={prefs.liveStats}
@@ -402,6 +412,41 @@ export default function SettingsPage() {
 						Reset typing settings
 					</Button>
 				</div>
+			</Section>
+
+			<Section
+				title="Keyboard"
+				description="The on-screen keyboard under the practice text. Ctrl/⌘ K also shows or hides it."
+			>
+				<Toggle
+					label="Keyboard guide"
+					hint="Show the next key and the keys of the same finger"
+					checked={prefs.keyboardGuide}
+					onChange={(keyboardGuide) => prefs.set({ keyboardGuide })}
+				/>
+				<Toggle
+					label="Hands"
+					hint="Show which finger presses the next key"
+					checked={prefs.keyboardHands}
+					onChange={(keyboardHands) => prefs.set({ keyboardHands })}
+				/>
+				<Setting
+					label="Layout"
+					hint="Automatic uses the language's usual layout"
+				>
+					<Segmented
+						label="Keyboard layout"
+						value={prefs.keyboardLayout}
+						options={[
+							{ value: "auto" as const, label: "Automatic" },
+							...(Object.keys(LAYOUTS) as LayoutId[]).map((id) => ({
+								value: id,
+								label: LAYOUTS[id].name,
+							})),
+						]}
+						onChange={(keyboardLayout) => prefs.set({ keyboardLayout })}
+					/>
+				</Setting>
 			</Section>
 
 			<Section

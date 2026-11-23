@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle, Info, TriangleAlert } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,27 +14,18 @@ import { useFriendActions, useFriends } from "@/features/friends/api";
 import { get, patch } from "@/lib/api-client";
 import { createHudsonSocket } from "@/lib/hudson-socket";
 import { cn } from "@/lib/utils";
+import { notificationKind } from "../lib/notification-kinds";
 
 type NotificationItem = {
 	id: string;
 	title: string;
 	description: string;
 	type: "INFO" | "SUCCESS" | "ALERT";
+	/** What it's about (see NOTIFICATION_KINDS). */
+	kind?: string;
 	targetUrl: string | null;
 	readAt: string | null;
 	createdAt: string;
-};
-
-const icon = {
-	INFO: <Info className="h-4 w-4" />,
-	SUCCESS: <CheckCircle className="h-4 w-4" />,
-	ALERT: <TriangleAlert className="h-4 w-4" />,
-};
-
-const iconTone = {
-	INFO: "bg-primary/10 text-primary",
-	SUCCESS: "bg-success/10 text-success",
-	ALERT: "bg-destructive/10 text-destructive",
 };
 
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
@@ -114,7 +105,7 @@ export const Notification = () => {
 	/** Pending friend request this notification refers to, if any. */
 	const requestFor = (item: NotificationItem) => {
 		const username = item.targetUrl?.match(/^\/u\/([a-z0-9_]+)$/)?.[1];
-		if (!username || item.title !== "Friend request") return null;
+		if (!username || item.kind !== "friend_request") return null;
 		return (
 			friends.data?.incoming.find((e) => e.user.username === username) ?? null
 		);
@@ -216,8 +207,12 @@ export const Notification = () => {
 							<ul>
 								{group.items.map((item) => {
 									const request = requestFor(item);
+									const kind = notificationKind(item.kind);
+									const Icon = kind.icon;
 									const isInvite =
-										item.title === "Race invitation" && !!item.targetUrl;
+										(item.kind === "race_invite" ||
+											item.kind === "race_rematch") &&
+										!!item.targetUrl;
 									return (
 										<li
 											key={item.id}
@@ -225,11 +220,12 @@ export const Notification = () => {
 										>
 											<span
 												className={cn(
-													"mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-													iconTone[item.type],
+													"mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+													kind.tone,
 												)}
+												data-kind={item.kind ?? "info"}
 											>
-												{icon[item.type]}
+												<Icon className="h-4 w-4" aria-hidden />
 											</span>
 											<span className="min-w-0 flex-1">
 												<button
@@ -253,7 +249,7 @@ export const Notification = () => {
 												</button>
 												<span className="mt-1 flex items-center gap-2">
 													<span className="text-xs text-subtle">
-														{timeAgo(item.createdAt)}
+														{kind.label} · {timeAgo(item.createdAt)}
 													</span>
 													{request && (
 														<span className="relative z-10 flex gap-1.5">

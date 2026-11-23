@@ -73,17 +73,39 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await saveResult(page, headers, 88);
 
 	await page.goto("/leaderboard");
-	await page.getByRole("radio", { name: "Words", exact: true }).click();
-	await page.getByRole("radio", { name: "50 words" }).click();
-	await page.getByRole("radio", { name: "Amharic" }).click();
-	const row = page.getByRole("listitem").filter({ hasText: name });
-	await expect(row).toContainText(/88\s*wpm/);
+	// Retry until hydrated: an early click can land before React does.
+	await expect(async () => {
+		await page.getByRole("radio", { name: "Words", exact: true }).click();
+		await expect(page.getByRole("button", { name: "50 words" })).toBeVisible({
+			timeout: 2_000,
+		});
+	}).toPass({ timeout: 30_000 });
+	await page.getByRole("button", { name: "50 words" }).click();
+	await page.getByRole("button", { name: "Language" }).click();
+	await page.getByRole("option", { name: /Amharic/ }).click();
+	const row = page
+		.getByRole("table", { name: "Leaderboard" })
+		.getByRole("row")
+		.filter({ hasText: name });
+	await expect(row).toContainText("88");
 	await expect(row).toContainText("you");
+	// Your standing on this board.
+	await expect(
+		page.getByRole("region", { name: "Your standing" }),
+	).toContainText(/#\d+/);
 
 	await row.getByRole("link", { name }).click();
 	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
-	await expect(page.getByText("Accuracy Master")).toBeVisible();
+	// Public profiles show headline numbers, not private typing data.
+	await expect(page.getByText("best speed")).toBeVisible();
+	await expect(page.getByText(/only visible to their owner/)).toBeVisible();
+	await expect(page.getByText(/^Keyboard · /)).toHaveCount(0);
+	await expect(page.getByRole("link", { name: "Full history" })).toHaveCount(0);
+	await page.getByRole("tab", { name: "Badges" }).click();
+	await expect(
+		page.getByRole("tabpanel").getByText("Accuracy Master"),
+	).toBeVisible();
 });
 
 test("profile shows stats and can be edited", async ({ page }) => {
@@ -91,11 +113,15 @@ test("profile shows stats and can be edited", async ({ page }) => {
 	for (const wpm of [40, 55, 61]) await saveResult(page, headers, wpm);
 
 	await page.goto("/profile");
-	await expect(page.getByText("Best WPM").locator("..")).toContainText("61");
-	await expect(
-		page.getByRole("list", { name: "Personal bests" }),
-	).toContainText("50 words");
-	await expect(page.getByRole("img", { name: /WPM per test/ })).toBeVisible();
+	const identity = page.getByRole("region", { name: "Profile" });
+	await expect(identity).toContainText("61");
+	await expect(identity).toContainText("3");
+	// Dashboard: best speed, a breakdown row and the keyboard section.
+	await expect(page.getByText("best speed").locator("..")).toContainText("61");
+	await expect(page.getByRole("table", { name: "By test" })).toContainText(
+		"50 words",
+	);
+	await expect(page.getByText(/^Keyboard · /)).toBeVisible();
 
 	await page.getByRole("button", { name: "Edit profile" }).click();
 	await page.getByLabel("Display name").fill("Edited Racer");
@@ -147,4 +173,75 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 	await page.getByText("Badge unlocked: 50 WPM").click();
 	await expect(page.getByRole("dialog")).toBeHidden();
 	await expect(page).toHaveURL(/\/profile$/);
+});
+
+test("full history sorts, filters and opens a saved lap report", async ({
+	page,
+}) => {
+	const headers = await signUp(page, "Historian");
+	for (const wpm of [42, 77, 58]) await saveResult(page, headers, wpm);
+
+	await page.goto("/profile");
+	await page.getByRole("link", { name: "Full history" }).click();
+	await expect(page).toHaveURL(/\/profile\/history$/);
+	const rows = page
+		.getByRole("table", { name: "Practice history" })
+		.locator("tbody tr");
+	await expect(rows).toHaveCount(3);
+	await expect(page.getByText("1–3 of 3")).toBeVisible();
+
+	await page.getByRole("button", { name: "WPM" }).click();
+	await expect(rows.first()).toContainText("77");
+	await page.getByRole("button", { name: "WPM" }).click();
+	await expect(rows.first()).toContainText("42");
+
+	// Filters live in the left rail as chips, like the rest of the site.
+	const filters = page.getByRole("region", { name: "Filters" });
+	const practice = filters.getByRole("group", { name: "Practice" });
+	await practice.getByRole("button", { name: "Drill", exact: true }).click();
+	await expect(page.getByText("No results match these filters.")).toBeVisible();
+	await practice.getByRole("button", { name: "All", exact: true }).click();
+	await expect(rows).toHaveCount(3);
+
+	// Date presets and a custom calendar range.
+	const date = filters.getByRole("group", { name: "Date" });
+	await date.getByRole("button", { name: "7 days" }).click();
+	await expect(rows).toHaveCount(3);
+	await date.getByRole("button", { name: /Custom/ }).click();
+	const calendar = page.getByRole("dialog");
+	await calendar
+		.getByRole("gridcell", { name: "1", exact: true })
+		.first()
+		.click();
+	await calendar
+		.getByRole("gridcell", { name: "2", exact: true })
+		.first()
+		.click();
+	await expect(page.getByText("No results match these filters.")).toBeVisible();
+	await expect(date.getByRole("button", { name: /– / })).toBeVisible();
+	await filters.getByRole("button", { name: "Clear filters" }).click();
+	await expect(rows).toHaveCount(3);
+
+	await rows.first().click();
+	await expect(page).toHaveURL(/\/profile\/history\/[0-9a-f-]{36}$/);
+	const report = page.getByRole("region", { name: "Test results" });
+	await expect(report.getByText(/Lap report · /)).toBeVisible();
+	await expect(report.getByRole("button", { name: /Next lap/ })).toHaveCount(0);
+
+	// History is private: the API refuses it for anyone else.
+	const me = await (
+		await page.request.get(`${HUDSON_URL}/user/me`, { headers })
+	).json();
+	const pub = await page.request.get(
+		`${HUDSON_URL}/dashboard/user/${me.data.username}/history`,
+	);
+	expect(pub.status()).toBe(404);
+});
+
+test("the landing page shows your avatar when signed in", async ({ page }) => {
+	await signUp(page, "Landing Avatar");
+	await page.goto("/");
+	await page.getByRole("button", { name: "Account menu" }).click();
+	await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeVisible();
+	await expect(page.getByRole("link", { name: "Your profile" })).toHaveCount(0);
 });

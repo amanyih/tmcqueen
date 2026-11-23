@@ -28,7 +28,7 @@ import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { BadgeInfo, Profile } from "../types";
 
-const icons: Record<string, typeof Award> = {
+export const BADGE_ICONS: Record<string, typeof Award> = {
 	activity: Activity,
 	award: Award,
 	calendar: Calendar,
@@ -112,7 +112,7 @@ export function BadgeGrid({ profile }: { profile: Profile }) {
 						<ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 							{inGroup.map((badge) => {
 								const at = earned.get(badge.id);
-								const Icon = icons[badge.icon] ?? Award;
+								const Icon = BADGE_ICONS[badge.icon] ?? Award;
 								return (
 									<li
 										key={badge.id}

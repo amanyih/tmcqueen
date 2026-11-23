@@ -1,3 +1,9 @@
+import {
+	FINGERS,
+	type Finger,
+	type LayoutId,
+	positionOf,
+} from "@/features/shared/keyboard/layouts";
 import type { WordType } from "@/types";
 import type { Keystroke } from "./typing-engine";
 
@@ -36,6 +42,25 @@ export type PracticeMetrics = {
 	/** One point per second of the test. */
 	series: SecondSample[];
 	worstKeys: KeyStat[];
+	/** Letter pairs: how fast and how cleanly you go from one key to the next. */
+	bigrams: BigramStat[];
+	slowestBigrams: BigramStat[];
+	/** Expected → typed mix-ups, most frequent first. */
+	confusions: { expected: string; typed: string; count: number }[];
+	fingers: FingerStat[];
+	hands: {
+		left: number;
+		right: number;
+		leftMisses: number;
+		rightMisses: number;
+	};
+	rhythm: {
+		/** Spread of time between keys (lower is smoother). */
+		latencyStdDev: number;
+		longestPause: number;
+	};
+	/** Where in a word mistakes happen. */
+	errorPositions: { start: number; middle: number; end: number };
 	/** Every key attempted, for the keyboard heatmap. */
 	keys: KeyStat[];
 	slowestWords: WordSpeed[];
@@ -60,7 +85,32 @@ export type KeyStat = {
 	rate: number;
 	/** The wrong character typed most often instead. */
 	typedAs: string | null;
+	/** Sum and count of reaction times (ms) for correct presses (pauses excluded). */
+	latencySum: number;
+	latencyCount: number;
+	/** Average ms to press this key correctly, or null if never timed. */
+	avgLatency: number | null;
 };
+
+export type BigramStat = {
+	/** Two expected characters, lowercased (e.g. "th"). */
+	bigram: string;
+	attempts: number;
+	misses: number;
+	latencySum: number;
+	latencyCount: number;
+	avgLatency: number | null;
+};
+
+export type FingerStat = {
+	finger: Finger;
+	attempts: number;
+	misses: number;
+	avgLatency: number | null;
+};
+
+/** Ignore pauses longer than this when timing keys (thinking, not typing). */
+export const MAX_KEY_LATENCY = 1500;
 
 export type WordSpeed = { word: string; wpm: number };
 
@@ -117,6 +167,7 @@ export function computeMetrics({
 	const series = perSecond(keystrokes, startedAt, duration);
 	const speeds = wordSpeeds(words, keystrokes);
 	const keys = keyStats(keystrokes);
+	const bigrams = bigramStats(keystrokes);
 
 	return {
 		wpm: round(netChars / 5 / minutes),
@@ -140,6 +191,15 @@ export function computeMetrics({
 			.sort((a, b) => b.rate - a.rate || b.misses - a.misses)
 			.slice(0, 5),
 		keys,
+		bigrams,
+		slowestBigrams: bigrams
+			.filter((b) => b.latencyCount >= 2 && b.avgLatency !== null)
+			.sort((a, b) => (b.avgLatency ?? 0) - (a.avgLatency ?? 0))
+			.slice(0, 5),
+		confusions: confusions(keystrokes),
+		...fingerAndHands(keystrokes),
+		rhythm: rhythm(keystrokes),
+		errorPositions: errorPositions(keystrokes, words),
 		slowestWords: [...speeds]
 			.sort((a, b) => a.wpm - b.wpm)
 			.slice(0, 3)
@@ -230,10 +290,22 @@ function wordSpeeds(words: WordType[], keystrokes: Keystroke[]): WordSpeed[] {
 	return speeds;
 }
 
+const timed = (k: Keystroke) =>
+	k.correct &&
+	k.latency !== null &&
+	k.latency > 0 &&
+	k.latency <= MAX_KEY_LATENCY;
+
 function keyStats(keystrokes: Keystroke[]): KeyStat[] {
 	const stats = new Map<
 		string,
-		{ attempts: number; misses: number; typed: Map<string, number> }
+		{
+			attempts: number;
+			misses: number;
+			typed: Map<string, number>;
+			latencySum: number;
+			latencyCount: number;
+		}
 	>();
 	for (const k of keystrokes) {
 		if (k.expected === " ") continue;
@@ -242,11 +314,16 @@ function keyStats(keystrokes: Keystroke[]): KeyStat[] {
 			attempts: 0,
 			misses: 0,
 			typed: new Map(),
+			latencySum: 0,
+			latencyCount: 0,
 		};
 		entry.attempts++;
 		if (!k.correct) {
 			entry.misses++;
 			entry.typed.set(k.typed, (entry.typed.get(k.typed) ?? 0) + 1);
+		} else if (timed(k)) {
+			entry.latencySum += k.latency ?? 0;
+			entry.latencyCount++;
 		}
 		stats.set(key, entry);
 	}
@@ -256,7 +333,153 @@ function keyStats(keystrokes: Keystroke[]): KeyStat[] {
 		misses: s.misses,
 		rate: round(s.misses / s.attempts),
 		typedAs: [...s.typed].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+		latencySum: Math.round(s.latencySum),
+		latencyCount: s.latencyCount,
+		avgLatency: s.latencyCount
+			? Math.round(s.latencySum / s.latencyCount)
+			: null,
 	}));
+}
+
+/**
+ * Consecutive letters inside a word (spaces excluded). A bigram's attempt is
+ * pressing its second key right after a correct first key.
+ */
+function bigramStats(keystrokes: Keystroke[]): BigramStat[] {
+	const stats = new Map<string, Omit<BigramStat, "bigram" | "avgLatency">>();
+	for (let i = 1; i < keystrokes.length; i++) {
+		const prev = keystrokes[i - 1];
+		const cur = keystrokes[i];
+		if (
+			!prev.correct ||
+			prev.word !== cur.word ||
+			cur.index !== prev.index + 1 ||
+			cur.expected === " "
+		)
+			continue;
+		const bigram = (prev.expected + cur.expected).toLowerCase();
+		const entry = stats.get(bigram) ?? {
+			attempts: 0,
+			misses: 0,
+			latencySum: 0,
+			latencyCount: 0,
+		};
+		entry.attempts++;
+		if (!cur.correct) entry.misses++;
+		else if (timed(cur)) {
+			entry.latencySum += cur.latency ?? 0;
+			entry.latencyCount++;
+		}
+		stats.set(bigram, entry);
+	}
+	return [...stats]
+		.map(([bigram, s]) => ({
+			bigram,
+			...s,
+			latencySum: Math.round(s.latencySum),
+			avgLatency: s.latencyCount
+				? Math.round(s.latencySum / s.latencyCount)
+				: null,
+		}))
+		.sort((a, b) => b.attempts - a.attempts);
+}
+
+function confusions(keystrokes: Keystroke[], limit = 8) {
+	const counts = new Map<string, number>();
+	for (const k of keystrokes) {
+		if (k.correct) continue;
+		const pair = `${k.expected}\u0000${k.typed}`;
+		counts.set(pair, (counts.get(pair) ?? 0) + 1);
+	}
+	return [...counts]
+		.map(([pair, count]) => {
+			const [expected, typed] = pair.split("\u0000");
+			return { expected, typed, count };
+		})
+		.sort((a, b) => b.count - a.count)
+		.slice(0, limit);
+}
+
+function fingerAndHands(keystrokes: Keystroke[], layout: LayoutId = "qwerty") {
+	const fingers = new Map<
+		Finger,
+		{
+			attempts: number;
+			misses: number;
+			latencySum: number;
+			latencyCount: number;
+		}
+	>();
+	const hands = { left: 0, right: 0, leftMisses: 0, rightMisses: 0 };
+	for (const k of keystrokes) {
+		const pos = positionOf(k.expected, layout);
+		if (!pos) continue;
+		const f = fingers.get(pos.finger) ?? {
+			attempts: 0,
+			misses: 0,
+			latencySum: 0,
+			latencyCount: 0,
+		};
+		f.attempts++;
+		if (!k.correct) f.misses++;
+		else if (timed(k)) {
+			f.latencySum += k.latency ?? 0;
+			f.latencyCount++;
+		}
+		fingers.set(pos.finger, f);
+		if (pos.hand === "left") {
+			hands.left++;
+			if (!k.correct) hands.leftMisses++;
+		} else {
+			hands.right++;
+			if (!k.correct) hands.rightMisses++;
+		}
+	}
+	return {
+		fingers: FINGERS.flatMap((finger) => {
+			const f = fingers.get(finger);
+			if (!f) return [];
+			return [
+				{
+					finger,
+					attempts: f.attempts,
+					misses: f.misses,
+					avgLatency: f.latencyCount
+						? Math.round(f.latencySum / f.latencyCount)
+						: null,
+				},
+			];
+		}),
+		hands,
+	};
+}
+
+function rhythm(keystrokes: Keystroke[]) {
+	const gaps = keystrokes
+		.map((k) => k.latency)
+		.filter((l): l is number => l !== null && l > 0);
+	if (!gaps.length) return { latencyStdDev: 0, longestPause: 0 };
+	const typing = gaps.filter((g) => g <= MAX_KEY_LATENCY);
+	const mean = typing.reduce((a, b) => a + b, 0) / Math.max(1, typing.length);
+	const variance =
+		typing.reduce((a, b) => a + (b - mean) ** 2, 0) /
+		Math.max(1, typing.length);
+	return {
+		latencyStdDev: Math.round(Math.sqrt(variance)),
+		longestPause: Math.max(...gaps),
+	};
+}
+
+function errorPositions(keystrokes: Keystroke[], words: WordType[]) {
+	const out = { start: 0, middle: 0, end: 0 };
+	for (const k of keystrokes) {
+		if (k.correct || k.expected === " ") continue;
+		const length = words[k.word]?.letters.length ?? 0;
+		if (k.index === 0) out.start++;
+		else if (k.index >= length - 1) out.end++;
+		else out.middle++;
+	}
+	return out;
 }
 
 function lastAttemptedIndex(words: WordType[]) {

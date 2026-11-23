@@ -85,7 +85,7 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 				</span>
 			</figcaption>
 			<div
-				className="h-40 w-full"
+				className="h-52 w-full"
 				role="img"
 				aria-label="Typing speed for each second of the test"
 			>

@@ -76,10 +76,21 @@ export function useRace(raceId: string) {
 		socket.on("disconnect", () => active && setConnection("reconnecting"));
 		socket.on("connect_error", () => active && setConnection("error"));
 		socket.on("race:state", applyState);
-		socket.on("race:progress", (event: RaceProgressEvent) => {
-			if (event.raceId !== raceId) return;
-			setProgress((current) => ({ ...current, [event.userId]: event }));
-		});
+		// Everyone's progress arrives in one batch (at most every 150 ms).
+		socket.on(
+			"race:progress-batch",
+			(batch: {
+				raceId: string;
+				updates: Omit<RaceProgressEvent, "raceId">[];
+			}) => {
+				if (batch.raceId !== raceId) return;
+				setProgress((current) => {
+					const next = { ...current };
+					for (const u of batch.updates) next[u.userId] = { raceId, ...u };
+					return next;
+				});
+			},
+		);
 		socket.on("race:message", (message: RaceMessage) => {
 			setMessages((current) =>
 				current.some((m) => m.id === message.id)

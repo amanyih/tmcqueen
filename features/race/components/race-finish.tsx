@@ -11,11 +11,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
+import { WIN_RULES } from "../rules";
 import type { RaceResultEntry, RaceState } from "../types";
 import { Confetti } from "./confetti";
 import { RaceAwards } from "./race-awards";
 import { formatAccuracy, RaceResults } from "./race-results";
-import { RaceScoring } from "./race-scoring";
 import { RacerAvatar } from "./racer-avatar";
 
 const podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd
@@ -83,22 +83,21 @@ export function RaceFinish({
 	const mine = race.results.find((r) => r.userId === meId);
 	const iWon = !!mine && mine.isWinner;
 	const total = race.results.length;
+	const isHost = race.host.id === meId;
 	const racing = race.participants.some((p) => p.id === meId);
+	const finishers = race.results.filter((r) => r.completionTime !== null);
+	const fastest = [...finishers].sort((a, b) => b.wpm - a.wpm)[0];
 
 	return (
-		<section
-			aria-label="Race over"
-			className="grid gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]"
-		>
-			<div className="order-2 xl:order-1">
-				<RaceScoring results={race.results} meId={meId} />
-			</div>
-			<div className="order-1 min-w-0 space-y-8 xl:order-2">
-				{iWon && <Confetti />}
-				<header className="space-y-2 text-center animate-fade-up">
-					<p className="text-sm text-muted-foreground">Race over</p>
+		<section aria-label="Race over" className="space-y-6">
+			{iWon && <Confetti />}
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+				<div className="rounded-2xl border bg-card p-6 animate-fade-up">
+					<p className="text-sm text-muted-foreground">
+						Race over · {WIN_RULES[race.winRule].label}
+					</p>
 					<h2
-						className="text-3xl font-semibold tracking-tight"
+						className="mt-1 text-3xl font-semibold tracking-tight"
 						data-testid="winner"
 					>
 						{winner ? (
@@ -111,75 +110,126 @@ export function RaceFinish({
 						)}
 					</h2>
 					{winner && (
-						<p className="font-mono text-sm text-muted-foreground">
+						<p className="mt-1 font-mono text-sm text-muted-foreground">
 							{Math.round(winner.wpm)} wpm · {formatAccuracy(winner.accuracy)} ·{" "}
-							{((winner.completionTime ?? 0) / 1000).toFixed(1)}s
+							{((winner.completionTime ?? 0) / 1000).toFixed(1)}s · score{" "}
+							{Math.round(winner.score)}
 						</p>
 					)}
-				</header>
+					<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+						{[
+							["finished", `${finishers.length}/${total}`],
+							["fastest", fastest ? `${Math.round(fastest.wpm)} wpm` : "–"],
+							[
+								"avg accuracy",
+								finishers.length
+									? formatAccuracy(
+											finishers.reduce((n, r) => n + r.accuracy, 0) /
+												finishers.length,
+										)
+									: "–",
+							],
+							["length", `${race.subMode} words`],
+						].map(([label, value]) => (
+							<div key={label}>
+								<dt className="text-[11px] uppercase tracking-wider text-subtle">
+									{label}
+								</dt>
+								<dd className="font-mono text-lg tabular-nums">{value}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
 
-				<Podium results={race.results} />
-
-				{mine && (
+				{mine ? (
 					<div
 						className={cn(
-							"mx-auto flex max-w-md items-center justify-between gap-4 rounded-xl border px-5 py-4 animate-fade-up",
-							iWon && "border-gold/40 bg-gold/[0.06]",
+							"rounded-2xl border bg-card p-6 animate-fade-up",
+							iWon && "border-gold/40 bg-gold/[0.05]",
 						)}
 						data-testid="my-placement"
 					>
-						<div>
-							<p className="text-xs text-muted-foreground">Your result</p>
-							<p className="text-lg font-semibold">
-								{mine.completionTime === null
-									? "Did not finish"
-									: `${ordinal(mine.rank)} of ${total}`}
-							</p>
-						</div>
-						<div className="text-right font-mono text-sm tabular-nums">
-							<p>{Math.round(mine.wpm)} wpm</p>
-							<p className="text-muted-foreground">
-								{mine.completionTime === null
-									? "–"
-									: formatAccuracy(mine.accuracy)}
-							</p>
-						</div>
+						<p className="text-sm text-muted-foreground">Your result</p>
+						<p className="mt-1 text-3xl font-semibold tracking-tight">
+							{mine.completionTime === null
+								? "Did not finish"
+								: `${ordinal(mine.rank)} of ${total}`}
+						</p>
+						<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+							{[
+								["wpm", Math.round(mine.wpm)],
+								[
+									"accuracy",
+									mine.completionTime === null
+										? "–"
+										: formatAccuracy(mine.accuracy),
+								],
+								["mistakes", mine.mistakes],
+								[
+									"time",
+									mine.completionTime === null
+										? "–"
+										: `${(mine.completionTime / 1000).toFixed(1)}s`,
+								],
+							].map(([label, value]) => (
+								<div key={label}>
+									<dt className="text-[11px] uppercase tracking-wider text-subtle">
+										{label}
+									</dt>
+									<dd className="font-mono text-lg tabular-nums">{value}</dd>
+								</div>
+							))}
+						</dl>
+					</div>
+				) : (
+					<div className="flex items-center rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
+						You watched this race.
 					</div>
 				)}
+			</div>
 
-				<RaceAwards
-					results={race.results}
-					participants={race.participants}
-					meId={meId}
-				/>
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+				<div className="rounded-2xl border bg-card p-5">
+					<Podium results={race.results} />
+				</div>
+				<div className="rounded-2xl border bg-card p-5">
+					<RaceResults results={race.results} meId={meId} />
+				</div>
+			</div>
 
-				<RaceResults results={race.results} meId={meId} />
+			<RaceAwards
+				results={race.results}
+				participants={race.participants}
+				meId={meId}
+			/>
 
-				<div className="flex flex-wrap items-center justify-center gap-2">
-					{race.rematchId ? (
-						<Button asChild>
-							<Link href={`/typing/race/${race.rematchId}`}>
-								Join the rematch <ArrowRight className="ml-2 h-4 w-4" />
-							</Link>
-						</Button>
-					) : (
-						racing && (
-							<Button onClick={onRematch} disabled={rematching}>
-								{rematching ? (
-									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-								) : (
-									<RotateCcw className="mr-2 h-4 w-4" />
-								)}
-								Rematch
-							</Button>
-						)
-					)}
-					<Button variant="outline" asChild>
-						<Link href="/typing/race">
-							<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
+			<div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-3">
+				{race.rematchId ? (
+					<Button asChild>
+						<Link href={`/typing/race/${race.rematchId}`}>
+							Join the rematch <ArrowRight className="ml-2 h-4 w-4" />
 						</Link>
 					</Button>
-				</div>
+				) : isHost ? (
+					<Button onClick={onRematch} disabled={rematching}>
+						{rematching ? (
+							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						) : (
+							<RotateCcw className="mr-2 h-4 w-4" />
+						)}
+						Rematch
+					</Button>
+				) : racing ? (
+					<p className="flex items-center gap-2 text-sm text-muted-foreground">
+						<Loader2 className="h-4 w-4 animate-spin" /> Waiting for the host to
+						start a rematch…
+					</p>
+				) : null}
+				<Button variant="outline" asChild className="ml-auto">
+					<Link href="/typing/race">
+						<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
+					</Link>
+				</Button>
 			</div>
 		</section>
 	);

@@ -45,7 +45,7 @@ test.describe("practice", () => {
 		);
 
 		await page.getByRole("button", { name: "Language" }).click();
-		await page.getByRole("menuitemradio", { name: "Amharic" }).click();
+		await page.getByRole("option", { name: /Amharic/ }).click();
 		await expect(page).toHaveURL(/language=amharic/);
 		await expect(page.getByRole("button", { name: "Language" })).toHaveText(
 			/Amharic/,
@@ -59,6 +59,81 @@ test.describe("practice", () => {
 		await expect(page).toHaveURL(/^[^?]*\?(?!.*mode=)(?!.*subMode=)/);
 		await expect(length).toHaveText(/for 30 seconds/);
 		expect(errors).toEqual([]);
+	});
+
+	test("search a language and type right-to-left Arabic", async ({ page }) => {
+		await page.goto("/typing/practice?mode=words&subMode=25");
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		await page.getByRole("button", { name: "Language" }).click();
+		// Native names are searchable too.
+		await page.getByPlaceholder("Search languages…").fill("عرب");
+		await page.getByRole("option", { name: /Arabic/ }).click();
+		await expect(page).toHaveURL(/language=arabic/);
+		const area = page.locator('[dir="rtl"][lang="ar"]');
+		await expect(area).toBeVisible();
+		await expect(
+			page
+				.locator("[data-word]")
+				.filter({ hasText: /[\u0600-\u06FF]/ })
+				.first(),
+		).toBeVisible();
+
+		const words = (await page.locator("[data-word]").allTextContents())
+			.map((w) => w.replace(/\s/g, ""))
+			.filter(Boolean);
+		await input(page).focus();
+		for (const ch of `${words.slice(0, 3).join(" ")} `) {
+			await page.keyboard.insertText(ch);
+		}
+		await expect(page.getByText("100%").first()).toBeVisible();
+	});
+
+	test("Hindi words with vowel signs type key by key", async ({ page }) => {
+		await page.goto("/typing/practice?mode=words&subMode=10&language=hindi");
+		await expect(page.locator('[lang="hi"]')).toBeVisible();
+		const words = (await page.locator("[data-word]").allTextContents())
+			.map((w) => w.replace(/\s/g, ""))
+			.filter(Boolean);
+		expect(words.join("")).toMatch(/[\u0900-\u097F]/);
+		await input(page).focus();
+		// Keyboards send Devanagari one code point at a time (letter, then sign).
+		for (const ch of Array.from(words.join(" "))) {
+			await page.keyboard.insertText(ch);
+		}
+		await expect(results(page)).toBeVisible();
+		await expect(results(page)).toContainText("100%");
+	});
+
+	test("the keyboard guide shows the next key and can be hidden", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words&subMode=10");
+		const guide = page.getByRole("region", { name: "Keyboard guide" });
+		await expect(guide).toBeVisible();
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		const text = await displayedText(page);
+		await expect(guide).toHaveAttribute("data-next-key", text[0].toLowerCase());
+		// After a letter the guide moves on, with the finger for it.
+		await typeText(page, text[0]);
+		await expect(guide).toHaveAttribute("data-next-key", text[1].toLowerCase());
+		await expect(guide).not.toHaveAttribute("data-finger", "");
+
+		// The HUD button hides it; Ctrl+K brings it back; the choice sticks.
+		await page.getByRole("button", { name: "Hide keyboard" }).first().click();
+		await expect(guide).toHaveCount(0);
+		await input(page).focus();
+		await page.keyboard.press("Control+k");
+		await expect(guide).toBeVisible();
+		await page.keyboard.press("Control+k");
+		await expect(guide).toHaveCount(0);
+		await page.reload();
+		await expect(page.locator("[data-word]").first()).toBeVisible();
+		await expect(
+			page.getByRole("region", { name: "Keyboard guide" }),
+		).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Show keyboard" }),
+		).toBeVisible();
 	});
 
 	test("custom lengths beyond the presets", async ({ page }) => {
@@ -128,7 +203,7 @@ test.describe("practice", () => {
 
 		await typeText(page, text);
 		await expect(results(page)).toBeVisible();
-		// Enter activates the focused "Next test" button.
+		// Enter moves on from the report.
 		await page.keyboard.press("Enter");
 		await expect(results(page)).toBeHidden();
 		await expect.poll(() => displayedText(page)).not.toBe(text);
@@ -138,6 +213,22 @@ test.describe("practice", () => {
 		await expect(results(page)).toBeVisible();
 		await page.keyboard.press("Escape");
 		await expect(results(page)).toBeHidden();
+	});
+
+	test("a stray space on the report does nothing; enter moves on", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words&subMode=10");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		await typeText(page, `${await displayedText(page)} `);
+		await expect(results(page)).toBeVisible();
+		// Nothing is focused, so space can't press "Next lap".
+		await page.keyboard.press("Space");
+		await page.waitForTimeout(400);
+		await expect(results(page)).toBeVisible();
+		await page.keyboard.press("Enter");
+		await expect(results(page)).toBeHidden();
+		await expect(input(page)).toBeFocused();
 	});
 
 	test("backspace corrects mistakes", async ({ page }) => {
@@ -195,6 +286,34 @@ test.describe("practice", () => {
 		).toHaveCount(1);
 	});
 
+	test("ctrl+backspace deletes a word; tab then enter restarts", async ({
+		page,
+	}) => {
+		await page.goto("/typing/practice?mode=words");
+		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
+		const text = await displayedText(page);
+		const [first, second] = text.split(" ");
+		await typeText(page, `${first} ${second.slice(0, 2)}x`);
+		await page.keyboard.press("Control+Backspace");
+		// The partial second word is gone; the first word stays.
+		await expect(
+			page.locator("[data-word='2'] [data-status=pending]"),
+		).toHaveCount(Array.from(second).length);
+		await expect(
+			page.locator("[data-word='0'] [data-status=correct]"),
+		).toHaveCount(Array.from(first).length);
+		// At a word start it removes the previous word too.
+		await page.keyboard.press("Control+Backspace");
+		await expect(page.locator("[data-word] [data-status=correct]")).toHaveCount(
+			0,
+		);
+
+		await typeText(page, first.slice(0, 2));
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await expect.poll(() => displayedText(page)).not.toBe(text);
+	});
+
 	test("escape restarts with fresh words", async ({ page }) => {
 		await page.goto("/typing/practice?mode=words");
 		await expect(page.locator("[data-word]").first()).not.toBeEmpty();
@@ -210,7 +329,33 @@ test.describe("practice", () => {
 
 test.describe("with hudson", () => {
 	requireHudson();
+	test("keyboard settings change the guide's layout and hands", async ({
+		page,
+	}) => {
+		const res = await page.request.post("/api/auth/sign-up/email", {
+			data: {
+				email: `e2e-kb-${crypto.randomUUID()}@example.test`,
+				password: "password123",
+				name: "Keys Layout",
+			},
+			headers: originHeaders,
+		});
+		expect(res.ok()).toBe(true);
+		await page.goto("/settings");
+		const section = page.getByRole("region", { name: "Keyboard" });
+		await section.getByRole("radio", { name: "Dvorak" }).click();
+		await section.getByRole("switch", { name: "Hands" }).click();
+		await page.goto("/typing/practice");
+		const guide = page.getByRole("region", { name: "Keyboard guide" });
+		// Dvorak's top row starts with ' , . p y.
+		await expect(
+			guide.locator('[data-key="tab"] + [data-key]'),
+		).toHaveAttribute("data-key", "'");
+		await expect(guide.locator("svg title")).toHaveCount(0);
+	});
+
 	test("signed-in results are saved to hudson", async ({ page }) => {
+		test.setTimeout(80_000); // types a full test at human pace
 		const email = `e2e-practice-${Date.now()}@example.test`;
 		const signup = await page.request.post("/api/auth/sign-up/email", {
 			data: { email, password: "password123", name: "Saver" },
@@ -243,6 +388,21 @@ test.describe("with hudson", () => {
 		expect(saved.data[0].accuracy).toBe(100);
 		expect(saved.data[0].wpmSeries.length).toBeGreaterThan(0);
 		expect(saved.data[0].charStats).toMatchObject({ incorrect: 0 });
+
+		// Per-key stats were stored and summed for Smart practice.
+		const keys = await (
+			await page.request.get(`${HUDSON_URL}/stats/me/keys`, {
+				headers: { Authorization: `Bearer ${token}` },
+			})
+		).json();
+		expect(keys.data.length).toBeGreaterThan(5);
+		expect(
+			keys.data.reduce(
+				(sum: number, k: { attempts: number }) => sum + k.attempts,
+				0,
+			),
+		).toBeGreaterThan(50);
+		await expect(results(page).getByText("slowest letter pairs")).toBeVisible();
 	});
 
 	test("a guest's result is saved after logging in from the result", async ({

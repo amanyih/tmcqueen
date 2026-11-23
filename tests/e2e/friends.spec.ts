@@ -40,7 +40,7 @@ test("usernames, friend requests and friends-only invites", async ({
 
 	// Bob can't discover Alice by a partial name when inviting...
 	await bob.goto("/typing/race");
-	await bob.getByRole("button", { name: "New race" }).click();
+	await bob.getByRole("button", { name: "Create a race" }).first().click();
 	const finder = bob.getByLabel("Find players to invite");
 	await finder.fill(`ally_${tag.slice(0, 3)}`);
 	await expect(
@@ -64,16 +64,20 @@ test("usernames, friend requests and friends-only invites", async ({
 	await alice
 		.getByRole("button", { name: /Notifications \(\d+ unread\)/ })
 		.click();
-	await alice
-		.getByRole("dialog", { name: "Notifications" })
-		.getByRole("button", { name: "Accept" })
-		.click();
+	const panel = alice.getByRole("dialog", { name: "Notifications" });
+	// Each kind of notification has its own icon and label.
+	await expect(panel.locator('[data-kind="friend_request"]')).toBeVisible();
+	await expect(panel).toContainText("Friends ·");
+	await panel.getByRole("button", { name: "Accept" }).click();
 	await alice.getByRole("tab", { name: "Friends" }).click();
 	await expect(alice.getByText(/Friends · 1/)).toBeVisible();
 
 	// Now Alice shows up as a friend in Bob's invite list without searching.
+	// "Invite friends" opens a new lobby straight on the invite panel.
 	await bob.goto("/typing/race");
-	await bob.getByRole("button", { name: "New race" }).click();
+	await bob.getByRole("button", { name: "Invite friends" }).click();
+	await expect(bob).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}\?invite=1$/);
+	await expect(bob.getByLabel("Find players to invite")).toBeFocused();
 	await expect(
 		bob.getByRole("button", { name: new RegExp(`@${aliceName}.*friend`) }),
 	).toBeVisible();

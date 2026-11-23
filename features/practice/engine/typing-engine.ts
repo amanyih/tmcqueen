@@ -9,6 +9,12 @@ export type Keystroke = {
 	typed: string;
 	/** Index into `words` (spaces are words too). */
 	word: number;
+	/** Position of the letter within its word. */
+	index: number;
+	/** Ms since the previous keystroke (null for the first). */
+	latency: number | null;
+	/** Physical key (`KeyboardEvent.code`), when known. */
+	code?: string;
 };
 
 export type EngineState = {
@@ -74,11 +80,23 @@ export function typeChar(
 	state: EngineState,
 	char: string,
 	now: number,
+	code?: string,
 ): EngineState {
 	if (state.finishedAt !== null) return state;
 	const word = state.words[state.wordIndex];
 	const letter = word?.letters[state.letterIndex];
 	if (!letter) return state;
+	const previous = state.keystrokes[state.keystrokes.length - 1];
+	const stroke = (correct: boolean): Keystroke => ({
+		t: now,
+		correct,
+		expected: letter.char,
+		typed: char,
+		word: state.wordIndex,
+		index: state.letterIndex,
+		latency: previous ? now - previous.t : null,
+		...(code ? { code } : {}),
+	});
 
 	const correct = letter.char === char;
 	if (state.strict && !correct) {
@@ -89,16 +107,7 @@ export function typeChar(
 				typed: char,
 			}),
 			startedAt: state.startedAt ?? now,
-			keystrokes: [
-				...state.keystrokes,
-				{
-					t: now,
-					correct,
-					expected: letter.char,
-					typed: char,
-					word: state.wordIndex,
-				},
-			],
+			keystrokes: [...state.keystrokes, stroke(correct)],
 		};
 	}
 	const words = updateLetter(state.words, state.wordIndex, state.letterIndex, {
@@ -118,16 +127,7 @@ export function typeChar(
 		letterIndex: done ? state.letterIndex + 1 : letterIndex,
 		startedAt: state.startedAt ?? now,
 		finishedAt: done ? now : null,
-		keystrokes: [
-			...state.keystrokes,
-			{
-				t: now,
-				correct,
-				expected: letter.char,
-				typed: char,
-				word: state.wordIndex,
-			},
-		],
+		keystrokes: [...state.keystrokes, stroke(correct)],
 		backspaces: state.backspaces,
 	};
 }
@@ -151,6 +151,51 @@ export function backspace(state: EngineState, now = Date.now()): EngineState {
 		}),
 		wordIndex,
 		letterIndex,
+		backspaces: [...state.backspaces, now],
+	};
+}
+
+/**
+ * Ctrl/Alt+Backspace: delete back to the start of the current word, or the
+ * whole previous word (and the space after it) when already at a word start.
+ */
+export function deleteWord(state: EngineState, now = Date.now()): EngineState {
+	if (state.finishedAt !== null) return state;
+	let { wordIndex, letterIndex } = state;
+	let words = state.words;
+	const reset = (wi: number, upTo: number) => {
+		for (let li = 0; li < upTo; li++) {
+			words = updateLetter(words, wi, li, {
+				status: "pending",
+				typed: undefined,
+			});
+		}
+	};
+
+	if (letterIndex === 0) {
+		if (wordIndex === 0) return state;
+		wordIndex -= 1;
+		if (isSpace(words[wordIndex])) {
+			reset(wordIndex, 1);
+			if (wordIndex === 0) {
+				return {
+					...state,
+					words,
+					wordIndex,
+					letterIndex: 0,
+					backspaces: [...state.backspaces, now],
+				};
+			}
+			wordIndex -= 1;
+		}
+		letterIndex = words[wordIndex].letters.length;
+	}
+	reset(wordIndex, letterIndex);
+	return {
+		...state,
+		words,
+		wordIndex,
+		letterIndex: 0,
 		backspaces: [...state.backspaces, now],
 	};
 }

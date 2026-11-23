@@ -5,7 +5,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
+import { LanguageButton } from "@/features/shared/components/language-button";
+import { LanguageSelect } from "@/features/shared/components/language-select";
 import { patch } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+import { RACE_TEMPLATES, RULE_ORDER, WIN_RULES } from "../rules";
 import type { RaceState } from "../types";
 
 type Settings = Partial<
@@ -17,8 +21,10 @@ type Settings = Partial<
 		| "hasPunctuation"
 		| "hasNumbers"
 		| "isPublic"
+		| "winRule"
+		| "minAccuracy"
 	>
->;
+> & { template?: string | null };
 
 function Row({
 	label,
@@ -91,7 +97,8 @@ export function RaceSetup({
 
 	return (
 		<section
-			className="space-y-4 rounded-xl border p-5"
+			id="race-setup"
+			className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5"
 			aria-label="Race setup"
 		>
 			<div className="flex items-baseline justify-between">
@@ -99,6 +106,53 @@ export function RaceSetup({
 				<span className="text-xs text-subtle">
 					{editable ? "Changes apply for everyone" : "Set by the host"}
 				</span>
+			</div>
+			<div className="space-y-2">
+				<span className="text-sm text-muted-foreground">Template</span>
+				<fieldset
+					className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+					aria-label="Race template"
+				>
+					{RACE_TEMPLATES.map((t) => {
+						const Icon = WIN_RULES[t.winRule].icon;
+						const active = race.template === t.id;
+						return (
+							<button
+								key={t.id}
+								type="button"
+								disabled={disabled}
+								aria-pressed={active}
+								onClick={() => save({ template: t.id })}
+								className={cn(
+									"flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed",
+									active
+										? "border-primary/50 bg-primary/[0.07]"
+										: "hover:bg-accent disabled:opacity-60",
+								)}
+							>
+								<span
+									className={cn(
+										"flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+										active ? "bg-primary text-primary-foreground" : "bg-muted",
+									)}
+								>
+									<Icon className="h-3.5 w-3.5" />
+								</span>
+								<span className="min-w-0">
+									<span className="block text-sm font-medium">{t.name}</span>
+									<span className="block truncate text-xs text-muted-foreground">
+										{t.subMode} words · {WIN_RULES[t.winRule].label}
+									</span>
+								</span>
+							</button>
+						);
+					})}
+				</fieldset>
+				{!race.template && (
+					<p className="text-xs text-muted-foreground">
+						Custom: settings changed by hand.
+					</p>
+				)}
 			</div>
 			<div className="space-y-1.5">
 				<label htmlFor="race-name" className="text-sm text-muted-foreground">
@@ -146,17 +200,51 @@ export function RaceSetup({
 				</div>
 			</Row>
 			<Row label="Language">
+				{disabled ? (
+					<LanguageButton
+						language={race.language}
+						label="Race language"
+						disabled
+					/>
+				) : (
+					<LanguageSelect
+						value={race.language}
+						onChange={(language) => save({ language })}
+						align="end"
+					>
+						<LanguageButton language={race.language} label="Race language" />
+					</LanguageSelect>
+				)}
+			</Row>
+			<Row label="Winner">
 				<Segmented
-					label="Race language"
-					value={race.language}
+					label="Win rule"
+					value={race.winRule}
 					disabled={disabled}
-					options={[
-						{ value: "english", label: "English" },
-						{ value: "amharic", label: "Amharic" },
-					]}
-					onChange={(language) => save({ language })}
+					options={RULE_ORDER.map((r) => ({
+						value: r,
+						label: WIN_RULES[r].short,
+					}))}
+					onChange={(winRule) => save({ winRule })}
 				/>
 			</Row>
+			{race.winRule === "FIRST_PAST_POST" && (
+				<Row label="Minimum accuracy">
+					<Segmented
+						label="Minimum accuracy"
+						value={race.minAccuracy}
+						disabled={disabled}
+						options={[85, 90, 95, 98].map((n) => ({
+							value: n,
+							label: `${n}%`,
+						}))}
+						onChange={(minAccuracy) => save({ minAccuracy })}
+					/>
+				</Row>
+			)}
+			<p className="text-xs text-muted-foreground">
+				{WIN_RULES[race.winRule].explain}
+			</p>
 			<div className="flex flex-wrap gap-2 pt-1">
 				<ChipSwitch
 					label="Punctuation"

@@ -39,12 +39,12 @@ export function KeyHeatmap({
 				)}
 			</div>
 			{latin ? (
-				<fieldset className="space-y-1.5" aria-label="Mistakes per key">
+				<fieldset className="space-y-1" aria-label="Mistakes per key">
 					{ROWS.map((row, i) => (
 						<div
 							key={row}
-							className="flex gap-1.5"
-							style={{ paddingLeft: `${i * 0.85}rem` }}
+							className="flex gap-1"
+							style={{ paddingLeft: `${i * 4}%` }}
 						>
 							{Array.from(row).map((ch) => {
 								const stat = byKey.get(ch);
@@ -58,7 +58,7 @@ export function KeyHeatmap({
 												: `${ch}: not typed`
 										}
 										className={cn(
-											"flex h-8 w-8 items-center justify-center rounded-md border font-mono text-sm",
+											"flex aspect-square min-w-0 max-w-9 flex-1 items-center justify-center rounded-md border font-mono text-sm",
 											!stat && "border-dashed text-subtle",
 											stat && rate === 0 && "bg-muted text-foreground",
 											rate > 0 && "border-error/40 text-foreground",

@@ -14,7 +14,7 @@
   :root,
   [data-theme="lightning-mcqueen"] {
     --hue: 4;
-    --accent-light: 4 80% 46%;
+    --accent-light: 4 80% 42%;
     --accent-dark: 4 88% 63%;
   }
 
@@ -26,13 +26,13 @@
 
   [data-theme="strip-weathers"] {
     --hue: 218;
-    --accent-light: 218 83% 50%;
+    --accent-light: 218 83% 45%;
     --accent-dark: 218 90% 68%;
   }
 
   [data-theme="sally"] {
     --hue: 182;
-    --accent-light: 182 85% 27%;
+    --accent-light: 182 85% 24%;
     --accent-dark: 178 70% 48%;
   }
 
@@ -44,7 +44,7 @@
 
   [data-theme="mater"] {
     --hue: 30;
-    --accent-light: 28 90% 38%;
+    --accent-light: 28 90% 32%;
     --accent-dark: 36 95% 58%;
   }
 
@@ -89,13 +89,13 @@
     --radius: 0.5rem;
 
     /* small labels (AA) and untyped text in tests (AA for large text) */
-    --text-subtle: var(--hue) 5% 46%;
+    --text-subtle: var(--hue) 5% 42%;
     --text-pending: var(--hue) 5% 55%;
     --caret: var(--accent-light);
     --error: 0 72% 46%;
 
     /* placements */
-    --gold: 40 85% 34%;
+    --gold: 40 85% 30%;
     --silver: 220 8% 45%;
     --bronze: 24 60% 42%;
 
@@ -129,7 +129,7 @@
     --input: var(--hue) 7% 21%;
     --ring: var(--accent-dark);
 
-    --text-subtle: var(--hue) 5% 52%;
+    --text-subtle: var(--hue) 5% 56%;
     --text-pending: var(--hue) 5% 45%;
     --caret: var(--accent-dark);
     --error: 0 80% 64%;
@@ -200,13 +200,13 @@
 
 /* Caret and word highlight follow typing preferences (data-* on the area). */
 .typing-caret {
-  left: -1.5px;
+  inset-inline-start: -1.5px;
   top: 14%;
   height: 72%;
   width: 3px;
 }
 [data-caret="block"] .typing-caret {
-  left: 0;
+  inset-inline-start: 0;
   top: 10%;
   height: 80%;
   width: 0.62em;
@@ -214,7 +214,7 @@
   opacity: 0.35;
 }
 [data-caret="underline"] .typing-caret {
-  left: 0;
+  inset-inline-start: 0;
   top: auto;
   bottom: 6%;
   height: 3px;

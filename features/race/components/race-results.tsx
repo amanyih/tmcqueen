@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
 import type { RaceResultEntry } from "../types";
 import { RacerAvatar } from "./racer-avatar";
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
+const PAGE = 20;
 
 /** One decimal so a single typo never rounds up to a perfect 100%. */
 export const formatAccuracy = (accuracy: number) =>
@@ -18,6 +22,16 @@ export function RaceResults({
 	results: RaceResultEntry[];
 	meId?: string;
 }) {
+	// Big races: the first 20, plus your row if you're further down.
+	const [all, setAll] = useState(false);
+	const mine = results.find((r) => r.userId === meId);
+	const top = results.slice(0, PAGE);
+	const shown =
+		all || results.length <= PAGE
+			? results
+			: mine && !top.includes(mine)
+				? [...top, mine]
+				: top;
 	return (
 		<div className="overflow-x-auto">
 			<table className="w-full text-sm" aria-label="Race results">
@@ -28,11 +42,12 @@ export function RaceResults({
 						<th className="py-2 text-right font-normal">Score</th>
 						<th className="py-2 text-right font-normal">WPM</th>
 						<th className="py-2 text-right font-normal">Accuracy</th>
+						<th className="py-2 text-right font-normal">Mistakes</th>
 						<th className="py-2 text-right font-normal">Time</th>
 					</tr>
 				</thead>
 				<tbody>
-					{results.map((result) => {
+					{shown.map((result) => {
 						const dnf = result.completionTime === null;
 						const me = result.userId === meId;
 						return (
@@ -54,16 +69,30 @@ export function RaceResults({
 									{dnf ? "DNF" : ordinal(result.rank)}
 								</td>
 								<td className="py-2.5">
-									<Link
-										href={`/u/${result.username || result.userId}`}
-										className="flex items-center gap-2 hover:underline"
-									>
-										<RacerAvatar racer={result} className="h-6 w-6" />
-										<span className={cn(me && "font-medium")}>
-											{result.displayName}
-										</span>
-										{me && <span className="text-xs text-subtle">you</span>}
-									</Link>
+									{(() => {
+										const inner = (
+											<>
+												<RacerAvatar racer={result} className="h-6 w-6" />
+												<span className={cn(me && "font-medium")}>
+													{result.displayName}
+												</span>
+												{result.guest && (
+													<span className="text-xs text-subtle">guest</span>
+												)}
+												{me && <span className="text-xs text-subtle">you</span>}
+											</>
+										);
+										return result.guest ? (
+											<span className="flex items-center gap-2">{inner}</span>
+										) : (
+											<Link
+												href={`/u/${result.username || result.userId}`}
+												className="flex items-center gap-2 hover:underline"
+											>
+												{inner}
+											</Link>
+										);
+									})()}
 								</td>
 								<td className="py-2.5 text-right font-mono font-medium tabular-nums">
 									{dnf ? "–" : Math.round(result.score)}
@@ -75,6 +104,9 @@ export function RaceResults({
 									{dnf ? "–" : formatAccuracy(result.accuracy)}
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
+									{dnf ? "–" : result.mistakes}
+								</td>
+								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
 									{result.completionTime === null
 										? "–"
 										: `${(result.completionTime / 1000).toFixed(1)}s`}
@@ -84,6 +116,15 @@ export function RaceResults({
 					})}
 				</tbody>
 			</table>
+			{results.length > PAGE && (
+				<button
+					type="button"
+					onClick={() => setAll((a) => !a)}
+					className="mt-2 w-full rounded-lg py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+				>
+					{all ? "Show the top 20" : `Show all ${results.length} racers`}
+				</button>
+			)}
 		</div>
 	);
 }

@@ -1,14 +1,11 @@
+import { languageInfo } from "@/features/shared/languages";
 import type { WordsRequest } from "@/types";
-
-const languageFiles: Record<string, string> = {
-	amharic: "amharic.json",
-	english: "english_10k.json",
-};
 
 const cache = new Map<string, Promise<string[]>>();
 
-function loadLanguage(language: string): Promise<string[]> {
-	const file = languageFiles[language] ?? languageFiles.english;
+/** A language's word list, most frequent first (cached). */
+export function loadWordList(language: string): Promise<string[]> {
+	const file = languageInfo(language).file;
 	let pending = cache.get(file);
 	if (!pending) {
 		pending = fetch(`/static/${file}`)
@@ -43,7 +40,11 @@ function sample(words: string[], count: number): string[] {
 
 const punctuationChars = [".", ",", "!", "?", ";", ":"];
 
-function decorate(words: string[], req: WordsRequest): string[] {
+/** Mixes in numbers and punctuation when the test asks for them. */
+export function decorate(
+	words: string[],
+	req: Pick<WordsRequest, "numbers" | "punctuation">,
+): string[] {
 	return words.map((word) => {
 		let next = word;
 		if (req.numbers && Math.random() < 0.15) {
@@ -58,7 +59,7 @@ function decorate(words: string[], req: WordsRequest): string[] {
 }
 
 export async function getWords(req: WordsRequest): Promise<string[]> {
-	const words = await loadLanguage(req.language);
+	const words = await loadWordList(req.language);
 	if (words.length === 0) {
 		return ["ready", "set", "type"];
 	}
