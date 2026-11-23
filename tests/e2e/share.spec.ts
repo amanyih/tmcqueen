@@ -60,7 +60,7 @@ test("a race link previews as an invitation", async ({ page, request }) => {
 		/\/api\/card\/race\//,
 	);
 	const image = await request.get(`/api/card/race/${path.split("/").pop()}`);
-	// …and the lobby can share that invite card directly.
+	// …and the lobby's rail shares that invite card directly.
 	await page.getByRole("button", { name: "Share invite" }).click();
 	const invite = page.getByRole("dialog", { name: "Share the invite" });
 	await expect(
@@ -69,10 +69,8 @@ test("a race link previews as an invitation", async ({ page, request }) => {
 	await page.keyboard.press("Escape");
 	expect(image.ok()).toBe(true);
 	expect(image.headers()["content-type"]).toContain("image/png");
-	// The lobby isn't over, so its link can be copied as an invite.
-	await expect(
-		page.getByRole("button", { name: "Copy link" }).first(),
-	).toBeVisible();
+	// The lobby isn't over: the rail shares its invite (no bare Copy link).
+	await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
 	await expect(page.getByTestId("race-over")).toHaveCount(0);
 });
 
