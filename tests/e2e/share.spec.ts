@@ -62,6 +62,11 @@ test("a race link previews as an invitation", async ({ page, request }) => {
 	const image = await request.get(`/api/card/race/${path.split("/").pop()}`);
 	expect(image.ok()).toBe(true);
 	expect(image.headers()["content-type"]).toContain("image/png");
+	// The lobby isn't over, so its link can be copied as an invite.
+	await expect(
+		page.getByRole("button", { name: "Copy link" }).first(),
+	).toBeVisible();
+	await expect(page.getByTestId("race-over")).toHaveCount(0);
 });
 
 test("growth numbers are for admins only", async ({ page }) => {

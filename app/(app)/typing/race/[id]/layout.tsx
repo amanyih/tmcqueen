@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { fetchRaceCard, raceSettings } from "@/features/share/race-card";
 
-/** Titles and descriptions for shared race links (the image is opengraph-image). */
+/** Titles and descriptions for shared race links (image: /api/card/race/[id]). */
 export async function generateMetadata({
 	params,
 }: {
@@ -11,14 +11,21 @@ export async function generateMetadata({
 	const card = await fetchRaceCard(id);
 	if (!card) return { title: "Race" };
 	const winner = card.podium[0];
-	const title =
-		card.status === "FINISHED" && winner
-			? `${winner.name} won ${card.name}`
-			: `Join ${card.name}`;
-	const description =
-		card.status === "FINISHED" && winner
-			? `${winner.wpm} wpm at ${winner.accuracy}% · ${raceSettings(card)}. Race on Keys, no account needed.`
-			: `${card.host} is racing · ${raceSettings(card)} · ${card.racers} in. Join from the link, no account needed.`;
+	const over = card.status === "FINISHED" || card.status === "CANCELLED";
+	const top = card.podium
+		.slice(0, 5)
+		.map((p) => `${p.rank}. ${p.name} ${p.wpm} wpm`)
+		.join(", ");
+	const title = !over
+		? `Join ${card.name}`
+		: card.status === "CANCELLED"
+			? `${card.name} (cancelled)`
+			: winner
+				? `${winner.name} won ${card.name}`
+				: `${card.name}: race results`;
+	const description = !over
+		? `${card.host} is racing · ${raceSettings(card)} · ${card.racers} in. Join from the link, no account needed.`
+		: `${top ? `${top}. ` : ""}${raceSettings(card)}. Try Keys yourself, no account needed.`;
 	const image = `/api/card/race/${id}`;
 	return {
 		title,

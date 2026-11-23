@@ -188,127 +188,227 @@ export type RaceCardData = {
 	settings: string;
 	host: string;
 	racers: number;
+	/** "Nov 23, 2026" for a finished race. */
+	racedOn?: string | null;
 	podium: { rank: number; name: string; wpm: number; accuracy: number }[];
+	/** QR code (data URI) and the address it points to. */
+	qr: string;
+	site: string;
 };
 
-export function RaceCard(d: RaceCardData) {
-	const done = d.status === "FINISHED" && d.podium.length > 0;
-	const medal = ["#b8860b", "#8a8f98", "#a0613a"];
+/** QR code with a line above and the address below. */
+function QrPanel({
+	qr,
+	title,
+	site,
+}: {
+	qr: string;
+	title: string;
+	site: string;
+}) {
 	return (
-		<Frame>
+		<div
+			style={{
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				gap: 14,
+				width: 280,
+				padding: "24px 22px",
+				background: "white",
+				border: `2px solid ${line}`,
+				borderRadius: 22,
+			}}
+		>
 			<div
 				style={{
 					display: "flex",
-					flexDirection: "column",
-					marginTop: 44,
-					flex: 1,
+					fontSize: 24,
+					fontWeight: 700,
+					textAlign: "center",
+					lineHeight: 1.2,
 				}}
 			>
+				{title}
+			</div>
+			{/* biome-ignore lint/performance/noImgElement: next/og renders plain img */}
+			<img src={qr} width={190} height={190} alt="" />
+			<div
+				style={{
+					display: "flex",
+					fontSize: 22,
+					color: accent,
+					fontWeight: 700,
+				}}
+			>
+				{site}
+			</div>
+		</div>
+	);
+}
+
+/**
+ * A race. Open lobby: an invitation with a QR code to the race itself.
+ * Finished: clearly over — the top five, and a QR code to try the site.
+ */
+export function RaceCard(d: RaceCardData) {
+	const over = d.status === "FINISHED" || d.status === "CANCELLED";
+	const medal = ["#b8860b", "#8a8f98", "#a0613a"];
+	const kicker = over
+		? d.status === "CANCELLED"
+			? "Race cancelled"
+			: `Race over${d.racedOn ? ` · raced ${d.racedOn}` : ""}`
+		: d.status === "WAITING"
+			? "You're invited to race"
+			: "Racing now";
+	return (
+		<Frame>
+			<div style={{ display: "flex", flex: 1, gap: 40, marginTop: 30 }}>
 				<div
 					style={{
-						fontSize: 24,
-						color: accent,
-						letterSpacing: 4,
-						textTransform: "uppercase",
 						display: "flex",
+						flexDirection: "column",
+						flex: 1,
+						minWidth: 0,
 					}}
 				>
-					{done
-						? "Race results"
-						: d.status === "WAITING"
-							? "You're invited to race"
-							: "Racing now"}
-				</div>
-				<div
-					style={{
-						fontSize: 76,
-						fontWeight: 700,
-						letterSpacing: -2,
-						lineHeight: 1.05,
-						marginTop: 8,
-						maxWidth: 900,
-						display: "flex",
-					}}
-				>
-					{d.name}
-				</div>
-				<div
-					style={{ fontSize: 28, color: muted, marginTop: 14, display: "flex" }}
-				>
-					{d.settings} · hosted by {d.host}
-				</div>
-				{done ? (
 					<div
 						style={{
+							fontSize: 22,
+							color: accent,
+							letterSpacing: 4,
+							textTransform: "uppercase",
 							display: "flex",
-							flexDirection: "column",
-							gap: 10,
-							marginTop: 30,
 						}}
 					>
-						{d.podium.map((p, i) => (
+						{kicker}
+					</div>
+					<div
+						style={{
+							fontSize: over ? 60 : 76,
+							fontWeight: 700,
+							letterSpacing: -2,
+							lineHeight: 1.05,
+							marginTop: 8,
+							display: "flex",
+						}}
+					>
+						{d.name}
+					</div>
+					<div
+						style={{
+							fontSize: 24,
+							color: muted,
+							marginTop: 10,
+							display: "flex",
+						}}
+					>
+						{d.settings} · hosted by {d.host}
+					</div>
+					{over ? (
+						d.podium.length > 0 ? (
 							<div
-								key={p.rank}
 								style={{
 									display: "flex",
-									alignItems: "center",
-									gap: 20,
-									fontSize: 34,
+									flexDirection: "column",
+									marginTop: 20,
+									borderTop: `2px solid ${line}`,
 								}}
 							>
-								<div
-									style={{
-										width: 52,
-										height: 52,
-										borderRadius: 26,
-										background: medal[i] ?? muted,
-										color: "white",
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-										fontWeight: 700,
-										fontSize: 26,
-									}}
-								>
-									{p.rank}
-								</div>
-								<div style={{ fontWeight: 700, width: 520, display: "flex" }}>
-									{p.name}
-								</div>
-								<div style={{ color: muted, display: "flex" }}>
-									{p.wpm} wpm · {p.accuracy}%
-								</div>
+								{d.podium.slice(0, 5).map((p, i) => (
+									<div
+										key={p.rank}
+										style={{
+											display: "flex",
+											alignItems: "center",
+											gap: 18,
+											fontSize: 28,
+											height: 54,
+											borderBottom: `2px solid ${line}`,
+										}}
+									>
+										<div
+											style={{
+												width: 38,
+												height: 38,
+												borderRadius: 19,
+												background: medal[i] ?? "#efeaea",
+												color: medal[i] ? "white" : muted,
+												display: "flex",
+												alignItems: "center",
+												justifyContent: "center",
+												fontWeight: 700,
+												fontSize: 20,
+											}}
+										>
+											{p.rank}
+										</div>
+										<div
+											style={{
+												fontWeight: i === 0 ? 700 : 400,
+												flex: 1,
+												display: "flex",
+												overflow: "hidden",
+											}}
+										>
+											{p.name}
+										</div>
+										<div style={{ color: muted, display: "flex" }}>
+											{p.wpm} wpm · {p.accuracy}%
+										</div>
+									</div>
+								))}
 							</div>
-						))}
-					</div>
-				) : (
-					<div
-						style={{
-							display: "flex",
-							alignItems: "center",
-							gap: 16,
-							marginTop: 40,
-						}}
-					>
+						) : (
+							<div
+								style={{
+									display: "flex",
+									fontSize: 30,
+									color: muted,
+									marginTop: 36,
+								}}
+							>
+								{d.status === "CANCELLED"
+									? "This race didn't happen."
+									: "Nobody crossed the line."}
+							</div>
+						)
+					) : (
 						<div
 							style={{
-								background: accent,
-								color: "white",
-								fontSize: 32,
-								fontWeight: 700,
-								padding: "16px 30px",
-								borderRadius: 14,
 								display: "flex",
+								alignItems: "center",
+								gap: 16,
+								marginTop: 40,
 							}}
 						>
-							Join the race →
+							<div
+								style={{
+									background: accent,
+									color: "white",
+									fontSize: 32,
+									fontWeight: 700,
+									padding: "16px 30px",
+									borderRadius: 14,
+									display: "flex",
+								}}
+							>
+								Join the race →
+							</div>
+							<div style={{ fontSize: 28, color: muted, display: "flex" }}>
+								{d.racers} {d.racers === 1 ? "racer" : "racers"} in · no account
+								needed
+							</div>
 						</div>
-						<div style={{ fontSize: 28, color: muted, display: "flex" }}>
-							{d.racers} {d.racers === 1 ? "racer" : "racers"} in · no account
-							needed
-						</div>
-					</div>
-				)}
+					)}
+				</div>
+				<div style={{ display: "flex", alignItems: "flex-end" }}>
+					<QrPanel
+						qr={d.qr}
+						site={d.site}
+						title={over ? "Try it yourself, free" : "Scan to join"}
+					/>
+				</div>
 			</div>
 		</Frame>
 	);

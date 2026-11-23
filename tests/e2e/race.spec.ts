@@ -152,7 +152,7 @@ test("two players race in real time", async ({ browser }) => {
 	await typeRace(guest, `#${text.slice(1)}`);
 
 	for (const page of [host, guest]) {
-		await expect(page.getByTestId("race-status")).toHaveText("Finished");
+		await expect(page.getByTestId("race-status")).toHaveText("Race over");
 		const rows = page
 			.getByRole("table", { name: "Race results" })
 			.locator("tbody tr");
@@ -171,9 +171,13 @@ test("two players race in real time", async ({ browser }) => {
 		"Accuracy king",
 	);
 
-	// Results can be shared: the race link's preview shows the podium.
+	// A past race says so; its link is shared as a result, not copied as an invite.
+	await expect(host.getByTestId("race-over")).toContainText(
+		"This race is over.",
+	);
+	await expect(host.getByRole("button", { name: "Copy link" })).toHaveCount(0);
 	await host.getByRole("button", { name: "Share result" }).click();
-	const share = host.getByRole("dialog", { name: "Share this race" });
+	const share = host.getByRole("dialog", { name: "Share your result" });
 	await expect(
 		share.getByRole("img", { name: "Your share card" }),
 	).toBeVisible();

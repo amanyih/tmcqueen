@@ -12,6 +12,7 @@ export type PublicRaceCard = {
 	winRule: WinRule;
 	host: string;
 	racers: number;
+	startedAt: string | null;
 	podium: { rank: number; name: string; wpm: number; accuracy: number }[];
 };
 
@@ -31,14 +32,24 @@ export async function fetchRaceCard(
 	}
 }
 
-/** "50 words · English · Classic · Balanced score". */
+/** "50 words · English · Classic · Balanced score" (each part once). */
 export function raceSettings(card: PublicRaceCard) {
-	return [
+	const parts = [
 		`${card.subMode} words`,
 		languageInfo(card.language).name,
 		templateName(card.template),
 		WIN_RULES[card.winRule]?.label,
-	]
-		.filter(Boolean)
-		.join(" · ");
+	].filter((p): p is string => !!p);
+	return [...new Set(parts)].join(" · ");
+}
+
+/** "Nov 23, 2026" — when a finished race was run. */
+export function racedOn(card: PublicRaceCard) {
+	if (!card.startedAt) return null;
+	return new Date(card.startedAt).toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+		year: "numeric",
+		timeZone: "UTC",
+	});
 }

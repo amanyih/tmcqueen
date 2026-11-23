@@ -3,9 +3,9 @@
 import {
 	ArrowLeft,
 	ArrowRight,
+	Flag,
 	Loader2,
 	RotateCcw,
-	Share2,
 	Swords,
 	Trophy,
 } from "lucide-react";
@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ShareDialog } from "@/features/share/share-dialog";
 import { post } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
@@ -23,6 +22,7 @@ import type { RaceResultEntry, RaceState } from "../types";
 import { Confetti } from "./confetti";
 import { RaceAwards } from "./race-awards";
 import { formatAccuracy, RaceResults } from "./race-results";
+import { racedAt } from "./race-share";
 import { RacerAvatar } from "./racer-avatar";
 
 const podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd
@@ -95,7 +95,6 @@ export function RaceFinish({
 	const finishers = race.results.filter((r) => r.completionTime !== null);
 	const fastest = [...finishers].sort((a, b) => b.wpm - a.wpm)[0];
 	const router = useRouter();
-	const [sharing, setSharing] = useState(false);
 	const [challenging, setChallenging] = useState(false);
 	const origin = typeof window === "undefined" ? "" : window.location.origin;
 
@@ -130,6 +129,15 @@ export function RaceFinish({
 	return (
 		<section aria-label="Race over" className="space-y-6">
 			{iWon && <Confetti />}
+			<p
+				className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground"
+				data-testid="race-over"
+			>
+				<Flag className="h-4 w-4 text-foreground" />
+				<span className="font-medium text-foreground">This race is over.</span>
+				Raced {racedAt(race)} · {total} {total === 1 ? "racer" : "racers"}
+				{race.rematchId ? " · a rematch is open" : ""}
+			</p>
 			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 				<div className="rounded-2xl border bg-card p-6 animate-fade-up">
 					<p className="text-sm text-muted-foreground">
@@ -272,25 +280,6 @@ export function RaceFinish({
 					)}
 					Challenge someone
 				</Button>
-				<Button variant="outline" onClick={() => setSharing(true)}>
-					<Share2 className="mr-2 h-4 w-4" /> Share result
-				</Button>
-				<ShareDialog
-					open={sharing}
-					onOpenChange={setSharing}
-					title="Share this race"
-					description="The link's preview shows the podium; anyone who opens it can race you next."
-					shareUrl={`${origin}/typing/race/${race.id}`}
-					imageUrl={`/api/card/race/${race.id}`}
-					text={
-						mine && mine.completionTime !== null
-							? `I finished ${ordinal(mine.rank)} of ${total} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
-							: `${race.name} on Keys.`
-					}
-					target="race"
-					raceId={race.id}
-					fileName={`keys-race-${race.id.slice(0, 8)}.png`}
-				/>
 				<Button variant="outline" asChild className="ml-auto">
 					<Link href="/typing/race">
 						<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
