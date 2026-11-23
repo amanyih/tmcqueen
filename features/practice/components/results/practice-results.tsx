@@ -7,6 +7,7 @@ import {
 	Copy,
 	Loader2,
 	RotateCcw,
+	Share2,
 	Target,
 	TrendingDown,
 	TrendingUp,
@@ -22,7 +23,10 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ShareDialog } from "@/features/share/share-dialog";
+import { encodeSharedTest } from "@/features/share/test-share";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store";
 import type { PracticeMetrics } from "../../engine/metrics";
 import { FingerBars, MixUps, Rhythm, SlowestPairs } from "./deep-insights";
 import { AccuracyRing, SpeedGauge } from "./gauges";
@@ -247,6 +251,24 @@ export function PracticeResults({
 	const saveState = useSaveState(save);
 	const weakKeys = metrics.worstKeys.map((k) => k.key);
 
+	const [sharing, setSharing] = useState(false);
+	const myName = useAuthStore(
+		(s) => s.user?.UserData?.displayName || s.user?.displayName,
+	);
+	const shareQuery = encodeSharedTest({
+		wpm: metrics.wpm,
+		accuracy: metrics.accuracy,
+		raw: metrics.rawWpm,
+		consistency: metrics.consistency,
+		mode: test.mode,
+		subMode: test.subMode,
+		language: test.language,
+		punctuation: test.punctuation,
+		numbers: test.numbers,
+		name: myName || undefined,
+	});
+	const origin = typeof window === "undefined" ? "" : window.location.origin;
+
 	const copy = () => {
 		const summary = `${Math.round(metrics.wpm)} wpm · ${Math.round(metrics.accuracy)}% accuracy · ${describeTest(test)} — Keys`;
 		navigator.clipboard
@@ -384,6 +406,24 @@ export function PracticeResults({
 								>
 									<Copy className="h-4 w-4" />
 								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setSharing(true)}
+								>
+									<Share2 className="mr-2 h-4 w-4" /> Share
+								</Button>
+								<ShareDialog
+									open={sharing}
+									onOpenChange={setSharing}
+									title="Share your result"
+									description="A card with your speed, and a link to the same test for anyone who wants to try."
+									shareUrl={`${origin}/share/test?${shareQuery}`}
+									imageUrl={`/api/card/test?${shareQuery}`}
+									text={`I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`}
+									target="test"
+									fileName={`keys-${Math.round(metrics.wpm)}wpm.png`}
+								/>
 							</div>
 						</footer>
 					)}

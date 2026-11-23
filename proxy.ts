@@ -22,5 +22,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
 	// Races (list and rooms) and practice need no account: guests race
 	// from links with an anonymous session.
-	matcher: ["/profile/:path*", "/settings/:path*"],
+	matcher: ["/profile/:path*", "/settings/:path*", "/growth"],
 };

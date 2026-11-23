@@ -171,6 +171,14 @@ test("two players race in real time", async ({ browser }) => {
 		"Accuracy king",
 	);
 
+	// Results can be shared: the race link's preview shows the podium.
+	await host.getByRole("button", { name: "Share result" }).click();
+	const share = host.getByRole("dialog", { name: "Share this race" });
+	await expect(
+		share.getByRole("img", { name: "Your share card" }),
+	).toBeVisible();
+	await host.keyboard.press("Escape");
+
 	// The result is announced: the winner knows, and so does everyone else.
 	await expect(host.getByTestId("winner")).toHaveText(/You won!/);
 	await expect(host.getByTestId("my-placement")).toContainText("1st of 2");
@@ -195,6 +203,12 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(
 		guest.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
 	).toBeVisible();
+
+	// Anyone can spin up a fresh lobby from a finished race to challenge someone new.
+	await guest.goto(raceUrl);
+	await guest.getByRole("button", { name: "Challenge someone" }).click();
+	await expect(guest).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}\?invite=1$/);
+	await expect(guest).not.toHaveURL(new RegExp(raceUrl));
 
 	// The win shows on the races page: latest winners and your racing.
 	await host.goto("/typing/race");

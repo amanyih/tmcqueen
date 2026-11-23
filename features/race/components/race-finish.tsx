@@ -5,10 +5,17 @@ import {
 	ArrowRight,
 	Loader2,
 	RotateCcw,
+	Share2,
+	Swords,
 	Trophy,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ShareDialog } from "@/features/share/share-dialog";
+import { post } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
 import { WIN_RULES } from "../rules";
@@ -87,6 +94,38 @@ export function RaceFinish({
 	const racing = race.participants.some((p) => p.id === meId);
 	const finishers = race.results.filter((r) => r.completionTime !== null);
 	const fastest = [...finishers].sort((a, b) => b.wpm - a.wpm)[0];
+	const router = useRouter();
+	const [sharing, setSharing] = useState(false);
+	const [challenging, setChallenging] = useState(false);
+	const origin = typeof window === "undefined" ? "" : window.location.origin;
+
+	/** A fresh lobby with this race's settings, ready to send to someone new. */
+	const challenge = async () => {
+		setChallenging(true);
+		try {
+			const next = await post<object, RaceState>("/race", {
+				subMode: race.subMode,
+				language: race.language,
+				hasPunctuation: race.hasPunctuation,
+				hasNumbers: race.hasNumbers,
+				winRule: race.winRule,
+				minAccuracy: race.minAccuracy,
+				...(race.template ? { template: race.template } : {}),
+				origin: "challenge",
+			});
+			const link = `${origin}/typing/race/${next.id}`;
+			await navigator.clipboard.writeText(link).catch(() => {});
+			toast.success("New lobby, link copied", {
+				description: "Send it to someone; they can join without an account.",
+			});
+			router.push(`/typing/race/${next.id}?invite=1`);
+		} catch (error) {
+			setChallenging(false);
+			toast.error("Couldn't create the lobby", {
+				description: error instanceof Error ? error.message : undefined,
+			});
+		}
+	};
 
 	return (
 		<section aria-label="Race over" className="space-y-6">
@@ -225,6 +264,33 @@ export function RaceFinish({
 						start a rematch…
 					</p>
 				) : null}
+				<Button variant="outline" onClick={challenge} disabled={challenging}>
+					{challenging ? (
+						<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+					) : (
+						<Swords className="mr-2 h-4 w-4" />
+					)}
+					Challenge someone
+				</Button>
+				<Button variant="outline" onClick={() => setSharing(true)}>
+					<Share2 className="mr-2 h-4 w-4" /> Share result
+				</Button>
+				<ShareDialog
+					open={sharing}
+					onOpenChange={setSharing}
+					title="Share this race"
+					description="The link's preview shows the podium; anyone who opens it can race you next."
+					shareUrl={`${origin}/typing/race/${race.id}`}
+					imageUrl={`/api/card/race/${race.id}`}
+					text={
+						mine && mine.completionTime !== null
+							? `I finished ${ordinal(mine.rank)} of ${total} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
+							: `${race.name} on Keys.`
+					}
+					target="race"
+					raceId={race.id}
+					fileName={`keys-race-${race.id.slice(0, 8)}.png`}
+				/>
 				<Button variant="outline" asChild className="ml-auto">
 					<Link href="/typing/race">
 						<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
