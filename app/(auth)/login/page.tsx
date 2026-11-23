@@ -12,7 +12,8 @@ export default async function Page({
 	const callbackURL = safeCallbackURL((await searchParams).callbackURL);
 	const session = await auth.api.getSession({ headers: await headers() });
 
-	if (session) {
+	// Guests (anonymous sessions) may sign up or sign in; their races move over.
+	if (session && !session.user.isAnonymous) {
 		redirect(callbackURL);
 	}
 

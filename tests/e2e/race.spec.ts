@@ -262,6 +262,36 @@ test("guests can create a race without an account", async ({ browser }) => {
 	);
 });
 
+test("a guest who signs up keeps the race they started", async ({
+	browser,
+}) => {
+	const page = await (await browser.newContext()).newPage();
+	await page.goto("/typing/race");
+	await page.getByRole("button", { name: "Create a race" }).first().click();
+	await expect(page).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	const raceUrl = page.url();
+	const summary = page.getByRole("region", { name: "Race", exact: true });
+	await expect(summary).toContainText(/Guest \d{4}/);
+
+	// Sign up from the race; the race comes along to the new account.
+	const name = `Kept ${crypto.randomUUID().slice(0, 6)}`;
+	await page.goto(
+		`/signup?callbackURL=${encodeURIComponent(new URL(raceUrl).pathname)}`,
+	);
+	await page.getByLabel("Name").fill(name);
+	await page
+		.getByLabel("Email")
+		.fill(`e2e-claim-${crypto.randomUUID()}@example.test`);
+	await page.getByLabel("Password").fill("password123");
+	await page.getByRole("button", { name: "Sign up" }).click();
+	await expect(page).toHaveURL(raceUrl, { timeout: 25_000 });
+	await expect(
+		page.getByRole("button", { name: "Account menu" }),
+	).toBeVisible();
+	await expect(summary).toContainText(name);
+	await expect(summary).not.toContainText(/Guest \d{4}/);
+});
+
 test("racers choose their avatar in the lobby", async ({ browser }) => {
 	const host = await signedInPage(browser, "Carpicker");
 	await host.goto("/typing/race");

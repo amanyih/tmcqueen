@@ -64,10 +64,11 @@ test("usernames, friend requests and friends-only invites", async ({
 	await alice
 		.getByRole("button", { name: /Notifications \(\d+ unread\)/ })
 		.click();
-	await alice
-		.getByRole("dialog", { name: "Notifications" })
-		.getByRole("button", { name: "Accept" })
-		.click();
+	const panel = alice.getByRole("dialog", { name: "Notifications" });
+	// Each kind of notification has its own icon and label.
+	await expect(panel.locator('[data-kind="friend_request"]')).toBeVisible();
+	await expect(panel).toContainText("Friends ·");
+	await panel.getByRole("button", { name: "Accept" }).click();
 	await alice.getByRole("tab", { name: "Friends" }).click();
 	await expect(alice.getByText(/Friends · 1/)).toBeVisible();
 

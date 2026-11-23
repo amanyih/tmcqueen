@@ -51,9 +51,12 @@ export function LobbyInvite({ race }: { race: RaceState }) {
 					size="sm"
 					className="-mr-2"
 					onClick={() => {
-						void navigator.clipboard
-							.writeText(window.location.href)
-							.then(() => toast.success("Race link copied"));
+						void navigator.clipboard.writeText(window.location.href).then(() =>
+							toast.success("Race link copied", {
+								description:
+									"Anyone with the link can join, no account needed.",
+							}),
+						);
 					}}
 				>
 					<Copy className="mr-1.5 h-3.5 w-3.5" /> Copy invite link
