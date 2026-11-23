@@ -161,7 +161,7 @@ export function RaceSummary({
 						<button
 							type="button"
 							onClick={() => setSharing(true)}
-							className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+							className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 						>
 							<Share2 className="h-4 w-4" />
 							{race.status === "WAITING"

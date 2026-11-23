@@ -38,7 +38,10 @@ test("two players race in real time", async ({ browser }) => {
 	// Host creates a race.
 	await host.goto("/typing/race");
 	await host.getByRole("button", { name: "Create a race" }).first().click();
-	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
+	// Generous: on a dev server the lobby page may compile on first visit.
+	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/, {
+		timeout: 20_000,
+	});
 	// The lobby comes pre-named; the host renames it in place.
 	await expect(host.getByLabel("Race name")).not.toHaveValue("");
 	await host.getByLabel("Race name").fill(raceName);
