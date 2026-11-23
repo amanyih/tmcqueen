@@ -6,9 +6,12 @@ import {
 	colorSchemeScript,
 	DEFAULT_COLOR_SCHEME,
 } from "@/features/shared/theme/color-schemes";
+import { siteUrl } from "@/lib/urls";
 import "./globals.css";
 
 export const metadata: Metadata = {
+	// Absolute URLs for link previews (share cards, race invites).
+	metadataBase: new URL(siteUrl()),
 	title: { default: "Keys", template: "%s · Keys" },
 	description:
 		"Type fast, see exactly where you lose speed, and race your friends live in Typing McQueen.",

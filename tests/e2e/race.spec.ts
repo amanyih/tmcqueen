@@ -152,7 +152,7 @@ test("two players race in real time", async ({ browser }) => {
 	await typeRace(guest, `#${text.slice(1)}`);
 
 	for (const page of [host, guest]) {
-		await expect(page.getByTestId("race-status")).toHaveText("Finished");
+		await expect(page.getByTestId("race-status")).toHaveText("Race over");
 		const rows = page
 			.getByRole("table", { name: "Race results" })
 			.locator("tbody tr");
@@ -170,6 +170,18 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(host.getByRole("list", { name: "Awards" })).toContainText(
 		"Accuracy king",
 	);
+
+	// A past race says so; its link is shared as a result, not copied as an invite.
+	await expect(host.getByTestId("race-over")).toContainText(
+		"This race is over.",
+	);
+	await expect(host.getByRole("button", { name: "Copy link" })).toHaveCount(0);
+	await host.getByRole("button", { name: "Share result" }).click();
+	const share = host.getByRole("dialog", { name: "Share your result" });
+	await expect(
+		share.getByRole("img", { name: "Your share card" }),
+	).toBeVisible();
+	await host.keyboard.press("Escape");
 
 	// The result is announced: the winner knows, and so does everyone else.
 	await expect(host.getByTestId("winner")).toHaveText(/You won!/);
@@ -195,6 +207,12 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(
 		guest.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
 	).toBeVisible();
+
+	// Anyone can spin up a fresh lobby from a finished race to challenge someone new.
+	await guest.goto(raceUrl);
+	await guest.getByRole("button", { name: "Challenge someone" }).click();
+	await expect(guest).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}\?invite=1$/);
+	await expect(guest).not.toHaveURL(new RegExp(raceUrl));
 
 	// The win shows on the races page: latest winners and your racing.
 	await host.goto("/typing/race");

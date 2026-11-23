@@ -6,6 +6,7 @@ import {
 	Copy,
 	Globe,
 	Lock,
+	Share2,
 	Volume2,
 	VolumeX,
 } from "lucide-react";
@@ -15,13 +16,14 @@ import { languageInfo } from "@/features/shared/languages";
 import { cn } from "@/lib/utils";
 import { ago, templateName, WIN_RULES } from "../rules";
 import type { RaceState } from "../types";
+import { RaceShareDialog } from "./race-share";
 import { RacerAvatar } from "./racer-avatar";
 
 export const STATUS_TEXT: Record<RaceState["status"], string> = {
 	WAITING: "Lobby open",
 	COUNTDOWN: "Starting",
 	RUNNING: "Racing",
-	FINISHED: "Finished",
+	FINISHED: "Race over",
 	CANCELLED: "Cancelled",
 };
 const STATUS_DOT: Record<RaceState["status"], string> = {
@@ -50,12 +52,19 @@ function Row({
 /** Left rail of a race: what it is, who hosts it, how it's won. */
 export function RaceSummary({
 	race,
+	meId,
 	sound,
 }: {
 	race: RaceState;
+	meId?: string;
 	sound: { enabled: boolean; toggle: () => void };
 }) {
 	const [copied, setCopied] = useState(false);
+	const [sharing, setSharing] = useState(false);
+	// A past race has nothing to join: racers share their result instead.
+	const over = race.status === "FINISHED" || race.status === "CANCELLED";
+	const raced =
+		race.status === "FINISHED" && race.results.some((r) => r.userId === meId);
 	const rule = WIN_RULES[race.winRule];
 	const RuleIcon = rule.icon;
 	const copy = () => {
@@ -162,35 +171,53 @@ export function RaceSummary({
 					<Row label="Created">{ago(race.createdAt)}</Row>
 				</dl>
 
-				<div className="flex gap-2">
-					<button
-						type="button"
-						onClick={copy}
-						className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
-					>
-						{copied ? (
-							<Check className="h-4 w-4 text-emerald-500" />
-						) : (
-							<Copy className="h-4 w-4" />
-						)}
-						{copied ? "Link copied" : "Copy link"}
-					</button>
-					<button
-						type="button"
-						onClick={sound.toggle}
-						aria-label={
-							sound.enabled ? "Mute race sounds" : "Unmute race sounds"
-						}
-						aria-pressed={sound.enabled}
-						className="inline-flex items-center justify-center rounded-lg border px-3 transition-colors hover:bg-accent"
-					>
-						{sound.enabled ? (
-							<Volume2 className="h-4 w-4" />
-						) : (
-							<VolumeX className="h-4 w-4" />
-						)}
-					</button>
-				</div>
+				{!over ? (
+					<div className="flex gap-2">
+						<button
+							type="button"
+							onClick={copy}
+							className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+						>
+							{copied ? (
+								<Check className="h-4 w-4 text-emerald-500" />
+							) : (
+								<Copy className="h-4 w-4" />
+							)}
+							{copied ? "Link copied" : "Copy link"}
+						</button>
+						<button
+							type="button"
+							onClick={sound.toggle}
+							aria-label={
+								sound.enabled ? "Mute race sounds" : "Unmute race sounds"
+							}
+							aria-pressed={sound.enabled}
+							className="inline-flex items-center justify-center rounded-lg border px-3 transition-colors hover:bg-accent"
+						>
+							{sound.enabled ? (
+								<Volume2 className="h-4 w-4" />
+							) : (
+								<VolumeX className="h-4 w-4" />
+							)}
+						</button>
+					</div>
+				) : raced ? (
+					<>
+						<button
+							type="button"
+							onClick={() => setSharing(true)}
+							className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+						>
+							<Share2 className="h-4 w-4" /> Share result
+						</button>
+						<RaceShareDialog
+							race={race}
+							meId={meId}
+							open={sharing}
+							onOpenChange={setSharing}
+						/>
+					</>
+				) : null}
 			</section>
 		</div>
 	);

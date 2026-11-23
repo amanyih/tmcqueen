@@ -422,7 +422,7 @@ function RaceRoom({ meId }: { meId: string }) {
 		<main className="container flex-grow py-6 md:py-8">
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_19rem]">
 				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
-					<RaceSummary race={race} sound={sound} />
+					<RaceSummary race={race} meId={meId} sound={sound} />
 					{connection !== "connected" && (
 						<p className="flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-muted-foreground">
 							<WifiOff className="h-4 w-4" />
