@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { testCardImage } from "@/features/share/card-urls";
 import {
 	decodeSharedTest,
 	encodeSharedTest,
@@ -23,7 +24,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 	const who = t.name ?? "Someone";
 	const title = `${who} typed ${t.wpm} wpm`;
 	const description = `${sharedTestLabel(t)} · ${t.accuracy}% accuracy. Can you beat it? Take the same test on Keys, no account needed.`;
-	const image = `/api/card/test?${encodeSharedTest(t)}`;
+	const image = testCardImage(encodeSharedTest(t));
 	return {
 		title,
 		description,
@@ -49,7 +50,7 @@ export default async function SharedTestPage(props: Props) {
 			<div className="w-full max-w-3xl overflow-hidden rounded-2xl border bg-card shadow-sm">
 				{/* biome-ignore lint/performance/noImgElement: generated card image */}
 				<img
-					src={`/api/card/test?${encodeSharedTest(t)}`}
+					src={testCardImage(encodeSharedTest(t))}
 					alt={`${t.name ?? "Someone"} typed ${t.wpm} wpm at ${t.accuracy}% accuracy (${sharedTestLabel(t)})`}
 					width={1200}
 					height={630}

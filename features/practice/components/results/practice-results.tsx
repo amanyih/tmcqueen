@@ -23,6 +23,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { testCardImage } from "@/features/share/card-urls";
 import { ShareDialog } from "@/features/share/share-dialog";
 import { encodeSharedTest } from "@/features/share/test-share";
 import { cn } from "@/lib/utils";
@@ -419,7 +420,7 @@ export function PracticeResults({
 									title="Share your result"
 									description="A card with your speed, and a link to the same test for anyone who wants to try."
 									shareUrl={`${origin}/share/test?${shareQuery}`}
-									imageUrl={`/api/card/test?${shareQuery}`}
+									imageUrl={testCardImage(shareQuery)}
 									text={`I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`}
 									target="test"
 									fileName={`keys-${Math.round(metrics.wpm)}wpm.png`}

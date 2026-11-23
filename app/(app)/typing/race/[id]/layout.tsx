@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { raceCardImage } from "@/features/share/card-urls";
 import { fetchRaceCard, raceSettings } from "@/features/share/race-card";
 
 /** Titles and descriptions for shared race links (image: /api/card/race/[id]). */
@@ -26,7 +27,7 @@ export async function generateMetadata({
 	const description = !over
 		? `${card.host} is racing · ${raceSettings(card)} · ${card.racers} in. Join from the link, no account needed.`
 		: `${top ? `${top}. ` : ""}${raceSettings(card)}. Try Keys yourself, no account needed.`;
-	const image = `/api/card/race/${id}`;
+	const image = raceCardImage(id, card.status);
 	return {
 		title,
 		description,
