@@ -1,10 +1,14 @@
 "use client";
 
+import { raceCardImage } from "@/features/share/card-urls";
 import { ShareDialog } from "@/features/share/share-dialog";
 import { ordinal } from "../lib/standings";
 import type { RaceState } from "../types";
 
-/** Share a finished race: its results card and link. */
+/**
+ * Share a race: an open lobby's invite card (QR code to join), or a finished
+ * race's results card (top five, QR code to try Keys).
+ */
 export function RaceShareDialog({
 	race,
 	meId,
@@ -17,19 +21,26 @@ export function RaceShareDialog({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const mine = race.results.find((r) => r.userId === meId);
+	const lobby = race.status === "WAITING";
 	const origin = typeof window === "undefined" ? "" : window.location.origin;
 	return (
 		<ShareDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Share your result"
-			description="The link's preview shows the top five and a QR code to try Keys."
+			title={lobby ? "Share the invite" : "Share your result"}
+			description={
+				lobby
+					? "Anyone with the link or the QR code can join, no account needed."
+					: "The link's preview shows the top five and a QR code to try Keys."
+			}
 			shareUrl={`${origin}/typing/race/${race.id}`}
-			imageUrl={`/api/card/race/${race.id}`}
+			imageUrl={raceCardImage(race.id, race.status)}
 			text={
-				mine && mine.completionTime !== null
-					? `I finished ${ordinal(mine.rank)} of ${race.results.length} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
-					: `${race.name} on Keys.`
+				lobby
+					? `Race me on Keys: ${race.name}. Join from the link, no account needed.`
+					: mine && mine.completionTime !== null
+						? `I finished ${ordinal(mine.rank)} of ${race.results.length} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
+						: `${race.name} on Keys.`
 			}
 			target="race"
 			raceId={race.id}
