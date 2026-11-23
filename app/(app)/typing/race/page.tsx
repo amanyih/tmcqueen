@@ -1,9 +1,18 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Flag, Loader2, Search, Trophy } from "lucide-react";
+import {
+	Flag,
+	Loader2,
+	Plus,
+	Search,
+	Trophy,
+	UserPlus,
+	Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type {
 	Dashboard,
@@ -125,7 +134,7 @@ function Stat({
 export default function RacesPage() {
 	const signedIn = useAuthStore((s) => s.isAuthenticated);
 	const meId = useAuthStore((s) => s.user?.id);
-	const { create, creating } = useCreateRace();
+	const { create, quick, creating } = useCreateRace();
 	const [f, setF] = useState<Filters>({
 		q: "",
 		status: "all",
@@ -190,60 +199,89 @@ export default function RacesPage() {
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem]">
 				{/* Left: start a race, then filters. */}
 				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
-					<Rail title="Start a race">
+					<Rail title="Race friends">
 						{signedIn ? (
-							<ul className="space-y-1">
-								{RACE_TEMPLATES.map((t) => {
-									const Icon = WIN_RULES[t.winRule].icon;
-									return (
-										<li key={t.id}>
-											<button
-												type="button"
-												disabled={!!creating}
-												onClick={() => create(t.id)}
-												aria-label={`New ${t.name} race`}
-												className={cn(
-													"group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-accent disabled:opacity-60",
-													t.id === "classic" && "bg-primary/10",
-												)}
-											>
-												<span
-													className={cn(
-														"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-														t.id === "classic"
-															? "bg-primary text-primary-foreground"
-															: "bg-muted",
-													)}
-												>
-													{creating === t.id ? (
-														<Loader2 className="h-4 w-4 animate-spin" />
-													) : (
-														<Icon className="h-4 w-4" />
-													)}
-												</span>
-												<span className="min-w-0">
-													<span className="block text-sm font-medium">
-														{t.name}
-													</span>
-													<span className="block truncate text-xs text-muted-foreground">
-														{t.subMode} words · {t.blurb}
-													</span>
-												</span>
-											</button>
-										</li>
-									);
-								})}
-							</ul>
-						) : (
-							<p className="text-sm text-muted-foreground">
-								<Link
-									href="/login?callbackURL=/typing/race"
-									className="font-medium text-foreground hover:underline"
+							<div className="space-y-2">
+								<Button
+									className="w-full justify-start"
+									size="lg"
+									disabled={!!creating}
+									onClick={() => create()}
 								>
-									Sign in
-								</Link>{" "}
-								to start a race and invite friends. You can watch without one.
-							</p>
+									{creating === "classic" ? (
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+									) : (
+										<Plus className="mr-2 h-4 w-4" />
+									)}
+									Create a race
+								</Button>
+								<Button
+									variant="outline"
+									className="w-full justify-start"
+									disabled={!!creating}
+									onClick={() => create("classic", { invite: true })}
+								>
+									{creating === "invite" ? (
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+									) : (
+										<UserPlus className="mr-2 h-4 w-4" />
+									)}
+									Invite friends
+								</Button>
+								<Button
+									variant="ghost"
+									className="w-full justify-start"
+									disabled={!!creating}
+									onClick={quick}
+								>
+									{creating === "quick" ? (
+										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+									) : (
+										<Zap className="mr-2 h-4 w-4" />
+									)}
+									Quick race
+									<span className="ml-auto text-xs font-normal text-subtle">
+										join any lobby
+									</span>
+								</Button>
+								<ol className="mt-3 space-y-2.5 border-t pt-3 text-xs text-muted-foreground">
+									{[
+										[
+											"Create a lobby",
+											"Pick the template, rules and length inside it.",
+										],
+										[
+											"Invite",
+											"Friends by name, any @username, or share the link.",
+										],
+										["Start", "The host starts once two or more are in."],
+									].map(([title, text], i) => (
+										<li key={title} className="flex gap-2.5">
+											<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-foreground">
+												{i + 1}
+											</span>
+											<span>
+												<span className="font-medium text-foreground">
+													{title}.
+												</span>{" "}
+												{text}
+											</span>
+										</li>
+									))}
+								</ol>
+							</div>
+						) : (
+							<div className="space-y-3">
+								<p className="text-sm text-muted-foreground">
+									Sign in to create a race and invite friends. You can watch
+									without an account.
+								</p>
+								<Button asChild className="w-full">
+									<Link href="/login?callbackURL=/typing/race">
+										Sign in to race
+									</Link>
+								</Button>
+							</div>
 						)}
 					</Rail>
 
@@ -371,15 +409,37 @@ export default function RacesPage() {
 							</p>
 							<h1 className="text-2xl font-semibold tracking-tight">Races</h1>
 						</div>
-						<div className="relative w-full sm:w-80">
-							<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
-							<Input
-								aria-label="Search races"
-								placeholder="Search by race, host or @username"
-								value={f.q}
-								onChange={(e) => set({ q: e.target.value })}
-								className="h-10 pl-9"
-							/>
+						<div className="flex w-full items-center gap-2 sm:w-auto">
+							{signedIn && (
+								<Button
+									onClick={() => create()}
+									disabled={!!creating}
+									className="h-10 shrink-0"
+								>
+									<Plus className="mr-1.5 h-4 w-4" /> Create a race
+								</Button>
+							)}
+							{signedIn && (
+								<Button
+									variant="outline"
+									onClick={() => create("classic", { invite: true })}
+									disabled={!!creating}
+									className="h-10 shrink-0 lg:hidden"
+									aria-label="Invite friends to a new race"
+								>
+									<UserPlus className="h-4 w-4" />
+								</Button>
+							)}
+							<div className="relative w-full sm:w-80">
+								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+								<Input
+									aria-label="Search races"
+									placeholder="Search by race, host or @username"
+									value={f.q}
+									onChange={(e) => set({ q: e.target.value })}
+									className="h-10 pl-9"
+								/>
+							</div>
 						</div>
 					</div>
 

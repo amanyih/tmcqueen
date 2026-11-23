@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CarFront } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -55,8 +55,8 @@ export function AvatarGrid({
 	);
 }
 
-/** "Pick your car": change your avatar on the spot (e.g. in a race lobby). */
-export function PickYourCar({
+/** "Choose your avatar": change it on the spot (e.g. in a race lobby). */
+export function ChooseAvatar({
 	name,
 	avatar,
 	className,
@@ -75,7 +75,7 @@ export function PickYourCar({
 			void queryClient.invalidateQueries({ queryKey: ["me"] });
 			setOpen(false);
 		} catch {
-			toast.error("Couldn't change your car");
+			toast.error("Couldn't change your avatar");
 		} finally {
 			setSaving(false);
 		}
@@ -88,12 +88,12 @@ export function PickYourCar({
 					className,
 				)}
 			>
-				<CarFront className="h-3.5 w-3.5" />
-				Pick your car
+				<UserRound className="h-3.5 w-3.5" />
+				Choose your avatar
 			</PopoverTrigger>
 			<PopoverContent align="start" className="w-auto p-3">
 				<p className="mb-2 text-xs font-medium text-muted-foreground">
-					Your car on the track
+					Your avatar on the track
 				</p>
 				<AvatarGrid
 					name={name}

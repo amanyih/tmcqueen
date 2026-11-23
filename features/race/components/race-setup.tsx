@@ -97,7 +97,8 @@ export function RaceSetup({
 
 	return (
 		<section
-			className="space-y-4 rounded-xl border p-5"
+			id="race-setup"
+			className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5"
 			aria-label="Race setup"
 		>
 			<div className="flex items-baseline justify-between">
@@ -108,36 +109,50 @@ export function RaceSetup({
 			</div>
 			<div className="space-y-2">
 				<span className="text-sm text-muted-foreground">Template</span>
-				<fieldset className="flex flex-wrap gap-1.5" aria-label="Race template">
-					{RACE_TEMPLATES.map((t) => (
-						<button
-							key={t.id}
-							type="button"
-							disabled={disabled}
-							aria-pressed={race.template === t.id}
-							onClick={() => save({ template: t.id })}
-							title={`${t.subMode} words · ${WIN_RULES[t.winRule].label}`}
-							className={cn(
-								"rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-								race.template === t.id
-									? "bg-primary/10 text-foreground ring-1 ring-primary/40"
-									: "bg-muted text-muted-foreground hover:text-foreground",
-							)}
-						>
-							{t.name}
-						</button>
-					))}
-					<span
-						className={cn(
-							"rounded-lg px-2.5 py-1.5 text-xs",
-							race.template
-								? "text-subtle"
-								: "bg-primary/10 font-medium ring-1 ring-primary/40",
-						)}
-					>
-						Custom
-					</span>
+				<fieldset
+					className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+					aria-label="Race template"
+				>
+					{RACE_TEMPLATES.map((t) => {
+						const Icon = WIN_RULES[t.winRule].icon;
+						const active = race.template === t.id;
+						return (
+							<button
+								key={t.id}
+								type="button"
+								disabled={disabled}
+								aria-pressed={active}
+								onClick={() => save({ template: t.id })}
+								className={cn(
+									"flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed",
+									active
+										? "border-primary/50 bg-primary/[0.07]"
+										: "hover:bg-accent disabled:opacity-60",
+								)}
+							>
+								<span
+									className={cn(
+										"flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+										active ? "bg-primary text-primary-foreground" : "bg-muted",
+									)}
+								>
+									<Icon className="h-3.5 w-3.5" />
+								</span>
+								<span className="min-w-0">
+									<span className="block text-sm font-medium">{t.name}</span>
+									<span className="block truncate text-xs text-muted-foreground">
+										{t.subMode} words · {WIN_RULES[t.winRule].label}
+									</span>
+								</span>
+							</button>
+						);
+					})}
 				</fieldset>
+				{!race.template && (
+					<p className="text-xs text-muted-foreground">
+						Custom: settings changed by hand.
+					</p>
+				)}
 			</div>
 			<div className="space-y-1.5">
 				<label htmlFor="race-name" className="text-sm text-muted-foreground">

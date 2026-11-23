@@ -30,6 +30,7 @@ import {
 	RaceTrack,
 } from "@/features/race/components";
 import { LobbySeats } from "@/features/race/components/lobby-seats";
+import { focusPanel, LobbySteps } from "@/features/race/components/lobby-steps";
 import { RaceCockpit } from "@/features/race/components/race-cockpit";
 import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
 import { RaceSummary } from "@/features/race/components/race-summary";
@@ -159,6 +160,18 @@ export default function RacePage() {
 		autoJoined.current = true;
 		void join();
 	}, [searchParams, connection, race, meId, join]);
+
+	// "Invite friends" from the races page opens on the invite panel.
+	const invitePanel = useRef(false);
+	const inLobby =
+		race?.status === "WAITING" &&
+		!!race.participants.some((p) => p.id === meId);
+	useEffect(() => {
+		if (invitePanel.current || searchParams.get("invite") !== "1" || !inLobby)
+			return;
+		invitePanel.current = true;
+		requestAnimationFrame(() => focusPanel("race-invite"));
+	}, [searchParams, inLobby]);
 
 	const sound = useRaceSound();
 	const keySound = usePreferences((s) => s.keySound);
@@ -387,18 +400,21 @@ export default function RacePage() {
 						/>
 					)}
 
+					{race.status === "WAITING" && me && (
+						<LobbySteps race={race} meId={meId} onStart={handleStart} />
+					)}
+
 					{race.status === "WAITING" && (
 						<LobbySeats
 							race={race}
 							meId={meId}
-							onStart={handleStart}
 							onLeave={handleLeave}
 							onCancel={handleCancel}
 						/>
 					)}
 
 					{race.status === "WAITING" && me && (
-						<div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 							<RaceSetup race={race} editable={race.host.id === meId} />
 							<LobbyInvite race={race} />
 						</div>

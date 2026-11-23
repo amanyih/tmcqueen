@@ -1,8 +1,8 @@
 "use client";
 
-import { Crown, LogOut, Play, XCircle } from "lucide-react";
+import { Crown, LogOut, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PickYourCar } from "@/features/shared/components/avatar-picker";
+import { ChooseAvatar } from "@/features/shared/components/avatar-picker";
 import { cn } from "@/lib/utils";
 import { levelOf } from "../rules";
 import type { RaceState } from "../types";
@@ -12,13 +12,11 @@ import { RacerAvatar } from "./racer-avatar";
 export function LobbySeats({
 	race,
 	meId,
-	onStart,
 	onLeave,
 	onCancel,
 }: {
 	race: RaceState;
 	meId?: string;
-	onStart: () => void;
 	onLeave: () => void;
 	onCancel: () => void;
 }) {
@@ -59,7 +57,10 @@ export function LobbySeats({
 						return (
 							<li
 								key={`seat-${i}`}
-								className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed text-subtle"
+								className={cn(
+									"min-h-[7.5rem] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed text-subtle",
+									i === race.participants.length ? "flex" : "hidden sm:flex",
+								)}
 							>
 								<span className="font-mono text-xs">P{i + 1}</span>
 								<span className="text-xs">Open seat</span>
@@ -78,7 +79,7 @@ export function LobbySeats({
 						>
 							<div className="flex items-center justify-between">
 								{me ? (
-									<PickYourCar
+									<ChooseAvatar
 										name={racer.displayName}
 										avatar={racer.avatar}
 										className="-ml-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -150,20 +151,15 @@ export function LobbySeats({
 				<p className="text-sm text-muted-foreground">
 					{isHost
 						? enough
-							? "Everyone in? Start when you're ready."
+							? "Everyone in? Start from the steps above."
 							: "Invite a friend or share the link, then start when they're in."
 						: "Waiting for the host to start the race."}
 				</p>
 				<div className="flex items-center gap-2">
 					{isHost && (
-						<>
-							<Button variant="ghost" onClick={onCancel}>
-								<XCircle className="mr-2 h-4 w-4" /> Cancel race
-							</Button>
-							<Button onClick={onStart} disabled={!enough} size="lg">
-								<Play className="mr-2 h-4 w-4" /> Start race
-							</Button>
-						</>
+						<Button variant="ghost" onClick={onCancel}>
+							<XCircle className="mr-2 h-4 w-4" /> Cancel race
+						</Button>
 					)}
 					{isParticipant && !isHost && (
 						<Button variant="outline" onClick={onLeave}>

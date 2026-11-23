@@ -73,7 +73,13 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await saveResult(page, headers, 88);
 
 	await page.goto("/leaderboard");
-	await page.getByRole("radio", { name: "Words", exact: true }).click();
+	// Retry until hydrated: an early click can land before React does.
+	await expect(async () => {
+		await page.getByRole("radio", { name: "Words", exact: true }).click();
+		await expect(page.getByRole("button", { name: "50 words" })).toBeVisible({
+			timeout: 2_000,
+		});
+	}).toPass({ timeout: 30_000 });
 	await page.getByRole("button", { name: "50 words" }).click();
 	await page.getByRole("button", { name: "Language" }).click();
 	await page.getByRole("option", { name: /Amharic/ }).click();
