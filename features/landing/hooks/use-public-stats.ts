@@ -8,6 +8,7 @@ export type PublicStats = {
 	topWpm: number;
 	podium: {
 		userId: string;
+		username?: string;
 		displayName: string;
 		avatar: string;
 		wpm: number;

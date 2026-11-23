@@ -1,14 +1,16 @@
-import { Medal, Trophy } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { ordinal } from "../lib/standings";
 import type { RaceResultEntry } from "../types";
 import { RacerAvatar } from "./racer-avatar";
 
-const medal = ["text-yellow-500", "text-slate-400", "text-amber-700"];
+const placeTone = ["text-gold", "text-silver", "text-bronze"];
 
 /** One decimal so a single typo never rounds up to a perfect 100%. */
 export const formatAccuracy = (accuracy: number) =>
 	`${accuracy >= 100 ? 100 : (Math.floor(accuracy * 10) / 10).toFixed(1)}%`;
 
+/** Full standings, including racers who did not finish. */
 export function RaceResults({
 	results,
 	meId,
@@ -19,63 +21,62 @@ export function RaceResults({
 	return (
 		<div className="overflow-x-auto">
 			<table className="w-full text-sm" aria-label="Race results">
-				<thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-					<tr>
-						<th className="py-2 pr-2">#</th>
-						<th className="py-2">Racer</th>
-						<th className="py-2 text-right">WPM</th>
-						<th className="py-2 text-right">Accuracy</th>
-						<th className="py-2 text-right">Time</th>
+				<thead className="text-left text-xs text-muted-foreground">
+					<tr className="border-b">
+						<th className="py-2 pr-3 font-normal">Place</th>
+						<th className="py-2 font-normal">Racer</th>
+						<th className="py-2 text-right font-normal">Score</th>
+						<th className="py-2 text-right font-normal">WPM</th>
+						<th className="py-2 text-right font-normal">Accuracy</th>
+						<th className="py-2 text-right font-normal">Time</th>
 					</tr>
 				</thead>
 				<tbody>
 					{results.map((result) => {
 						const dnf = result.completionTime === null;
+						const me = result.userId === meId;
 						return (
 							<tr
 								key={result.userId}
 								className={cn(
-									"border-t border-border",
-									result.userId === meId && "bg-primary/5",
+									"border-b last:border-0",
+									me && "bg-primary/[0.05]",
 								)}
 							>
-								<td className="py-2 pr-2 font-semibold tabular-nums">
-									{!dnf && result.rank <= 3 ? (
-										result.isWinner ? (
-											<Trophy
-												className={cn("h-4 w-4", medal[0])}
-												aria-label="1st"
-											/>
-										) : (
-											<Medal
-												className={cn("h-4 w-4", medal[result.rank - 1])}
-												aria-label={`${result.rank}th`}
-											/>
-										)
-									) : (
-										result.rank
+								<td
+									className={cn(
+										"py-2.5 pr-3 font-mono tabular-nums",
+										dnf
+											? "text-subtle"
+											: (placeTone[result.rank - 1] ?? "text-muted-foreground"),
 									)}
+								>
+									{dnf ? "DNF" : ordinal(result.rank)}
 								</td>
-								<td className="py-2">
-									<span className="flex items-center gap-2">
+								<td className="py-2.5">
+									<Link
+										href={`/u/${result.username || result.userId}`}
+										className="flex items-center gap-2 hover:underline"
+									>
 										<RacerAvatar racer={result} className="h-6 w-6" />
-										{result.displayName}
-										{result.userId === meId && (
-											<span className="text-xs text-muted-foreground">
-												(you)
-											</span>
-										)}
-									</span>
+										<span className={cn(me && "font-medium")}>
+											{result.displayName}
+										</span>
+										{me && <span className="text-xs text-subtle">you</span>}
+									</Link>
 								</td>
-								<td className="py-2 text-right tabular-nums">
+								<td className="py-2.5 text-right font-mono font-medium tabular-nums">
+									{dnf ? "–" : Math.round(result.score)}
+								</td>
+								<td className="py-2.5 text-right font-mono tabular-nums">
 									{Math.round(result.wpm)}
 								</td>
-								<td className="py-2 text-right tabular-nums">
+								<td className="py-2.5 text-right font-mono tabular-nums">
 									{dnf ? "–" : formatAccuracy(result.accuracy)}
 								</td>
-								<td className="py-2 text-right tabular-nums">
+								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
 									{result.completionTime === null
-										? "DNF"
+										? "–"
 										: `${(result.completionTime / 1000).toFixed(1)}s`}
 								</td>
 							</tr>

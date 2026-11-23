@@ -60,9 +60,8 @@ test("saved practice defaults load when opening practice", async ({ page }) => {
 
 	// An explicit URL still wins over the saved default.
 	await page.goto("/typing/practice?subMode=60");
-	await expect(page.getByRole("radio", { name: "60" })).toHaveAttribute(
-		"data-state",
-		"on",
+	await expect(page.getByRole("button", { name: "Test length" })).toHaveText(
+		/for 1 minute/,
 	);
 });
 
@@ -76,13 +75,13 @@ test("leaderboard filters by test and links to public profiles", async ({
 	await page.goto("/leaderboard");
 	await page.getByRole("radio", { name: "Words", exact: true }).click();
 	await page.getByRole("radio", { name: "50 words" }).click();
-	await page.getByLabel("Language").selectOption("amharic");
+	await page.getByRole("radio", { name: "Amharic" }).click();
 	const row = page.getByRole("listitem").filter({ hasText: name });
-	await expect(row).toContainText("88 WPM");
-	await expect(row).toContainText("(you)");
+	await expect(row).toContainText(/88\s*wpm/);
+	await expect(row).toContainText("you");
 
 	await row.getByRole("link", { name }).click();
-	await expect(page).toHaveURL(/\/u\/[0-9a-f-]{36}$/);
+	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
 	await expect(page.getByText("Accuracy Master")).toBeVisible();
 });
@@ -94,7 +93,7 @@ test("profile shows stats and can be edited", async ({ page }) => {
 	await page.goto("/profile");
 	await expect(page.getByText("Best WPM").locator("..")).toContainText("61");
 	await expect(
-		page.getByRole("table", { name: "Personal bests" }),
+		page.getByRole("list", { name: "Personal bests" }),
 	).toContainText("50 words");
 	await expect(page.getByRole("img", { name: /WPM per test/ })).toBeVisible();
 
@@ -140,4 +139,12 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 	await expect(
 		page.getByRole("button", { name: "Notifications", exact: true }),
 	).toBeVisible();
+
+	// Clicking a notification closes the sheet and follows its link.
+	await page
+		.getByRole("button", { name: "Notifications", exact: true })
+		.click();
+	await page.getByText("Badge unlocked: 50 WPM").click();
+	await expect(page.getByRole("dialog")).toBeHidden();
+	await expect(page).toHaveURL(/\/profile$/);
 });

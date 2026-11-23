@@ -10,9 +10,9 @@ type TypingWordProps = {
 };
 
 const statusClass = {
-	correct: "text-success",
-	incorrect: "text-destructive underline decoration-destructive/60",
-	pending: "text-muted-foreground/60",
+	correct: "text-foreground",
+	incorrect: "text-error underline decoration-error/50 underline-offset-4",
+	pending: "text-pending",
 } as const;
 
 function TypingWordImpl({
@@ -27,20 +27,25 @@ function TypingWordImpl({
 	return (
 		<span
 			data-word={wordIndex}
-			className={cn("inline-block leading-[1.6]", isSpace && "w-[0.6em]")}
+			className={cn(
+				"inline-block rounded-md leading-[1.7] transition-colors duration-150",
+				isSpace ? "w-[0.42em]" : "px-[0.06em]",
+				isActive && !isSpace && "typing-active bg-primary/[0.08]",
+			)}
 		>
 			{word.letters.map((letter, letterIndex) => (
 				<span
 					key={letterIndex}
+					data-status={letter.status}
 					className={cn(
 						"relative",
 						statusClass[letter.status],
-						isSpace && letter.status === "incorrect" && "bg-destructive/30",
+						isSpace && letter.status === "incorrect" && "bg-error/25",
 					)}
 				>
 					{isActive && letterIndex === currentLetterIndex && (
 						<span
-							className="absolute -left-px top-[10%] h-[80%] w-[2px] bg-primary animate-blink"
+							className="typing-caret absolute rounded-full bg-caret shadow-[0_0_10px_hsl(var(--caret)/0.6)] animate-blink"
 							aria-hidden="true"
 						/>
 					)}

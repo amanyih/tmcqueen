@@ -27,13 +27,13 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Do I need to sign up to race?",
 		answer:
-			"Yes, you need to sign up to participate in races. This allows us to save your race statistics and provide leaderboards.",
+			"You can browse races as a guest; signing in is only needed to join or start one. Practice never needs an account — your last guest result is saved when you sign in.",
 		value: "item-3",
 	},
 	{
 		question: "Can I create a race and invite others to my race?",
 		answer:
-			"Absolutely! You can create a custom race and invite your friends or other users to compete with you.",
+			"Absolutely. Start a race in one click and invite your friends — or anyone, by their exact @username.",
 		value: "item-4",
 	},
 	{
@@ -57,20 +57,15 @@ const FAQList: FAQProps[] = [
 	{
 		question: "Which languages can I practice in?",
 		answer:
-			"English and Amharic, for both practice tests and races. Amharic works with your system's Amharic keyboard (input method).",
+			"English and Amharic today, for both practice and races, with more on the way. Non-Latin scripts work with your system's keyboard input method.",
 		value: "item-8",
 	},
 ];
 
 export const FAQ = () => {
 	return (
-		<section id="faq" className="container py-24 sm:py-32">
-			<h2 className="text-3xl md:text-4xl font-bold mb-4">
-				Frequently Asked{" "}
-				<span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-					Questions
-				</span>
-			</h2>
+		<section id="faq" className="space-y-2">
+			<h2 className="text-xl font-semibold tracking-tight">Questions</h2>
 
 			<Accordion type="single" collapsible className="w-full AccordionRoot">
 				{FAQList.map(({ question, answer, value }: FAQProps) => (

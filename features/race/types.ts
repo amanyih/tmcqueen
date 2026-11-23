@@ -5,9 +5,16 @@ export type RaceStatus =
 	| "FINISHED"
 	| "CANCELLED";
 
-export type RaceProfile = { id: string; displayName: string; avatar: string };
+export type RaceProfile = {
+	id: string;
+	username: string;
+	displayName: string;
+	avatar: string;
+};
 
 export type RaceParticipant = RaceProfile & {
+	/** Finishing order (1 = first across the line), null while racing. */
+	place: number | null;
 	position: number;
 	wpm: number;
 	finished: boolean;
@@ -16,6 +23,7 @@ export type RaceParticipant = RaceProfile & {
 
 export type RaceResultEntry = {
 	userId: string;
+	username: string;
 	displayName: string;
 	avatar: string;
 	rank: number;
@@ -23,6 +31,9 @@ export type RaceResultEntry = {
 	accuracy: number;
 	completionTime: number | null;
 	isWinner: boolean;
+	/** net WPM × accuracy² — decides the winner. */
+	score: number;
+	mistakes: number;
 };
 
 /** Server-authoritative race snapshot (`race:state`). */
@@ -44,6 +55,8 @@ export type RaceState = {
 	endsAt: string | null;
 	serverTime: string;
 	results: RaceResultEntry[];
+	/** Set once someone starts a rematch. */
+	rematchId: string | null;
 	createdAt: string;
 };
 
@@ -59,7 +72,23 @@ export type RaceListItem = {
 	hasPunctuation: boolean;
 	host: RaceProfile;
 	participantCount: number;
+	/** The first few racers, for avatar stacks. */
+	racers: RaceProfile[];
 	createdAt: string;
+};
+
+export type RacePulse = {
+	open: number;
+	racing: number;
+	racersOnline: number;
+	recent: {
+		raceId: string;
+		name: string;
+		racers: number;
+		at: string;
+		winner?: RaceProfile;
+		wpm: number;
+	}[];
 };
 
 export type RaceMessage = {

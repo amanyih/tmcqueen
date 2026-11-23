@@ -1,7 +1,8 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { usePendingResultSync } from "@/features/practice/hooks/use-pending-result-sync";
 import { clearApiToken, get } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { useAuthStore } from "@/store";
@@ -19,6 +20,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const setLoading = useAuthStore((state) => state.setLoading);
 	const sessionUser = session?.user;
 	const { setTheme } = useTheme();
+	// Set only when Hudson returned the profile, i.e. saving will work.
+	const [hudsonUserId, setHudsonUserId] = useState<string | null>(null);
+	usePendingResultSync(hudsonUserId);
 
 	useEffect(() => {
 		if (isPending) {
@@ -28,6 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 		if (!sessionUser) {
 			clearApiToken();
+			setHudsonUserId(null);
 			logout();
 			setLoading(false);
 			return;
@@ -35,6 +40,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 		let cancelled = false;
 		get<User>("/user/me")
+			.then((user) => {
+				if (!cancelled) setHudsonUserId(user.id);
+				return user;
+			})
 			.catch(
 				() =>
 					({

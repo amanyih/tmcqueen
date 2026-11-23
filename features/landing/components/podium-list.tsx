@@ -4,66 +4,51 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePublicStats } from "../hooks/use-public-stats";
 
+const tone = ["text-gold", "text-silver", "text-bronze"];
+
 export const PodiumList = () => {
 	const { data } = usePublicStats();
-	if (!data) return null;
-	const racers = data.podium.map((racer, i) => ({
-		rank: String(i + 1).padStart(2, "0"),
-		name: racer.displayName,
-		wpm: Math.round(racer.wpm),
-		userId: racer.userId,
-	}));
+	if (!data) return <div />;
 
 	return (
-		<div className="absolute bottom-16 left-10 md:bottom-20 md:left-20 z-10 hidden lg:block">
-			<div className="flex flex-col gap-8 text-left">
-				<motion.div
-					initial={{ opacity: 0, x: -30 }}
-					animate={{ opacity: 1, x: 0 }}
-					transition={{ delay: 1, duration: 1 }}
+		<motion.section
+			initial={{ opacity: 0, y: 16 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ delay: 0.8, duration: 0.8 }}
+			className="w-full max-w-sm rounded-2xl border border-white/10 bg-black/45 p-5 backdrop-blur-md"
+			aria-label="Fastest typists"
+		>
+			<h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-white/60">
+				Fastest typists
+			</h2>
+			{data.podium.length === 0 ? (
+				<Link
+					href="/typing/practice"
+					className="text-sm text-white/80 hover:text-white"
 				>
-					<h3 className="text-[9px] uppercase tracking-[0.4em] text-white/60 mb-6 font-medium flex items-center gap-3">
-						<div className="w-6 h-[1px] bg-primary" />
-						Podium
-					</h3>
-					<div className="flex flex-col gap-6">
-						{racers.length === 0 && (
+					The podium is empty — be the first →
+				</Link>
+			) : (
+				<ol className="space-y-2.5">
+					{data.podium.map((racer, i) => (
+						<li key={racer.userId} className="flex items-center gap-3">
+							<span className={`w-5 font-mono text-sm ${tone[i]}`}>
+								{i + 1}
+							</span>
 							<Link
-								href="/typing/practice"
-								className="text-[10px] uppercase tracking-[0.25em] text-white/70 hover:text-primary"
+								href={`/u/${racer.username || racer.userId}`}
+								className="flex-1 truncate text-[15px] font-medium text-white hover:underline"
 							>
-								The podium is empty — be first
+								{racer.displayName}
 							</Link>
-						)}
-						{racers.map((racer, i) => (
-							<motion.div
-								key={racer.userId}
-								initial={{ opacity: 0, x: -20 }}
-								animate={{ opacity: 1, x: 0 }}
-								transition={{
-									delay: 1.2 + i * 0.15,
-									duration: 1,
-									ease: [0.22, 1, 0.36, 1],
-								}}
-								className="group flex items-center gap-4 cursor-default"
-							>
-								<span className="text-3xl font-black text-white/30 group-hover:text-primary transition-colors duration-500 italic drop-shadow-sm">
-									{racer.rank}
-								</span>
-								<div className="flex flex-col justify-center">
-									<span className="text-[10px] font-bold tracking-[0.25em] text-white group-hover:text-white transition-colors uppercase drop-shadow-md">
-										{racer.name}
-									</span>
-									<span className="text-[9px] text-white/60 tracking-wider group-hover:text-primary transition-colors mt-1 drop-shadow-sm">
-										{racer.wpm}{" "}
-										<span className="text-[8px] opacity-70">WPM</span>
-									</span>
-								</div>
-							</motion.div>
-						))}
-					</div>
-				</motion.div>
-			</div>
-		</div>
+							<span className="font-mono text-sm text-white/80">
+								{Math.round(racer.wpm)}
+								<span className="ml-1 text-xs text-white/50">wpm</span>
+							</span>
+						</li>
+					))}
+				</ol>
+			)}
+		</motion.section>
 	);
 };

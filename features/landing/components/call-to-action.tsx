@@ -1,49 +1,51 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowRight, Flag } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export const CallToAction = () => {
 	return (
-		<section className="relative z-10 w-full h-full flex flex-col items-center justify-center gap-10 translate-y-4">
-			{/* Action Verb */}
-			<motion.div
-				initial={{ opacity: 0, y: 20 }}
+		<section className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-8">
+			<motion.h1
+				initial={{ opacity: 0, y: 16 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ delay: 0.5, duration: 1 }}
-				className="flex items-center gap-4 opacity-80"
+				transition={{ delay: 0.3, duration: 0.8 }}
+				className="max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)] sm:text-6xl lg:text-7xl"
 			>
-				<div className="h-[1px] w-8 bg-primary/60" />
-				<span className="text-[11px] font-black uppercase tracking-[0.6em] text-white/90 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
-					TYPE
-				</span>
-				<div className="h-[1px] w-8 bg-primary/60" />
-			</motion.div>
-
-			{/* Buttons */}
+				Type fast.
+				<br />
+				<span className="text-primary">Race your friends.</span>
+			</motion.h1>
+			<motion.p
+				initial={{ opacity: 0, y: 16 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ delay: 0.45, duration: 0.8 }}
+				className="mt-5 max-w-xl text-lg text-white/75"
+			>
+				Warm up with a timed lap, see exactly where you lose speed, then line up
+				against friends in real time.
+			</motion.p>
 			<motion.div
-				initial={{ opacity: 0, scale: 0.95 }}
-				animate={{ opacity: 1, scale: 1 }}
-				transition={{ delay: 0.8, duration: 0.8 }}
-				className="flex flex-col sm:flex-row gap-6"
+				initial={{ opacity: 0, y: 16 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ delay: 0.6, duration: 0.8 }}
+				className="mt-9 flex flex-col gap-3 sm:flex-row"
 			>
-				{/* Practice: Ghost Button */}
-				<Button
-					asChild
-					variant="outline"
-					className="h-16 w-52 rounded-none border border-white/20 bg-transparent text-white hover:bg-white hover:text-black hover:border-white transition-all duration-500 uppercase tracking-[0.3em] font-light text-[10px]"
+				<Link
+					href="/typing/practice"
+					className="group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-7 text-base font-semibold text-primary-foreground shadow-[0_10px_40px_-10px_hsl(var(--primary)/0.8)] transition-transform hover:-translate-y-0.5"
 				>
-					<Link href="/typing/practice">Practice</Link>
-				</Button>
-
-				{/* Race: Primary Theme Button */}
-				<Button
-					asChild
-					className="h-16 w-52 rounded-none bg-primary text-white border border-primary hover:bg-white hover:text-primary hover:border-white transition-all duration-500 uppercase tracking-[0.3em] font-bold text-[10px] shadow-[0_0_30px_-10px_rgba(220,38,38,0.6)]"
+					Start typing
+					<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+				</Link>
+				<Link
+					href="/typing/race"
+					className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-7 text-base font-medium text-white backdrop-blur transition-colors hover:border-white/50 hover:bg-white/10"
 				>
-					<Link href="/typing/race">To The Race</Link>
-				</Button>
+					<Flag className="h-4 w-4" />
+					Race friends
+				</Link>
 			</motion.div>
 		</section>
 	);

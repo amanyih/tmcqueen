@@ -1,0 +1,27 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** A titled block on profile pages. */
+export function ProfileSection({
+	title,
+	children,
+	className,
+}: {
+	title: string;
+	children: ReactNode;
+	className?: string;
+}) {
+	return (
+		<section
+			className={cn("space-y-4 rounded-2xl border bg-card p-5", className)}
+		>
+			<h2 className="text-sm font-semibold">{title}</h2>
+			{children}
+		</section>
+	);
+}
+
+export const tabListClass =
+	"h-auto gap-1 rounded-none border-b bg-transparent p-0 justify-start w-full";
+export const tabClass =
+	"relative rounded-none border-b-2 border-transparent bg-transparent px-3 pb-2.5 pt-1 text-sm text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none";

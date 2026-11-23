@@ -9,7 +9,7 @@ import {
 
 const AboutPage = () => {
 	return (
-		<main className="container mx-auto py-12 px-4 lg:px-8 space-y-12">
+		<main className="container max-w-4xl space-y-14 py-10">
 			<About />
 			<Features />
 			<HowItWorks />

@@ -4,15 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthFrame } from "@/features/auth/components/auth-frame";
 import {
 	FormMessage,
 	type FormMessageState,
@@ -58,43 +52,38 @@ function ResetPasswordForm() {
 	};
 
 	return (
-		<Card className="mx-auto max-w-sm">
-			<CardHeader>
-				<CardTitle>Reset password</CardTitle>
-				<CardDescription>
-					Choose a new password for your account.
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleSubmit} className="grid gap-4">
-					<div className="grid gap-2">
-						<Label htmlFor="password">New password</Label>
-						<Input
-							id="password"
-							type="password"
-							required
-							minLength={8}
-							value={password}
-							onChange={(event) => setPassword(event.target.value)}
-							disabled={!token || loading || done}
-						/>
-					</div>
-					<FormMessage message={message} />
-					<Button type="submit" disabled={!token || loading || done}>
-						{loading ? "Updating..." : "Update password"}
-					</Button>
-					<Link href="/login" className="text-center text-sm underline">
-						Back to login
-					</Link>
-				</form>
-			</CardContent>
-		</Card>
+		<AuthFrame
+			title="Reset password"
+			description={<>Choose a new password for your account.</>}
+		>
+			<form onSubmit={handleSubmit} className="grid gap-4">
+				<div className="grid gap-2">
+					<Label htmlFor="password">New password</Label>
+					<Input
+						id="password"
+						type="password"
+						required
+						minLength={8}
+						value={password}
+						onChange={(event) => setPassword(event.target.value)}
+						disabled={!token || loading || done}
+					/>
+				</div>
+				<FormMessage message={message} />
+				<Button type="submit" disabled={!token || loading || done}>
+					{loading ? "Updating..." : "Update password"}
+				</Button>
+				<Link href="/login" className="text-center text-sm underline">
+					Back to login
+				</Link>
+			</form>
+		</AuthFrame>
 	);
 }
 
 export default function ResetPasswordPage() {
 	return (
-		<div className="flex min-h-screen w-full items-center justify-center px-4">
+		<div className="flex w-full justify-center">
 			<Suspense fallback={null}>
 				<ResetPasswordForm />
 			</Suspense>

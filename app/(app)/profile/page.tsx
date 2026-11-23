@@ -1,16 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FriendsPanel } from "@/features/friends/components";
 import {
 	ActivityChart,
 	BadgeGrid,
 	EditProfileDialog,
 	PersonalBests,
 	ProfileHeader,
+	ProfileSection,
 	RecentPractice,
 	RecentRaces,
+	tabClass,
+	tabListClass,
 	WpmChart,
 } from "@/features/profile/components";
 import type {
@@ -41,7 +45,7 @@ export default function ProfilePage() {
 
 	if (me.error) {
 		return (
-			<main className="container mx-auto px-4 py-8">
+			<main className="container py-8">
 				<p className="text-destructive">
 					Couldn&apos;t load your profile: {me.error.message}
 				</p>
@@ -50,7 +54,7 @@ export default function ProfilePage() {
 	}
 	if (!me.data) {
 		return (
-			<main className="container mx-auto space-y-6 px-4 py-8">
+			<main className="container max-w-5xl space-y-6 py-8">
 				<Skeleton className="h-48 w-full" />
 				<Skeleton className="h-64 w-full" />
 			</main>
@@ -60,74 +64,65 @@ export default function ProfilePage() {
 	const practice = results.data ?? [];
 
 	return (
-		<main className="container mx-auto space-y-6 px-4 py-8">
+		<main className="container max-w-5xl space-y-6 py-8">
 			<ProfileHeader
 				profile={me.data}
-				action={<EditProfileDialog data={me.data.UserData} />}
+				action={<EditProfileDialog profile={me.data} />}
 			/>
 
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<Card>
-					<CardHeader>
-						<CardTitle>
-							Speed over your last {practice.length || ""} tests
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						{practice.length > 1 ? (
-							<WpmChart results={practice} />
-						) : (
-							<p className="text-sm text-muted-foreground">
-								Complete a couple of tests to see your progress.
-							</p>
-						)}
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader>
-						<CardTitle>Tests per day (last 30 days)</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<ActivityChart results={practice} />
-					</CardContent>
-				</Card>
-			</div>
+			<Tabs defaultValue="overview" className="space-y-6">
+				<TabsList className={tabListClass}>
+					<TabsTrigger value="overview" className={tabClass}>
+						Overview
+					</TabsTrigger>
+					<TabsTrigger value="friends" className={tabClass}>
+						Friends
+					</TabsTrigger>
+					<TabsTrigger value="badges" className={tabClass}>
+						Badges
+					</TabsTrigger>
+				</TabsList>
 
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<Card>
-					<CardHeader>
-						<CardTitle>Personal bests</CardTitle>
-					</CardHeader>
-					<CardContent>
+				<TabsContent value="overview" className="mt-0 space-y-6">
+					<ProfileSection title="Personal bests">
 						<PersonalBests rows={bests.data ?? []} />
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader>
-						<CardTitle>Recent practice</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<RecentPractice results={practice.slice(0, 8)} />
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader>
-						<CardTitle>Recent races</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<RecentRaces races={races.data ?? []} />
-					</CardContent>
-				</Card>
-			</div>
+					</ProfileSection>
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<ProfileSection
+							title={`Speed over your last ${practice.length || ""} tests`}
+						>
+							{practice.length > 1 ? (
+								<WpmChart results={practice} />
+							) : (
+								<p className="text-sm text-muted-foreground">
+									Complete a couple of tests to see your progress.
+								</p>
+							)}
+						</ProfileSection>
+						<ProfileSection title="Tests per day (last 30 days)">
+							<ActivityChart results={practice} />
+						</ProfileSection>
+					</div>
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<ProfileSection title="Recent practice">
+							<RecentPractice results={practice.slice(0, 8)} />
+						</ProfileSection>
+						<ProfileSection title="Recent races">
+							<RecentRaces races={races.data ?? []} />
+						</ProfileSection>
+					</div>
+				</TabsContent>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>Badges</CardTitle>
-				</CardHeader>
-				<CardContent>
+				<TabsContent value="friends" className="mt-0">
+					<ProfileSection title="Friends">
+						<FriendsPanel />
+					</ProfileSection>
+				</TabsContent>
+
+				<TabsContent value="badges" className="mt-0">
 					<BadgeGrid profile={me.data} />
-				</CardContent>
-			</Card>
+				</TabsContent>
+			</Tabs>
 		</main>
 	);
 }

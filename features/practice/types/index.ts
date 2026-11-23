@@ -2,22 +2,8 @@ import type { ReactNode } from "react";
 
 export type ModeType = "words" | "time";
 
-export type SubModeType = 15 | 30 | 60 | 120 | 25 | 50 | 100;
-
-export type AnalysisType = {
-	testType?: string;
-	timeTaken?: number;
-	wpm: number;
-	rawWpm: number;
-	accuracy: number;
-	consistency: number;
-	correctCharacters: number;
-	incorrectCharacters: number;
-	correctWords: number;
-	incorrectWords: number;
-	totalWords: number;
-	totalCharacters: number;
-};
+/** Seconds (time) or words (words). Presets exist; any length in range works. */
+export type SubModeType = number;
 
 export type WordsRequest = {
 	punctuation: boolean;

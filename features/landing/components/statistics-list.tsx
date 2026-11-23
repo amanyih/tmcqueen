@@ -6,51 +6,31 @@ import { CountUp } from "./count-up";
 
 export const StatisticsList = () => {
 	const { data } = usePublicStats();
-	if (!data) return null;
-	const STATS = [
-		{ label: "Racers", value: data.racers, suffix: "", decimals: 0 },
-		{
-			label: "Top Velocity",
-			value: Math.round(data.topWpm),
-			suffix: " WPM",
-			decimals: 0,
-		},
-		{
-			label: "Tests Typed",
-			value: data.testsCompleted,
-			suffix: "",
-			decimals: 0,
-		},
+	if (!data) return <div />;
+	const stats = [
+		{ label: "Racers", value: data.racers, suffix: "" },
+		{ label: "Top speed", value: Math.round(data.topWpm), suffix: " wpm" },
+		{ label: "Tests typed", value: data.testsCompleted, suffix: "" },
 	];
 
 	return (
-		<div className="absolute bottom-16 right-10 md:bottom-20 md:right-20 z-10 hidden lg:block">
-			<div className="flex flex-col gap-14 text-right">
-				{STATS.map((stat, i) => (
-					<motion.div
-						key={stat.label}
-						initial={{ opacity: 0, x: 50 }}
-						animate={{ opacity: 1, x: 0 }}
-						transition={{
-							delay: 1.2 + i * 0.15,
-							duration: 1.2,
-							ease: [0.22, 1, 0.36, 1],
-						}}
-						className="group cursor-default"
-					>
-						<p className="text-[9px] uppercase tracking-[0.4em] text-white/60 mb-2 font-medium group-hover:text-primary transition-colors duration-500 drop-shadow-sm">
-							{stat.label}
-						</p>
-						<div className="text-6xl xl:text-8xl font-thin tracking-tighter leading-none text-white group-hover:text-white transition-colors duration-500 drop-shadow-md">
-							<CountUp
-								to={stat.value}
-								decimals={stat.decimals}
-								suffix={stat.suffix}
-							/>
-						</div>
-					</motion.div>
-				))}
-			</div>
-		</div>
+		<motion.section
+			initial={{ opacity: 0, y: 16 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={{ delay: 0.9, duration: 0.8 }}
+			className="grid w-full max-w-md grid-cols-3 gap-4 justify-self-end rounded-2xl border border-white/10 bg-black/45 p-5 backdrop-blur-md"
+			aria-label="Site statistics"
+		>
+			{stats.map((stat) => (
+				<div key={stat.label}>
+					<p className="text-xs uppercase tracking-wider text-white/60">
+						{stat.label}
+					</p>
+					<p className="mt-1 font-mono text-2xl text-white">
+						<CountUp to={stat.value} decimals={0} suffix={stat.suffix} />
+					</p>
+				</div>
+			))}
+		</motion.section>
 	);
 };

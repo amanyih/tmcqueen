@@ -10,6 +10,9 @@ export default defineConfig({
 	// The dev server compiles routes on demand and hashes passwords slowly.
 	expect: { timeout: 10_000 },
 	retries: process.env.CI ? 1 : 0,
+	// Multi-browser race specs plus an on-demand-compiling dev server saturate
+	// a laptop; two workers keeps timings realistic.
+	workers: process.env.CI || process.env.E2E_BASE_URL ? undefined : 2,
 	use: {
 		baseURL,
 		trace: "retain-on-failure",

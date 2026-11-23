@@ -32,7 +32,9 @@ async function signOut(page: Page) {
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
 	await expect(page).toHaveURL(`${BASE_URL}/`);
 	await page.goto("/typing/practice");
-	await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
+	await expect(
+		page.getByRole("banner").getByRole("link", { name: "Sign In" }),
+	).toBeVisible();
 }
 
 requireMailpit();
@@ -49,7 +51,8 @@ test("sign up, verify email, sign out, and return to a protected page", async ({
 	await page.getByLabel("Password").fill(password);
 	await page.getByRole("button", { name: "Sign up" }).click();
 
-	await expect(page).toHaveURL(/\/typing\/practice/);
+	// Password hashing + first compile can be slow when specs run in parallel.
+	await expect(page).toHaveURL(/\/typing\/practice/, { timeout: 25_000 });
 	await expect(
 		page.getByText("Please verify your email address"),
 	).toBeVisible();

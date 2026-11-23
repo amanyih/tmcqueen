@@ -38,7 +38,9 @@ export function SocialButtons({
 	return (
 		<>
 			<div className="relative text-center text-xs uppercase text-muted-foreground">
-				<span className="bg-card px-2 relative z-10">or continue with</span>
+				<span className="relative z-10 bg-background px-2">
+					or continue with
+				</span>
 				<div className="absolute inset-x-0 top-1/2 border-t border-border" />
 			</div>
 			<div
@@ -50,6 +52,7 @@ export function SocialButtons({
 					<Button
 						key={provider}
 						variant="outline"
+						size="lg"
 						className="w-full"
 						disabled={disabled}
 						type="button"

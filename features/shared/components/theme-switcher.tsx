@@ -19,11 +19,11 @@ import {
 
 export function Swatches({ colors }: { colors: readonly string[] }) {
 	return (
-		<span className="flex gap-1" aria-hidden>
+		<span className="flex -space-x-1" aria-hidden>
 			{colors.map((color) => (
 				<span
 					key={color}
-					className="h-4 w-4 rounded"
+					className="h-3.5 w-3.5 rounded-full ring-2 ring-popover"
 					style={{ backgroundColor: color }}
 				/>
 			))}
@@ -46,9 +46,9 @@ export const ThemeSwitcher = () => {
 					variant="ghost"
 					size="sm"
 					aria-label="Change color scheme"
-					className="gap-2"
+					className="gap-2 text-muted-foreground"
 				>
-					<Palette size={16} />
+					<Palette size={15} />
 					<span>{current?.label ?? "Colors"}</span>
 				</Button>
 			</DropdownMenuTrigger>
@@ -62,7 +62,7 @@ export const ThemeSwitcher = () => {
 						}}
 						className={cn(
 							"flex cursor-pointer items-center justify-between gap-4",
-							scheme === option.name && "font-bold text-primary",
+							scheme === option.name && "text-primary",
 						)}
 					>
 						{option.label}

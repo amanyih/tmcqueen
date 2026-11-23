@@ -20,5 +20,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/profile/:path*", "/settings/:path*", "/typing/race/:path*"],
+	// The race list is public; joining a race room needs an account.
+	matcher: ["/profile/:path*", "/settings/:path*", "/typing/race/:id+"],
 };

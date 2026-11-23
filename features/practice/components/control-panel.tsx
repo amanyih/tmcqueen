@@ -1,82 +1,166 @@
 "use client";
-import { AtSign, Clock, Hash, Type } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-import { LanguagePicker } from "@/features/shared/components";
+
+import { ChevronDown, Hash, Quote, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChipSwitch } from "@/features/shared/components/choice";
 import { usePracticeParams } from "@/hooks/use-practice-params";
-import type { ControlPanelOptionType, ModeType, SubModeType } from "@/types";
-import { subModesByMode } from "../search-params";
-import { ControlPanelOption } from "./control-panel-option";
+import { cn } from "@/lib/utils";
+import type { ModeType, SubModeType } from "@/types";
+import {
+	formatLength,
+	type Language,
+	languages,
+	subModesByMode,
+} from "../search-params";
+import { CustomLengthDialog } from "./custom-length-dialog";
 
-const extras: ControlPanelOptionType[] = [
-	{ label: "Punctuation", value: "punctuation", icon: <AtSign size={16} /> },
-	{ label: "Numbers", value: "numbers", icon: <Hash size={16} /> },
-];
+export function describeLength(mode: ModeType, subMode: number) {
+	return mode === "time"
+		? `for ${formatLength(mode, subMode)}`
+		: formatLength(mode, subMode);
+}
 
-const modes: ControlPanelOptionType[] = [
-	{ label: "Time", value: "time", icon: <Clock size={16} /> },
-	{ label: "Words", value: "words", icon: <Type size={16} /> },
-];
-
-export function ControlPanel() {
-	const [params, setParams] = usePracticeParams();
-
-	const subModes: ControlPanelOptionType[] = subModesByMode[params.mode].map(
-		(value) => ({ label: String(value), value: String(value) }),
+/** An inline, underlined choice inside the setup sentence. */
+function Token({
+	label,
+	children,
+	...props
+}: React.ComponentProps<"button"> & { label: string }) {
+	return (
+		<button
+			type="button"
+			aria-label={label}
+			className="group inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-foreground underline decoration-primary/50 decoration-2 underline-offset-[6px] transition-colors hover:bg-accent hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent"
+			{...props}
+		>
+			{children}
+			<ChevronDown className="h-3.5 w-3.5 text-subtle transition-transform group-data-[state=open]:rotate-180" />
+		</button>
 	);
+}
+
+/**
+ * Test setup as a sentence: "Type for 30 seconds in English", with
+ * punctuation and numbers as switches beside it.
+ */
+export function ControlPanel({ className }: { className?: string }) {
+	const [params, setParams] = usePracticeParams();
+	const [custom, setCustom] = useState(false);
+	const isPreset = subModesByMode[params.mode].includes(params.subMode);
+	const language = languages.find((l) => l.value === params.language);
 
 	return (
-		<div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl md:rounded-full bg-card shadow-md border border-border text-sm">
-			<ControlPanelOption
-				type="multiple"
-				items={extras}
-				onSelect={(value) => {
-					// Only send the toggle that changed: the group reports its whole
-					// selection, which may lag behind a just-made, uncommitted change.
-					const values = Array.isArray(value) ? value : [value];
-					for (const key of ["punctuation", "numbers"] as const) {
-						if (values.includes(key) !== params[key]) {
-							setParams({ [key]: values.includes(key) });
-						}
-					}
-				}}
-				value={[
-					...(params.punctuation ? ["punctuation"] : []),
-					...(params.numbers ? ["numbers"] : []),
-				]}
-			/>
-
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
-
-			<ControlPanelOption
-				type="single"
-				items={modes}
-				onSelect={(value) => {
-					// Re-clicking the active toggle yields "" — keep the current mode.
-					if (value) setParams({ mode: value as ModeType });
-				}}
-				value={params.mode}
-			/>
-
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
-
-			<ControlPanelOption
-				type="single"
-				items={subModes}
-				onSelect={(value) => {
-					if (value) {
-						setParams({
-							subMode: Number.parseInt(value as string, 10) as SubModeType,
-						});
-					}
-				}}
-				value={String(params.subMode)}
-			/>
-
-			<Separator orientation="vertical" className="h-6 hidden md:block" />
-
-			<LanguagePicker
-				value={params.language}
-				setValue={(language) => setParams({ language })}
+		<div
+			className={cn(
+				"flex flex-wrap items-center justify-between gap-x-6 gap-y-3",
+				className,
+			)}
+		>
+			<p className="flex flex-wrap items-center gap-x-1 text-lg text-muted-foreground">
+				<span>Type</span>
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<Token label="Test length">
+							{describeLength(params.mode, params.subMode)}
+						</Token>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="start" className="w-48">
+						<DropdownMenuRadioGroup
+							value={`${params.mode}:${params.subMode}`}
+							onValueChange={(value) => {
+								const [mode, sub] = value.split(":");
+								setParams({
+									mode: mode as ModeType,
+									subMode: Number(sub) as SubModeType,
+								});
+							}}
+						>
+							<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+								Against the clock
+							</DropdownMenuLabel>
+							{subModesByMode.time.map((s) => (
+								<DropdownMenuRadioItem key={`t${s}`} value={`time:${s}`}>
+									{s} seconds
+								</DropdownMenuRadioItem>
+							))}
+							<DropdownMenuSeparator />
+							<DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+								Fixed distance
+							</DropdownMenuLabel>
+							{subModesByMode.words.map((s) => (
+								<DropdownMenuRadioItem key={`w${s}`} value={`words:${s}`}>
+									{s} words
+								</DropdownMenuRadioItem>
+							))}
+							{!isPreset && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuRadioItem
+										value={`${params.mode}:${params.subMode}`}
+									>
+										{formatLength(params.mode, params.subMode)}
+									</DropdownMenuRadioItem>
+								</>
+							)}
+						</DropdownMenuRadioGroup>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem onSelect={() => setCustom(true)}>
+							<SlidersHorizontal className="mr-2 h-4 w-4" />
+							Custom length…
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+				<span>in</span>
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<Token label="Language">{language?.label}</Token>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="start" className="w-40">
+						<DropdownMenuRadioGroup
+							value={params.language}
+							onValueChange={(value) =>
+								setParams({ language: value as Language })
+							}
+						>
+							{languages.map((l) => (
+								<DropdownMenuRadioItem key={l.value} value={l.value}>
+									{l.label}
+								</DropdownMenuRadioItem>
+							))}
+						</DropdownMenuRadioGroup>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</p>
+			<div className="flex items-center gap-2">
+				<ChipSwitch
+					on={params.punctuation}
+					label="Punctuation"
+					icon={<Quote className="h-3.5 w-3.5" />}
+					onToggle={() => setParams({ punctuation: !params.punctuation })}
+				/>
+				<ChipSwitch
+					on={params.numbers}
+					label="Numbers"
+					icon={<Hash className="h-3.5 w-3.5" />}
+					onToggle={() => setParams({ numbers: !params.numbers })}
+				/>
+			</div>
+			<CustomLengthDialog
+				open={custom}
+				onOpenChange={setCustom}
+				mode={params.mode}
+				value={params.subMode}
+				onSave={(mode, subMode) => setParams({ mode, subMode })}
 			/>
 		</div>
 	);

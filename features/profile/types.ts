@@ -21,6 +21,7 @@ export type ProfileData = {
 /** Shape shared by GET /user/me and the public GET /user/:id. */
 export type Profile = {
 	id: string;
+	username: string;
 	email?: string;
 	createdAt: string;
 	UserData: ProfileData | null;

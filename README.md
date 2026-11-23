@@ -1,8 +1,9 @@
 # TMQueen — Typing McQueen
 
-The web app for **Typing McQueen**: practice touch typing in English or Amharic and
-race friends in real time. Next.js 16 · React 19 · Better Auth · Drizzle ·
-TanStack Query · Socket.IO client · Tailwind/shadcn.
+The web app for **Typing McQueen**: practice touch typing, read a detailed lap
+report after every test, and race friends in real time. Next.js 16 · React 19 ·
+Better Auth · Drizzle · TanStack Query · Socket.IO client · Tailwind/shadcn ·
+Geist.
 
 The game API lives in [hudson](../hudson). This app owns sign-in (Better Auth,
 email/password with verification and reset, optional Google/GitHub) and issues the
@@ -10,14 +11,25 @@ short-lived JWTs Hudson accepts.
 
 ## Features
 
-- **Practice:** time (15/30/60/120s) or words (25/50/100) tests, punctuation and
-  numbers, English and Amharic (IME-friendly input), WPM/raw/accuracy/consistency,
-  results saved for signed-in users with badge toasts.
-- **Races:** lobbies with invites (player search) and share links, synced
-  countdown, live progress lanes, server-scored results, live chat.
-- **Leaderboards** per test and for races, **public profiles**, your **profile**
-  (progress charts, personal bests, badges, edit), **notifications** (live),
-  **settings** (light/dark/system, color schemes, default test).
+- **Practice** (no account needed): set up a test as a sentence ("Type for 30
+  seconds in English"), punctuation/numbers switches, English and Amharic
+  (IME-friendly). A live strip shows time, wpm and accuracy while you type.
+- **Lap report** after each test: speed gauge with your personal best, accuracy,
+  raw, consistency, burst, per-second chart with error marks, keyboard heatmap of
+  missed keys, character breakdown, slowest words; retry the same text or drill
+  weak keys. A session panel tracks this session's laps and keys to watch.
+  Guests' last result is saved when they sign in.
+- **Races**: one-click lobbies with generated names; the host edits settings in
+  the lobby; invite friends or an exact @username; opening a lobby asks before
+  joining. Races stop on errors (every mistake must be fixed), with a 3·2·1·GO
+  countdown, live positions, instant placement, podium and rematch. The races
+  page shows live counts, starting grids and the latest winners.
+- **Profiles**: generated @usernames (editable), friends, 50+ badges in
+  categories, levels/XP, charts, personal bests; public profiles at
+  `/u/<username>`.
+- **Leaderboard** of best practice results per test; **notifications** with
+  inline actions; **settings** (light/dark/system, three color schemes, practice
+  defaults, race sound).
 
 ## Quick start (local dev)
 
@@ -44,7 +56,7 @@ leaderboards, profiles and races. Verification/reset emails land in Mailpit.
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js dev / production build / serve |
 | `pnpm lint` / `pnpm lint:fix` | Biome |
 | `pnpm typecheck` | `tsc` |
-| `pnpm test` | Unit tests (Vitest): typing engine, scoring, URL params, redirects |
+| `pnpm test` | Unit tests (Vitest): typing engine and metrics, race standings, URL params, pending results, redirects |
 | `pnpm test:e2e` | Playwright against the dev stack (see below) |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations for the auth schema (`features/auth/db/schema.ts`) |
 | `pnpm db:migrate:prod` | Apply migrations with production dependencies only |
@@ -52,8 +64,9 @@ leaderboards, profiles and races. Verification/reset emails land in Mailpit.
 ### End-to-end tests
 
 With the dev stack running (`pnpm dev`, Hudson, Mailpit), `pnpm test:e2e` covers
-sign-up/verify/reset, practice, two-browser races, leaderboards, profiles, settings
-and notifications. Specs that need Hudson or Mailpit skip themselves when those
+sign-up/verify/reset, practice and lap reports, guest result saving, friends and
+invites, two-browser races (join prompt, placements, rematch), leaderboards,
+profiles, settings and notifications. Specs that need Hudson or Mailpit skip themselves when those
 aren't reachable. To test a deployed stack instead:
 
 ```sh
