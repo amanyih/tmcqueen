@@ -22,25 +22,36 @@ export function RaceShareDialog({
 }) {
 	const mine = race.results.find((r) => r.userId === meId);
 	const lobby = race.status === "WAITING";
+	const live = race.status === "COUNTDOWN" || race.status === "RUNNING";
 	const origin = typeof window === "undefined" ? "" : window.location.origin;
 	return (
 		<ShareDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title={lobby ? "Share the invite" : "Share your result"}
+			title={
+				lobby
+					? "Share the invite"
+					: live
+						? "Share the race"
+						: "Share your result"
+			}
 			description={
 				lobby
 					? "Anyone with the link or the QR code can join, no account needed."
-					: "The link's preview shows the top five and a QR code to try Keys."
+					: live
+						? "Anyone with the link can watch it live."
+						: "The link's preview shows the top five and a QR code to try Keys."
 			}
 			shareUrl={`${origin}/typing/race/${race.id}`}
 			imageUrl={raceCardImage(race.id, race.status)}
 			text={
 				lobby
 					? `Race me on Keys: ${race.name}. Join from the link, no account needed.`
-					: mine && mine.completionTime !== null
-						? `I finished ${ordinal(mine.rank)} of ${race.results.length} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
-						: `${race.name} on Keys.`
+					: live
+						? `Watch ${race.name} live on Keys.`
+						: mine && mine.completionTime !== null
+							? `I finished ${ordinal(mine.rank)} of ${race.results.length} in ${race.name} at ${Math.round(mine.wpm)} wpm.`
+							: `${race.name} on Keys.`
 			}
 			target="race"
 			raceId={race.id}

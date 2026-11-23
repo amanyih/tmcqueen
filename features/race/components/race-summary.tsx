@@ -1,15 +1,6 @@
 "use client";
 
-import {
-	ArrowLeft,
-	Check,
-	Copy,
-	Globe,
-	Lock,
-	Share2,
-	Volume2,
-	VolumeX,
-} from "lucide-react";
+import { ArrowLeft, Globe, Lock, Share2, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { languageInfo } from "@/features/shared/languages";
@@ -59,7 +50,6 @@ export function RaceSummary({
 	meId?: string;
 	sound: { enabled: boolean; toggle: () => void };
 }) {
-	const [copied, setCopied] = useState(false);
 	const [sharing, setSharing] = useState(false);
 	// A past race has nothing to join: racers share their result instead.
 	const over = race.status === "FINISHED" || race.status === "CANCELLED";
@@ -67,12 +57,6 @@ export function RaceSummary({
 		race.status === "FINISHED" && race.results.some((r) => r.userId === meId);
 	const rule = WIN_RULES[race.winRule];
 	const RuleIcon = rule.icon;
-	const copy = () => {
-		void navigator.clipboard.writeText(window.location.href).then(() => {
-			setCopied(true);
-			setTimeout(() => setCopied(false), 1500);
-		});
-	};
 	return (
 		<div className="space-y-4">
 			<section
@@ -171,20 +155,23 @@ export function RaceSummary({
 					<Row label="Created">{ago(race.createdAt)}</Row>
 				</dl>
 
-				{!over ? (
-					<div className="flex gap-2">
+				<div className="flex gap-2">
+					{/* Open races share their invite; past ones, the racer's result. */}
+					{(!over || raced) && (
 						<button
 							type="button"
-							onClick={copy}
+							onClick={() => setSharing(true)}
 							className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
 						>
-							{copied ? (
-								<Check className="h-4 w-4 text-emerald-500" />
-							) : (
-								<Copy className="h-4 w-4" />
-							)}
-							{copied ? "Link copied" : "Copy link"}
+							<Share2 className="h-4 w-4" />
+							{race.status === "WAITING"
+								? "Share invite"
+								: over
+									? "Share result"
+									: "Share race"}
 						</button>
+					)}
+					{!over && (
 						<button
 							type="button"
 							onClick={sound.toggle}
@@ -200,24 +187,14 @@ export function RaceSummary({
 								<VolumeX className="h-4 w-4" />
 							)}
 						</button>
-					</div>
-				) : raced ? (
-					<>
-						<button
-							type="button"
-							onClick={() => setSharing(true)}
-							className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
-						>
-							<Share2 className="h-4 w-4" /> Share result
-						</button>
-						<RaceShareDialog
-							race={race}
-							meId={meId}
-							open={sharing}
-							onOpenChange={setSharing}
-						/>
-					</>
-				) : null}
+					)}
+				</div>
+				<RaceShareDialog
+					race={race}
+					meId={meId}
+					open={sharing}
+					onOpenChange={setSharing}
+				/>
 			</section>
 		</div>
 	);

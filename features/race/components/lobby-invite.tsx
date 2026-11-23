@@ -1,19 +1,17 @@
 "use client";
 
-import { Copy, Send, Share2 } from "lucide-react";
+import { Copy, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { post } from "@/lib/api-client";
 import type { RaceProfile, RaceState } from "../types";
 import { Invite } from "./invite";
-import { RaceShareDialog } from "./race-share";
 
 /** Invite friends (or an exact @username) and share the link. */
 export function LobbyInvite({ race }: { race: RaceState }) {
 	const [picked, setPicked] = useState<RaceProfile[]>([]);
 	const [sending, setSending] = useState(false);
-	const [sharing, setSharing] = useState(false);
 	const already = new Set([
 		...race.invitedUsers,
 		...race.participants.map((p) => p.id),
@@ -65,12 +63,8 @@ export function LobbyInvite({ race }: { race: RaceState }) {
 					>
 						<Copy className="mr-1.5 h-3.5 w-3.5" /> Copy invite link
 					</Button>
-					<Button variant="ghost" size="sm" onClick={() => setSharing(true)}>
-						<Share2 className="mr-1.5 h-3.5 w-3.5" /> Share invite
-					</Button>
 				</div>
 			</div>
-			<RaceShareDialog race={race} open={sharing} onOpenChange={setSharing} />
 			<Invite
 				value={picked}
 				onChange={(users) => setPicked(users.filter((u) => !already.has(u.id)))}
