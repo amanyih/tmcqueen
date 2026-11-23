@@ -57,8 +57,11 @@ import {
 } from "@/features/practice/lib/build-round";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
-import { stashPendingResult } from "@/features/practice/lib/pending-result";
-import { submitResult } from "@/features/practice/lib/submit-result";
+import {
+	clearPendingResult,
+	stashPendingResult,
+} from "@/features/practice/lib/pending-result";
+import { saveResult } from "@/features/practice/lib/submit-result";
 import {
 	cleanKeys,
 	type PracticeKind,
@@ -66,6 +69,7 @@ import {
 	usesLength,
 } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
+import { resultCardImage } from "@/features/share/card-urls";
 import { languageInfo } from "@/features/shared/languages";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import {
@@ -73,7 +77,8 @@ import {
 	useTypingFocus,
 } from "@/features/shared/store/preferences";
 import { usePracticeParams } from "@/hooks/use-practice-params";
-import { get } from "@/lib/api-client";
+import { get, post } from "@/lib/api-client";
+import { ensureRacer } from "@/lib/guest";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 import type { WordType } from "@/types";
@@ -139,7 +144,26 @@ type Finished = {
 	save: Promise<SaveState> | SaveState;
 	previousBest?: number | null;
 	text: string[];
+	share: () => Promise<{ url: string; image: string }>;
 };
+
+/** Where a shared result lives, and its card. */
+const resultLinks = (id: string) => ({
+	url: `${window.location.origin}/result/${id}`,
+	image: resultCardImage(id),
+});
+
+/** Runs `make` once; later calls get the same promise (retries on failure). */
+function once<T>(make: () => Promise<T>) {
+	let made: Promise<T> | null = null;
+	return () => {
+		made ??= make().catch((error) => {
+			made = null;
+			throw error;
+		});
+		return made;
+	};
+}
 
 type PracticeDefaults = { mode: "TIME" | "WORDS"; time: number; words: number };
 
@@ -327,6 +351,7 @@ function PracticeContent() {
 		const { keyStats, bigramStats } = payload;
 		let save: Promise<SaveState> | SaveState = "guest";
 		let previousBest: number | null | undefined;
+		let share: Finished["share"];
 		if (isAuthenticated) {
 			if (bests.data && isRanked(kind)) {
 				const row = bests.data.find(
@@ -338,9 +363,17 @@ function PracticeContent() {
 				previousBest = row ? row.wpm : null;
 			}
 			smart.record({ keyStats, bigramStats });
-			save = submitResult(payload).then((status) => {
+			const saving = saveResult(payload);
+			save = saving.then(({ status }) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
 				return status;
+			});
+			// Sharing links to the saved result itself.
+			share = once(async () => {
+				const { id } = await saving;
+				if (!id) throw new Error("Not saved");
+				await post(`/result/${id}/share`, {});
+				return resultLinks(id);
 			});
 		} else {
 			// Guests keep key stats locally (merged on sign-in), so the pending
@@ -348,6 +381,17 @@ function PracticeContent() {
 			const { keyStats: _k, bigramStats: _b, ...rest } = payload;
 			addLocalStats(language, { keyStats, bigramStats });
 			stashPendingResult(rest);
+			// Sharing saves it as a guest (with its key stats, for the report);
+			// it moves to their account if they sign up, so drop the pending copy.
+			share = once(async () => {
+				await ensureRacer();
+				const saved = await post<Record<string, unknown>, { id: string }>(
+					"/result",
+					{ ...payload, shared: true },
+				);
+				clearPendingResult();
+				return resultLinks(saved.id);
+			});
 		}
 
 		if (kind === "lesson") {
@@ -365,7 +409,7 @@ function PracticeContent() {
 		session.add(metrics, describeTest(test));
 		setSessionMs((ms) => ms + metrics.durationMs);
 		setModel(smart.getModel());
-		setFinished({ metrics, test, save, previousBest, text });
+		setFinished({ metrics, test, save, previousBest, text, share });
 	}, [
 		bests.data,
 		isAuthenticated,
@@ -538,6 +582,7 @@ function PracticeContent() {
 							onNext={() => startNew()}
 							onRetry={() => startNew(finished.text)}
 							onDrill={drillKeys}
+							onShare={finished.share}
 						/>
 					) : (
 						<>

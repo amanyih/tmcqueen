@@ -1,59 +1,74 @@
 import { describe, expect, it } from "vitest";
+import { type SharedResult, sharedTestFrom, weakKeys } from "./shared-result";
 import {
-	decodeSharedTest,
 	downsample,
-	encodeSharedTest,
 	SERIES_POINTS,
-	type SharedTest,
+	sameTestHref,
+	sharedTestLabel,
 } from "./test-share";
 
-const full: SharedTest = {
+const result: SharedResult = {
+	id: "00000000-0000-4000-8000-000000000000",
+	kind: "free",
 	wpm: 92.4,
+	rawWpm: 101.2,
 	accuracy: 97.2,
-	raw: 101,
-	consistency: 81,
-	mode: "time",
-	subMode: 30,
-	language: "english",
+	consistency: 81.4,
+	burst: 140.2,
+	duration: 30_000,
+	mode: "TIME",
+	submode: 30,
+	testLanguage: "english",
 	punctuation: true,
 	numbers: false,
-	name: "Amanuel",
-	burst: 140,
-	seconds: 30,
-	chars: { correct: 230, incorrect: 3, fixed: 7 },
-	series: Array.from({ length: 30 }, (_, i) => 60 + i),
-	weakKeys: ["q", "z", " ", "x"],
+	charactersTotal: 240,
+	charStats: { correct: 230, incorrect: 3, corrected: 7, keystrokes: 240 },
+	wpmSeries: Array.from({ length: 30 }, (_, i) => 60 + i),
+	rawSeries: [],
+	errorSeries: [],
+	keySpacing: [],
+	keyStats: {
+		q: [4, 2, 0, 0],
+		z: [2, 1, 0, 0],
+		e: [40, 1, 0, 0],
+		a: [30, 0, 0, 0],
+		" ": [50, 9, 0, 0],
+	},
+	bigramStats: null,
+	createdAt: "2026-11-23T10:00:00Z",
 	best: true,
+	by: { displayName: "Amanuel", username: "amanuel", avatar: "", guest: false },
 };
 
-describe("shared test links", () => {
-	it("round-trips everything on the card", () => {
-		const back = decodeSharedTest(new URLSearchParams(encodeSharedTest(full)));
-		expect(back).toMatchObject({
+describe("practice share cards", () => {
+	it("are drawn from the saved result", () => {
+		expect(sharedTestFrom(result)).toMatchObject({
 			wpm: 92,
 			accuracy: 97,
+			raw: 101,
+			consistency: 81,
 			burst: 140,
 			seconds: 30,
 			chars: { correct: 230, incorrect: 3, fixed: 7 },
-			weakKeys: ["q", "z", "x"],
 			best: true,
 			name: "Amanuel",
+			mode: "time",
 		});
-		expect(back.series).toHaveLength(30);
 	});
 
-	it("keeps old links working and clamps junk", () => {
-		const back = decodeSharedTest(
-			new URLSearchParams("wpm=9999&acc=-5&m=time&s=30&l=english&sp=1"),
+	it("list the worst keys that were actually missed (no space)", () => {
+		expect(weakKeys(result)).toEqual(["q", "z", "e"]);
+	});
+
+	it("label the test and link to the same one", () => {
+		const t = sharedTestFrom(result);
+		expect(sharedTestLabel(t)).toBe("30 seconds · English · punctuation");
+		expect(sameTestHref(t)).toBe(
+			"/typing/practice?mode=time&subMode=30&language=english&punctuation=true",
 		);
-		expect(back.wpm).toBe(400);
-		expect(back.accuracy).toBe(0);
-		expect(back.series).toBeUndefined();
-		expect(back.chars).toBeUndefined();
-		expect(back.best).toBe(false);
 	});
 
-	it("downsamples long tests to a short series", () => {
+	it("downsample long tests to a short speed line", () => {
 		const long = Array.from({ length: 600 }, (_, i) => i % 100);
 		expect(downsample(long)).toHaveLength(SERIES_POINTS);
 		expect(downsample([1.4, 2.6])).toEqual([1, 3]);
