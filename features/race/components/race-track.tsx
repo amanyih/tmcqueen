@@ -23,7 +23,7 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 						key={racer.id}
 						data-testid={`lane-${racer.displayName}`}
 						className={cn(
-							"grid grid-cols-[2.25rem_minmax(0,9rem)_1fr_3.5rem] items-center gap-3 rounded-lg px-2 py-2",
+							"grid grid-cols-[2.25rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-2 sm:grid-cols-[2.25rem_minmax(0,9rem)_1fr_3.5rem] sm:gap-3",
 							me && "bg-primary/[0.06]",
 						)}
 					>
@@ -61,7 +61,7 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 								/>
 							)}
 						</span>
-						<div className="relative h-7">
+						<div className="relative col-span-3 row-start-2 mr-3 h-7 sm:col-span-1 sm:row-start-auto sm:mr-0">
 							<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
 							<div
 								className={cn(

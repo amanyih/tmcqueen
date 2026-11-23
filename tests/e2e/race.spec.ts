@@ -108,6 +108,14 @@ test("two players race in real time", async ({ browser }) => {
 					?.closest('[role="dialog"][aria-label^="Racing:"]'),
 		),
 	).toBe(true);
+	// It uses the site's theme (no forced dark scene) and its chat drawer
+	// never covers the controls.
+	await expect(cockpit).not.toHaveClass(/\bdark\b/);
+	await guest.getByRole("button", { name: "Chat" }).click();
+	await expect(
+		guest.getByRole("complementary", { name: "Race chat" }),
+	).toBeVisible();
+	await guest.getByRole("button", { name: "Close chat" }).click();
 	// The guest leaves full screen and races in the page instead.
 	await guest.getByRole("button", { name: "Exit full screen" }).click();
 	await expect(guest.getByRole("dialog", { name: /^Racing:/ })).toHaveCount(0);

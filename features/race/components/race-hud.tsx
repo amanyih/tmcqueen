@@ -42,18 +42,24 @@ export function RaceHud({
 	accuracy,
 	msLeft,
 	started,
+	className,
 }: {
 	rows: Standing[];
 	meId?: string;
 	accuracy: number | null;
 	msLeft: number | null;
 	started: boolean;
+	/** Grid override (e.g. two columns in a side rail). */
+	className?: string;
 }) {
 	const mine = rows.find((r) => r.racer.id === meId);
 	const gap = gapToLeader(rows, meId);
 	return (
 		<dl
-			className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6"
+			className={cn(
+				"grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6",
+				className,
+			)}
 			aria-live="off"
 		>
 			<Tile
