@@ -91,92 +91,236 @@ export type TestCardData = {
 	accuracy: number;
 	raw?: number;
 	consistency?: number;
+	burst?: number;
+	seconds?: number;
+	chars?: { correct: number; incorrect: number; fixed: number };
+	series?: number[];
+	weakKeys?: string[];
+	best?: boolean;
 	test: string;
 	name?: string;
+	/** QR code (data URI) to the same test, and the site's address. */
+	qr: string;
+	site: string;
 };
 
+/** The speed line as an SVG image (filled area + stroke), in card colors. */
+function sparkline(points: number[], width: number, height: number) {
+	// Fit the range (with some headroom) so the shape of the run shows.
+	const top = Math.max(...points, 1);
+	const bottom = Math.min(...points);
+	const pad = Math.max(4, (top - bottom) * 0.25);
+	const max = top + pad;
+	const min = Math.max(0, bottom - pad);
+	const span = max - min || 1;
+	const step = width / (points.length - 1);
+	const xy = points.map(
+		(p, i) => [i * step, 4 + (height - 8) * (1 - (p - min) / span)] as const,
+	);
+	const line = xy
+		.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
+		.join(" ");
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><path d="${line} L${width} ${height} L0 ${height} Z" fill="${accent}" fill-opacity="0.08"/><path d="${line}" fill="none" stroke="${accent}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+	return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+/**
+ * A practice result: the speed big, the numbers from the lap report, the
+ * speed line and characters, and a QR code to take the same test.
+ */
 export function TestCard(d: TestCardData) {
+	const stats = [
+		["accuracy", `${d.accuracy}%`],
+		...(d.raw ? [["raw", `${d.raw}`]] : []),
+		...(d.consistency ? [["consistency", `${d.consistency}%`]] : []),
+		...(d.burst ? [["burst", `${d.burst}`]] : []),
+		...(d.seconds ? [["time", `${d.seconds}s`]] : []),
+	];
+	const chars = d.chars;
+	const charTotal = chars
+		? chars.correct + chars.incorrect + chars.fixed || 1
+		: 1;
+	const leftWidth = 1200 - 128 - 40 - 280;
 	return (
 		<Frame>
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					marginTop: 56,
-					flex: 1,
-				}}
-			>
-				<div style={{ fontSize: 26, color: muted, display: "flex" }}>
-					{d.name ? `${d.name} typed` : "Typing test"} · {d.test}
-				</div>
-				<div style={{ display: "flex", alignItems: "flex-end", gap: 18 }}>
+			<div style={{ display: "flex", flex: 1, gap: 40, marginTop: 22 }}>
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						flex: 1,
+						minWidth: 0,
+					}}
+				>
 					<div
 						style={{
 							display: "flex",
-							fontSize: 220,
-							fontWeight: 700,
-							lineHeight: 1,
-							letterSpacing: -8,
-						}}
-					>
-						{d.wpm}
-					</div>
-					<div
-						style={{
-							display: "flex",
-							fontSize: 54,
+							fontSize: 20,
 							color: accent,
-							fontWeight: 700,
-							marginBottom: 26,
+							letterSpacing: 3,
+							textTransform: "uppercase",
 						}}
 					>
-						wpm
+						Practice · {d.test}
 					</div>
-				</div>
-				<div style={{ display: "flex", gap: 48, marginTop: 12 }}>
-					{[
-						["accuracy", `${d.accuracy}%`],
-						...(d.raw ? [["raw", `${d.raw}`]] : []),
-						...(d.consistency ? [["consistency", `${d.consistency}%`]] : []),
-					].map(([label, value]) => (
+					<div
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 14,
+							marginTop: 6,
+							fontSize: 24,
+							color: muted,
+						}}
+					>
+						{d.name ? `${d.name} typed` : "Typing result"}
+						{d.best && (
+							<div
+								style={{
+									display: "flex",
+									fontSize: 18,
+									fontWeight: 700,
+									color: accent,
+									background: "#fbe9e7",
+									borderRadius: 999,
+									padding: "4px 14px",
+								}}
+							>
+								New personal best
+							</div>
+						)}
+					</div>
+					<div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
 						<div
-							key={label}
-							style={{ display: "flex", flexDirection: "column" }}
+							style={{
+								display: "flex",
+								fontSize: 136,
+								fontWeight: 700,
+								lineHeight: 1,
+								letterSpacing: -6,
+							}}
+						>
+							{d.wpm}
+						</div>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 44,
+								color: accent,
+								fontWeight: 700,
+								marginBottom: 16,
+							}}
+						>
+							wpm
+						</div>
+					</div>
+					<div style={{ display: "flex", gap: 34, marginTop: 10 }}>
+						{stats.map(([label, value]) => (
+							<div
+								key={label}
+								style={{ display: "flex", flexDirection: "column" }}
+							>
+								<div
+									style={{
+										display: "flex",
+										fontSize: 15,
+										color: muted,
+										textTransform: "uppercase",
+										letterSpacing: 2,
+									}}
+								>
+									{label}
+								</div>
+								<div style={{ display: "flex", fontSize: 32, fontWeight: 700 }}>
+									{value}
+								</div>
+							</div>
+						))}
+					</div>
+					{d.series && d.series.length > 1 && (
+						// biome-ignore lint/performance/noImgElement: next/og renders plain img
+						<img
+							src={sparkline(d.series, leftWidth, 70)}
+							width={leftWidth}
+							height={70}
+							alt=""
+							style={{ marginTop: 16 }}
+						/>
+					)}
+					{chars && (
+						<div
+							style={{
+								display: "flex",
+								flexDirection: "column",
+								gap: 8,
+								marginTop: 12,
+							}}
 						>
 							<div
 								style={{
 									display: "flex",
-									fontSize: 22,
-									color: muted,
-									textTransform: "uppercase",
-									letterSpacing: 3,
+									height: 10,
+									gap: 3,
+									borderRadius: 5,
+									overflow: "hidden",
 								}}
 							>
-								{label}
+								{[
+									[chars.correct, ink],
+									[chars.incorrect, accent],
+									[chars.fixed, "#b8860b"],
+								]
+									.filter(([n]) => (n as number) > 0)
+									.map(([n, color]) => (
+										<div
+											key={color as string}
+											style={{
+												display: "flex",
+												width: `${((n as number) / charTotal) * 100}%`,
+												background: color as string,
+												opacity: color === ink ? 0.75 : 1,
+											}}
+										/>
+									))}
 							</div>
 							<div
 								style={{
 									display: "flex",
-									fontSize: 48,
-									fontWeight: 700,
+									gap: 22,
+									fontSize: 19,
+									color: muted,
 								}}
 							>
-								{value}
+								<div style={{ display: "flex" }}>{chars.correct} correct</div>
+								<div style={{ display: "flex" }}>{chars.incorrect} wrong</div>
+								<div style={{ display: "flex" }}>{chars.fixed} fixed</div>
+								{d.weakKeys && d.weakKeys.length > 0 && (
+									<div style={{ display: "flex", gap: 6 }}>
+										weak keys
+										{d.weakKeys.map((k) => (
+											<div
+												key={k}
+												style={{
+													display: "flex",
+													padding: "0 8px",
+													border: `2px solid ${line}`,
+													borderRadius: 6,
+													color: ink,
+													fontWeight: 700,
+												}}
+											>
+												{k}
+											</div>
+										))}
+									</div>
+								)}
 							</div>
 						</div>
-					))}
+					)}
 				</div>
-			</div>
-			<div
-				style={{
-					display: "flex",
-					borderTop: `2px solid ${line}`,
-					paddingTop: 22,
-					fontSize: 28,
-					color: muted,
-				}}
-			>
-				Can you beat it? Take the same test, no account needed.
+				<div style={{ display: "flex", alignItems: "flex-end" }}>
+					<QrPanel qr={d.qr} site={d.site} title="Can you beat it?" />
+				</div>
 			</div>
 		</Frame>
 	);

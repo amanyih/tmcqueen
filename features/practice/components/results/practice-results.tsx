@@ -267,6 +267,19 @@ export function PracticeResults({
 		punctuation: test.punctuation,
 		numbers: test.numbers,
 		name: myName || undefined,
+		burst: metrics.burst,
+		seconds: metrics.durationMs / 1000,
+		chars: {
+			correct: metrics.chars.correct,
+			incorrect: metrics.chars.incorrect,
+			fixed: metrics.chars.corrected,
+		},
+		series: metrics.series.map((p) => p.wpm),
+		weakKeys: metrics.worstKeys.map((k) => k.key),
+		best:
+			previousBest !== undefined &&
+			previousBest !== null &&
+			Math.round(metrics.wpm) > Math.round(previousBest),
 	});
 	const origin = typeof window === "undefined" ? "" : window.location.origin;
 
@@ -411,6 +424,7 @@ export function PracticeResults({
 									variant="outline"
 									size="sm"
 									onClick={() => setSharing(true)}
+									className="border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"
 								>
 									<Share2 className="mr-2 h-4 w-4" /> Share
 								</Button>
@@ -418,7 +432,7 @@ export function PracticeResults({
 									open={sharing}
 									onOpenChange={setSharing}
 									title="Share your result"
-									description="A card with your speed, and a link to the same test for anyone who wants to try."
+									description="Your speed and lap stats on a card, with a QR code and link to the same test."
 									shareUrl={`${origin}/share/test?${shareQuery}`}
 									imageUrl={testCardImage(shareQuery)}
 									text={`I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`}
