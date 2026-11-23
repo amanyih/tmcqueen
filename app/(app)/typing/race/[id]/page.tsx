@@ -49,6 +49,7 @@ import type { RaceState } from "@/features/race/types";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
+import { ensureRacer, useRacerId } from "@/lib/guest";
 import { useAuthStore } from "@/store";
 
 /** Shown to someone who opened a lobby (e.g. from an invite) but isn't in it. */
@@ -124,10 +125,39 @@ function JoinPrompt({
 	);
 }
 
+/**
+ * Race links work without an account: visitors get a guest identity (an
+ * anonymous session) before the room connects. Watching never joins.
+ */
 export default function RacePage() {
+	const meId = useRacerId();
+	const [failed, setFailed] = useState(false);
+	useEffect(() => {
+		if (meId) return;
+		ensureRacer().catch(() => setFailed(true));
+	}, [meId]);
+	if (!meId) {
+		return (
+			<main className="container flex flex-grow items-center justify-center py-16">
+				{failed ? (
+					<p className="text-sm text-muted-foreground">
+						Couldn't open the race. Check your connection and reload.
+					</p>
+				) : (
+					<p className="flex items-center gap-2 text-sm text-muted-foreground">
+						<Loader2 className="h-4 w-4 animate-spin" /> Opening the race…
+					</p>
+				)}
+			</main>
+		);
+	}
+	return <RaceRoom meId={meId} />;
+}
+
+function RaceRoom({ meId }: { meId: string }) {
 	const { id: raceId } = useParams<{ id: string }>();
 	const router = useRouter();
-	const meId = useAuthStore((s) => s.user?.id);
+	const isGuest = useAuthStore((s) => !s.user && !!s.guest);
 	const {
 		race,
 		progress,
@@ -514,6 +544,26 @@ export default function RacePage() {
 								</p>
 							)}
 						</>
+					)}
+
+					{race.status === "FINISHED" && isGuest && (
+						<section
+							aria-label="Keep your results"
+							className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/[0.05] px-5 py-4"
+						>
+							<p className="text-sm">
+								<span className="font-medium">You raced as a guest.</span>{" "}
+								<span className="text-muted-foreground">
+									Create a free account to keep your results, track wins and
+									climb the leaderboard. No account is ever needed to race.
+								</span>
+							</p>
+							<Button asChild size="sm">
+								<Link href={`/signup?callbackURL=/typing/race/${raceId}`}>
+									Create account
+								</Link>
+							</Button>
+						</section>
 					)}
 
 					{race.status === "FINISHED" && (

@@ -98,21 +98,36 @@ export function RaceSummary({
 						</p>
 					)}
 				</div>
-				<Link
-					href={`/u/${race.host.username || race.host.id}`}
-					className="flex items-center gap-2.5 rounded-xl bg-muted/50 p-2 transition-colors hover:bg-muted"
-				>
-					<RacerAvatar racer={race.host} className="h-8 w-8" />
-					<span className="min-w-0 text-sm">
-						<span className="block truncate font-medium">
-							{race.host.displayName}
+				{race.host.guest ? (
+					<div className="flex items-center gap-2.5 rounded-xl bg-muted/50 p-2">
+						<RacerAvatar racer={race.host} className="h-8 w-8" />
+						<span className="min-w-0 text-sm">
+							<span className="block truncate font-medium">
+								{race.host.displayName}
+							</span>
+							<span className="block text-xs text-muted-foreground">
+								Host · {race.host.bestWpm ?? 0} wpm best · {race.host.wins ?? 0}{" "}
+								{race.host.wins === 1 ? "win" : "wins"}
+							</span>
 						</span>
-						<span className="block text-xs text-muted-foreground">
-							Host · {race.host.bestWpm ?? 0} wpm best · {race.host.wins ?? 0}{" "}
-							{race.host.wins === 1 ? "win" : "wins"}
+					</div>
+				) : (
+					<Link
+						href={`/u/${race.host.username || race.host.id}`}
+						className="flex items-center gap-2.5 rounded-xl bg-muted/50 p-2 transition-colors hover:bg-muted"
+					>
+						<RacerAvatar racer={race.host} className="h-8 w-8" />
+						<span className="min-w-0 text-sm">
+							<span className="block truncate font-medium">
+								{race.host.displayName}
+							</span>
+							<span className="block text-xs text-muted-foreground">
+								Host · {race.host.bestWpm ?? 0} wpm best · {race.host.wins ?? 0}{" "}
+								{race.host.wins === 1 ? "win" : "wins"}
+							</span>
 						</span>
-					</span>
-				</Link>
+					</Link>
+				)}
 
 				<div className="rounded-xl border p-3">
 					<p className="flex items-center gap-2 text-sm font-medium">

@@ -8,6 +8,7 @@ import { FULL_LANES, MAX_RACERS } from "../lib/standings";
 import { levelOf } from "../rules";
 import type { RaceState } from "../types";
 import { RacerAvatar } from "./racer-avatar";
+import { RacerName } from "./racer-name";
 
 /** The starting grid: one card per racer, open seats, and the start bar. */
 export function LobbySeats({
@@ -81,7 +82,11 @@ export function LobbySeats({
 									<RacerAvatar racer={racer} className="h-7 w-7" />
 									<span className="min-w-0 flex-1">
 										<span className="flex items-center gap-1 truncate text-sm">
-											<span className="truncate">{racer.displayName}</span>
+											{me ? (
+												<RacerName name={racer.displayName} />
+											) : (
+												<span className="truncate">{racer.displayName}</span>
+											)}
 											{racer.id === race.host.id && (
 												<Crown
 													className="h-3 w-3 shrink-0 text-gold"
@@ -162,18 +167,28 @@ export function LobbySeats({
 								<div className="flex items-center gap-3">
 									<RacerAvatar racer={racer} className="h-11 w-11" />
 									<span className="min-w-0">
-										<span className="block truncate font-medium">
-											{racer.displayName}
-											{me && (
-												<span className="ml-1 text-xs font-normal text-primary">
+										{me ? (
+											<span className="flex min-w-0 items-center gap-1">
+												<RacerName name={racer.displayName} />
+												<span className="text-xs font-normal text-primary">
 													you
 												</span>
-											)}
-										</span>
-										{racer.username && (
-											<span className="block truncate text-xs text-muted-foreground">
-												@{racer.username}
 											</span>
+										) : (
+											<span className="block truncate font-medium">
+												{racer.displayName}
+											</span>
+										)}
+										{racer.guest ? (
+											<span className="block truncate text-xs text-muted-foreground">
+												guest
+											</span>
+										) : (
+											racer.username && (
+												<span className="block truncate text-xs text-muted-foreground">
+													@{racer.username}
+												</span>
+											)
 										)}
 									</span>
 								</div>

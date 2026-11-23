@@ -18,6 +18,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const login = useAuthStore((state) => state.login);
 	const logout = useAuthStore((state) => state.logout);
 	const setLoading = useAuthStore((state) => state.setLoading);
+	const setGuest = useAuthStore((state) => state.setGuest);
 	const sessionUser = session?.user;
 	const { setTheme } = useTheme();
 	// Set only when Hudson returned the profile, i.e. saving will work.
@@ -39,6 +40,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		}
 
 		let cancelled = false;
+		// A guest racing from a link: keep the visitor signed out elsewhere.
+		if ((sessionUser as { isAnonymous?: boolean | null }).isAnonymous) {
+			setHudsonUserId(null);
+			get<User>("/user/me")
+				.then((user) => !cancelled && setGuest(user))
+				.catch(() => !cancelled && setGuest(null))
+				.finally(() => !cancelled && setLoading(false));
+			return () => {
+				cancelled = true;
+			};
+		}
 		get<User>("/user/me")
 			.then((user) => {
 				if (!cancelled) setHudsonUserId(user.id);
@@ -68,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		return () => {
 			cancelled = true;
 		};
-	}, [sessionUser, isPending, login, logout, setLoading, setTheme]);
+	}, [sessionUser, isPending, login, logout, setLoading, setGuest, setTheme]);
 
 	return <>{children}</>;
 }

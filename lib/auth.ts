@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { jwt } from "better-auth/plugins";
+import { anonymous, jwt } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import { linkEmail, sendMail } from "@/lib/mailer";
 
@@ -65,6 +65,12 @@ export const auth = betterAuth({
 		...(google ? { google } : {}),
 	},
 	plugins: [
+		// Guests race from a link without an account; signing up later
+		// replaces the guest session with a real one.
+		anonymous({
+			emailDomainName: "guest.keys.local",
+			generateName: () => `Guest ${Math.floor(1000 + Math.random() * 9000)}`,
+		}),
 		jwt({
 			jwt: {
 				issuer: process.env.BETTER_AUTH_JWT_ISSUER,
@@ -75,6 +81,9 @@ export const auth = betterAuth({
 					name: user.name,
 					image: user.image,
 					emailVerified: user.emailVerified,
+					isAnonymous: Boolean(
+						(user as { isAnonymous?: boolean | null }).isAnonymous,
+					),
 				}),
 			},
 		}),

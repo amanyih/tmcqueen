@@ -69,16 +69,30 @@ export function RaceResults({
 									{dnf ? "DNF" : ordinal(result.rank)}
 								</td>
 								<td className="py-2.5">
-									<Link
-										href={`/u/${result.username || result.userId}`}
-										className="flex items-center gap-2 hover:underline"
-									>
-										<RacerAvatar racer={result} className="h-6 w-6" />
-										<span className={cn(me && "font-medium")}>
-											{result.displayName}
-										</span>
-										{me && <span className="text-xs text-subtle">you</span>}
-									</Link>
+									{(() => {
+										const inner = (
+											<>
+												<RacerAvatar racer={result} className="h-6 w-6" />
+												<span className={cn(me && "font-medium")}>
+													{result.displayName}
+												</span>
+												{result.guest && (
+													<span className="text-xs text-subtle">guest</span>
+												)}
+												{me && <span className="text-xs text-subtle">you</span>}
+											</>
+										);
+										return result.guest ? (
+											<span className="flex items-center gap-2">{inner}</span>
+										) : (
+											<Link
+												href={`/u/${result.username || result.userId}`}
+												className="flex items-center gap-2 hover:underline"
+											>
+												{inner}
+											</Link>
+										);
+									})()}
 								</td>
 								<td className="py-2.5 text-right font-mono font-medium tabular-nums">
 									{dnf ? "–" : Math.round(result.score)}

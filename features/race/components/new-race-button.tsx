@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { get, post } from "@/lib/api-client";
+import { ensureRacer } from "@/lib/guest";
 import type { RaceListItem, RaceState } from "../types";
 
 /**
@@ -21,6 +22,8 @@ export function useCreateRace() {
 	) => {
 		setCreating(invite ? "invite" : template);
 		try {
+			// No account needed: a guest identity is made on the spot.
+			await ensureRacer();
 			const race = await post<object, RaceState>("/race", { template });
 			router.push(`/typing/race/${race.id}${invite ? "?invite=1" : ""}`);
 		} catch (error) {
@@ -34,6 +37,7 @@ export function useCreateRace() {
 	const quick = async () => {
 		setCreating("quick");
 		try {
+			await ensureRacer();
 			const open = await get<RaceListItem[]>(
 				"/race?status=open&page=0&limit=30",
 			);

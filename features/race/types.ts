@@ -17,6 +17,8 @@ export type RaceProfile = {
 	xp?: number;
 	races?: number;
 	wins?: number;
+	/** Racing as a guest (no account, no profile). */
+	guest?: boolean;
 };
 
 export type RaceParticipant = RaceProfile & {
@@ -31,6 +33,7 @@ export type RaceParticipant = RaceProfile & {
 export type RaceResultEntry = {
 	userId: string;
 	username: string;
+	guest?: boolean;
 	displayName: string;
 	avatar: string;
 	rank: number;

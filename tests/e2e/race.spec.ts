@@ -210,28 +210,56 @@ test("two players race in real time", async ({ browser }) => {
 	).toContainText("1/2");
 });
 
-test("guests can browse races but sign in to join", async ({ browser }) => {
+test("no account needed: guests join from a link and rename themselves", async ({
+	browser,
+}) => {
 	const host = await signedInPage(browser, "Lister");
 	const raceName = `Open Lobby ${crypto.randomUUID().slice(0, 8)}`;
 	await host.goto("/typing/race");
 	await host.getByRole("button", { name: "Create a race" }).first().click();
 	await expect(host).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}$/);
-	// The lobby comes pre-named; the host renames it in place.
-	await expect(host.getByLabel("Race name")).not.toHaveValue("");
 	await host.getByLabel("Race name").fill(raceName);
 	await host.getByLabel("Race name").press("Enter");
 	await expect(host.getByRole("heading", { name: raceName })).toBeVisible();
 
+	// A visitor with no account opens the race and joins as a guest.
 	const guest = await (await browser.newContext()).newPage();
 	await guest.goto("/typing/race");
-	await expect(guest).toHaveURL(/\/typing\/race$/);
 	await expect(
-		guest
-			.getByRole("region", { name: "Race friends" })
-			.getByRole("link", { name: "Sign in to race" }),
-	).toBeVisible();
+		guest.getByRole("region", { name: "Race friends" }),
+	).toContainText("No account needed");
 	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
-	await expect(guest).toHaveURL(/\/login\?callbackURL=%2Ftyping%2Frace%2F/);
+	await expect(guest).toHaveURL(host.url());
+	await guest.getByRole("button", { name: "Join race" }).click();
+	await expect(
+		host.getByRole("heading", { name: /Starting grid\s*2 racers?$/ }),
+	).toBeVisible();
+	const seat = guest.getByRole("listitem").filter({ hasText: "you" });
+	await expect(seat).toContainText(/Guest \d{4}/);
+	await expect(seat).toContainText("guest");
+
+	// Guests pick their own name; everyone sees it.
+	await seat.getByRole("button", { name: /change your name/ }).click();
+	await guest.getByLabel("Your name").fill("Speedy");
+	await guest.getByLabel("Your name").press("Enter");
+	await expect(host.getByText("Speedy")).toBeVisible();
+	// Still signed out everywhere else.
+	await expect(
+		guest.getByRole("link", { name: "Sign in" }).first(),
+	).toBeVisible();
+});
+
+test("guests can create a race without an account", async ({ browser }) => {
+	const page = await (await browser.newContext()).newPage();
+	await page.goto("/typing/race");
+	await page.getByRole("button", { name: "Invite friends" }).click();
+	await expect(page).toHaveURL(/\/typing\/race\/[0-9a-f-]{36}\?invite=1$/);
+	await expect(
+		page.getByRole("button", { name: "Copy invite link" }),
+	).toBeVisible();
+	await expect(page.getByRole("list", { name: "Lobby steps" })).toContainText(
+		"1 racer in",
+	);
 });
 
 test("racers choose their avatar in the lobby", async ({ browser }) => {

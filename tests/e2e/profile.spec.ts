@@ -237,3 +237,11 @@ test("full history sorts, filters and opens a saved lap report", async ({
 	);
 	expect(pub.status()).toBe(404);
 });
+
+test("the landing page shows your avatar when signed in", async ({ page }) => {
+	await signUp(page, "Landing Avatar");
+	await page.goto("/");
+	await page.getByRole("button", { name: "Account menu" }).click();
+	await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeVisible();
+	await expect(page.getByRole("link", { name: "Your profile" })).toHaveCount(0);
+});

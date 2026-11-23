@@ -152,89 +152,88 @@ export default function RacesPage() {
 				{/* Left: start a race, then filters. */}
 				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
 					<Rail title="Race friends">
-						{signedIn ? (
-							<div className="space-y-2">
-								<Button
-									className="w-full justify-start"
-									size="lg"
-									disabled={!!creating}
-									onClick={() => create()}
-								>
-									{creating === "classic" ? (
-										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									) : (
-										<Plus className="mr-2 h-4 w-4" />
-									)}
-									Create a race
-								</Button>
-								<Button
-									variant="outline"
-									className="w-full justify-start"
-									disabled={!!creating}
-									onClick={() => create("classic", { invite: true })}
-								>
-									{creating === "invite" ? (
-										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									) : (
-										<UserPlus className="mr-2 h-4 w-4" />
-									)}
-									Invite friends
-								</Button>
-								<Button
-									variant="ghost"
-									className="w-full justify-start"
-									disabled={!!creating}
-									onClick={quick}
-								>
-									{creating === "quick" ? (
-										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-									) : (
-										<Zap className="mr-2 h-4 w-4" />
-									)}
-									Quick race
-									<span className="ml-auto text-xs font-normal text-subtle">
-										join any lobby
-									</span>
-								</Button>
-								<ol className="mt-3 space-y-2.5 border-t pt-3 text-xs text-muted-foreground">
-									{[
-										[
-											"Create a lobby",
-											"Pick the template, rules and length inside it.",
-										],
-										[
-											"Invite",
-											"Friends by name, any @username, or share the link.",
-										],
-										["Start", "The host starts once two or more are in."],
-									].map(([title, text], i) => (
-										<li key={title} className="flex gap-2.5">
-											<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-foreground">
-												{i + 1}
-											</span>
-											<span>
-												<span className="font-medium text-foreground">
-													{title}.
-												</span>{" "}
-												{text}
-											</span>
-										</li>
-									))}
-								</ol>
-							</div>
-						) : (
-							<div className="space-y-3">
-								<p className="text-sm text-muted-foreground">
-									Sign in to create a race and invite friends. You can watch
-									without an account.
+						<div className="space-y-2">
+							<Button
+								className="w-full justify-start"
+								size="lg"
+								disabled={!!creating}
+								onClick={() => create()}
+							>
+								{creating === "classic" ? (
+									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								) : (
+									<Plus className="mr-2 h-4 w-4" />
+								)}
+								Create a race
+							</Button>
+							<Button
+								variant="outline"
+								className="w-full justify-start"
+								disabled={!!creating}
+								onClick={() => create("classic", { invite: true })}
+							>
+								{creating === "invite" ? (
+									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								) : (
+									<UserPlus className="mr-2 h-4 w-4" />
+								)}
+								Invite friends
+							</Button>
+							<Button
+								variant="ghost"
+								className="w-full justify-start"
+								disabled={!!creating}
+								onClick={quick}
+							>
+								{creating === "quick" ? (
+									<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								) : (
+									<Zap className="mr-2 h-4 w-4" />
+								)}
+								Quick race
+								<span className="ml-auto text-xs font-normal text-subtle">
+									join any lobby
+								</span>
+							</Button>
+							<ol className="mt-3 space-y-2.5 border-t pt-3 text-xs text-muted-foreground">
+								{[
+									[
+										"Create a lobby",
+										"Pick the template, rules and length inside it.",
+									],
+									[
+										"Invite",
+										"Friends by name, any @username, or share the link.",
+									],
+									["Start", "The host starts once two or more are in."],
+								].map(([title, text], i) => (
+									<li key={title} className="flex gap-2.5">
+										<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-foreground">
+											{i + 1}
+										</span>
+										<span>
+											<span className="font-medium text-foreground">
+												{title}.
+											</span>{" "}
+											{text}
+										</span>
+									</li>
+								))}
+							</ol>
+							{!signedIn && (
+								<p className="border-t pt-3 text-xs text-muted-foreground">
+									No account needed: you race as a guest and can pick your name
+									in the lobby.{" "}
+									<Link
+										href="/signup?callbackURL=/typing/race"
+										className="font-medium text-foreground hover:underline"
+									>
+										Create an account
+									</Link>{" "}
+									to keep your results.
 								</p>
-								<Button asChild className="w-full">
-									<Link href="/login?callbackURL=/typing/race">
-										Sign in to race
-									</Link>
-								</Button>
-							</div>
-						)}
+							)}
+						</div>
 					</Rail>
 
 					<Rail title="Filter">
@@ -362,26 +361,22 @@ export default function RacesPage() {
 							<h1 className="text-2xl font-semibold tracking-tight">Races</h1>
 						</div>
 						<div className="flex w-full items-center gap-2 sm:w-auto">
-							{signedIn && (
-								<Button
-									onClick={() => create()}
-									disabled={!!creating}
-									className="h-10 shrink-0"
-								>
-									<Plus className="mr-1.5 h-4 w-4" /> Create a race
-								</Button>
-							)}
-							{signedIn && (
-								<Button
-									variant="outline"
-									onClick={() => create("classic", { invite: true })}
-									disabled={!!creating}
-									className="h-10 shrink-0 lg:hidden"
-									aria-label="Invite friends to a new race"
-								>
-									<UserPlus className="h-4 w-4" />
-								</Button>
-							)}
+							<Button
+								onClick={() => create()}
+								disabled={!!creating}
+								className="h-10 shrink-0"
+							>
+								<Plus className="mr-1.5 h-4 w-4" /> Create a race
+							</Button>
+							<Button
+								variant="outline"
+								onClick={() => create("classic", { invite: true })}
+								disabled={!!creating}
+								className="h-10 shrink-0 lg:hidden"
+								aria-label="Invite friends to a new race"
+							>
+								<UserPlus className="h-4 w-4" />
+							</Button>
 							<div className="relative w-full sm:w-80">
 								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
 								<Input
@@ -464,9 +459,7 @@ export default function RacesPage() {
 								<p className="text-sm text-muted-foreground">
 									{filtered
 										? "Try fewer filters, or start one with these settings."
-										: signedIn
-											? "Start one from a template on the left; friends join from your link."
-											: "Sign in to start a race."}
+										: "Create one on the left; friends join from your link."}
 								</p>
 							</div>
 						) : (
