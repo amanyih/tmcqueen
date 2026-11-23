@@ -329,6 +329,31 @@ test.describe("practice", () => {
 
 test.describe("with hudson", () => {
 	requireHudson();
+	test("keyboard settings change the guide's layout and hands", async ({
+		page,
+	}) => {
+		const res = await page.request.post("/api/auth/sign-up/email", {
+			data: {
+				email: `e2e-kb-${crypto.randomUUID()}@example.test`,
+				password: "password123",
+				name: "Keys Layout",
+			},
+			headers: originHeaders,
+		});
+		expect(res.ok()).toBe(true);
+		await page.goto("/settings");
+		const section = page.getByRole("region", { name: "Keyboard" });
+		await section.getByRole("radio", { name: "Dvorak" }).click();
+		await section.getByRole("switch", { name: "Hands" }).click();
+		await page.goto("/typing/practice");
+		const guide = page.getByRole("region", { name: "Keyboard guide" });
+		// Dvorak's top row starts with ' , . p y.
+		await expect(
+			guide.locator('[data-key="tab"] + [data-key]'),
+		).toHaveAttribute("data-key", "'");
+		await expect(guide.locator("svg title")).toHaveCount(0);
+	});
+
 	test("signed-in results are saved to hudson", async ({ page }) => {
 		test.setTimeout(80_000); // types a full test at human pace
 		const email = `e2e-practice-${Date.now()}@example.test`;
