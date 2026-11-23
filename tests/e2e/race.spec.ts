@@ -93,6 +93,28 @@ test("two players race in real time", async ({ browser }) => {
 	});
 	await expect(guest.getByTestId("race-status")).toHaveText("Racing");
 
+	// Racing takes over the whole screen, above the navbar.
+	const cockpit = host.getByRole("dialog", { name: `Racing: ${raceName}` });
+	await expect(cockpit).toBeVisible();
+	const viewport = host.viewportSize();
+	const box = await cockpit.boundingBox();
+	expect(box?.width).toBe(viewport?.width);
+	expect(box?.height).toBe(viewport?.height);
+	expect(
+		await host.evaluate(
+			() =>
+				!!document
+					.elementFromPoint(8, 8)
+					?.closest('[role="dialog"][aria-label^="Racing:"]'),
+		),
+	).toBe(true);
+	// The guest leaves full screen and races in the page instead.
+	await guest.getByRole("button", { name: "Exit full screen" }).click();
+	await expect(guest.getByRole("dialog", { name: /^Racing:/ })).toHaveCount(0);
+	await expect(
+		guest.getByRole("button", { name: "Full screen" }),
+	).toBeVisible();
+
 	const text = await raceText(host);
 	expect(text.split(" ")).toHaveLength(25);
 	expect(await raceText(guest)).toBe(text);
@@ -109,6 +131,8 @@ test("two players race in real time", async ({ browser }) => {
 		)
 		.toBeGreaterThan(10);
 	await hostTyping;
+	// Crossing the line leaves full screen for the results.
+	await expect(cockpit).toHaveCount(0);
 	await expect(host.getByTestId("finish-banner")).toContainText(
 		"You finished 1st!",
 	);

@@ -49,7 +49,7 @@ function Tile({
 				className,
 			)}
 		>
-			<p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-foreground/55">
+			<p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-foreground/70">
 				{live && <Live />}
 				{label}
 			</p>
@@ -156,7 +156,7 @@ export function LiveBento({ data }: { data: PublicStats }) {
 						</Link>
 						<p className="font-mono text-3xl tabular-nums leading-none text-foreground">
 							{Math.round(data.fastestToday.wpm)}
-							<span className="ml-1 text-xs text-foreground/50">wpm</span>
+							<span className="ml-1 text-xs text-foreground/65">wpm</span>
 						</p>
 					</div>
 				) : (
@@ -194,7 +194,7 @@ export function LiveBento({ data }: { data: PublicStats }) {
 								<span className="font-mono text-foreground/80">
 									{Math.round(pb.wpm)}
 								</span>
-								<span className="w-14 shrink-0 whitespace-nowrap text-right text-xs text-foreground/45">
+								<span className="w-14 shrink-0 whitespace-nowrap text-right text-xs text-foreground/65">
 									{shortAgo(pb.at)}
 								</span>
 							</li>

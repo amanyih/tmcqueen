@@ -88,6 +88,22 @@ test.describe("practice", () => {
 		await expect(page.getByText("100%").first()).toBeVisible();
 	});
 
+	test("Hindi words with vowel signs type key by key", async ({ page }) => {
+		await page.goto("/typing/practice?mode=words&subMode=10&language=hindi");
+		await expect(page.locator('[lang="hi"]')).toBeVisible();
+		const words = (await page.locator("[data-word]").allTextContents())
+			.map((w) => w.replace(/\s/g, ""))
+			.filter(Boolean);
+		expect(words.join("")).toMatch(/[\u0900-\u097F]/);
+		await input(page).focus();
+		// Keyboards send Devanagari one code point at a time (letter, then sign).
+		for (const ch of Array.from(words.join(" "))) {
+			await page.keyboard.insertText(ch);
+		}
+		await expect(results(page)).toBeVisible();
+		await expect(results(page)).toContainText("100%");
+	});
+
 	test("custom lengths beyond the presets", async ({ page }) => {
 		await page.goto("/typing/practice");
 		const length = page.getByRole("button", { name: "Test length" });

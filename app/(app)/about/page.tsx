@@ -284,7 +284,7 @@ export default function AboutPage() {
 					</Section>
 
 					<Section id="privacy" title="Your data">
-						<div className="grid gap-4 md:grid-cols-2">
+						<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 							<div className="rounded-xl bg-muted/50 p-4">
 								<p className="flex items-center gap-2 font-medium">
 									<Globe className="h-4 w-4 text-primary" /> On your public

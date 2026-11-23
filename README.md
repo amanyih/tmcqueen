@@ -11,25 +11,58 @@ short-lived JWTs Hudson accepts.
 
 ## Features
 
-- **Practice** (no account needed): set up a test as a sentence ("Type for 30
-  seconds in English"), punctuation/numbers switches, 15 languages with a
-  searchable picker (IME-friendly, right-to-left Arabic). A live strip shows time, wpm and accuracy while you type.
-- **Lap report** after each test: speed gauge with your personal best, accuracy,
-  raw, consistency, burst, per-second chart with error marks, keyboard heatmap of
-  missed keys, character breakdown, slowest words; retry the same text or drill
-  weak keys. A session panel tracks this session's laps and keys to watch.
-  Guests' last result is saved when they sign in.
-- **Races**: one-click lobbies with generated names; the host edits settings in
-  the lobby; invite friends or an exact @username; opening a lobby asks before
-  joining. Races stop on errors (every mistake must be fixed), with a 3·2·1·GO
-  countdown, live positions, instant placement, podium and rematch. The races
-  page shows live counts, starting grids and the latest winners.
-- **Profiles**: generated @usernames (editable), friends, 50+ badges in
-  categories, levels/XP, charts, personal bests; public profiles at
-  `/u/<username>`.
-- **Leaderboard** of best practice results per test; **notifications** with
-  inline actions; **settings** (light/dark/system, three color schemes, practice
-  defaults, race sound).
+- **Practice** (no account needed), five modes in a left rail:
+  - **Typing test** (default): common words by time or count, set up as a
+    sentence ("Type for 30 seconds in English"), with punctuation and numbers
+    switches. Only typing tests and adaptive tests count for personal bests and
+    the leaderboard.
+  - **Adaptive**: real words weighted toward the keys and letter pairs you miss
+    or hesitate on. It starts plain random and leans harder as history grows.
+  - **Drills**: thirty words for weak keys, a keyboard row, chosen keys,
+    numbers, punctuation or capitals.
+  - **Lessons**: start with six letters and unlock the next once every letter
+    is fast and accurate, always with real words.
+  - **Real text**: public-domain passages with their book and author.
+  - 15 languages with a searchable picker (IME-friendly, right-to-left Arabic).
+    Ctrl/Alt+Backspace deletes a word, Tab then Enter restarts, Esc gives new
+    text.
+- **Lap report** after each test, laid out across the full width:
+  - speed gauge with your best, accuracy, raw, consistency, burst
+  - per-second chart, keyboard heatmap, letter pairs, mix-ups, fingers
+  - slowest words
+  - a session panel with recent laps
+  - Enter or Esc continues; a stray space does nothing.
+- **Races** (Typing McQueen):
+  - **Win rules**, chosen by the host: balanced score, first past the post
+    (with a minimum accuracy), precision or pure speed.
+  - **One-click templates**: Classic, Short Burst, Photo Finish, Precision,
+    Number Rush, Endurance.
+  - **Races page**: search, filters and live counts.
+  - **Lobby**: racers pick their car.
+  - **Full-screen race view** with:
+    - big lanes and a speedometer
+    - speed lines that follow your pace
+    - mistake flashes and overtake banners
+    - chat in a drawer
+  - **Results**: explain how the winner was decided. Only the host can start
+    a rematch.
+- **Profiles**:
+  - **Your dashboard**:
+    - KPIs, trends, a comfort-colored keyboard
+    - weak and strong keys and letter pairs, fingers and hands
+    - an activity calendar, time-of-day, breakdowns and races
+  - **History**: full, filterable and sortable, and every saved test reopens
+    as its lap report.
+  - **Public profile**, at `/u/<username>`, shows only headline numbers:
+    - speed, tests, time typed, streaks
+    - personal bests, activity and race totals
+    - per-key data and history stay private, enforced by the API
+  - Icon or photo avatars, friends, 50+ badges, levels/XP.
+- **Leaderboard** per test: summary tiles, podium, a full table, and your
+  standing even outside the top 100. **About** covers modes, rules, privacy
+  and credits.
+- **Theme**: light/dark/system and eight color schemes, switchable from the
+  landing page too.
 
 ## Languages & word lists
 
@@ -42,6 +75,14 @@ letters in the language's script, removes offensive words using the
 [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words)
 lists (CC BY 4.0), and writes `public/static/<language>.json` plus the race
 server's copy. The generated lists are CC BY-SA 4.0.
+
+Real-text passages come from public-domain books on
+[Project Gutenberg](https://www.gutenberg.org/) (English, Spanish, French,
+German, Portuguese, Italian, Dutch), cut into short, medium and long passages
+by `node scripts/build-texts.mjs <booksDir>` into `public/static/texts/`.
+
+Typing is per code point, the way keyboards and IMEs send it, so Devanagari
+vowel signs and Arabic letters are each one keystroke.
 
 ## Quick start (local dev)
 

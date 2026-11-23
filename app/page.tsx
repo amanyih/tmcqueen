@@ -39,7 +39,7 @@ export default function LandingPage() {
 				<div className="ml-auto shrink-0">
 					<ThemeSwitcher />
 				</div>
-				<p className="shrink-0 text-xs text-foreground/45">
+				<p className="shrink-0 text-xs text-foreground/65">
 					&copy; {new Date().getFullYear()} Keys
 				</p>
 			</footer>

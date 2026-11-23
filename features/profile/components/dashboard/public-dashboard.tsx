@@ -113,7 +113,7 @@ export function PublicDashboard({ handle }: { handle: string }) {
 				/>
 			</dl>
 
-			<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
 				<ProfileSection title="Personal bests">
 					{d.bests.length ? (
 						<table className="w-full text-sm">

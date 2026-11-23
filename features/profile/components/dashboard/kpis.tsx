@@ -21,7 +21,7 @@ function Delta({
 		<span
 			className={cn(
 				"inline-flex items-center text-xs",
-				up ? "text-emerald-600 dark:text-emerald-400" : "text-error",
+				up ? "text-success" : "text-error",
 			)}
 			title="Compared with the period before"
 		>

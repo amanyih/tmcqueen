@@ -35,7 +35,7 @@ function CockpitTrack({
 						key={racer.id}
 						data-testid={`lane-${racer.displayName}`}
 						className={cn(
-							"grid grid-cols-[3rem_minmax(0,10rem)_1fr_4rem] items-center gap-4 rounded-xl px-3 py-2",
+							"grid grid-cols-[2.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 sm:grid-cols-[3rem_minmax(0,10rem)_1fr_4rem] sm:gap-4",
 							me ? "bg-primary/[0.12]" : "bg-white/[0.03]",
 						)}
 					>
@@ -59,7 +59,7 @@ function CockpitTrack({
 						>
 							{racer.displayName}
 						</span>
-						<div className="relative h-10">
+						<div className="relative col-span-3 row-start-2 mr-2 h-9 sm:col-span-1 sm:row-start-auto sm:mr-0 sm:h-10">
 							<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/10" />
 							<div
 								className={cn(
@@ -82,7 +82,7 @@ function CockpitTrack({
 								<RacerAvatar
 									racer={racer}
 									className={cn(
-										"h-9 w-9 ring-2",
+										"h-8 w-8 ring-2 sm:h-9 sm:w-9",
 										me ? "ring-primary" : "ring-white/20",
 									)}
 								/>
@@ -92,9 +92,9 @@ function CockpitTrack({
 								className="absolute -right-1 top-0 h-full w-3 opacity-70 [background:repeating-conic-gradient(#fff_0_25%,#111_0_50%)_0_0/6px_6px]"
 							/>
 						</div>
-						<span className="text-right font-mono tabular-nums text-white/80">
+						<span className="text-right font-mono tabular-nums text-white/80 sm:order-last">
 							{Math.round(wpm)}
-							<span className="ml-0.5 text-[10px] text-white/40">wpm</span>
+							<span className="ml-0.5 text-[10px] text-white/60">wpm</span>
 						</span>
 					</li>
 				);
@@ -114,7 +114,7 @@ function Readout({
 }) {
 	return (
 		<div>
-			<p className="text-[11px] uppercase tracking-[0.18em] text-white/45">
+			<p className="text-[11px] uppercase tracking-[0.18em] text-white/60">
 				{label}
 			</p>
 			<p
@@ -229,7 +229,7 @@ export function RaceCockpit({
 			</div>
 
 			{/* Top bar */}
-			<header className="relative flex items-center justify-between gap-4 px-6 py-4 md:px-10">
+			<header className="relative flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 md:px-10">
 				<div className="min-w-0">
 					<p className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary">
 						<rule.icon className="h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export function RaceCockpit({
 					<h1 className="truncate text-lg font-semibold">{race.name}</h1>
 				</div>
 				<div className="flex items-center gap-2">
-					<span className="mr-2 font-mono text-3xl tabular-nums text-white/90">
+					<span className="mr-1 font-mono text-2xl tabular-nums text-white/90 sm:mr-2 sm:text-3xl">
 						<span className="sr-only">Time left </span>
 						{msLeft === null ? "" : `${Math.ceil(msLeft / 1000)}s`}
 					</span>
@@ -270,43 +270,58 @@ export function RaceCockpit({
 					<button
 						type="button"
 						onClick={onExit}
-						className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+						className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 p-2 sm:px-3 sm:py-1.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
 					>
-						<Minimize2 className="h-4 w-4" /> Exit full screen
+						<Minimize2 className="h-4 w-4" />
+						<span className="sr-only sm:not-sr-only">Exit full screen</span>
 					</button>
 				</div>
 			</header>
 
 			{/* Track */}
-			<section className="relative px-6 md:px-10">
+			<section className="relative px-4 sm:px-6 md:px-10">
 				<CockpitTrack lanes={lanes} meId={meId} started={started} />
 			</section>
 
 			{/* Text */}
-			<section className="relative flex min-h-0 flex-1 items-center justify-center px-6 md:px-16">
-				<div className="relative w-full max-w-6xl rounded-3xl border border-white/10 bg-black/40 px-8 py-10 backdrop-blur-sm md:px-14">
+			<section className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-6 md:px-16">
+				<div className="relative w-full max-w-6xl rounded-3xl border border-white/10 bg-black/40 px-5 py-6 backdrop-blur-sm sm:px-8 sm:py-10 md:px-14">
 					{children}
 				</div>
 				{shown && (
-					<p
-						key={shown.at}
-						aria-live="polite"
-						className={cn(
-							"absolute top-4 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 text-sm font-semibold shadow-lg animate-pop-in",
-							shown.tone === "up"
-								? "bg-primary text-primary-foreground"
-								: "bg-white/15 text-white",
-						)}
-					>
-						{shown.text}
-					</p>
+					<div className="pointer-events-none absolute inset-x-4 top-4 flex justify-center">
+						<p
+							key={shown.at}
+							aria-live="polite"
+							className={cn(
+								"rounded-full px-5 py-2 text-center text-sm font-semibold shadow-lg animate-pop-in",
+								shown.tone === "up"
+									? "bg-primary text-primary-foreground"
+									: "bg-white/15 text-white",
+							)}
+						>
+							{shown.text}
+						</p>
+					</div>
 				)}
 			</section>
 
 			{/* HUD */}
-			<footer className="relative grid grid-cols-2 items-end gap-6 px-6 pb-6 md:grid-cols-[auto_repeat(4,minmax(0,1fr))] md:px-10">
-				<div className="col-span-2 flex justify-center md:col-span-1 [&_text]:fill-white [&_svg]:h-36 [&_svg]:w-44">
+			<footer className="relative grid grid-cols-2 items-end gap-x-6 gap-y-3 px-4 pb-4 sm:px-6 sm:pb-6 md:grid-cols-[auto_repeat(4,minmax(0,1fr))] md:px-10">
+				<div className="col-span-2 hidden justify-center sm:flex md:col-span-1 [&_text]:fill-white [&_svg]:h-36 [&_svg]:w-44">
 					<SpeedGauge wpm={wpm} best={mine?.racer.bestWpm ?? null} />
+				</div>
+				<div className="sm:hidden">
+					<Readout
+						big
+						label="speed"
+						value={
+							<>
+								{Math.round(wpm)}
+								<span className="ml-1 text-sm text-white/60">wpm</span>
+							</>
+						}
+					/>
 				</div>
 				<Readout
 					big
@@ -319,7 +334,7 @@ export function RaceCockpit({
 									: started
 										? `P${mine.rank}`
 										: "–"}
-								<span className="text-xl text-white/40">/{rows.length}</span>
+								<span className="text-xl text-white/60">/{rows.length}</span>
 							</>
 						) : (
 							"–"
@@ -332,7 +347,7 @@ export function RaceCockpit({
 						gap ? (
 							<>
 								{gap.chars}
-								<span className="ml-1 text-sm text-white/40">chars</span>
+								<span className="ml-1 text-sm text-white/60">chars</span>
 							</>
 						) : (
 							"–"
@@ -344,7 +359,7 @@ export function RaceCockpit({
 					value={accuracy === null ? "–" : `${Math.round(accuracy)}%`}
 				/>
 				<div>
-					<p className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-white/45">
+					<p className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-white/60">
 						progress <Flag className="h-3.5 w-3.5" />
 					</p>
 					<p className="font-mono text-3xl tabular-nums">

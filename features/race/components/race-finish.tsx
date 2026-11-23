@@ -91,7 +91,7 @@ export function RaceFinish({
 	return (
 		<section aria-label="Race over" className="space-y-6">
 			{iWon && <Confetti />}
-			<div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 				<div className="rounded-2xl border bg-card p-6 animate-fade-up">
 					<p className="text-sm text-muted-foreground">
 						Race over · {WIN_RULES[race.winRule].label}
@@ -188,7 +188,7 @@ export function RaceFinish({
 				)}
 			</div>
 
-			<div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
 				<div className="rounded-2xl border bg-card p-5">
 					<Podium results={race.results} />
 				</div>

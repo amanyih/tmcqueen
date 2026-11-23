@@ -190,7 +190,7 @@ export function ProfileDashboard({
 				)}
 			</ProfileSection>
 
-			<div className="grid gap-4 2xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+			<div className="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
 				<ProfileSection title="Weak & strong">
 					<WeakStrong data={data} canDrill={canDrill} />
 				</ProfileSection>
@@ -199,7 +199,7 @@ export function ProfileDashboard({
 				</ProfileSection>
 			</div>
 
-			<div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
 				<ProfileSection title="Activity">
 					<ActivityCalendar data={data} />
 				</ProfileSection>

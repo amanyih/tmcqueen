@@ -117,7 +117,7 @@ const sizeClass = {
 	sm: "text-[19px] md:text-[22px]",
 	md: "text-[24px] md:text-[30px]",
 	lg: "text-[28px] md:text-[36px]",
-	xl: "text-[32px] md:text-[44px]",
+	xl: "text-[24px] sm:text-[32px] md:text-[44px]",
 } as const;
 
 /** Index groups: each word followed by its separating space(s). */

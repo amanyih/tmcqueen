@@ -61,6 +61,21 @@ describe("typing engine", () => {
 		expect(state.finishedAt).not.toBeNull();
 		expect(state.keystrokes).toHaveLength(3);
 	});
+
+	it("types Hindi one code point at a time, the way keyboards send it", () => {
+		const word = "नमस्ते"; // न म स ् त े
+		const state = typeAll(word, createEngine([word]));
+		expect(state.finishedAt).not.toBeNull();
+		expect(state.keystrokes).toHaveLength(Array.from(word).length);
+		expect(state.keystrokes.every((k) => k.correct)).toBe(true);
+	});
+
+	it("types Arabic (right-to-left) in logical order", () => {
+		const state = typeAll("سلام عليكم", createEngine(["سلام", "عليكم"]));
+		expect(state.finishedAt).not.toBeNull();
+		expect(typedText(state)).toBe("سلام عليكم");
+		expect(completedWordCount(state)).toBe(2);
+	});
 });
 
 describe("caretPosition", () => {

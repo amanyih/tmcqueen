@@ -112,7 +112,7 @@ export function AuthShowcase() {
 					className="max-w-2xl space-y-5 rounded-3xl border border-foreground/10 bg-foreground/[0.04] p-6 backdrop-blur"
 					aria-hidden
 				>
-					<div className="flex items-center justify-between text-xs uppercase tracking-wider text-foreground/50">
+					<div className="flex items-center justify-between text-xs uppercase tracking-wider text-foreground/65">
 						<span className="flex items-center gap-2">
 							<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
 							Live practice race
@@ -134,14 +134,14 @@ export function AuthShowcase() {
 									key={lane.id}
 									className="grid grid-cols-[1.5rem_4.5rem_1fr_3.5rem] items-center gap-3"
 								>
-									<span className="font-mono text-xs text-foreground/40">
+									<span className="font-mono text-xs text-foreground/65">
 										P{place}
 									</span>
 									<span
 										className={
 											you
 												? "text-sm text-foreground"
-												: "text-sm text-foreground/55"
+												: "text-sm text-foreground/70"
 										}
 									>
 										{lane.label}
@@ -162,7 +162,7 @@ export function AuthShowcase() {
 									</span>
 									<span className="text-right font-mono text-sm tabular-nums text-foreground/80">
 										{Math.round(lane.speed * 72)}
-										<span className="ml-0.5 text-[10px] text-foreground/40">
+										<span className="ml-0.5 text-[10px] text-foreground/65">
 											wpm
 										</span>
 									</span>
@@ -190,7 +190,7 @@ export function AuthShowcase() {
 							key={label as string}
 							className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] px-4 py-3"
 						>
-							<dt className="text-xs uppercase tracking-wider text-foreground/45">
+							<dt className="text-xs uppercase tracking-wider text-foreground/65">
 								{label}
 							</dt>
 							<dd className="mt-1 font-mono text-2xl text-foreground">
