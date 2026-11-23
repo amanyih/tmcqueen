@@ -16,13 +16,18 @@ export type PublicRaceCard = {
 	podium: { rank: number; name: string; wpm: number; accuracy: number }[];
 };
 
-/** The public summary of a race, for link previews (null if it's gone). */
+/**
+ * The public summary of a race, for link previews (null if it's gone).
+ * Always fresh: a lobby becomes a finished race in seconds, and a stale copy
+ * would draw the invite card for a race that's over. The images themselves
+ * are cached by URL (which carries the status) instead.
+ */
 export async function fetchRaceCard(
 	id: string,
 ): Promise<PublicRaceCard | null> {
 	try {
 		const res = await fetch(`${hudsonServerUrl()}/race/${id}/card`, {
-			next: { revalidate: 15 },
+			cache: "no-store",
 		});
 		if (!res.ok) return null;
 		const body = (await res.json()) as { data: PublicRaceCard };

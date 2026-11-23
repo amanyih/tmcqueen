@@ -181,6 +181,15 @@ test("two players race in real time", async ({ browser }) => {
 	await expect(
 		share.getByRole("img", { name: "Your share card" }),
 	).toBeVisible();
+	// Straight after the finish, the card is the results card (fresh data,
+	// cacheable for a day), not the lobby's invite.
+	const src =
+		(await share
+			.getByRole("img", { name: "Your share card" })
+			.getAttribute("src")) ?? "";
+	expect(src).toContain("s=finished");
+	const card = await host.request.get(src);
+	expect(card.headers()["cache-control"]).toContain("max-age=86400");
 	await host.keyboard.press("Escape");
 
 	// The result is announced: the winner knows, and so does everyone else.
