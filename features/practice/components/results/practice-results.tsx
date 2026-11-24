@@ -31,7 +31,7 @@ import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
 
-export type SaveState = "saving" | "saved" | "failed" | "guest";
+export type SaveState = "saving" | "saved" | "failed" | "rejected" | "guest";
 
 export type TestLabel = {
 	mode: "time" | "words";
@@ -161,6 +161,10 @@ function SaveLine({ state }: { state: SaveState }) {
 		failed: [
 			<CloudOff key="i" className="h-4 w-4 text-destructive" />,
 			"Could not save this result.",
+		],
+		rejected: [
+			<CloudOff key="i" className="h-4 w-4 text-destructive" />,
+			"Not saved: this result's numbers didn't add up.",
 		],
 	}[state];
 	return (

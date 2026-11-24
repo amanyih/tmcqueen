@@ -50,6 +50,8 @@ export function usePendingResultSync(userId: string | null) {
 					toast.success("Your last test was saved to your profile");
 					void queryClient.invalidateQueries({ queryKey: ["me"] });
 				}
+				// It will never save; stop retrying it on every visit.
+				if (status === "rejected") clearPendingResult();
 			})
 			.finally(() => {
 				syncing.current = false;

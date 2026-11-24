@@ -129,6 +129,9 @@ export function TypingInput({
 						if (Date.now() - lastTab.current < 1000) onEscape?.();
 					}
 				}}
+				// Tests are typed, not pasted (middle-click paste included).
+				onPaste={(event) => event.preventDefault()}
+				onDrop={(event) => event.preventDefault()}
 				onCompositionStart={() => {
 					composing.current = true;
 				}}

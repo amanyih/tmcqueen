@@ -121,6 +121,8 @@ export type HistoryRow = {
 	punctuation: boolean;
 	numbers: boolean;
 	duration: number;
+	/** Looked scripted: kept for you, not ranked. */
+	flagged?: boolean;
 	createdAt: string;
 };
 

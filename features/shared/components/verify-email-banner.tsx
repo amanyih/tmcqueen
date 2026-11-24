@@ -45,7 +45,9 @@ export function VerifyEmailBanner() {
 		<div className="border-b border-border bg-muted/50">
 			<div className="container mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-sm">
 				<MailWarning className="h-4 w-4 text-primary" />
-				<span>Please verify your email address ({session.user.email}).</span>
+				<span>
+					Verify your email ({session.user.email}) to appear on the leaderboard.
+				</span>
 				<Button
 					variant="link"
 					size="sm"

@@ -13,6 +13,7 @@ import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
 import { languageInfo } from "@/features/shared/languages";
 import { get } from "@/lib/api-client";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 import type { ModeType } from "@/types";
@@ -131,6 +132,13 @@ function Podium({ rows, meId }: { rows: Entry[]; meId?: string }) {
 export default function LeaderboardPage() {
 	const meId = useAuthStore((s) => s.user?.id);
 	const signedIn = useAuthStore((s) => s.isAuthenticated);
+	const { data: session } = authClient.useSession();
+	// Only verified accounts are ranked (the banner above offers the link).
+	const unverified = Boolean(
+		session?.user &&
+			!session.user.emailVerified &&
+			!(session.user as { isAnonymous?: boolean | null }).isAnonymous,
+	);
 	const [mode, setMode] = useState<ModeType>("time");
 	const [subMode, setSubMode] = useState<number>(30);
 	const [language, setLanguage] = useState("english");
@@ -424,6 +432,11 @@ export default function LeaderboardPage() {
 									</p>
 								)}
 							</div>
+						) : unverified ? (
+							<p className="text-sm text-muted-foreground">
+								Verify your email to appear on the leaderboard. Your results
+								still count toward your profile.
+							</p>
 						) : (
 							<p className="text-sm text-muted-foreground">
 								You haven&apos;t taken this test yet.
@@ -451,6 +464,12 @@ export default function LeaderboardPage() {
 							<li className="flex gap-2">
 								<Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
 								Ties go to higher accuracy, then whoever set it first.
+							</li>
+							<li className="flex gap-2">
+								<Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+								Only verified accounts are ranked. Results whose numbers
+								don&apos;t add up, or that look typed by a script, aren&apos;t
+								counted.
 							</li>
 						</ul>
 					</Rail>

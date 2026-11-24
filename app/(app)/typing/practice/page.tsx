@@ -117,7 +117,10 @@ function buildResultPayload(
 		punctuation: test.punctuation,
 		numbers: test.numbers,
 		testLanguage: params.language,
-		keySpacing: metrics.keySpacing.slice(0, 20_000),
+		// 0.1 ms is plenty, and halves the size of an hour-long test.
+		keySpacing: metrics.keySpacing
+			.slice(0, 20_000)
+			.map((gap) => Math.round(gap * 10) / 10),
 		duration: metrics.durationMs,
 		consistency: metrics.consistency,
 		burst: metrics.burst,
