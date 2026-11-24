@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { anonymous, jwt } from "better-auth/plugins";
+import { anonymous, jwt, twoFactor } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import { resetPasswordEmail, verifyEmail } from "@/lib/email-template";
 import { sendMail } from "@/lib/mailer";
@@ -142,6 +142,10 @@ export const auth = betterAuth({
 		...(google ? { google } : {}),
 	},
 	plugins: [
+		// Authenticator-app (TOTP) sign-in codes, with one-time backup codes.
+		// Turning it on needs a first valid code, so a mis-scan can't lock
+		// anyone out.
+		twoFactor({ issuer: "Keys" }),
 		// Guests race from a link without an account; signing up later
 		// replaces the guest session with a real one.
 		anonymous({

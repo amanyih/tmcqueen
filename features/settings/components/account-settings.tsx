@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, KeyRound, Loader2, Trash2 } from "lucide-react";
+import { Download, KeyRound, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,10 +16,20 @@ import {
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { clearApiToken, get, patch } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 
 /** Notification groups (as Hudson's notification-groups.ts). */
@@ -397,6 +407,414 @@ export function DeleteAccountSetting() {
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+		</Row>
+	);
+}
+
+type TwoFactorStepName = "password" | "scan" | "codes";
+
+/** The secret inside an otpauth:// URI, grouped for typing by hand. */
+function secretOf(totpURI: string) {
+	const secret = new URL(totpURI).searchParams.get("secret") ?? "";
+	return secret.match(/.{1,4}/g)?.join(" ") ?? secret;
+}
+
+function BackupCodes({ codes }: { codes: string[] }) {
+	const text = codes.join("\n");
+	return (
+		<div className="space-y-3">
+			<ul className="grid grid-cols-2 gap-1.5 rounded-xl border bg-surface p-3 font-mono text-sm">
+				{codes.map((c) => (
+					<li key={c}>{c}</li>
+				))}
+			</ul>
+			<div className="flex gap-2">
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() =>
+						navigator.clipboard
+							.writeText(text)
+							.then(() => toast.success("Backup codes copied"))
+					}
+				>
+					Copy
+				</Button>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => {
+						const url = URL.createObjectURL(
+							new Blob([`Keys backup codes\n\n${text}\n`], {
+								type: "text/plain",
+							}),
+						);
+						const a = document.createElement("a");
+						a.href = url;
+						a.download = "keys-backup-codes.txt";
+						a.click();
+						URL.revokeObjectURL(url);
+					}}
+				>
+					<Download className="mr-2 h-3.5 w-3.5" /> Download
+				</Button>
+			</div>
+			<p className="text-xs text-muted-foreground">
+				Each code signs you in once if you lose your phone. Keep them somewhere
+				safe; they won&apos;t be shown again.
+			</p>
+		</div>
+	);
+}
+
+/** Turn on two-factor: password → scan the QR code → first code → backup codes. */
+function EnableTwoFactor({
+	onEnabled,
+	onOpenChange,
+}: {
+	onEnabled: () => void;
+	/** The setting stays in "setting up" mode while this is open. */
+	onOpenChange: (open: boolean) => void;
+}) {
+	const [open, setOpenState] = useState(false);
+	const setOpen = (next: boolean) => {
+		setOpenState(next);
+		onOpenChange(next);
+	};
+	const [step, setStep] = useState<TwoFactorStepName>("password");
+	const [password, setPassword] = useState("");
+	const [code, setCode] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [setup, setSetup] = useState<{
+		uri: string;
+		qr: string;
+		backupCodes: string[];
+	} | null>(null);
+
+	const reset = () => {
+		setStep("password");
+		setPassword("");
+		setCode("");
+		setSetup(null);
+	};
+
+	const start = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setBusy(true);
+		const { data, error } = await authClient.twoFactor.enable({ password });
+		if (error || !data) {
+			setBusy(false);
+			toast.error("Couldn't start", {
+				description: error?.message ?? "Check your password.",
+			});
+			return;
+		}
+		const QRCode = await import("qrcode");
+		const qr = await QRCode.toDataURL(data.totpURI, { margin: 1, width: 220 });
+		setSetup({ uri: data.totpURI, qr, backupCodes: data.backupCodes });
+		setBusy(false);
+		setStep("scan");
+	};
+
+	const confirm = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setBusy(true);
+		const { error } = await authClient.twoFactor.verifyTotp({
+			code: code.replace(/\s/g, ""),
+		});
+		setBusy(false);
+		if (error) {
+			toast.error("That code didn't work", {
+				description: "Use the newest code your app shows for Keys.",
+			});
+			return;
+		}
+		// Show the backup codes first: telling the page now would swap this
+		// setting to its "On" state and close the dialog before they're seen.
+		setStep("codes");
+	};
+
+	return (
+		<Dialog
+			open={open}
+			onOpenChange={(next) => {
+				setOpen(next);
+				if (!next) {
+					if (step === "codes") onEnabled();
+					reset();
+				}
+			}}
+		>
+			<DialogTrigger asChild>
+				<Button variant="outline" size="sm">
+					<ShieldCheck className="mr-2 h-4 w-4" /> Turn on
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="sm:max-w-md">
+				<DialogHeader>
+					<DialogTitle>Two-factor authentication</DialogTitle>
+					<DialogDescription>
+						{step === "password"
+							? "Signing in will also need a code from an authenticator app (Google Authenticator, 1Password, Authy…). Confirm your password to start."
+							: step === "scan"
+								? "Scan this with your authenticator app, then enter the 6-digit code it shows."
+								: "Two-factor is on. Save these backup codes now."}
+					</DialogDescription>
+				</DialogHeader>
+
+				{step === "password" && (
+					<form onSubmit={start} className="space-y-3">
+						<Input
+							type="password"
+							autoComplete="current-password"
+							placeholder="Your password"
+							aria-label="Your password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							required
+						/>
+						<DialogFooter>
+							<Button type="submit" disabled={busy || !password}>
+								{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+								Continue
+							</Button>
+						</DialogFooter>
+					</form>
+				)}
+
+				{step === "scan" && setup && (
+					<form onSubmit={confirm} className="space-y-4">
+						<div className="flex flex-col items-center gap-3">
+							{/* biome-ignore lint/performance/noImgElement: a data URI, nothing to optimize */}
+							<img
+								src={setup.qr}
+								width={220}
+								height={220}
+								alt="QR code for your authenticator app"
+								className="rounded-lg border bg-white p-2"
+							/>
+							<p className="text-center text-xs text-muted-foreground">
+								Can&apos;t scan? Enter this key in the app:
+								<span className="mt-1 block select-all font-mono text-sm text-foreground">
+									{secretOf(setup.uri)}
+								</span>
+							</p>
+						</div>
+						<Input
+							autoFocus
+							inputMode="numeric"
+							autoComplete="one-time-code"
+							placeholder="123 456"
+							aria-label="Code from your authenticator app"
+							maxLength={7}
+							value={code}
+							onChange={(e) => setCode(e.target.value)}
+							className="text-center font-mono text-lg tracking-[0.3em]"
+							required
+						/>
+						<DialogFooter>
+							<Button
+								type="submit"
+								disabled={busy || code.replace(/\s/g, "").length < 6}
+							>
+								{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+								Turn on
+							</Button>
+						</DialogFooter>
+					</form>
+				)}
+
+				{step === "codes" && setup && (
+					<div className="space-y-4">
+						<BackupCodes codes={setup.backupCodes} />
+						<DialogFooter>
+							<Button
+								onClick={() => {
+									setOpen(false);
+									reset();
+									onEnabled();
+								}}
+							>
+								Done
+							</Button>
+						</DialogFooter>
+					</div>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+/** Password-confirmed actions on an account that has two-factor on. */
+function TwoFactorAction({
+	label,
+	title,
+	description,
+	destructive,
+	run,
+}: {
+	label: string;
+	title: string;
+	description: string;
+	destructive?: boolean;
+	run: (password: string) => Promise<string[] | undefined | false>;
+}) {
+	const [open, setOpen] = useState(false);
+	const [password, setPassword] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [codes, setCodes] = useState<string[] | null>(null);
+	return (
+		<Dialog
+			open={open}
+			onOpenChange={(next) => {
+				setOpen(next);
+				if (!next) {
+					setPassword("");
+					setCodes(null);
+				}
+			}}
+		>
+			<DialogTrigger asChild>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn(
+						destructive && "text-destructive hover:text-destructive",
+					)}
+				>
+					{label}
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="sm:max-w-md">
+				<DialogHeader>
+					<DialogTitle>{title}</DialogTitle>
+					<DialogDescription>{description}</DialogDescription>
+				</DialogHeader>
+				{codes ? (
+					<div className="space-y-4">
+						<BackupCodes codes={codes} />
+						<DialogFooter>
+							<Button onClick={() => setOpen(false)}>Done</Button>
+						</DialogFooter>
+					</div>
+				) : (
+					<form
+						className="space-y-3"
+						onSubmit={async (e) => {
+							e.preventDefault();
+							setBusy(true);
+							const result = await run(password);
+							setBusy(false);
+							if (result === false) return;
+							if (result) setCodes(result);
+							else setOpen(false);
+						}}
+					>
+						<Input
+							type="password"
+							autoComplete="current-password"
+							placeholder="Your password"
+							aria-label="Your password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							required
+						/>
+						<DialogFooter>
+							<Button
+								type="submit"
+								variant={destructive ? "destructive" : "default"}
+								disabled={busy || !password}
+							>
+								{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+								{label}
+							</Button>
+						</DialogFooter>
+					</form>
+				)}
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+export function TwoFactorSetting() {
+	const { data: session, refetch } = authClient.useSession();
+	const hasPassword = useHasPassword();
+	const enabled = Boolean(
+		(session?.user as { twoFactorEnabled?: boolean | null } | undefined)
+			?.twoFactorEnabled,
+	);
+	// Verifying the first code refreshes the session (enabled = true) while
+	// the backup codes are still on screen; keep the setup dialog until done.
+	const [enrolling, setEnrolling] = useState(false);
+
+	if (hasPassword.data === false) {
+		return (
+			<Row
+				label="Two-factor authentication"
+				hint="Set a password first (above); two-factor protects password sign-in."
+			>
+				<span className="text-xs text-muted-foreground">Unavailable</span>
+			</Row>
+		);
+	}
+
+	return (
+		<Row
+			label="Two-factor authentication"
+			hint={
+				enabled
+					? "On. Signing in with your password also asks for a code from your authenticator app."
+					: "Ask for a code from an authenticator app when signing in with your password."
+			}
+		>
+			{enabled && !enrolling ? (
+				<div className="flex flex-wrap gap-2">
+					<span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+						<ShieldCheck className="h-3.5 w-3.5" /> On
+					</span>
+					<TwoFactorAction
+						label="New backup codes"
+						title="New backup codes"
+						description="Your old backup codes stop working. Confirm your password."
+						run={async (password) => {
+							const { data, error } =
+								await authClient.twoFactor.generateBackupCodes({ password });
+							if (error || !data) {
+								toast.error("Couldn't make new codes", {
+									description: error?.message,
+								});
+								return false;
+							}
+							return data.backupCodes;
+						}}
+					/>
+					<TwoFactorAction
+						label="Turn off"
+						title="Turn off two-factor?"
+						description="Signing in will only need your password. Confirm it to turn two-factor off."
+						destructive
+						run={async (password) => {
+							const { error } = await authClient.twoFactor.disable({
+								password,
+							});
+							if (error) {
+								toast.error("Two-factor is still on", {
+									description: error.message,
+								});
+								return false;
+							}
+							toast.success("Two-factor is off");
+							refetch();
+							return undefined;
+						}}
+					/>
+				</div>
+			) : (
+				<EnableTwoFactor
+					onEnabled={() => refetch()}
+					onOpenChange={setEnrolling}
+				/>
+			)}
 		</Row>
 	);
 }

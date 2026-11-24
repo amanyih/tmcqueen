@@ -26,6 +26,7 @@ import {
 	GhostSetting,
 	NotificationSettings,
 	PasswordSetting,
+	TwoFactorSetting,
 } from "@/features/settings/components/account-settings";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
 import { LAYOUTS, type LayoutId } from "@/features/shared/keyboard/layouts";
@@ -270,6 +271,7 @@ export default function SettingsPage() {
 					</Button>
 				</Setting>
 				{user?.email && <PasswordSetting email={user.email} />}
+				{user?.email && <TwoFactorSetting />}
 			</Section>
 
 			{user && (

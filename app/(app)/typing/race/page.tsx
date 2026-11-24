@@ -84,6 +84,15 @@ function Stat({
 	);
 }
 
+const NO_FILTERS: Filters = {
+	q: "",
+	status: "all",
+	language: "",
+	template: "",
+	winRule: "",
+	length: "",
+};
+
 export default function RacesPage() {
 	const signedIn = useAuthStore((s) => s.isAuthenticated);
 	const meId = useAuthStore((s) => s.user?.id);
@@ -343,16 +352,7 @@ export default function RacesPage() {
 								<button
 									type="button"
 									className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-									onClick={() =>
-										setF({
-											q: "",
-											status: "all",
-											language: "",
-											template: "",
-											winRule: "",
-											length: "",
-										})
-									}
+									onClick={() => setF(NO_FILTERS)}
 								>
 									Clear all filters
 								</button>
@@ -468,9 +468,59 @@ export default function RacesPage() {
 								</p>
 								<p className="text-sm text-muted-foreground">
 									{filtered
-										? "Try fewer filters, or start one with these settings."
-										: "Create one on the left; friends join from your link."}
+										? "Try fewer filters, or jump into a race right now."
+										: "Start one now: a quick race begins in seconds (ghosts fill empty seats), or open a lobby and send friends the link."}
 								</p>
+								<div className="mt-3 flex flex-wrap justify-center gap-2">
+									<Button onClick={quick} disabled={!!creating}>
+										{creating === "quick" ? (
+											<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+										) : (
+											<Zap className="mr-2 h-4 w-4" />
+										)}
+										Quick race
+									</Button>
+									{filtered ? (
+										<Button variant="outline" onClick={() => setF(NO_FILTERS)}>
+											Clear filters
+										</Button>
+									) : (
+										<>
+											<Button
+												variant="outline"
+												disabled={!!creating}
+												onClick={() => create("classic")}
+											>
+												{creating === "classic" ? (
+													<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+												) : (
+													<Plus className="mr-2 h-4 w-4" />
+												)}
+												New lobby
+											</Button>
+											<Button
+												variant="outline"
+												disabled={!!creating}
+												onClick={() => create("classic", { invite: true })}
+											>
+												{creating === "invite" ? (
+													<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+												) : (
+													<UserPlus className="mr-2 h-4 w-4" />
+												)}
+												Invite friends
+											</Button>
+										</>
+									)}
+								</div>
+								{!filtered && (
+									<Link
+										href="/typing/practice?kind=daily"
+										className="mt-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+									>
+										Or warm up with today&apos;s daily challenge
+									</Link>
+								)}
 							</div>
 						) : (
 							<ul className="space-y-2">
