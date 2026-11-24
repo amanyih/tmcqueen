@@ -1,32 +1,27 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { useFriendActions, useFriends } from "@/features/friends/api";
 import { get, patch } from "@/lib/api-client";
 import { createHudsonSocket } from "@/lib/hudson-socket";
 import { cn } from "@/lib/utils";
 import { notificationKind } from "../lib/notification-kinds";
-
-type NotificationItem = {
-	id: string;
-	title: string;
-	description: string;
-	type: "INFO" | "SUCCESS" | "ALERT";
-	/** What it's about (see NOTIFICATION_KINDS). */
-	kind?: string;
-	targetUrl: string | null;
-	readAt: string | null;
-	createdAt: string;
-};
+import {
+	ACTION_TOAST_MS,
+	ActionRow,
+	type NotificationItem,
+	NotificationToast,
+	useNotificationActions,
+} from "./notification-actions";
 
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 
@@ -59,8 +54,39 @@ export const Notification = () => {
 		queryFn: () => get<NotificationItem[]>("/notification?limit=30"),
 		refetchOnWindowFocus: true,
 	});
-	const friends = useFriends(open);
-	const friendActions = useFriendActions();
+	const { dismiss } = useNotificationActions();
+
+	// Notifications already seen in this tab: anything else that arrives is
+	// new and pops up (with its buttons, if it asks for an answer).
+	const seen = useRef<Set<string> | null>(null);
+	const openRef = useRef(open);
+	openRef.current = open;
+	useEffect(() => {
+		const items = list.data;
+		if (!items) return;
+		if (!seen.current) {
+			seen.current = new Set(items.map((i) => i.id));
+			return;
+		}
+		for (const item of items) {
+			if (seen.current.has(item.id)) continue;
+			seen.current.add(item.id);
+			if (item.readAt || openRef.current) continue;
+			const needsAnswer = item.action?.state === "pending";
+			toast.custom(
+				(t) => (
+					<NotificationToast item={item} onClose={() => toast.dismiss(t)} />
+				),
+				{
+					id: item.id,
+					duration: needsAnswer ? ACTION_TOAST_MS : 6_000,
+					// The card is NotificationToast itself: drop the default frame.
+					className:
+						"!border-0 !bg-transparent !p-0 !shadow-none !backdrop-blur-none before:!hidden",
+				},
+			);
+		}
+	}, [list.data]);
 
 	// Server pushes a ping whenever our notifications change.
 	useEffect(() => {
@@ -100,15 +126,6 @@ export const Notification = () => {
 		if (!item.readAt) markRead.mutate(item.id);
 		setOpen(false);
 		if (item.targetUrl) router.push(item.targetUrl);
-	};
-
-	/** Pending friend request this notification refers to, if any. */
-	const requestFor = (item: NotificationItem) => {
-		const username = item.targetUrl?.match(/^\/u\/([a-z0-9_]+)$/)?.[1];
-		if (!username || item.kind !== "friend_request") return null;
-		return (
-			friends.data?.incoming.find((e) => e.user.username === username) ?? null
-		);
 	};
 
 	return (
@@ -206,13 +223,8 @@ export const Notification = () => {
 							</h3>
 							<ul>
 								{group.items.map((item) => {
-									const request = requestFor(item);
 									const kind = notificationKind(item.kind);
 									const Icon = kind.icon;
-									const isInvite =
-										(item.kind === "race_invite" ||
-											item.kind === "race_rematch") &&
-										!!item.targetUrl;
 									return (
 										<li
 											key={item.id}
@@ -251,53 +263,25 @@ export const Notification = () => {
 													<span className="text-xs text-subtle">
 														{kind.label} · {timeAgo(item.createdAt)}
 													</span>
-													{request && (
-														<span className="relative z-10 flex gap-1.5">
-															<Button
-																size="sm"
-																className="h-6 px-2 text-xs"
-																disabled={friendActions.accept.isPending}
-																onClick={() => {
-																	friendActions.accept.mutate(
-																		request.friendshipId,
-																	);
-																	if (!item.readAt) markRead.mutate(item.id);
-																}}
-															>
-																Accept
-															</Button>
-															<Button
-																size="sm"
-																variant="outline"
-																className="h-6 px-2 text-xs"
-																disabled={friendActions.remove.isPending}
-																onClick={() => {
-																	friendActions.remove.mutate(
-																		request.friendshipId,
-																	);
-																	if (!item.readAt) markRead.mutate(item.id);
-																}}
-															>
-																Decline
-															</Button>
-														</span>
-													)}
-													{isInvite && (
-														<Button
-															size="sm"
-															className="relative z-10 h-6 px-2 text-xs"
-															onClick={() => go(item)}
-														>
-															View invite
-														</Button>
-													)}
 												</span>
+												<ActionRow item={item} className="mt-2" />
 											</span>
-											{!item.readAt && (
-												<span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary">
-													<span className="sr-only">unread</span>
-												</span>
-											)}
+											<span className="flex shrink-0 flex-col items-center gap-2">
+												<button
+													type="button"
+													onClick={() => dismiss.mutate(item.id)}
+													aria-label={`Dismiss "${item.title}"`}
+													title="Dismiss"
+													className="relative z-10 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground opacity-100 transition-opacity hover:bg-background hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+												>
+													<X className="h-3.5 w-3.5" />
+												</button>
+												{!item.readAt && (
+													<span className="h-1.5 w-1.5 rounded-full bg-primary">
+														<span className="sr-only">unread</span>
+													</span>
+												)}
+											</span>
 										</li>
 									);
 								})}

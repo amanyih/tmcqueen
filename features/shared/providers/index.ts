@@ -26,11 +26,12 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 			enableSystem: true,
 			disableTransitionOnChange: true,
 		},
+		// Query outside the toaster: toasts with actions use queries too.
 		React.createElement(
-			AlertProvider as ChildComponent,
+			QueryProvider as ChildComponent,
 			null,
 			React.createElement(
-				QueryProvider as ChildComponent,
+				AlertProvider as ChildComponent,
 				null,
 				React.createElement(
 					AuthProvider as ChildComponent,
