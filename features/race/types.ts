@@ -24,6 +24,8 @@ export type RaceProfile = {
 	 * racer. Ghosts never get results, wins or badges.
 	 */
 	ghost?: boolean;
+	/** Set when they picked a name for this race: their profile name. */
+	profileName?: string;
 };
 
 export type RaceParticipant = RaceProfile & {
