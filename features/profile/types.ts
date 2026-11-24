@@ -1,3 +1,11 @@
+/** How close you are to a badge (your own profile only). */
+export type BadgeProgress = {
+	current: number;
+	target: number;
+	metric: string;
+	earned: boolean;
+};
+
 export type BadgeInfo = {
 	id: string;
 	key: string;

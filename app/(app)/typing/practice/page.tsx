@@ -17,6 +17,7 @@ import {
 	type TypingInputHandle,
 } from "@/features/practice/components";
 import { CoachPanel } from "@/features/practice/components/coach-panel";
+import { DailyCoach } from "@/features/practice/components/daily-coach";
 import { KeyboardGuide } from "@/features/practice/components/keyboard-guide";
 import { LapHud } from "@/features/practice/components/lap-hud";
 import { ModeRail } from "@/features/practice/components/mode-rail";
@@ -27,6 +28,10 @@ import {
 	type TestLabel,
 } from "@/features/practice/components/results/practice-results";
 import { SessionPanel } from "@/features/practice/components/session-panel";
+import {
+	FirstResult,
+	WelcomeBanner,
+} from "@/features/practice/components/welcome";
 import { DRILLS } from "@/features/practice/engine/drills";
 import { updateLesson } from "@/features/practice/engine/lessons";
 import {
@@ -42,6 +47,7 @@ import {
 	completedWordCount,
 	sourceWords,
 } from "@/features/practice/engine/typing-engine";
+import { dailyKey } from "@/features/practice/hooks/use-daily";
 import { useLessonProgress } from "@/features/practice/hooks/use-lesson-progress";
 import { useSessionLaps } from "@/features/practice/hooks/use-session-laps";
 import { useSmartModel } from "@/features/practice/hooks/use-smart-model";
@@ -69,6 +75,7 @@ import {
 	usesLength,
 } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
+import { Confetti } from "@/features/race/components/confetti";
 import { resultCardImage } from "@/features/share/card-urls";
 import { languageInfo } from "@/features/shared/languages";
 import { keyTick } from "@/features/shared/lib/key-sound";
@@ -97,6 +104,7 @@ function kindLabel(params: PracticeParams) {
 	}
 	if (params.kind === "lesson") return "Lesson";
 	if (params.kind === "text") return `${params.passage} passage`;
+	if (params.kind === "daily") return "Daily challenge";
 	return undefined;
 }
 
@@ -104,10 +112,14 @@ function buildResultPayload(
 	params: PracticeParams,
 	metrics: PracticeMetrics,
 	test: TestLabel,
+	round: RoundInfo,
 ) {
 	return {
 		attemptId: crypto.randomUUID(),
 		kind: params.kind,
+		...(params.kind === "daily" && round.daily
+			? { dailyId: round.daily.id }
+			: {}),
 		wpm: metrics.wpm,
 		rawWpm: metrics.rawWpm,
 		accuracy: metrics.accuracy,
@@ -199,6 +211,12 @@ function useSavedDefaults(
 function PracticeContent() {
 	const [params, setParams] = usePracticeParams();
 	const { kind, mode, subMode, language, punctuation, numbers } = params;
+	// A brand-new account's first visit (?welcome=1 from signup): frame the
+	// first test as a baseline and point somewhere after it.
+	const pageParams = useSearchParams();
+	const [welcome, setWelcome] = useState<"intro" | "result" | "done">(() =>
+		pageParams.get("welcome") === "1" ? "intro" : "done",
+	);
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 	const queryClient = useQueryClient();
 	useSavedDefaults(isAuthenticated, setParams);
@@ -350,7 +368,7 @@ function PracticeContent() {
 			kind: kindLabel(params),
 		};
 
-		const payload = buildResultPayload(params, metrics, test);
+		const payload = buildResultPayload(params, metrics, test, round);
 		const { keyStats, bigramStats } = payload;
 		let save: Promise<SaveState> | SaveState = "guest";
 		let previousBest: number | null | undefined;
@@ -369,6 +387,10 @@ function PracticeContent() {
 			const saving = saveResult(payload);
 			save = saving.then(({ status }) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
+				if (kind === "daily")
+					void queryClient.invalidateQueries({
+						queryKey: dailyKey(language),
+					});
 				return status;
 			});
 			// Sharing links to the saved result itself.
@@ -413,6 +435,14 @@ function PracticeContent() {
 		setSessionMs((ms) => ms + metrics.durationMs);
 		setModel(smart.getModel());
 		setFinished({ metrics, test, save, previousBest, text, share });
+		setWelcome((w) => {
+			if (w !== "intro") return "done";
+			// Onboarding happens once: a reload shouldn't repeat it.
+			const url = new URL(window.location.href);
+			url.searchParams.delete("welcome");
+			window.history.replaceState(window.history.state, "", url);
+			return "result";
+		});
 	}, [
 		bests.data,
 		isAuthenticated,
@@ -424,6 +454,7 @@ function PracticeContent() {
 		params,
 		punctuation,
 		queryClient,
+		round,
 		session.add,
 		smart,
 		state,
@@ -575,6 +606,13 @@ function PracticeContent() {
 				<div className="min-w-0 space-y-6">
 					<ControlPanel className={fade} />
 
+					{welcome === "intro" && !finished && <WelcomeBanner />}
+					{welcome === "result" && finished && (
+						<>
+							{!prefs.reduceMotion && <Confetti />}
+							<FirstResult metrics={finished.metrics} />
+						</>
+					)}
 					{finished ? (
 						<PracticeResults
 							key={finished.metrics.durationMs + finished.text.join("").length}
@@ -673,6 +711,8 @@ function PracticeContent() {
 							onParams={setParams}
 						/>
 					)}
+					{/* After a daily run: where it put you on today's board. */}
+					{finished && kind === "daily" && <DailyCoach language={language} />}
 					<SessionPanel
 						laps={session.laps}
 						best={currentBest}

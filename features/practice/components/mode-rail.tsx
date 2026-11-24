@@ -2,6 +2,7 @@
 
 import {
 	BookOpen,
+	CalendarDays,
 	Flame,
 	GraduationCap,
 	Keyboard,
@@ -43,9 +44,21 @@ export const KIND_META: Record<
 		hint: "Passages from classic books",
 		icon: BookOpen,
 	},
+	daily: {
+		label: "Daily",
+		hint: "Same text for everyone today",
+		icon: CalendarDays,
+	},
 };
 
-const ORDER: PracticeKind[] = ["free", "adaptive", "drill", "lesson", "text"];
+const ORDER: PracticeKind[] = [
+	"free",
+	"daily",
+	"adaptive",
+	"drill",
+	"lesson",
+	"text",
+];
 const GOAL_MINUTES = 15;
 
 function TodayCard({

@@ -70,7 +70,7 @@ export default function ProfilePage() {
 						/>
 					</TabsContent>
 					<TabsContent value="badges" className="mt-0">
-						{me.data && <BadgeGrid profile={me.data} />}
+						{me.data && <BadgeGrid profile={me.data} showProgress />}
 					</TabsContent>
 					<TabsContent value="friends" className="mt-0">
 						<ProfileSection title="Friends">

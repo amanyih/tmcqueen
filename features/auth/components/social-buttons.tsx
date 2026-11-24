@@ -2,6 +2,7 @@
 
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { Button } from "@/components/ui/button";
+import { afterSignup } from "@/features/auth/lib/callback-url";
 import type { SocialProvider } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 
@@ -30,7 +31,8 @@ export function SocialButtons({
 	const signIn = async (provider: SocialProvider) => {
 		onStart();
 		await authClient.signIn.social(
-			{ provider, callbackURL },
+			// A Google/GitHub sign-up is new too: same welcome as email.
+			{ provider, callbackURL, newUserCallbackURL: afterSignup(callbackURL) },
 			{ onError: (ctx) => onError(ctx.error.message) },
 		);
 	};

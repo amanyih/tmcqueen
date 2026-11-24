@@ -22,6 +22,7 @@ import {
 	type SmartModel,
 	smartWords,
 } from "../engine/smart-words";
+import { fetchDaily } from "../hooks/use-daily";
 import type { PracticeParams } from "../search-params";
 
 /** What the coaching rail shows about the current round. */
@@ -33,6 +34,8 @@ export type RoundInfo = {
 	drillKeys?: string[];
 	/** The drill couldn't run as asked (e.g. no layout for this script). */
 	note?: string;
+	/** kind = daily: which day's challenge is on screen. */
+	daily?: { id: string; date: string };
 };
 
 export type Round = { words: string[]; info: RoundInfo };
@@ -152,6 +155,28 @@ export async function buildRound(
 				words: lessonWords(pool, letters, newest, LESSON_WORDS),
 				info: { lesson: { letters, newest, next: order[unlocked] } },
 			};
+		}
+
+		case "daily": {
+			try {
+				const daily = await fetchDaily(language);
+				return {
+					words: daily.text.split(" "),
+					info: { daily: { id: daily.id, date: daily.date } },
+				};
+			} catch {
+				return {
+					words: await getWords({
+						language,
+						punctuation: false,
+						numbers: false,
+						count: 30,
+					}),
+					info: {
+						note: "Couldn't load today's challenge; here's a regular test instead.",
+					},
+				};
+			}
 		}
 
 		case "text": {

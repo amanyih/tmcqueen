@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
+	CalendarDays,
 	Flag,
 	Loader2,
 	Plus,
@@ -194,6 +195,15 @@ export default function RacesPage() {
 								<span className="ml-auto text-xs font-normal text-subtle">
 									join any lobby
 								</span>
+							</Button>
+							<Button variant="ghost" className="w-full justify-start" asChild>
+								<Link href="/typing/practice?kind=daily">
+									<CalendarDays className="mr-2 h-4 w-4" />
+									Daily challenge
+									<span className="ml-auto text-xs font-normal text-subtle">
+										one try counts
+									</span>
+								</Link>
 							</Button>
 							<ol className="mt-3 space-y-2.5 border-t pt-3 text-xs text-muted-foreground">
 								{[

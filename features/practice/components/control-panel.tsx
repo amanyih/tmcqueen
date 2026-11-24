@@ -109,6 +109,8 @@ export function ControlPanel({ className }: { className?: string }) {
 					</>
 				) : params.kind === "lesson" ? (
 					<span>Lessons</span>
+				) : params.kind === "daily" ? (
+					<span>Today&apos;s daily challenge</span>
 				) : params.kind === "text" ? (
 					<>
 						<span>Type a</span>
