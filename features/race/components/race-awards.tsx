@@ -24,7 +24,10 @@ export function raceAwards(
 	results: RaceResultEntry[],
 	participants: RaceParticipant[],
 ): Award[] {
-	const finishers = results.filter((r) => r.completionTime !== null);
+	// Ghosts are ranked but don't take prizes.
+	const finishers = results.filter(
+		(r) => r.completionTime !== null && !r.ghost,
+	);
 	if (finishers.length < 2) return [];
 	const awards: Award[] = [];
 	const fastest = best(finishers, (r) => r.wpm);

@@ -3,7 +3,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { anonymous, jwt } from "better-auth/plugins";
 import { db } from "@/lib/db";
-import { linkEmail, sendMail } from "@/lib/mailer";
+import { resetPasswordEmail, verifyEmail } from "@/lib/email-template";
+import { sendMail } from "@/lib/mailer";
 
 export type SocialProvider = "google" | "github";
 
@@ -125,11 +126,7 @@ export const auth = betterAuth({
 		enabled: true,
 		resetPasswordTokenExpiresIn: 60 * 60,
 		sendResetPassword: async ({ user, url }) => {
-			await sendMail({
-				to: user.email,
-				subject: "Reset your Keys password",
-				...linkEmail("Reset your password:", url),
-			});
+			await sendMail({ to: user.email, ...resetPasswordEmail(user, url) });
 		},
 	},
 	emailVerification: {
@@ -137,11 +134,7 @@ export const auth = betterAuth({
 		autoSignInAfterVerification: true,
 		expiresIn: 60 * 60 * 24,
 		sendVerificationEmail: async ({ user, url }) => {
-			await sendMail({
-				to: user.email,
-				subject: "Verify your Keys email",
-				...linkEmail("Confirm your email address:", url),
-			});
+			await sendMail({ to: user.email, ...verifyEmail(user, url) });
 		},
 	},
 	socialProviders: {

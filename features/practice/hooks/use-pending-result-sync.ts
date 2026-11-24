@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { localDailyDays } from "@/features/practice/lib/daily-streak";
 import {
 	clearLocalStats,
 	localStatLanguages,
@@ -22,6 +23,17 @@ import { post } from "@/lib/api-client";
 export function usePendingResultSync(userId: string | null) {
 	const queryClient = useQueryClient();
 	const syncing = useRef(false);
+
+	// The daily streak played on this device joins the account (every
+	// device then shares one streak). Merging is idempotent.
+	useEffect(() => {
+		if (!userId) return;
+		const dates = localDailyDays();
+		if (!dates.length) return;
+		void post("/daily/streak/merge", { dates })
+			.then(() => queryClient.invalidateQueries({ queryKey: ["daily"] }))
+			.catch(() => undefined);
+	}, [userId, queryClient]);
 
 	// Key stats typed as a guest join the account once, then are cleared.
 	useEffect(() => {

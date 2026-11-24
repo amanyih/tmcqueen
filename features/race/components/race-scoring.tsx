@@ -135,10 +135,12 @@ export function RaceScoring({
 								<span className="mr-1.5 font-mono text-subtle">
 									{ordinal(r.rank)}
 								</span>
-								{r.displayName}
+								{r.ghost ? `${r.displayName}'s ghost` : r.displayName}
 							</span>
 							<span className="shrink-0 text-muted-foreground">
-								{r.mistakes} {r.mistakes === 1 ? "mistake" : "mistakes"}
+								{r.ghost
+									? "replay"
+									: `${r.mistakes} ${r.mistakes === 1 ? "mistake" : "mistakes"}`}
 							</span>
 						</p>
 						<p className="mt-0.5 font-mono tabular-nums text-muted-foreground">

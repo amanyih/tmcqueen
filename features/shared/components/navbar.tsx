@@ -1,6 +1,6 @@
 "use client";
 
-import { Keyboard, Menu, Trophy, Users } from "lucide-react";
+import { CalendarDays, Keyboard, Menu, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -23,6 +23,7 @@ import { UserMenu } from "./user-menu";
 const LINKS = [
 	{ href: "/typing/practice", label: "Practice", icon: Keyboard },
 	{ href: "/typing/race", label: "Race", icon: Users },
+	{ href: "/daily", label: "Daily", icon: CalendarDays },
 	{ href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
 

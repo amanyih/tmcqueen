@@ -22,6 +22,7 @@ import { KeyboardGuide } from "@/features/practice/components/keyboard-guide";
 import { LapHud } from "@/features/practice/components/lap-hud";
 import { ModeRail } from "@/features/practice/components/mode-rail";
 import {
+	DAILY_LABEL,
 	describeTest,
 	PracticeResults,
 	type SaveState,
@@ -48,6 +49,7 @@ import {
 	sourceWords,
 } from "@/features/practice/engine/typing-engine";
 import { dailyKey } from "@/features/practice/hooks/use-daily";
+import { dailyStreakKey } from "@/features/practice/hooks/use-daily-streak";
 import { useLessonProgress } from "@/features/practice/hooks/use-lesson-progress";
 import { useSessionLaps } from "@/features/practice/hooks/use-session-laps";
 import { useSmartModel } from "@/features/practice/hooks/use-smart-model";
@@ -62,6 +64,7 @@ import {
 	type RoundInfo,
 } from "@/features/practice/lib/build-round";
 import { CUSTOM_EVENT } from "@/features/practice/lib/custom-text";
+import { recordLocalDay } from "@/features/practice/lib/daily-streak";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import {
@@ -105,7 +108,7 @@ function kindLabel(params: PracticeParams) {
 	}
 	if (params.kind === "lesson") return "Lesson";
 	if (params.kind === "text") return `${params.passage} passage`;
-	if (params.kind === "daily") return "Daily challenge";
+	if (params.kind === "daily") return DAILY_LABEL;
 	if (params.kind === "custom") return "Your text";
 	return undefined;
 }
@@ -389,10 +392,12 @@ function PracticeContent() {
 			const saving = saveResult(payload);
 			save = saving.then(({ status }) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
-				if (kind === "daily")
+				if (kind === "daily") {
 					void queryClient.invalidateQueries({
 						queryKey: dailyKey(language),
 					});
+					void queryClient.invalidateQueries({ queryKey: dailyStreakKey });
+				}
 				return status;
 			});
 			// Sharing links to the saved result itself.
@@ -437,6 +442,8 @@ function PracticeContent() {
 		setSessionMs((ms) => ms + metrics.durationMs);
 		setModel(smart.getModel());
 		setFinished({ metrics, test, save, previousBest, text, share });
+		// The streak counts on this device too (and for guests, only here).
+		if (kind === "daily" && round.daily) recordLocalDay(round.daily.date);
 		setWelcome((w) => {
 			if (w !== "intro") return "done";
 			// Onboarding happens once: a reload shouldn't repeat it.
@@ -722,7 +729,12 @@ function PracticeContent() {
 						/>
 					)}
 					{/* After a daily run: where it put you on today's board. */}
-					{finished && kind === "daily" && <DailyCoach language={language} />}
+					{finished && kind === "daily" && (
+						<DailyCoach
+							language={language}
+							after={{ wpm: finished.metrics.wpm, share: finished.share }}
+						/>
+					)}
 					<SessionPanel
 						laps={session.laps}
 						best={currentBest}

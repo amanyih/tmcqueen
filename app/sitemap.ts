@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		["/typing/practice", 0.9],
 		["/typing/race", 0.8],
 		["/leaderboard", 0.7],
+		["/daily", 0.8],
 		["/about", 0.5],
 		["/privacy", 0.2],
 		["/terms", 0.2],
@@ -17,7 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 	];
 	return pages.map(([path, priority]) => ({
 		url: `${site}${path}`,
-		changeFrequency: path === "/leaderboard" ? "daily" : "weekly",
+		changeFrequency:
+			path === "/leaderboard" || path === "/daily" ? "daily" : "weekly",
 		priority,
 	}));
 }

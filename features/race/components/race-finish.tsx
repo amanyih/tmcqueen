@@ -20,6 +20,7 @@ import { ordinal } from "../lib/standings";
 import { WIN_RULES } from "../rules";
 import type { RaceResultEntry, RaceState } from "../types";
 import { Confetti } from "./confetti";
+import { GhostTag } from "./ghost-tag";
 import { RaceAwards } from "./race-awards";
 import { formatAccuracy, RaceResults } from "./race-results";
 import { racedAt } from "./race-share";
@@ -51,11 +52,13 @@ function Podium({ results }: { results: RaceResultEntry[] }) {
 							className={cn(
 								"h-10 w-10",
 								index === 0 && "h-12 w-12 ring-2 ring-gold/60",
+								r.ghost && "opacity-50 grayscale",
 							)}
 						/>
 						<span className="w-full truncate text-center text-sm font-medium">
 							{r.displayName}
 						</span>
+						{r.ghost && <GhostTag />}
 						<span className="font-mono text-xs text-muted-foreground">
 							{Math.round(r.wpm)} wpm
 						</span>
@@ -153,16 +156,18 @@ export function RaceFinish({
 								{iWon ? "You won!" : `${winner.displayName} wins`}
 							</>
 						) : race.results.some((r) => r.completionTime !== null) ? (
-							// Only one person raced (ghosts aren't opponents).
-							"Solo run finished"
+							race.results[0]?.ghost ? (
+								`${race.results[0].displayName}'s ghost wins`
+							) : (
+								"Solo run finished"
+							)
 						) : (
 							"Nobody crossed the line"
 						)}
 					</h2>
 					{!winner && race.results.length === 1 && (
 						<p className="mt-1 text-sm text-muted-foreground">
-							Wins and podiums need at least two racers; ghosts don&apos;t
-							count.
+							Wins need someone to beat: another racer or a ghost.
 						</p>
 					)}
 					{winner && (

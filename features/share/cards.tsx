@@ -616,3 +616,231 @@ export function SiteCard() {
 		</Frame>
 	);
 }
+
+export type DailyCardData = {
+	/** "Nov 24" and the year, for the date tile. */
+	month: string;
+	day: string;
+	weekday: string;
+	language: string;
+	wpm: number;
+	accuracy: number;
+	/** Place on the day's board; null for a practice run or an unranked one. */
+	rank: number | null;
+	entrants: number;
+	/** The first run of the day (the one that counts). */
+	counted: boolean;
+	streak: number;
+	name?: string;
+	qr: string;
+	site: string;
+};
+
+/**
+ * A daily challenge result. Dark, with the day front and center, so it
+ * reads as "today's challenge" at a glance next to ordinary result cards.
+ */
+export function DailyCard(d: DailyCardData) {
+	const night = "#141111";
+	const soft = "#a59c9b";
+	const stats: [string, string][] = [
+		[
+			"place",
+			d.rank
+				? `#${d.rank} of ${d.entrants}`
+				: d.counted
+					? "unranked"
+					: "practice",
+		],
+		["accuracy", `${d.accuracy}%`],
+		["streak", `${d.streak} day${d.streak === 1 ? "" : "s"}`],
+	];
+	return (
+		<div
+			style={{
+				width: "100%",
+				height: "100%",
+				display: "flex",
+				background: night,
+				color: "white",
+				padding: "52px 60px",
+				fontFamily: "Geist",
+				position: "relative",
+			}}
+		>
+			<div
+				style={{
+					position: "absolute",
+					right: 40,
+					top: 0,
+					bottom: 0,
+					width: 160,
+					display: "flex",
+					gap: 20,
+					transform: "skewX(-14deg)",
+				}}
+			>
+				{[0.35, 0.2, 0.1].map((o) => (
+					<div
+						key={o}
+						style={{ display: "flex", flex: 1, background: accent, opacity: o }}
+					/>
+				))}
+			</div>
+			<div
+				style={{
+					display: "flex",
+					flexDirection: "column",
+					flex: 1,
+					minWidth: 0,
+				}}
+			>
+				<div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+					<div
+						style={{
+							width: 40,
+							height: 40,
+							borderRadius: 10,
+							background: accent,
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							fontSize: 26,
+							fontWeight: 700,
+							transform: "rotate(-8deg)",
+						}}
+					>
+						K
+					</div>
+					<div style={{ display: "flex", fontSize: 28, fontWeight: 700 }}>
+						keys
+					</div>
+					<div
+						style={{
+							display: "flex",
+							marginLeft: 10,
+							fontSize: 20,
+							fontWeight: 700,
+							letterSpacing: 3,
+							textTransform: "uppercase",
+							color: night,
+							background: "white",
+							borderRadius: 999,
+							padding: "6px 16px",
+						}}
+					>
+						Daily challenge
+					</div>
+				</div>
+
+				<div style={{ display: "flex", gap: 36, marginTop: 40 }}>
+					<div
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							width: 150,
+							borderRadius: 20,
+							overflow: "hidden",
+							border: "2px solid #3a3333",
+						}}
+					>
+						<div
+							style={{
+								display: "flex",
+								width: "100%",
+								justifyContent: "center",
+								background: accent,
+								padding: "8px 0",
+								fontSize: 22,
+								fontWeight: 700,
+								textTransform: "uppercase",
+								letterSpacing: 2,
+							}}
+						>
+							{d.month}
+						</div>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 76,
+								fontWeight: 700,
+								lineHeight: 1.1,
+								padding: "6px 0 0",
+							}}
+						>
+							{d.day}
+						</div>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 18,
+								color: soft,
+								paddingBottom: 12,
+							}}
+						>
+							{d.weekday}
+						</div>
+					</div>
+					<div style={{ display: "flex", flexDirection: "column" }}>
+						<div style={{ display: "flex", fontSize: 24, color: soft }}>
+							{d.name ? `${d.name} · ` : ""}
+							{d.language}
+						</div>
+						<div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+							<div
+								style={{
+									display: "flex",
+									fontSize: 150,
+									fontWeight: 700,
+									lineHeight: 1,
+									letterSpacing: -6,
+								}}
+							>
+								{d.wpm}
+							</div>
+							<div
+								style={{
+									display: "flex",
+									fontSize: 46,
+									color: accent,
+									fontWeight: 700,
+									marginBottom: 18,
+								}}
+							>
+								wpm
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div style={{ display: "flex", gap: 44, marginTop: "auto" }}>
+					{stats.map(([label, value]) => (
+						<div
+							key={label}
+							style={{ display: "flex", flexDirection: "column" }}
+						>
+							<div
+								style={{
+									display: "flex",
+									fontSize: 16,
+									color: soft,
+									textTransform: "uppercase",
+									letterSpacing: 2,
+								}}
+							>
+								{label}
+							</div>
+							<div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>
+								{value}
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+			<div style={{ display: "flex", alignItems: "flex-end", color: ink }}>
+				<QrPanel qr={d.qr} site={d.site} title="Play today's daily" />
+			</div>
+		</div>
+	);
+}

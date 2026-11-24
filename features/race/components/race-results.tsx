@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
 import type { RaceResultEntry } from "../types";
+import { GhostTag } from "./ghost-tag";
 import { RacerAvatar } from "./racer-avatar";
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
@@ -72,10 +73,17 @@ export function RaceResults({
 									{(() => {
 										const inner = (
 											<>
-												<RacerAvatar racer={result} className="h-6 w-6" />
+												<RacerAvatar
+													racer={result}
+													className={cn(
+														"h-6 w-6",
+														result.ghost && "opacity-50 grayscale",
+													)}
+												/>
 												<span className={cn(me && "font-medium")}>
 													{result.displayName}
 												</span>
+												{result.ghost && <GhostTag />}
 												{result.guest && (
 													<span className="text-xs text-subtle">guest</span>
 												)}
@@ -104,7 +112,7 @@ export function RaceResults({
 									{dnf ? "–" : formatAccuracy(result.accuracy)}
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
-									{dnf ? "–" : result.mistakes}
+									{dnf || result.ghost ? "–" : result.mistakes}
 								</td>
 								<td className="py-2.5 text-right font-mono tabular-nums text-muted-foreground">
 									{result.completionTime === null

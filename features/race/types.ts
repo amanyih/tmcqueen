@@ -36,7 +36,10 @@ export type RaceParticipant = RaceProfile & {
 };
 
 export type RaceResultEntry = {
+	/** A user id, or a ghost's id when `ghost` is set. */
 	userId: string;
+	/** A ranked ghost: a replay of this typist's run, not saved to them. */
+	ghost?: boolean;
 	username: string;
 	guest?: boolean;
 	displayName: string;

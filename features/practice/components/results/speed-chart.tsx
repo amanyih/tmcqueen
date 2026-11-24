@@ -149,12 +149,16 @@ export function SpeedChart({ series }: { series: SecondSample[] }) {
 							}}
 							isAnimationActive={false}
 						/>
-						<Scatter
-							data={errorPoints}
-							dataKey="errorMark"
-							shape={<ErrorMark />}
-							isAnimationActive={false}
-						/>
+						{/* Recharts treats empty `data` as "use the chart's data", which
+						    would mark every second of a clean run. */}
+						{errorPoints.length > 0 && (
+							<Scatter
+								data={errorPoints}
+								dataKey="errorMark"
+								shape={<ErrorMark />}
+								isAnimationActive={false}
+							/>
+						)}
 					</ComposedChart>
 				</ResponsiveContainer>
 			</div>

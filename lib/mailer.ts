@@ -41,10 +41,3 @@ export async function sendMail(mail: Mail) {
 		...mail,
 	});
 }
-
-export function linkEmail(intro: string, url: string) {
-	return {
-		text: `${intro}\n\n${url}`,
-		html: `<p>${intro}</p><p><a href="${url}">${url}</a></p>`,
-	};
-}

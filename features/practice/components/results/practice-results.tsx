@@ -33,6 +33,9 @@ import { SpeedChart } from "./speed-chart";
 
 export type SaveState = "saving" | "saved" | "failed" | "rejected" | "guest";
 
+/** The kind label a daily challenge run carries (see the practice page). */
+export const DAILY_LABEL = "Daily challenge";
+
 export type TestLabel = {
 	mode: "time" | "words";
 	subMode: number;
@@ -420,12 +423,24 @@ export function PracticeResults({
 										<ShareDialog
 											open={sharing}
 											onOpenChange={setSharing}
-											title="Share your result"
-											description="A link to this lap report; its preview is your card, with a QR code to the same test."
+											{...(test.kind === DAILY_LABEL
+												? {
+														title: "Share your daily",
+														description:
+															"A link to your daily result; its preview shows the day, your speed, place and streak.",
+														text: `Keys Daily Challenge: ${Math.round(metrics.wpm)} wpm. Same words for everyone today. Your turn:`,
+														target: "daily" as const,
+														fileName: `keys-daily-${Math.round(metrics.wpm)}wpm.png`,
+													}
+												: {
+														title: "Share your result",
+														description:
+															"A link to this lap report; its preview is your card, with a QR code to the same test.",
+														text: `I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`,
+														target: "test" as const,
+														fileName: `keys-${Math.round(metrics.wpm)}wpm.png`,
+													})}
 											prepare={onShare}
-											text={`I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`}
-											target="test"
-											fileName={`keys-${Math.round(metrics.wpm)}wpm.png`}
 										/>
 									</>
 								)}
