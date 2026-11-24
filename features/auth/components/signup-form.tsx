@@ -121,6 +121,17 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 						}}
 						onError={fail}
 					/>
+					<p className="text-center text-xs text-muted-foreground">
+						By signing up you agree to the{" "}
+						<Link href="/terms" className="underline underline-offset-2">
+							terms
+						</Link>{" "}
+						and{" "}
+						<Link href="/privacy" className="underline underline-offset-2">
+							privacy policy
+						</Link>
+						.
+					</p>
 				</div>
 				<div className="mt-5 text-center text-sm text-muted-foreground">
 					<Link

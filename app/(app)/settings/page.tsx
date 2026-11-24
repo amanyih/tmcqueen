@@ -20,6 +20,13 @@ import {
 	subModesByMode,
 } from "@/features/practice/search-params";
 import { useRaceSound } from "@/features/race/lib/sound";
+import {
+	DeleteAccountSetting,
+	ExportSetting,
+	GhostSetting,
+	NotificationSettings,
+	PasswordSetting,
+} from "@/features/settings/components/account-settings";
 import { ChipSwitch, Segmented } from "@/features/shared/components/choice";
 import { LAYOUTS, type LayoutId } from "@/features/shared/keyboard/layouts";
 import {
@@ -262,7 +269,17 @@ export default function SettingsPage() {
 						<Link href="/profile">Edit profile</Link>
 					</Button>
 				</Setting>
+				{user?.email && <PasswordSetting email={user.email} />}
 			</Section>
+
+			{user && (
+				<Section
+					title="Notifications"
+					description="Turned-off kinds don't show up in your notifications."
+				>
+					<NotificationSettings />
+				</Section>
+			)}
 
 			<Section
 				title="Appearance"
@@ -506,6 +523,28 @@ export default function SettingsPage() {
 					onChange={(reduceMotion) => prefs.set({ reduceMotion })}
 				/>
 			</Section>
+
+			{user && (
+				<Section
+					title="Privacy & data"
+					description="What others see of you, and your data."
+				>
+					<GhostSetting />
+					<ExportSetting />
+					<DeleteAccountSetting />
+					<p className="text-xs text-muted-foreground">
+						Read the{" "}
+						<Link href="/privacy" className="underline underline-offset-2">
+							privacy policy
+						</Link>{" "}
+						and{" "}
+						<Link href="/terms" className="underline underline-offset-2">
+							terms
+						</Link>
+						.
+					</p>
+				</Section>
+			)}
 		</main>
 	);
 }

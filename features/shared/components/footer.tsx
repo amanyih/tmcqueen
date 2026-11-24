@@ -10,6 +10,8 @@ const LINKS = [
 	{ href: "/about", label: "About" },
 	{ href: "/leaderboard", label: "Leaderboard" },
 	{ href: "/typing/race", label: "Races" },
+	{ href: "/privacy", label: "Privacy" },
+	{ href: "/terms", label: "Terms" },
 ];
 
 export const Footer = () => {

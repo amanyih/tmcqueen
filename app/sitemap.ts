@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		["/typing/race", 0.8],
 		["/leaderboard", 0.7],
 		["/about", 0.5],
+		["/privacy", 0.2],
+		["/terms", 0.2],
 		["/signup", 0.4],
 		["/login", 0.3],
 	];

@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { anonymous, jwt } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import { linkEmail, sendMail } from "@/lib/mailer";
@@ -63,6 +64,43 @@ async function claimGuestRaces(
 	}
 }
 
+/**
+ * Delete the user's Hudson data first (results, races, stats…). If that
+ * fails, the account isn't deleted either, so nothing is left orphaned.
+ */
+async function deleteHudsonData(user: {
+	id: string;
+	email: string;
+	name: string;
+	emailVerified: boolean;
+}) {
+	const { token } = await auth.api.signJWT({
+		body: {
+			payload: {
+				sub: user.id,
+				email: user.email,
+				name: user.name,
+				emailVerified: user.emailVerified,
+				exp: Math.floor(Date.now() / 1000) + 120,
+			},
+		},
+	});
+	const backend =
+		process.env.HUDSON_INTERNAL_URL ??
+		process.env.NEXT_PUBLIC_BACKEND_URL ??
+		"http://localhost:5000/api";
+	const res = await fetch(`${backend}/user/me`, {
+		method: "DELETE",
+		headers: { Authorization: `Bearer ${token}` },
+	}).catch(() => null);
+	// 404: Hudson never knew this user (nothing to delete).
+	if (!res || (!res.ok && res.status !== 404)) {
+		throw new APIError("INTERNAL_SERVER_ERROR", {
+			message: "Could not delete your data. Nothing was deleted; try again.",
+		});
+	}
+}
+
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
 	// On by default in production; AUTH_RATE_LIMIT=off only for test stacks
@@ -75,6 +113,14 @@ export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
 	}),
+	user: {
+		deleteUser: {
+			enabled: true,
+			beforeDelete: async (user) => {
+				await deleteHudsonData(user);
+			},
+		},
+	},
 	emailAndPassword: {
 		enabled: true,
 		resetPasswordTokenExpiresIn: 60 * 60,

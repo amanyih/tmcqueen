@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
 	CallToAction,
 	HeroBackground,
@@ -40,7 +41,14 @@ export default function LandingPage() {
 					<ThemeSwitcher />
 				</div>
 				<p className="shrink-0 text-xs text-foreground/65">
-					&copy; {new Date().getFullYear()} Keys
+					&copy; {new Date().getFullYear()} Keys ·{" "}
+					<Link href="/privacy" className="hover:text-foreground">
+						Privacy
+					</Link>{" "}
+					·{" "}
+					<Link href="/terms" className="hover:text-foreground">
+						Terms
+					</Link>
 				</p>
 			</footer>
 		</main>
