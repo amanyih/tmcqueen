@@ -3,7 +3,7 @@
  * the card's design changes; a race's status is in the URL so a lobby's
  * invite card and its results card are cached separately.
  */
-export const CARD_VERSION = 3;
+export const CARD_VERSION = 4;
 
 export const raceCardImage = (id: string, status: string) =>
 	`/api/card/race/${id}?s=${status.toLowerCase()}&v=${CARD_VERSION}`;

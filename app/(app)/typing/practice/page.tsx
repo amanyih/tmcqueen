@@ -64,7 +64,10 @@ import {
 	type RoundInfo,
 } from "@/features/practice/lib/build-round";
 import { CUSTOM_EVENT } from "@/features/practice/lib/custom-text";
-import { recordLocalDay } from "@/features/practice/lib/daily-streak";
+import {
+	localDailyDays,
+	recordLocalDay,
+} from "@/features/practice/lib/daily-streak";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import {
@@ -417,6 +420,13 @@ function PracticeContent() {
 			// it moves to their account if they sign up, so drop the pending copy.
 			share = once(async () => {
 				await ensureRacer();
+				// A guest's daily streak lives on this device: hand it to their
+				// guest identity so the shared card can show it.
+				if (kind === "daily") {
+					await post("/daily/streak/merge", {
+						dates: localDailyDays(),
+					}).catch(() => undefined);
+				}
 				const saved = await post<Record<string, unknown>, { id: string }>(
 					"/result",
 					{ ...payload, shared: true },

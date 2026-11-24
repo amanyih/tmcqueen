@@ -140,7 +140,7 @@ export function TestCard(d: TestCardData) {
 	const charTotal = chars
 		? chars.correct + chars.incorrect + chars.fixed || 1
 		: 1;
-	const leftWidth = 1200 - 128 - 40 - 280;
+	const leftWidth = 1200 - 128 - 40 - QR_PANEL_WIDTH;
 	return (
 		<Frame>
 			<div style={{ display: "flex", flex: 1, gap: 40, marginTop: 22 }}>
@@ -340,6 +340,9 @@ export type RaceCardData = {
 	site: string;
 };
 
+/** Width of the QR panel on every card (kept small: the result is the point). */
+const QR_PANEL_WIDTH = 196;
+
 /** QR code with a line above and the address below. */
 function QrPanel({
 	qr,
@@ -356,18 +359,19 @@ function QrPanel({
 				display: "flex",
 				flexDirection: "column",
 				alignItems: "center",
-				gap: 14,
-				width: 280,
-				padding: "24px 22px",
+				gap: 10,
+				width: QR_PANEL_WIDTH,
+				padding: "16px 14px",
 				background: "white",
+				color: ink,
 				border: `2px solid ${line}`,
-				borderRadius: 22,
+				borderRadius: 18,
 			}}
 		>
 			<div
 				style={{
 					display: "flex",
-					fontSize: 24,
+					fontSize: 18,
 					fontWeight: 700,
 					textAlign: "center",
 					lineHeight: 1.2,
@@ -376,11 +380,11 @@ function QrPanel({
 				{title}
 			</div>
 			{/* biome-ignore lint/performance/noImgElement: next/og renders plain img */}
-			<img src={qr} width={190} height={190} alt="" />
+			<img src={qr} width={128} height={128} alt="" />
 			<div
 				style={{
 					display: "flex",
-					fontSize: 22,
+					fontSize: 16,
 					color: accent,
 					fontWeight: 700,
 				}}
@@ -636,34 +640,48 @@ export type DailyCardData = {
 	site: string;
 };
 
+/** Lucide's flame, for the streak badge (next/og draws plain SVG). */
+function FlameIcon({ size, color }: { size: number; color: string }) {
+	return (
+		<svg
+			aria-hidden="true"
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke={color}
+			strokeWidth={2.4}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		>
+			<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+		</svg>
+	);
+}
+
 /**
- * A daily challenge result. Dark, with the day front and center, so it
- * reads as "today's challenge" at a glance next to ordinary result cards.
+ * A daily challenge result. Dark, headed "Daily Challenge" with the day,
+ * the speed big, and the streak as a flame badge, so it reads as today's
+ * challenge at a glance next to ordinary result cards.
  */
 export function DailyCard(d: DailyCardData) {
 	const night = "#141111";
 	const soft = "#a59c9b";
-	const stats: [string, string][] = [
-		[
-			"place",
-			d.rank
-				? `#${d.rank} of ${d.entrants}`
-				: d.counted
-					? "unranked"
-					: "practice",
-		],
-		["accuracy", `${d.accuracy}%`],
-		["streak", `${d.streak} day${d.streak === 1 ? "" : "s"}`],
-	];
+	const place = d.rank
+		? `#${d.rank} of ${d.entrants}`
+		: d.counted
+			? "Unranked"
+			: "Practice run";
 	return (
 		<div
 			style={{
 				width: "100%",
 				height: "100%",
 				display: "flex",
+				flexDirection: "column",
 				background: night,
 				color: "white",
-				padding: "52px 60px",
+				padding: "46px 56px",
 				fontFamily: "Geist",
 				position: "relative",
 			}}
@@ -671,175 +689,163 @@ export function DailyCard(d: DailyCardData) {
 			<div
 				style={{
 					position: "absolute",
-					right: 40,
+					right: 300,
 					top: 0,
 					bottom: 0,
-					width: 160,
+					width: 120,
 					display: "flex",
-					gap: 20,
+					gap: 16,
 					transform: "skewX(-14deg)",
 				}}
 			>
-				{[0.35, 0.2, 0.1].map((o) => (
+				{[0.22, 0.12, 0.06].map((o) => (
 					<div
 						key={o}
 						style={{ display: "flex", flex: 1, background: accent, opacity: o }}
 					/>
 				))}
 			</div>
+
+			{/* Brand and headline */}
+			<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+				<div
+					style={{
+						width: 34,
+						height: 34,
+						borderRadius: 9,
+						background: accent,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						fontSize: 22,
+						fontWeight: 700,
+						transform: "rotate(-8deg)",
+					}}
+				>
+					K
+				</div>
+				<div style={{ display: "flex", fontSize: 24, fontWeight: 700 }}>
+					keys
+				</div>
+			</div>
 			<div
 				style={{
 					display: "flex",
-					flexDirection: "column",
-					flex: 1,
-					minWidth: 0,
+					alignItems: "baseline",
+					gap: 18,
+					marginTop: 22,
 				}}
 			>
-				<div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-					<div
-						style={{
-							width: 40,
-							height: 40,
-							borderRadius: 10,
-							background: accent,
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							fontSize: 26,
-							fontWeight: 700,
-							transform: "rotate(-8deg)",
-						}}
-					>
-						K
-					</div>
-					<div style={{ display: "flex", fontSize: 28, fontWeight: 700 }}>
-						keys
-					</div>
-					<div
-						style={{
-							display: "flex",
-							marginLeft: 10,
-							fontSize: 20,
-							fontWeight: 700,
-							letterSpacing: 3,
-							textTransform: "uppercase",
-							color: night,
-							background: "white",
-							borderRadius: 999,
-							padding: "6px 16px",
-						}}
-					>
-						Daily challenge
-					</div>
+				<div
+					style={{
+						display: "flex",
+						fontSize: 54,
+						fontWeight: 700,
+						letterSpacing: -1.5,
+					}}
+				>
+					Daily Challenge
 				</div>
-
-				<div style={{ display: "flex", gap: 36, marginTop: 40 }}>
-					<div
-						style={{
-							display: "flex",
-							flexDirection: "column",
-							alignItems: "center",
-							width: 150,
-							borderRadius: 20,
-							overflow: "hidden",
-							border: "2px solid #3a3333",
-						}}
-					>
-						<div
-							style={{
-								display: "flex",
-								width: "100%",
-								justifyContent: "center",
-								background: accent,
-								padding: "8px 0",
-								fontSize: 22,
-								fontWeight: 700,
-								textTransform: "uppercase",
-								letterSpacing: 2,
-							}}
-						>
-							{d.month}
-						</div>
-						<div
-							style={{
-								display: "flex",
-								fontSize: 76,
-								fontWeight: 700,
-								lineHeight: 1.1,
-								padding: "6px 0 0",
-							}}
-						>
-							{d.day}
-						</div>
-						<div
-							style={{
-								display: "flex",
-								fontSize: 18,
-								color: soft,
-								paddingBottom: 12,
-							}}
-						>
-							{d.weekday}
-						</div>
-					</div>
-					<div style={{ display: "flex", flexDirection: "column" }}>
-						<div style={{ display: "flex", fontSize: 24, color: soft }}>
-							{d.name ? `${d.name} · ` : ""}
-							{d.language}
-						</div>
-						<div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
-							<div
-								style={{
-									display: "flex",
-									fontSize: 150,
-									fontWeight: 700,
-									lineHeight: 1,
-									letterSpacing: -6,
-								}}
-							>
-								{d.wpm}
-							</div>
-							<div
-								style={{
-									display: "flex",
-									fontSize: 46,
-									color: accent,
-									fontWeight: 700,
-									marginBottom: 18,
-								}}
-							>
-								wpm
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div style={{ display: "flex", gap: 44, marginTop: "auto" }}>
-					{stats.map(([label, value]) => (
-						<div
-							key={label}
-							style={{ display: "flex", flexDirection: "column" }}
-						>
-							<div
-								style={{
-									display: "flex",
-									fontSize: 16,
-									color: soft,
-									textTransform: "uppercase",
-									letterSpacing: 2,
-								}}
-							>
-								{label}
-							</div>
-							<div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>
-								{value}
-							</div>
-						</div>
-					))}
+				<div style={{ display: "flex", fontSize: 30, color: soft }}>
+					{d.weekday}, {d.month} {d.day}
 				</div>
 			</div>
-			<div style={{ display: "flex", alignItems: "flex-end", color: ink }}>
-				<QrPanel qr={d.qr} site={d.site} title="Play today's daily" />
+
+			<div style={{ display: "flex", flex: 1, marginTop: 18 }}>
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						flex: 1,
+						minWidth: 0,
+					}}
+				>
+					<div style={{ display: "flex", fontSize: 24, color: soft }}>
+						{d.name ? `${d.name} · ` : ""}
+						{d.language}
+					</div>
+					<div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 160,
+								fontWeight: 700,
+								lineHeight: 1,
+								letterSpacing: -6,
+							}}
+						>
+							{d.wpm}
+						</div>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 48,
+								color: accent,
+								fontWeight: 700,
+								marginBottom: 20,
+							}}
+						>
+							wpm
+						</div>
+					</div>
+
+					<div
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 40,
+							marginTop: "auto",
+						}}
+					>
+						{/* The streak: the reason to come back tomorrow. */}
+						<div
+							style={{
+								display: "flex",
+								alignItems: "center",
+								gap: 12,
+								background: accent,
+								borderRadius: 999,
+								padding: "10px 26px 10px 18px",
+							}}
+						>
+							<FlameIcon size={34} color="white" />
+							<div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
+								{d.streak > 1
+									? `${d.streak}-day streak`
+									: d.streak === 1
+										? "Day 1 of a streak"
+										: "Daily streak"}
+							</div>
+						</div>
+						{[
+							["place", place],
+							["accuracy", `${d.accuracy}%`],
+						].map(([label, value]) => (
+							<div
+								key={label}
+								style={{ display: "flex", flexDirection: "column" }}
+							>
+								<div
+									style={{
+										display: "flex",
+										fontSize: 15,
+										color: soft,
+										textTransform: "uppercase",
+										letterSpacing: 2,
+									}}
+								>
+									{label}
+								</div>
+								<div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
+									{value}
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+				<div style={{ display: "flex", alignItems: "flex-end" }}>
+					<QrPanel qr={d.qr} site={d.site} title="Play today's daily" />
+				</div>
 			</div>
 		</div>
 	);
