@@ -381,6 +381,10 @@ function RaceRoom({ meId }: { meId: string }) {
 		);
 	}
 
+	// Current names in this race, so chat shows one name per racer.
+	const racerNames = Object.fromEntries(
+		race.participants.map((p) => [p.id, p.displayName]),
+	);
 	const myPlace = me?.place ?? null;
 	const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
 	const typingBlock = (size: "md" | "xl") => (
@@ -612,6 +616,7 @@ function RaceRoom({ meId }: { meId: string }) {
 					<LiveChat
 						messages={messages}
 						meId={meId}
+						names={racerNames}
 						canChat={!!me && connection === "connected"}
 						onSend={sendMessage}
 					/>
@@ -634,6 +639,7 @@ function RaceRoom({ meId }: { meId: string }) {
 						<LiveChat
 							messages={messages}
 							meId={meId}
+							names={racerNames}
 							canChat={connection === "connected"}
 							onSend={sendMessage}
 						/>

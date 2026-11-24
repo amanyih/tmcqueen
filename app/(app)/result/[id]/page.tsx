@@ -100,18 +100,17 @@ export default async function SharedResultPage({ params }: Props) {
 								{who} typed <span className="font-mono">{t.wpm} wpm</span>
 							</h1>
 							<p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-background/70">
-								<span className="inline-flex items-center gap-1 rounded-full bg-background/10 px-2 py-0.5">
-									<ListOrdered className="h-3.5 w-3.5" />
-									{daily.rank
-										? `#${daily.rank} of ${daily.entrants}`
-										: daily.counted
-											? "Not ranked"
-											: "Practice run"}
+								<span
+									className="inline-flex items-center gap-1 rounded-full bg-background/10 px-2 py-0.5 font-mono"
+									title={`${daily.streak}-day daily streak`}
+								>
+									<Flame className="h-3.5 w-3.5 text-primary" />
+									{daily.streak}
 								</span>
-								{daily.streak > 0 && (
+								{daily.rank && (
 									<span className="inline-flex items-center gap-1 rounded-full bg-background/10 px-2 py-0.5">
-										<Flame className="h-3.5 w-3.5 text-primary" />
-										{daily.streak}-day streak
+										<ListOrdered className="h-3.5 w-3.5" />#{daily.rank} of{" "}
+										{daily.entrants}
 									</span>
 								)}
 								<span>

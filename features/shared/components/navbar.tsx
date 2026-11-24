@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Keyboard, Menu, Trophy, Users } from "lucide-react";
+import { Keyboard, Menu, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -16,6 +16,7 @@ import { Logo } from "@/features/shared/components/Logo";
 import { useTypingFocus } from "@/features/shared/store/preferences";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { DailyStreakButton } from "./daily-streak-button";
 import { Notification } from "./notification";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -23,7 +24,6 @@ import { UserMenu } from "./user-menu";
 const LINKS = [
 	{ href: "/typing/practice", label: "Practice", icon: Keyboard },
 	{ href: "/typing/race", label: "Race", icon: Users },
-	{ href: "/daily", label: "Daily", icon: CalendarDays },
 	{ href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
 
@@ -122,6 +122,7 @@ export function Navbar() {
 				</nav>
 
 				<div className="flex flex-1 items-center justify-end gap-1">
+					<DailyStreakButton />
 					<ThemeToggle />
 					{user && <Notification />}
 					{loading ? (

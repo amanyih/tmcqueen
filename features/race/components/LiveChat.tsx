@@ -5,16 +5,28 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type { Ack, RaceMessage } from "../types";
 
 type Props = {
 	messages: RaceMessage[];
 	meId?: string;
+	/**
+	 * Racers' current names in this race, by id: a racer who renames is
+	 * shown under one (current) name for everything they said.
+	 */
+	names?: Record<string, string>;
 	canChat: boolean;
 	onSend: (content: string) => Promise<Ack<RaceMessage>>;
 };
 
-export const LiveChat = ({ messages, meId, canChat, onSend }: Props) => {
+export const LiveChat = ({
+	messages,
+	meId,
+	names = {},
+	canChat,
+	onSend,
+}: Props) => {
 	const [content, setContent] = useState("");
 	const [sending, setSending] = useState(false);
 	const listRef = useRef<HTMLDivElement>(null);
@@ -49,20 +61,32 @@ export const LiveChat = ({ messages, meId, canChat, onSend }: Props) => {
 						No messages yet. Say good luck!
 					</p>
 				)}
-				{messages.map((message) => (
-					<p key={message.id} className="text-sm break-words">
-						<span
-							className={
-								message.senderId === meId
-									? "font-semibold text-primary"
-									: "font-semibold"
-							}
+				{messages.map((message, i) => {
+					const mine = message.senderId === meId;
+					// Consecutive messages from one racer share one name line.
+					const same = messages[i - 1]?.senderId === message.senderId;
+					return (
+						<p
+							key={message.id}
+							className={cn("text-sm break-words", same && "-mt-1.5")}
 						>
-							{message.displayName}:
-						</span>{" "}
-						{message.content}
-					</p>
-				))}
+							{!same && (
+								<span
+									className={cn(
+										"block text-xs font-semibold",
+										mine ? "text-primary" : "text-foreground",
+									)}
+								>
+									{names[message.senderId] ?? message.displayName}
+									{mine && (
+										<span className="ml-1 font-normal text-subtle">(you)</span>
+									)}
+								</span>
+							)}
+							{message.content}
+						</p>
+					);
+				})}
 			</div>
 			<form
 				className="flex gap-2"

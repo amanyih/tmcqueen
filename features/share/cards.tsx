@@ -667,11 +667,7 @@ function FlameIcon({ size, color }: { size: number; color: string }) {
 export function DailyCard(d: DailyCardData) {
 	const night = "#141111";
 	const soft = "#a59c9b";
-	const place = d.rank
-		? `#${d.rank} of ${d.entrants}`
-		: d.counted
-			? "Unranked"
-			: "Practice run";
+
 	return (
 		<div
 			style={{
@@ -797,28 +793,34 @@ export function DailyCard(d: DailyCardData) {
 							marginTop: "auto",
 						}}
 					>
-						{/* The streak: the reason to come back tomorrow. */}
-						<div
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: 12,
-								background: accent,
-								borderRadius: 999,
-								padding: "10px 26px 10px 18px",
-							}}
-						>
-							<FlameIcon size={34} color="white" />
-							<div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
-								{d.streak > 1
-									? `${d.streak}-day streak`
-									: d.streak === 1
-										? "Day 1 of a streak"
-										: "Daily streak"}
+						{/* The streak first: the reason to come back tomorrow. */}
+						<div style={{ display: "flex", flexDirection: "column" }}>
+							<div
+								style={{
+									display: "flex",
+									fontSize: 15,
+									color: soft,
+									textTransform: "uppercase",
+									letterSpacing: 2,
+								}}
+							>
+								streak
+							</div>
+							<div
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 8,
+									fontSize: 40,
+									fontWeight: 700,
+								}}
+							>
+								<FlameIcon size={36} color={accent} />
+								{d.streak}
 							</div>
 						</div>
 						{[
-							["place", place],
+							...(d.rank ? [["place", `#${d.rank} of ${d.entrants}`]] : []),
 							["accuracy", `${d.accuracy}%`],
 						].map(([label, value]) => (
 							<div
@@ -836,7 +838,7 @@ export function DailyCard(d: DailyCardData) {
 								>
 									{label}
 								</div>
-								<div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
+								<div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>
 									{value}
 								</div>
 							</div>
