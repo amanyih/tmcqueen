@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { get, post } from "@/lib/api-client";
+import { post } from "@/lib/api-client";
 import { ensureRacer } from "@/lib/guest";
-import type { RaceListItem, RaceState } from "../types";
+import type { RaceState } from "../types";
 
 /**
  * Creates a lobby (from a template) and takes you there; `invite` opens it
@@ -33,21 +33,21 @@ export function useCreateRace() {
 			});
 		}
 	};
-	/** Join the fullest open public lobby, or start one if there is none. */
+	/**
+	 * Matchmaking on the server: the fullest open quick lobby, or a new one.
+	 * It starts by itself within seconds; ghosts fill empty seats.
+	 */
 	const quick = async () => {
 		setCreating("quick");
 		try {
 			await ensureRacer();
-			const open = await get<RaceListItem[]>(
-				"/race?status=open&page=0&limit=30",
-			);
-			const best = open
-				.filter((r) => r.isPublic && r.status === "WAITING")
-				.sort((a, b) => b.participantCount - a.participantCount)[0];
-			if (best) router.push(`/typing/race/${best.id}?join=1`);
-			else await create("classic");
-		} catch {
-			await create("classic");
+			const race = await post<object, RaceState>("/race/quick", {});
+			router.push(`/typing/race/${race.id}`);
+		} catch (error) {
+			setCreating(null);
+			toast.error("Could not find a race", {
+				description: error instanceof Error ? error.message : undefined,
+			});
 		}
 	};
 	return { create, quick, creating };

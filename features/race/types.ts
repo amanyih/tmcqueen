@@ -19,6 +19,11 @@ export type RaceProfile = {
 	wins?: number;
 	/** Racing as a guest (no account, no profile). */
 	guest?: boolean;
+	/**
+	 * A replay of this typist's real run filling a quick race, not a live
+	 * racer. Ghosts never get results, wins or badges.
+	 */
+	ghost?: boolean;
 };
 
 export type RaceParticipant = RaceProfile & {
@@ -70,6 +75,9 @@ export type RaceState = {
 	results: RaceResultEntry[];
 	/** Set once someone starts a rematch. */
 	rematchId: string | null;
+	/** Made by Quick race: starts by itself at quickStartAt. */
+	quick?: boolean;
+	quickStartAt?: string | null;
 	createdAt: string;
 };
 

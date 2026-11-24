@@ -45,7 +45,10 @@ export function raceAwards(
 			racer: accurate,
 			detail: formatAccuracy(accurate.accuracy),
 		});
-	const firstOver = participants.find((p) => p.place === 1);
+	// Ghosts share the track but not the prizes.
+	const firstOver = participants
+		.filter((p) => !p.ghost && p.place !== null)
+		.sort((a, b) => (a.place ?? 0) - (b.place ?? 0))[0];
 	const firstResult = finishers.find((r) => r.userId === firstOver?.id);
 	if (firstResult)
 		awards.push({

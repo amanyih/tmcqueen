@@ -9,6 +9,7 @@ import {
 	ordinal,
 	type Standing,
 } from "../lib/standings";
+import { GhostTag } from "./ghost-tag";
 import { RacerAvatar } from "./racer-avatar";
 
 function Tile({
@@ -192,7 +193,13 @@ export function LiveStandings({
 												? `P${rank}`
 												: "–"}
 									</span>
-									<RacerAvatar racer={racer} className="h-6 w-6" />
+									<RacerAvatar
+										racer={racer}
+										className={cn(
+											"h-6 w-6",
+											racer.ghost && "opacity-50 grayscale",
+										)}
+									/>
 									<span
 										className={cn(
 											"min-w-0 flex-1 truncate text-sm",
@@ -201,6 +208,7 @@ export function LiveStandings({
 									>
 										{racer.displayName}
 									</span>
+									{racer.ghost && <GhostTag />}
 									{!racer.connected && (
 										<WifiOff
 											className="h-3 w-3 text-subtle"

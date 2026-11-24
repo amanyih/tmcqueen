@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import type { Standing } from "../lib/standings";
+import { racerLabel } from "./ghost-tag";
 
 /**
  * The whole field on one strip: a dot per racer at their progress, yours
@@ -47,7 +48,7 @@ export function RacePack({
 					return (
 						<span
 							key={r.racer.id}
-							title={`${r.racer.displayName} · P${r.rank} · ${Math.round(r.wpm)} wpm`}
+							title={`${racerLabel(r.racer)} · P${r.rank} · ${Math.round(r.wpm)} wpm`}
 							className={cn(
 								"absolute top-1/2 rounded-full transition-[left] duration-200 ease-out",
 								me

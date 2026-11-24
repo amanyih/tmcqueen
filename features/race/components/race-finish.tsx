@@ -152,10 +152,19 @@ export function RaceFinish({
 								<Trophy className="mr-2 inline h-7 w-7 -translate-y-0.5 text-gold" />
 								{iWon ? "You won!" : `${winner.displayName} wins`}
 							</>
+						) : race.results.some((r) => r.completionTime !== null) ? (
+							// Only one person raced (ghosts aren't opponents).
+							"Solo run finished"
 						) : (
 							"Nobody crossed the line"
 						)}
 					</h2>
+					{!winner && race.results.length === 1 && (
+						<p className="mt-1 text-sm text-muted-foreground">
+							Wins and podiums need at least two racers; ghosts don&apos;t
+							count.
+						</p>
+					)}
 					{winner && (
 						<p className="mt-1 font-mono text-sm text-muted-foreground">
 							{Math.round(winner.wpm)} wpm · {formatAccuracy(winner.accuracy)} ·{" "}

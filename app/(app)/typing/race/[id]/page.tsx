@@ -22,8 +22,10 @@ import {
 	RaceSetup,
 	RaceTrack,
 } from "@/features/race/components";
+import { racerLabel } from "@/features/race/components/ghost-tag";
 import { LobbySeats } from "@/features/race/components/lobby-seats";
 import { focusPanel, LobbySteps } from "@/features/race/components/lobby-steps";
+import { QuickLobby } from "@/features/race/components/quick-lobby";
 import { RaceCockpit } from "@/features/race/components/race-cockpit";
 import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
 import { RacePack } from "@/features/race/components/race-pack";
@@ -294,8 +296,8 @@ function RaceRoom({ meId }: { meId: string }) {
 		if (inCockpit) {
 			const other =
 				myRank < previous
-					? rows[myRank]?.racer.displayName
-					: rows[myRank - 2]?.racer.displayName;
+					? rows[myRank] && racerLabel(rows[myRank].racer)
+					: rows[myRank - 2] && racerLabel(rows[myRank - 2].racer);
 			setBanner({
 				text:
 					myRank < previous
@@ -305,13 +307,13 @@ function RaceRoom({ meId }: { meId: string }) {
 				at: Date.now(),
 			});
 		} else if (myRank < previous) {
-			const passed = rows[myRank]?.racer.displayName;
+			const passed = rows[myRank] && racerLabel(rows[myRank].racer);
 			toast.success(`Up to P${myRank}`, {
 				description: passed ? `You passed ${passed}` : undefined,
 				duration: 1500,
 			});
 		} else {
-			const by = rows[myRank - 2]?.racer.displayName;
+			const by = rows[myRank - 2] && racerLabel(rows[myRank - 2].racer);
 			toast(`Down to P${myRank}`, {
 				description: by ? `${by} got past you` : undefined,
 				duration: 1500,
@@ -448,11 +450,20 @@ function RaceRoom({ meId }: { meId: string }) {
 						/>
 					)}
 
-					{race.status === "WAITING" && me && (
+					{race.status === "WAITING" && me && race.quick && (
+						<QuickLobby
+							race={race}
+							meId={meId}
+							clockOffset={clockOffset}
+							onStart={handleStart}
+						/>
+					)}
+
+					{race.status === "WAITING" && me && !race.quick && (
 						<LobbySteps race={race} meId={meId} onStart={handleStart} />
 					)}
 
-					{race.status === "WAITING" && (
+					{race.status === "WAITING" && !race.quick && (
 						<LobbySeats
 							race={race}
 							meId={meId}
@@ -461,7 +472,7 @@ function RaceRoom({ meId }: { meId: string }) {
 						/>
 					)}
 
-					{race.status === "WAITING" && me && (
+					{race.status === "WAITING" && me && !race.quick && (
 						<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 							<RaceSetup race={race} editable={race.host.id === meId} />
 							<LobbyInvite race={race} />
