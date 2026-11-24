@@ -1,13 +1,6 @@
 "use client";
 
-import {
-	ArrowLeft,
-	Flag,
-	Loader2,
-	Maximize2,
-	Play,
-	WifiOff,
-} from "lucide-react";
+import { Flag, Loader2, Maximize2, Play, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -46,6 +39,7 @@ import {
 } from "@/features/race/lib/standings";
 import { describeRace } from "@/features/race/rules";
 import type { RaceState } from "@/features/race/types";
+import { StatusPage } from "@/features/shared/components/status-page";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
@@ -358,22 +352,29 @@ function RaceRoom({ meId }: { meId: string }) {
 	};
 
 	if (!race) {
+		const gone = error === "Race not found";
+		if (error || connection === "error") {
+			return (
+				<StatusPage
+					code={gone ? "Race not found" : "Race unavailable"}
+					title={gone ? "This race is gone" : "Couldn't connect to this race"}
+					actions={[
+						{ label: "Find a race", href: "/typing/race", primary: true },
+						{ label: "Take a typing test", href: "/typing/practice" },
+					]}
+				>
+					{gone
+						? "The link is wrong, or the race was cancelled or cleaned up after it ended."
+						: (error ??
+							"The race server isn't answering. Check your connection and reload.")}
+				</StatusPage>
+			);
+		}
 		return (
 			<main className="container py-10">
-				{error ? (
-					<div className="space-y-4">
-						<p className="text-destructive">{error}</p>
-						<Button variant="outline" asChild>
-							<Link href="/typing/race">
-								<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
-							</Link>
-						</Button>
-					</div>
-				) : (
-					<p className="flex items-center gap-2 text-muted-foreground">
-						<Loader2 className="h-4 w-4 animate-spin" /> Loading race...
-					</p>
-				)}
+				<p className="flex items-center gap-2 text-muted-foreground">
+					<Loader2 className="h-4 w-4 animate-spin" /> Loading race...
+				</p>
 			</main>
 		);
 	}

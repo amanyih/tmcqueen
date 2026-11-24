@@ -9,12 +9,25 @@ import {
 import { siteUrl } from "@/lib/urls";
 import "./globals.css";
 
+const DESCRIPTION =
+	"Type fast, see exactly where you lose speed, and race your friends live in Typing McQueen.";
+
 export const metadata: Metadata = {
 	// Absolute URLs for link previews (share cards, race invites).
 	metadataBase: new URL(siteUrl()),
-	title: { default: "Keys", template: "%s · Keys" },
-	description:
-		"Type fast, see exactly where you lose speed, and race your friends live in Typing McQueen.",
+	title: {
+		default: "Keys: typing tests, practice and races",
+		template: "%s · Keys",
+	},
+	description: DESCRIPTION,
+	applicationName: "Keys",
+	openGraph: {
+		type: "website",
+		siteName: "Keys",
+		title: "Keys: typing tests, practice and races",
+		description: DESCRIPTION,
+	},
+	twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

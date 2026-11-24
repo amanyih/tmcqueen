@@ -557,3 +557,62 @@ export function RaceCard(d: RaceCardData) {
 		</Frame>
 	);
 }
+
+/** The site's own link preview (home page and anything without a card). */
+export function SiteCard() {
+	return (
+		<Frame>
+			<div
+				style={{
+					display: "flex",
+					flexDirection: "column",
+					marginTop: "auto",
+					gap: 22,
+					maxWidth: 820,
+				}}
+			>
+				<div
+					style={{
+						display: "flex",
+						fontSize: 76,
+						fontWeight: 700,
+						letterSpacing: -3,
+						lineHeight: 1.02,
+					}}
+				>
+					Type faster. See exactly where you lose speed.
+				</div>
+				<div style={{ display: "flex", fontSize: 30, color: muted }}>
+					Typing tests, practice that targets your weak keys, and live races.
+				</div>
+			</div>
+			<div
+				style={{
+					display: "flex",
+					gap: 14,
+					marginTop: 40,
+					paddingTop: 24,
+					borderTop: `2px solid ${line}`,
+					fontSize: 24,
+					color: muted,
+				}}
+			>
+				{["Typing test", "Adaptive", "Drills", "Lessons", "Races"].map(
+					(label) => (
+						<div
+							key={label}
+							style={{
+								display: "flex",
+								padding: "6px 16px",
+								borderRadius: 999,
+								border: `2px solid ${line}`,
+							}}
+						>
+							{label}
+						</div>
+					),
+				)}
+			</div>
+		</Frame>
+	);
+}
