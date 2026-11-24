@@ -38,7 +38,10 @@ export default function ProfilePage() {
 	return (
 		<main className="container flex-grow py-6 md:py-8">
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-				<aside className="lg:sticky lg:top-20 lg:self-start">
+				<aside
+					className="lg:sticky lg:top-20 lg:self-start"
+					data-tour="profile"
+				>
 					{me.data ? (
 						<div className="space-y-4">
 							<IdentityCard

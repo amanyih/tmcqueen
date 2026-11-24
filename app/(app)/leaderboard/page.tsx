@@ -11,6 +11,7 @@ import { levelOf } from "@/features/race/rules";
 import { Segmented } from "@/features/shared/components/choice";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
+import { XpTag } from "@/features/shared/components/xp-tag";
 import { languageInfo } from "@/features/shared/languages";
 import { get } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
@@ -113,6 +114,7 @@ function Podium({ rows, meId }: { rows: Entry[]; meId?: string }) {
 								className={cn("h-14 w-14 ring-2", placeRing[i])}
 							/>
 							<span className="font-medium">{r.displayName}</span>
+							<XpTag xp={r.xp} />
 						</Link>
 						<p className="mt-2 font-mono text-3xl tabular-nums">
 							{Math.round(r.wpm)}
@@ -367,6 +369,7 @@ export default function LeaderboardPage() {
 																	you
 																</span>
 															)}
+															<XpTag xp={r.xp} className="ml-1.5" />
 														</span>
 														<span className="block truncate text-xs text-muted-foreground">
 															@{r.username} · level {levelOf(r.xp)}

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	Compass,
 	LogOut,
 	MailWarning,
 	MessageSquareWarning,
@@ -21,7 +20,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAccount } from "@/features/account/use-account";
 import { useResendVerification } from "@/features/account/verify";
-import { useRestartTour } from "@/features/account/walkthrough";
 import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
 import { clearApiToken } from "@/lib/api-client";
@@ -43,7 +41,6 @@ export function UserMenu({ user }: { user: User }) {
 	const name = getDisplayName(user);
 	const { ready, verified } = useAccount();
 	const { resend, sending } = useResendVerification();
-	const restartTour = useRestartTour();
 	const openFeedback = useFeedback((s) => s.show);
 
 	const handleSignOut = async () => {
@@ -114,10 +111,6 @@ export function UserMenu({ user }: { user: User }) {
 						<Settings className="mr-2 h-4 w-4" />
 						Settings
 					</Link>
-				</DropdownMenuItem>
-				<DropdownMenuItem onSelect={() => restartTour()}>
-					<Compass className="mr-2 h-4 w-4" />
-					Take the tour
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={() => openFeedback()}>
 					<MessageSquareWarning className="mr-2 h-4 w-4" />

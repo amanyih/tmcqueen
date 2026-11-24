@@ -9,6 +9,8 @@ export type DailyEntry = {
 	username: string;
 	displayName: string;
 	avatar: string;
+	/** Total XP. */
+	xp?: number;
 	wpm: number;
 	accuracy: number;
 };

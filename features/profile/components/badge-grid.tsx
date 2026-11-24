@@ -17,6 +17,7 @@ import {
 	Quote,
 	Rocket,
 	Route,
+	ShieldCheck,
 	Sparkles,
 	Target,
 	Timer,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 import type { BadgeInfo, BadgeProgress, Profile } from "../types";
 
 export const BADGE_ICONS: Record<string, typeof Award> = {
+	shield: ShieldCheck,
 	activity: Activity,
 	award: Award,
 	calendar: Calendar,

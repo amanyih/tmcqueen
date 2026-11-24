@@ -15,6 +15,7 @@ import { RacerAvatar } from "@/features/race/components";
 import { Segmented } from "@/features/shared/components/choice";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
+import { XpTag } from "@/features/shared/components/xp-tag";
 import { languageInfo } from "@/features/shared/languages";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -175,6 +176,7 @@ export default function DailyPage() {
 
 					<section
 						aria-label="Daily leaderboard"
+						data-tour="daily-board"
 						className="overflow-hidden rounded-2xl border bg-card"
 					>
 						{scope === "friends" && !signedIn ? (
@@ -255,6 +257,7 @@ export default function DailyPage() {
 													>
 														{r.displayName}
 													</span>
+													<XpTag xp={r.xp} />
 													{r.userId === meId && (
 														<span className="text-xs text-subtle">you</span>
 													)}

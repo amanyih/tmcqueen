@@ -184,6 +184,9 @@ export const auth = betterAuth({
 					name: user.name,
 					image: user.image,
 					emailVerified: user.emailVerified,
+					twoFactorEnabled: Boolean(
+						(user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled,
+					),
 					isAnonymous: Boolean(
 						(user as { isAnonymous?: boolean | null }).isAnonymous,
 					),

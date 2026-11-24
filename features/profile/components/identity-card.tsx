@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BadgeCheck, CalendarDays, History } from "lucide-react";
+import { Award, CalendarDays, History } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
@@ -50,14 +50,8 @@ export function IdentityCard({
 						className="h-20 w-20 ring-4 ring-card [&>span]:text-2xl"
 					/>
 					<div className="min-w-0">
-						<h1 className="flex min-w-0 items-center gap-1.5 text-xl font-semibold tracking-tight">
-							<span className="truncate">{name}</span>
-							{profile.verified && (
-								<BadgeCheck
-									className="h-5 w-5 shrink-0 text-primary"
-									aria-label="Verified"
-								/>
-							)}
+						<h1 className="truncate text-xl font-semibold tracking-tight">
+							{name}
 						</h1>
 						{profile.username && (
 							<p className="flex items-center gap-2 truncate text-sm text-muted-foreground">
@@ -84,10 +78,17 @@ export function IdentityCard({
 				{action && <div className="[&>*]:w-full">{action}</div>}
 
 				<div className="space-y-1.5">
-					<div className="flex items-baseline justify-between text-xs">
-						<span className="font-medium">Level {level}</span>
-						<span className="font-mono text-muted-foreground">
-							{span - into} XP to {level + 1}
+					<div className="flex items-baseline justify-between gap-2">
+						<span className="flex items-baseline gap-2">
+							<span className="font-mono text-lg font-semibold tabular-nums">
+								{xp.toLocaleString()} XP
+							</span>
+							<span className="text-xs text-muted-foreground">
+								Level {level}
+							</span>
+						</span>
+						<span className="font-mono text-xs text-muted-foreground">
+							{span - into} to level {level + 1}
 						</span>
 					</div>
 					<div

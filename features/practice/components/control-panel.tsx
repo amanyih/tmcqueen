@@ -77,6 +77,7 @@ export function ControlPanel({ className }: { className?: string }) {
 
 	return (
 		<div
+			data-tour="test-setup"
 			className={cn(
 				"flex flex-wrap items-center justify-between gap-x-6 gap-y-3",
 				className,

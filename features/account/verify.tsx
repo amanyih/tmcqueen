@@ -1,12 +1,6 @@
 "use client";
 
-import {
-	BadgeCheck,
-	KeyRound,
-	ListOrdered,
-	MailWarning,
-	Medal,
-} from "lucide-react";
+import { KeyRound, ListOrdered, MailWarning, Medal } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +13,6 @@ import { useAccount } from "./use-account";
 export const VERIFY_REASONS = [
 	{ icon: ListOrdered, text: "Rank on the leaderboard and the daily board" },
 	{ icon: Medal, text: "The Verified badge, worth 100 XP" },
-	{ icon: BadgeCheck, text: "A verified check next to your name" },
 	{ icon: KeyRound, text: "Get back in if you forget your password" },
 ];
 

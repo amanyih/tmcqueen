@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Compass, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { create } from "zustand";
 import { Button } from "@/components/ui/button";
 import { useTypingFocus } from "@/features/shared/store/preferences";
 import { patch } from "@/lib/api-client";
@@ -20,8 +21,8 @@ type Step = {
 
 const STEPS: Step[] = [
 	{
-		title: "Your baseline is in",
-		body: "Want a one-minute look around? It shows where everything is. You can retake it any time from your account menu.",
+		title: "A quick tour of Keys",
+		body: "Two minutes across the site: practice, the daily challenge, races, your profile and settings. Skip any time; you can retake it from Settings › Help.",
 	},
 	{
 		target: "modes",
@@ -30,28 +31,56 @@ const STEPS: Step[] = [
 		body: "Typing test measures your speed. Adaptive picks real words heavy in the keys you miss. Drills, lessons, book passages and your own text are here too.",
 	},
 	{
-		target: "daily",
+		target: "test-setup",
+		path: "/typing/practice",
+		title: "Set up the test",
+		body: "Choose the length (time or words), the language, and whether to add punctuation and numbers. Tab then Enter restarts; Esc starts a new round.",
+	},
+	{
+		target: "daily-board",
+		path: "/daily",
 		title: "The daily challenge",
-		body: "Thirty words, the same for everyone, every day. Your first run counts. Play daily to keep the flame lit and your streak growing.",
+		body: "Thirty words, the same for everyone, every day; your first run counts. See everyone or just your friends. The flame by the theme button is your streak.",
 	},
 	{
-		target: "nav-race",
-		title: "Race people",
-		body: "Quick race puts you in a race within seconds (ghosts fill empty seats), or open a lobby and send friends the link.",
+		target: "quick-race",
+		path: "/typing/race",
+		title: "Race in seconds",
+		body: "Quick race drops you into a race that starts by itself. Ghosts (replays of real runs) fill empty seats, so you never wait alone.",
 	},
 	{
-		target: "notifications",
-		title: "Answer from here",
-		body: "Friend requests and race invites land here. Accept, join or decline right in the notification.",
+		target: "create-race",
+		path: "/typing/race",
+		title: "Your own lobby",
+		body: "Pick a template and how the winner is decided, then invite friends by @username or send the link. Guests can join without an account.",
 	},
 	{
-		target: "account",
-		title: "You, your progress, your settings",
-		body: "Your profile shows history, the keys you've improved and your badges. Settings has themes, keyboard, notifications and two-factor sign-in.",
+		target: "profile",
+		path: "/profile",
+		title: "Your profile",
+		body: "Your XP and level, badges (each one adds XP), history and the keys you've improved. Edit your name, @username and avatar here.",
+	},
+	{
+		target: "appearance",
+		path: "/settings",
+		title: "Make it yours",
+		body: "Choose light or dark and a color scheme, including high contrast. Just below: the typing font, caret, text size and the keyboard guide.",
+	},
+	{
+		target: "theme-toggle",
+		path: "/settings",
+		title: "Light or dark, anywhere",
+		body: "This button switches between light, dark and your system setting from any page.",
+	},
+	{
+		target: "security",
+		path: "/settings",
+		title: "Keep your account safe",
+		body: "Turn on two-factor sign-in with an authenticator app. It also earns the Locked In badge.",
 	},
 	{
 		title: "You're all set",
-		body: 'Go type. If something\'s broken or you have an idea, "Report a bug or idea" in the footer reaches us directly.',
+		body: 'Go type. Something broken or an idea? Settings › Help, or "Report a bug or idea" in the footer, reaches us directly.',
 	},
 ];
 
@@ -74,10 +103,20 @@ function useSaveTour() {
 	);
 }
 
-/** "Take the tour" (account menu): shows it again. */
+/** Set when someone asks for the tour (it then runs even before a test). */
+const useTourRequest = create<{
+	requested: boolean;
+	set: (requested: boolean) => void;
+}>((set) => ({ requested: false, set: (requested) => set({ requested }) }));
+
+/** "Take the tour" (Settings › Help): shows it again, right away. */
 export function useRestartTour() {
 	const save = useSaveTour();
-	return () => void save(false);
+	const request = useTourRequest((s) => s.set);
+	return () => {
+		request(true);
+		void save(false);
+	};
 }
 
 type Rect = { top: number; left: number; width: number; height: number };
@@ -105,8 +144,15 @@ export function Walkthrough() {
 	const save = useSaveTour();
 	const [index, setIndex] = useState(0);
 	const [rect, setRect] = useState<Rect | null>(null);
+	const requested = useTourRequest((s) => s.requested);
+	const setRequested = useTourRequest((s) => s.set);
+	// On its own it waits for the baseline test; asked for, it runs now.
 	const active =
-		signedIn && ready && tourDone === false && (tests ?? 0) > 0 && !typing;
+		signedIn &&
+		ready &&
+		tourDone === false &&
+		((tests ?? 0) > 0 || requested) &&
+		!typing;
 	const step = STEPS[index];
 
 	// Go to the step's page, then find what it points at (it may render late).
@@ -117,7 +163,24 @@ export function Walkthrough() {
 			return;
 		}
 		let tries = 0;
-		const find = () => setRect(findTarget(step.target));
+		let scrolled = false;
+		const find = () => {
+			// The first time it's found, bring it into view (tall sections
+			// from their top).
+			if (!scrolled && step.target) {
+				const el = [
+					...document.querySelectorAll<HTMLElement>(
+						`[data-tour="${step.target}"]`,
+					),
+				].find((e) => e.offsetParent !== null);
+				if (el) {
+					scrolled = true;
+					const tall = el.offsetHeight > window.innerHeight * 0.5;
+					el.scrollIntoView({ block: tall ? "start" : "center" });
+				}
+			}
+			setRect(findTarget(step.target));
+		};
 		find();
 		const poll = setInterval(() => {
 			tries++;
@@ -140,8 +203,9 @@ export function Walkthrough() {
 
 	const finish = useCallback(() => {
 		void save(true);
+		setRequested(false);
 		setIndex(0);
-	}, [save]);
+	}, [save, setRequested]);
 
 	useEffect(() => {
 		if (!active) return;
@@ -157,27 +221,35 @@ export function Walkthrough() {
 	const pad = 6;
 	const spot = step.target && rect ? rect : null;
 	const cardWidth = Math.min(340, window.innerWidth - 24);
-	const below = spot ? spot.top + spot.height + 220 < window.innerHeight : true;
-	const cardStyle: React.CSSProperties = spot
-		? {
-				width: cardWidth,
-				left: Math.max(
-					12,
-					Math.min(
-						spot.left + spot.width / 2 - cardWidth / 2,
-						window.innerWidth - cardWidth - 12,
-					),
+	// Below the target if it fits, else above, else (a tall target) pinned
+	// to the bottom of the screen over it.
+	const below = spot ? spot.top + spot.height + 230 < window.innerHeight : true;
+	const above = spot ? spot.top > 250 : false;
+	const left = spot
+		? Math.max(
+				12,
+				Math.min(
+					spot.left + spot.width / 2 - cardWidth / 2,
+					window.innerWidth - cardWidth - 12,
 				),
-				...(below
-					? { top: spot.top + spot.height + pad + 12 }
-					: { bottom: window.innerHeight - spot.top + pad + 12 }),
-			}
-		: {
+			)
+		: 0;
+	const cardStyle: React.CSSProperties = !spot
+		? {
 				width: cardWidth,
 				left: "50%",
 				top: "50%",
 				transform: "translate(-50%, -50%)",
-			};
+			}
+		: below
+			? { width: cardWidth, left, top: spot.top + spot.height + pad + 12 }
+			: above
+				? {
+						width: cardWidth,
+						left,
+						bottom: window.innerHeight - spot.top + pad + 12,
+					}
+				: { width: cardWidth, left, bottom: 16 };
 	const last = index === STEPS.length - 1;
 
 	return (
@@ -208,7 +280,7 @@ export function Walkthrough() {
 				<div className="flex items-start justify-between gap-3">
 					<p className="flex items-center gap-2 text-xs uppercase tracking-wider text-subtle">
 						<Compass className="h-3.5 w-3.5 text-primary" />
-						{index === 0 ? "Welcome" : `${index} of ${STEPS.length - 2}`}
+						{index === 0 ? "Tour" : `${index} of ${STEPS.length - 2}`}
 					</p>
 					<button
 						type="button"

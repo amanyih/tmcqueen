@@ -3,6 +3,7 @@
 import { Crown, LogOut, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChooseAvatar } from "@/features/shared/components/avatar-picker";
+import { XpTag } from "@/features/shared/components/xp-tag";
 import { cn } from "@/lib/utils";
 import { FULL_LANES, MAX_RACERS } from "../lib/standings";
 import { levelOf } from "../rules";
@@ -92,6 +93,7 @@ export function LobbySeats({
 												<>
 													<span className="truncate">{racer.displayName}</span>
 													<RaceNameTag profileName={racer.profileName} />
+													{!racer.guest && <XpTag xp={racer.xp} />}
 												</>
 											)}
 											{racer.id === race.host.id && (
@@ -191,6 +193,7 @@ export function LobbySeats({
 													{racer.displayName}
 												</span>
 												<RaceNameTag profileName={racer.profileName} />
+												{!racer.guest && <XpTag xp={racer.xp} />}
 											</span>
 										)}
 										{racer.guest ? (
@@ -201,6 +204,7 @@ export function LobbySeats({
 											racer.username && (
 												<span className="block truncate text-xs text-muted-foreground">
 													@{racer.username}
+													{me && <XpTag xp={racer.xp} className="ml-1.5" />}
 												</span>
 											)
 										)}

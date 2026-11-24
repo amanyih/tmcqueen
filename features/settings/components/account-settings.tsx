@@ -737,7 +737,16 @@ function TwoFactorAction({
 }
 
 export function TwoFactorSetting() {
-	const { data: session, refetch } = authClient.useSession();
+	const { data: session, refetch: refetchSession } = authClient.useSession();
+	const queryClient = useQueryClient();
+	// A fresh token carries the new two-factor state to the API (and the
+	// Locked In badge with it).
+	const refetch = () => {
+		refetchSession();
+		clearApiToken();
+		void queryClient.invalidateQueries({ queryKey: ["me"] });
+		void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+	};
 	const hasPassword = useHasPassword();
 	const enabled = Boolean(
 		(session?.user as { twoFactorEnabled?: boolean | null } | undefined)

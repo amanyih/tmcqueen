@@ -1,7 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Volume2, VolumeX } from "lucide-react";
+import {
+	Check,
+	Compass,
+	MessageSquareWarning,
+	Volume2,
+	VolumeX,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { useRestartTour } from "@/features/account/walkthrough";
+import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { TypingArea } from "@/features/practice/components/typing-area";
 import {
 	createEngine,
@@ -61,15 +69,19 @@ type UserConfig = {
 function Section({
 	title,
 	description,
+	tour,
 	children,
 }: {
 	title: string;
 	description: string;
+	/** Walkthrough anchor (see walkthrough.tsx). */
+	tour?: string;
 	children: React.ReactNode;
 }) {
 	return (
 		<section
 			aria-label={title}
+			data-tour={tour}
 			className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[14rem_1fr]"
 		>
 			<div>
@@ -235,6 +247,8 @@ export default function SettingsPage() {
 	const prefs = usePreferences();
 	const user = useAuthStore((s) => s.user);
 	const mounted = useMounted();
+	const restartTour = useRestartTour();
+	const showFeedback = useFeedback((s) => s.show);
 
 	const queryClient = useQueryClient();
 	const config = useQuery({
@@ -271,7 +285,11 @@ export default function SettingsPage() {
 					</Button>
 				</Setting>
 				{user?.email && <PasswordSetting email={user.email} />}
-				{user?.email && <TwoFactorSetting />}
+				{user?.email && (
+					<div data-tour="security">
+						<TwoFactorSetting />
+					</div>
+				)}
 			</Section>
 
 			{user && (
@@ -284,6 +302,7 @@ export default function SettingsPage() {
 			)}
 
 			<Section
+				tour="appearance"
 				title="Appearance"
 				description="Light or dark, and the accent color used everywhere."
 			>
@@ -547,6 +566,29 @@ export default function SettingsPage() {
 					</p>
 				</Section>
 			)}
+			<Section
+				title="Help"
+				description="Find your way around, or tell us what to fix."
+			>
+				{user && (
+					<Setting
+						label="Take the tour"
+						hint="A short walk through practice, the daily challenge, races, your profile and settings."
+					>
+						<Button variant="outline" size="sm" onClick={restartTour}>
+							<Compass className="mr-2 h-4 w-4" /> Start tour
+						</Button>
+					</Setting>
+				)}
+				<Setting
+					label="Report a bug or share an idea"
+					hint="Goes straight to the people building Keys."
+				>
+					<Button variant="outline" size="sm" onClick={() => showFeedback()}>
+						<MessageSquareWarning className="mr-2 h-4 w-4" /> Send feedback
+					</Button>
+				</Setting>
+			</Section>
 		</main>
 	);
 }

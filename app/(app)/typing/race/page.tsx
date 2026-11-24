@@ -167,6 +167,7 @@ export default function RacesPage() {
 								className="w-full justify-start"
 								size="lg"
 								disabled={!!creating}
+								data-tour="create-race"
 								onClick={() => create()}
 							>
 								{creating === "classic" ? (
@@ -193,6 +194,7 @@ export default function RacesPage() {
 								variant="ghost"
 								className="w-full justify-start"
 								disabled={!!creating}
+								data-tour="quick-race"
 								onClick={quick}
 							>
 								{creating === "quick" ? (

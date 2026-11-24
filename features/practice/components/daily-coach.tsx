@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShareDialog } from "@/features/share/share-dialog";
+import { XpTag } from "@/features/shared/components/xp-tag";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
 import { useDaily } from "../hooks/use-daily";
@@ -198,7 +199,10 @@ export function DailyCoach({
 								e.rank
 							)}
 						</span>
-						<span className="min-w-0 flex-1 truncate">{e.displayName}</span>
+						<span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+							<span className="truncate">{e.displayName}</span>
+							<XpTag xp={e.xp} />
+						</span>
 						<span className="font-mono tabular-nums">{Math.round(e.wpm)}</span>
 					</li>
 				))}
