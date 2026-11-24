@@ -10,6 +10,8 @@ import {
 	useState,
 } from "react";
 import { toast } from "sonner";
+import { useAccount } from "@/features/account/use-account";
+import { UnrankedResultNotice } from "@/features/account/verify";
 import {
 	ControlPanel,
 	TypingArea,
@@ -29,10 +31,7 @@ import {
 	type TestLabel,
 } from "@/features/practice/components/results/practice-results";
 import { SessionPanel } from "@/features/practice/components/session-panel";
-import {
-	FirstResult,
-	WelcomeBanner,
-} from "@/features/practice/components/welcome";
+import { FirstResult } from "@/features/practice/components/welcome";
 import { DRILLS } from "@/features/practice/engine/drills";
 import { updateLesson } from "@/features/practice/engine/lessons";
 import {
@@ -219,12 +218,16 @@ function useSavedDefaults(
 function PracticeContent() {
 	const [params, setParams] = usePracticeParams();
 	const { kind, mode, subMode, language, punctuation, numbers } = params;
-	// A brand-new account's first visit (?welcome=1 from signup): frame the
-	// first test as a baseline and point somewhere after it.
+	// A new account's first test (no results yet, on any device; or
+	// ?welcome=1 from signup) is framed as its baseline.
 	const pageParams = useSearchParams();
 	const [welcome, setWelcome] = useState<"intro" | "result" | "done">(() =>
 		pageParams.get("welcome") === "1" ? "intro" : "done",
 	);
+	const account = useAccount();
+	useEffect(() => {
+		if (account.tests === 0) setWelcome((w) => (w === "done" ? "intro" : w));
+	}, [account.tests]);
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 	const queryClient = useQueryClient();
 	useSavedDefaults(isAuthenticated, setParams);
@@ -633,13 +636,13 @@ function PracticeContent() {
 				<div className="min-w-0 space-y-6">
 					<ControlPanel className={fade} />
 
-					{welcome === "intro" && !finished && <WelcomeBanner />}
 					{welcome === "result" && finished && (
 						<>
 							{!prefs.reduceMotion && <Confetti />}
 							<FirstResult metrics={finished.metrics} />
 						</>
 					)}
+					{finished && <UnrankedResultNotice />}
 					{finished ? (
 						<PracticeResults
 							key={finished.metrics.durationMs + finished.text.join("").length}

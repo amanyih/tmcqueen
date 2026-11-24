@@ -138,6 +138,7 @@ export const Notification = () => {
 					aria-label={
 						unread ? `Notifications (${unread} unread)` : "Notifications"
 					}
+					data-tour="notifications"
 				>
 					<Bell className="h-[1.05rem] w-[1.05rem]" />
 					{unread > 0 && (

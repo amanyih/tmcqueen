@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { VerifyCard } from "@/features/account/verify";
 import { FriendsPanel } from "@/features/friends/components";
 import {
 	BadgeGrid,
@@ -39,12 +40,15 @@ export default function ProfilePage() {
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
 				<aside className="lg:sticky lg:top-20 lg:self-start">
 					{me.data ? (
-						<IdentityCard
-							profile={me.data}
-							action={<EditProfileDialog profile={me.data} />}
-							historyHref="/profile/history"
-							onBadges={() => setTab("badges")}
-						/>
+						<div className="space-y-4">
+							<IdentityCard
+								profile={me.data}
+								action={<EditProfileDialog profile={me.data} />}
+								historyHref="/profile/history"
+								onBadges={() => setTab("badges")}
+							/>
+							{me.data.verified === false && <VerifyCard />}
+						</div>
 					) : (
 						<Skeleton className="h-[30rem] w-full rounded-2xl" />
 					)}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
+import { FeedbackDialog } from "@/features/feedback/feedback-dialog";
 
 export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
 	const [_isOnline, setIsOnline] = useState(true);
@@ -40,6 +41,7 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
 		<>
 			{children}
 			<Toaster />
+			<FeedbackDialog />
 		</>
 	);
 };

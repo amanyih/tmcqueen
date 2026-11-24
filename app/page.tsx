@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FeedbackLink } from "@/features/feedback/feedback-dialog";
 import {
 	CallToAction,
 	HeroBackground,
@@ -48,7 +49,11 @@ export default function LandingPage() {
 					·{" "}
 					<Link href="/terms" className="hover:text-foreground">
 						Terms
-					</Link>
+					</Link>{" "}
+					·{" "}
+					<FeedbackLink className="hover:text-foreground">
+						Feedback
+					</FeedbackLink>
 				</p>
 			</footer>
 		</main>

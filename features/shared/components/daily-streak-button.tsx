@@ -24,6 +24,7 @@ export function DailyStreakButton() {
 	return (
 		<Link
 			href="/daily"
+			data-tour="daily"
 			aria-label={label}
 			title={label}
 			className={cn(

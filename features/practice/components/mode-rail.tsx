@@ -177,7 +177,7 @@ export function ModeRail({
 	const dailyStreak = useDailyStreak().streak.current;
 	return (
 		<div className="space-y-4">
-			<nav aria-label="Practice modes">
+			<nav aria-label="Practice modes" data-tour="modes">
 				<ul
 					className={cn(
 						"flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible",

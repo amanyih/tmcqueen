@@ -2,11 +2,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { anonymous, jwt, twoFactor } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { user } from "@/lib/db/schema";
 import { resetPasswordEmail, verifyEmail } from "@/lib/email-template";
 import { sendMail } from "@/lib/mailer";
 
 export type SocialProvider = "google" | "github";
+const SOCIAL_PROVIDERS = new Set<string>(["google", "github"]);
 
 function providerConfig(id?: string, secret?: string) {
 	return id && secret ? { clientId: id, clientSecret: secret } : undefined;
@@ -114,6 +117,21 @@ export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
 	}),
+	databaseHooks: {
+		account: {
+			create: {
+				// Google and GitHub vouch for the address: signing up (or linking)
+				// with them always counts as a verified email.
+				after: async (account) => {
+					if (!SOCIAL_PROVIDERS.has(account.providerId)) return;
+					await db
+						.update(user)
+						.set({ emailVerified: true })
+						.where(eq(user.id, account.userId));
+				},
+			},
+		},
+	},
 	user: {
 		deleteUser: {
 			enabled: true,

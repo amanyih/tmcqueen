@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CalendarDays, History } from "lucide-react";
+import { Award, BadgeCheck, CalendarDays, History } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
@@ -50,12 +50,23 @@ export function IdentityCard({
 						className="h-20 w-20 ring-4 ring-card [&>span]:text-2xl"
 					/>
 					<div className="min-w-0">
-						<h1 className="truncate text-xl font-semibold tracking-tight">
-							{name}
+						<h1 className="flex min-w-0 items-center gap-1.5 text-xl font-semibold tracking-tight">
+							<span className="truncate">{name}</span>
+							{profile.verified && (
+								<BadgeCheck
+									className="h-5 w-5 shrink-0 text-primary"
+									aria-label="Verified"
+								/>
+							)}
 						</h1>
 						{profile.username && (
-							<p className="truncate text-sm text-muted-foreground">
+							<p className="flex items-center gap-2 truncate text-sm text-muted-foreground">
 								@{profile.username}
+								{action && profile.verified === false && (
+									<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+										Unverified
+									</span>
+								)}
 							</p>
 						)}
 					</div>

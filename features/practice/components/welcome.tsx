@@ -1,33 +1,8 @@
 "use client";
 
-import {
-	ArrowRight,
-	Flag,
-	GraduationCap,
-	Hand,
-	TrendingUp,
-} from "lucide-react";
+import { ArrowRight, Flag, GraduationCap, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import type { PracticeMetrics } from "../engine/metrics";
-
-/** Shown above a new typist's first test. */
-export function WelcomeBanner() {
-	return (
-		<section
-			aria-label="Welcome"
-			className="flex items-start gap-3 rounded-2xl border bg-card p-4"
-		>
-			<Hand className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-			<div className="text-sm">
-				<p className="font-medium">Welcome to Keys. Start with one test.</p>
-				<p className="mt-0.5 text-muted-foreground">
-					It sets your baseline and finds the keys that slow you down. Just
-					start typing; the clock starts with your first key.
-				</p>
-			</div>
-		</section>
-	);
-}
 
 const NEXT = [
 	{

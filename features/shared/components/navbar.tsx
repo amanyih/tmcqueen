@@ -100,6 +100,7 @@ export function Navbar() {
 								<li key={href}>
 									<Link
 										href={href}
+										data-tour={`nav-${label.toLowerCase()}`}
 										aria-current={active ? "page" : undefined}
 										className={cn(
 											"relative flex h-9 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground",

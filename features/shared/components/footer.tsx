@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FeedbackLink } from "@/features/feedback/feedback-dialog";
 import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
 import { useTypingFocus } from "@/features/shared/store/preferences";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,11 @@ export const Footer = () => {
 								</Link>
 							</li>
 						))}
+						<li>
+							<FeedbackLink className="font-medium text-foreground transition-colors hover:text-primary">
+								Report a bug or idea
+							</FeedbackLink>
+						</li>
 					</ul>
 				</nav>
 				<ThemeSwitcher />
