@@ -269,6 +269,18 @@ export function PracticeResults({
 	return (
 		<TooltipProvider delayDuration={150}>
 			<section aria-label="Test results" className="space-y-4 animate-fade-up">
+				{/* Screen readers hear the outcome without hunting for it. */}
+				<output className="sr-only">
+					Test finished: {Math.round(metrics.wpm)} words per minute,{" "}
+					{Math.round(metrics.accuracy)}% accuracy
+					{metrics.worstKeys.length
+						? `. Most missed keys: ${metrics.worstKeys
+								.slice(0, 3)
+								.map((k) => k.key)
+								.join(", ")}`
+						: ""}
+					.
+				</output>
 				<div className="overflow-hidden rounded-2xl border bg-card">
 					<header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
 						<div className="flex items-center gap-3">

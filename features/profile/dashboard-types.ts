@@ -7,7 +7,8 @@ export type KindFilter =
 	| "drill"
 	| "lesson"
 	| "text"
-	| "daily";
+	| "daily"
+	| "custom";
 
 export type KeyRow = {
 	key: string;
@@ -159,4 +160,5 @@ export const KIND_NAMES: Record<string, string> = {
 	lesson: "Lesson",
 	text: "Real text",
 	daily: "Daily",
+	custom: "Your text",
 };

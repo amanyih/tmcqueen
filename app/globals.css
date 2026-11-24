@@ -145,6 +145,51 @@
     --chart-5: var(--hue) 8% 25%;
   }
 
+  /*
+   * High contrast: plain black and white, strong borders, untyped text and
+   * small labels well above AA, a deep blue accent. Overrides the light and
+   * dark tokens above (data-theme sits on <html> with :root / .dark).
+   */
+  :root[data-theme="high-contrast"] {
+    --hue: 220;
+    --accent-light: 224 100% 32%;
+    --accent-dark: 210 100% 72%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --surface-2: 0 0% 96%;
+    --secondary: 0 0% 92%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 20%;
+    --accent: 0 0% 90%;
+    --border: 0 0% 35%;
+    --input: 0 0% 30%;
+    --text-subtle: 0 0% 25%;
+    --text-pending: 0 0% 35%;
+    --destructive: 0 85% 36%;
+    --error: 0 85% 36%;
+    --success: 142 80% 22%;
+  }
+  .dark[data-theme="high-contrast"] {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 3%;
+    --popover: 0 0% 3%;
+    --surface-2: 0 0% 8%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 14%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 85%;
+    --accent: 0 0% 16%;
+    --border: 0 0% 60%;
+    --input: 0 0% 65%;
+    --text-subtle: 0 0% 80%;
+    --text-pending: 0 0% 68%;
+    --destructive: 0 100% 70%;
+    --error: 0 100% 70%;
+    --success: 142 70% 60%;
+  }
+
   * {
     @apply border-border;
   }

@@ -61,6 +61,7 @@ import {
 	lessonOrder,
 	type RoundInfo,
 } from "@/features/practice/lib/build-round";
+import { CUSTOM_EVENT } from "@/features/practice/lib/custom-text";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import {
@@ -105,6 +106,7 @@ function kindLabel(params: PracticeParams) {
 	if (params.kind === "lesson") return "Lesson";
 	if (params.kind === "text") return `${params.passage} passage`;
 	if (params.kind === "daily") return "Daily challenge";
+	if (params.kind === "custom") return "Your text";
 	return undefined;
 }
 
@@ -479,6 +481,14 @@ function PracticeContent() {
 		},
 		[restart],
 	);
+
+	// Saving new text in "Your text" starts a round with it.
+	useEffect(() => {
+		if (kind !== "custom") return;
+		const reload = () => startNew();
+		window.addEventListener(CUSTOM_EVENT, reload);
+		return () => window.removeEventListener(CUSTOM_EVENT, reload);
+	}, [kind, startNew]);
 
 	const drillKeys = useCallback(
 		(keys: string[]) =>

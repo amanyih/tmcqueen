@@ -3,6 +3,7 @@
 import {
 	BookOpen,
 	CalendarDays,
+	FileText,
 	Flame,
 	GraduationCap,
 	Keyboard,
@@ -49,6 +50,11 @@ export const KIND_META: Record<
 		hint: "Same text for everyone today",
 		icon: CalendarDays,
 	},
+	custom: {
+		label: "Your text",
+		hint: "Paste anything to practice",
+		icon: FileText,
+	},
 };
 
 const ORDER: PracticeKind[] = [
@@ -58,6 +64,7 @@ const ORDER: PracticeKind[] = [
 	"drill",
 	"lesson",
 	"text",
+	"custom",
 ];
 const GOAL_MINUTES = 15;
 

@@ -12,7 +12,8 @@ export type PracticeKind =
 	| "drill"
 	| "lesson"
 	| "text"
-	| "daily";
+	| "daily"
+	| "custom";
 export const PRACTICE_KINDS: PracticeKind[] = [
 	"free",
 	"adaptive",
@@ -20,6 +21,7 @@ export const PRACTICE_KINDS: PracticeKind[] = [
 	"lesson",
 	"text",
 	"daily",
+	"custom",
 ];
 export type PassageLength = "short" | "medium" | "long";
 export const PASSAGE_LENGTHS: PassageLength[] = ["short", "medium", "long"];

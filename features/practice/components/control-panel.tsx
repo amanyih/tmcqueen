@@ -35,6 +35,7 @@ const PASSAGE_HINT: Record<PassageLength, string> = {
 };
 
 import { CustomLengthDialog } from "./custom-length-dialog";
+import { CustomTextDialog } from "./custom-text-dialog";
 
 export function describeLength(mode: ModeType, subMode: number) {
 	return mode === "time"
@@ -111,6 +112,10 @@ export function ControlPanel({ className }: { className?: string }) {
 					<span>Lessons</span>
 				) : params.kind === "daily" ? (
 					<span>Today&apos;s daily challenge</span>
+				) : params.kind === "custom" ? (
+					<span className="flex items-center gap-3">
+						Type your own text <CustomTextDialog />
+					</span>
 				) : params.kind === "text" ? (
 					<>
 						<span>Type a</span>

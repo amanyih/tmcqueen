@@ -24,6 +24,7 @@ import {
 } from "../engine/smart-words";
 import { fetchDaily } from "../hooks/use-daily";
 import type { PracticeParams } from "../search-params";
+import { customWords, readCustomText } from "./custom-text";
 
 /** What the coaching rail shows about the current round. */
 export type RoundInfo = {
@@ -177,6 +178,20 @@ export async function buildRound(
 					},
 				};
 			}
+		}
+
+		case "custom": {
+			const words = customWords(readCustomText());
+			if (words.length) return { words, info: {} };
+			return {
+				words:
+					"paste your own text with edit text above and practice it here".split(
+						" ",
+					),
+				info: {
+					note: "Paste your own text with Edit text: a book passage, notes, anything.",
+				},
+			};
 		}
 
 		case "text": {

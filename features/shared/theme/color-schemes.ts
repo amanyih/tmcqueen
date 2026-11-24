@@ -62,6 +62,11 @@ export const COLOR_SCHEMES = [
 		label: "Graphite",
 		swatches: ["hsl(220, 12%, 22%)", "hsl(220, 10%, 85%)", "hsl(220, 8%, 16%)"],
 	},
+	{
+		name: "high-contrast",
+		label: "High contrast",
+		swatches: ["hsl(224, 100%, 32%)", "hsl(0, 0%, 100%)", "hsl(0, 0%, 0%)"],
+	},
 ] as const;
 
 export type ColorScheme = (typeof COLOR_SCHEMES)[number]["name"];
