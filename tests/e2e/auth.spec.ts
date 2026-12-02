@@ -68,12 +68,17 @@ test("reset a forgotten password", async ({ page, request }) => {
 	await open(page, "/login");
 	await page.getByLabel("Email").fill(email);
 	await page.getByRole("button", { name: "Forgot your password?" }).click();
-	await expect(page.getByRole("status")).toContainText("reset link");
+	// Filtered: in dev, Next's "Compiling..." badge is a status too.
+	await expect(
+		page.getByRole("status").filter({ hasText: "reset link" }),
+	).toBeVisible();
 
 	await open(page, await latestLink(email, /Reset/));
 	await page.getByLabel("New password").fill("brandnew789");
 	await page.getByRole("button", { name: "Update password" }).click();
-	await expect(page.getByRole("status")).toContainText("updated");
+	await expect(
+		page.getByRole("status").filter({ hasText: "updated" }),
+	).toBeVisible();
 
 	await open(page, "/login");
 	await page.getByLabel("Email").fill(email);

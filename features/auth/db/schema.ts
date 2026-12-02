@@ -1,5 +1,12 @@
 import { relations } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+	boolean,
+	index,
+	integer,
+	pgTable,
+	text,
+	timestamp,
+} from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
@@ -83,6 +90,9 @@ export const jwks = pgTable("jwks", {
 	privateKey: text("private_key").notNull(),
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	expiresAt: timestamp("expires_at"),
+	// Better Auth 1.7: the key's algorithm and curve.
+	alg: text("alg"),
+	crv: text("crv"),
 });
 
 /** Better Auth two-factor plugin: the TOTP secret and backup codes. */
@@ -95,6 +105,11 @@ export const twoFactor = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
+		// Better Auth 1.7: setups already in use count as verified, and wrong
+		// codes lock two-factor for a while.
+		verified: boolean("verified").default(true),
+		failedVerificationCount: integer("failed_verification_count").default(0),
+		lockedUntil: timestamp("locked_until"),
 	},
 	(table) => [
 		index("twoFactor_secret_idx").on(table.secret),

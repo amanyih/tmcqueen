@@ -5,3 +5,12 @@ allowBuilds:
   esbuild: true
   msw: true
   sharp: true
+
+# Security fixes for packages pinned by dependencies (remove once they update):
+# ws via engine.io-client; esbuild via drizzle-kit's @esbuild-kit loader
+# (migration tooling only); lodash via recharts 2; defu via wxt.
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.4"
+  "lodash@<4.18.0": "^4.18.0"
+  "defu@<6.1.5": "^6.1.5"

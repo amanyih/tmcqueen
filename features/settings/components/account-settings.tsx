@@ -509,6 +509,14 @@ function EnableTwoFactor({
 			});
 			return;
 		}
+		// This site sets up an authenticator app (TOTP), never email codes.
+		if (data.method !== "totp") {
+			setBusy(false);
+			toast.error("Couldn't start", {
+				description: "Authenticator apps aren't available right now.",
+			});
+			return;
+		}
 		const QRCode = await import("qrcode");
 		const qr = await QRCode.toDataURL(data.totpURI, { margin: 1, width: 220 });
 		setSetup({ uri: data.totpURI, qr, backupCodes: data.backupCodes });

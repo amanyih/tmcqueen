@@ -29,6 +29,13 @@
 			"when": 1795556477961,
 			"tag": "0003_empty_human_cannonball",
 			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1796243875457,
+			"tag": "0004_better_auth_1_7",
+			"breakpoints": true
 		}
 	]
 }
