@@ -64,7 +64,7 @@ function OriginLink({ id }: { id: keyof typeof ORIGINS }) {
 	);
 }
 
-/** "Based on Monkeytype, keybr and TypeRacer." */
+/** "Based on monkeytype, keybr and TypeRacer." */
 export function OriginLinks() {
 	return (
 		<>

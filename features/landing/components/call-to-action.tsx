@@ -56,7 +56,7 @@ export const CallToAction = () => (
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ delay: 0.6, duration: 0.7 }}
-			className="mt-5 text-xs text-foreground/60 2xl:mt-7 2xl:text-sm"
+			className="mt-5 text-[11px] text-foreground/60 2xl:mt-7 2xl:text-xs"
 		>
 			<OriginLinks />
 		</motion.p>

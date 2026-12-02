@@ -37,7 +37,7 @@ export function ExternalLink({
 
 /** The three sites Keys is adapted from. */
 export const ORIGINS = {
-	monkeytype: { name: "Monkeytype", href: "https://monkeytype.com" },
+	monkeytype: { name: "monkeytype", href: "https://monkeytype.com" },
 	keybr: { name: "keybr", href: "https://www.keybr.com" },
 	typeracer: { name: "TypeRacer", href: "https://play.typeracer.com" },
 } as const;
