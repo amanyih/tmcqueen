@@ -3,9 +3,16 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Flag } from "lucide-react";
 import Link from "next/link";
+import {
+	ExternalLink,
+	ORIGINS,
+} from "@/features/shared/components/external-link";
 import { LogoMark } from "@/features/shared/components/Logo";
 
-/** The giant KEYS wordmark (the K is the keycap) and the two ways in. */
+/**
+ * The giant KEYS wordmark (the K is the keycap), the two ways in, and the
+ * sites it's based on.
+ */
 export const CallToAction = () => (
 	<section className="flex flex-col items-center text-center lg:items-start lg:text-left">
 		<motion.h1
@@ -48,5 +55,25 @@ export const CallToAction = () => (
 				Race friends
 			</Link>
 		</motion.div>
+		<motion.p
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			transition={{ delay: 0.6, duration: 0.7 }}
+			className="mt-6 text-sm text-foreground/65 2xl:mt-8 2xl:text-base"
+		>
+			Based on{" "}
+			<ExternalLink href={ORIGINS.monkeytype.href}>
+				{ORIGINS.monkeytype.name}
+			</ExternalLink>
+			,{" "}
+			<ExternalLink href={ORIGINS.keybr.href}>
+				{ORIGINS.keybr.name}
+			</ExternalLink>{" "}
+			and{" "}
+			<ExternalLink href={ORIGINS.typeracer.href}>
+				{ORIGINS.typeracer.name}
+			</ExternalLink>
+			.
+		</motion.p>
 	</section>
 );

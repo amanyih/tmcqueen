@@ -15,10 +15,15 @@ import {
 import Link from "next/link";
 import { usePublicStats } from "@/features/landing/hooks/use-public-stats";
 import { RACE_TEMPLATES, RULE_ORDER, WIN_RULES } from "@/features/race/rules";
+import {
+	ExternalLink,
+	ORIGINS,
+} from "@/features/shared/components/external-link";
 import { LANGUAGES } from "@/features/shared/languages";
 
 const SECTIONS = [
 	["what", "What Keys is"],
+	["origins", "Where Keys comes from"],
 	["practice", "Practice"],
 	["races", "Races"],
 	["measure", "What we measure"],
@@ -26,6 +31,22 @@ const SECTIONS = [
 	["languages", "Languages & credits"],
 	["faq", "Questions"],
 ] as const;
+
+/** What Keys adapts from each of the sites it's based on. */
+const ADAPTED = [
+	{
+		...ORIGINS.monkeytype,
+		took: "The typing test: words by time or count, and how speed, raw speed, accuracy and consistency are counted.",
+	},
+	{
+		...ORIGINS.keybr,
+		took: "Training that follows your weak keys, and lessons that unlock one letter at a time once you're fast and accurate.",
+	},
+	{
+		...ORIGINS.typeracer,
+		took: "Racing other people live on the same text, with everyone's progress on a track.",
+	},
+];
 
 const MODES = [
 	{
@@ -58,7 +79,7 @@ const MODES = [
 const MEASURES = [
 	[
 		"Net wpm",
-		"Correct characters per minute ÷ 5. Raw wpm counts every keystroke.",
+		"Characters of correctly typed words, plus the space after each, per minute ÷ 5. Raw wpm counts every keystroke.",
 	],
 	[
 		"Accuracy",
@@ -185,6 +206,38 @@ export default function AboutPage() {
 								<Flag className="h-4 w-4" /> Race friends
 							</Link>
 						</div>
+					</Section>
+
+					<Section id="origins" title="Where Keys comes from">
+						<p className="max-w-3xl text-[15px] leading-relaxed">
+							Keys is an adapted version of{" "}
+							<ExternalLink href={ORIGINS.monkeytype.href}>
+								{ORIGINS.monkeytype.name}
+							</ExternalLink>
+							,{" "}
+							<ExternalLink href={ORIGINS.keybr.href}>
+								{ORIGINS.keybr.name}
+							</ExternalLink>{" "}
+							and{" "}
+							<ExternalLink href={ORIGINS.typeracer.href}>
+								{ORIGINS.typeracer.name}
+							</ExternalLink>
+							, brought together in one place. We aren&apos;t trying to replace
+							any of them: they came first, they do their own thing well, and
+							they&apos;re worth your time.
+						</p>
+						<ul className="mt-5 grid gap-3 md:grid-cols-3">
+							{ADAPTED.map((o) => (
+								<li key={o.name} className="rounded-xl bg-muted/50 p-4">
+									<p>
+										<ExternalLink href={o.href}>{o.name}</ExternalLink>
+									</p>
+									<p className="mt-1.5 text-sm text-muted-foreground">
+										{o.took}
+									</p>
+								</li>
+							))}
+						</ul>
 					</Section>
 
 					<Section id="practice" title="Practice">
