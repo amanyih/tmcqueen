@@ -11,7 +11,12 @@ import {
 } from "../engine/typing-engine";
 
 type Action =
-	| { type: "load"; text: string[]; strict: boolean }
+	| {
+			type: "load";
+			text: string[];
+			strict: boolean;
+			limitMs: number | null;
+	  }
 	| { type: "append"; text: string[] }
 	| { type: "char"; char: string; now: number; code?: string }
 	| { type: "deleteWord"; now: number }
@@ -20,7 +25,10 @@ type Action =
 function reducer(state: EngineState, action: Action): EngineState {
 	switch (action.type) {
 		case "load":
-			return createEngine(action.text, { strict: action.strict });
+			return createEngine(action.text, {
+				strict: action.strict,
+				limitMs: action.limitMs,
+			});
 		case "append":
 			return appendWords(state, action.text);
 		case "char":
@@ -43,6 +51,8 @@ type Options = {
 	resetKey: string;
 	/** Stop on errors: the caret waits for the right key (races). */
 	strict?: boolean;
+	/** Timed tests: the limit in seconds; later keys are ignored. */
+	limitSeconds?: number | null;
 };
 
 export function useTypingSession({
@@ -50,7 +60,9 @@ export function useTypingSession({
 	loadMore,
 	resetKey,
 	strict = false,
+	limitSeconds = null,
 }: Options) {
+	const limitMs = limitSeconds === null ? null : limitSeconds * 1000;
 	const [state, dispatch] = useReducer(reducer, createEngine([]));
 	const [ready, setReady] = useState(false);
 	const [generation, setGeneration] = useState(0);
@@ -74,13 +86,13 @@ export function useTypingSession({
 		nextText.current = null;
 		Promise.resolve(source).then((text) => {
 			if (cancelled) return;
-			dispatch({ type: "load", text, strict });
+			dispatch({ type: "load", text, strict, limitMs });
 			setReady(true);
 		});
 		return () => {
 			cancelled = true;
 		};
-	}, [resetKey, generation, strict]);
+	}, [resetKey, generation, strict, limitMs]);
 
 	useEffect(() => {
 		const more = loadMoreRef.current;
@@ -95,15 +107,16 @@ export function useTypingSession({
 		});
 	}, [ready, state.wordIndex, state.words.length]);
 
-	const type = useCallback((char: string, code?: string) => {
-		dispatch({ type: "char", char, now: Date.now(), code });
+	/** `at`: when the key was pressed (see `eventTime`); defaults to now. */
+	const type = useCallback((char: string, code?: string, at?: number) => {
+		dispatch({ type: "char", char, now: at ?? Date.now(), code });
 	}, []);
 	const eraseWord = useCallback(
-		() => dispatch({ type: "deleteWord", now: Date.now() }),
+		(at?: number) => dispatch({ type: "deleteWord", now: at ?? Date.now() }),
 		[],
 	);
 	const erase = useCallback(
-		() => dispatch({ type: "backspace", now: Date.now() }),
+		(at?: number) => dispatch({ type: "backspace", now: at ?? Date.now() }),
 		[],
 	);
 	/** New test; pass a text (or a promise of one) to use it instead of a fresh one. */

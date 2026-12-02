@@ -59,6 +59,8 @@ export function ordinal(n: number) {
 
 /** Most racers on one grid (mirrors hudson's MAX_RACERS). */
 export const MAX_RACERS = 50;
+/** Quick races fill up to this many racers with ghosts (as the server). */
+export const QUICK_RACE_SIZE = 3;
 /** Up to this many racers, everyone gets a full lane. */
 export const FULL_LANES = 8;
 

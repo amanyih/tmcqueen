@@ -1,4 +1,5 @@
 import type { ResultDetail } from "@/features/profile/lib/metrics-from-result";
+import { languageInfo } from "@/features/shared/languages";
 import { hudsonServerUrl } from "@/lib/urls";
 import { downsample, type SharedTest } from "./test-share";
 
@@ -6,6 +7,15 @@ import { downsample, type SharedTest } from "./test-share";
 export type SharedResult = ResultDetail & {
 	/** Their best for this test (so far). */
 	best: boolean;
+	/** A daily challenge run: the day, its place and the typist's streak. */
+	daily: {
+		date: string;
+		language: string;
+		counted: boolean;
+		rank: number | null;
+		entrants: number;
+		streak: number;
+	} | null;
 	by: {
 		displayName: string;
 		username: string | null;
@@ -64,5 +74,27 @@ export function sharedTestFrom(r: SharedResult): SharedTest {
 		series: r.wpmSeries.length > 1 ? downsample(r.wpmSeries) : undefined,
 		weakKeys: weakKeys(r),
 		best: r.best,
+	};
+}
+
+/** The daily card's data for a shared daily run. */
+export function sharedDailyFrom(r: SharedResult) {
+	const daily = r.daily;
+	if (!daily) return null;
+	const at = new Date(`${daily.date}T12:00:00.000Z`);
+	const part = (options: Intl.DateTimeFormatOptions) =>
+		at.toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+	return {
+		month: part({ month: "short" }),
+		day: part({ day: "numeric" }),
+		weekday: part({ weekday: "long" }),
+		language: languageInfo(daily.language).name,
+		wpm: Math.round(r.wpm),
+		accuracy: Math.round(r.accuracy),
+		rank: daily.rank,
+		entrants: daily.entrants,
+		counted: daily.counted,
+		streak: daily.streak,
+		name: r.by.displayName,
 	};
 }

@@ -22,7 +22,9 @@ import {
 	type SmartModel,
 	smartWords,
 } from "../engine/smart-words";
+import { fetchDaily } from "../hooks/use-daily";
 import type { PracticeParams } from "../search-params";
+import { customWords, readCustomText } from "./custom-text";
 
 /** What the coaching rail shows about the current round. */
 export type RoundInfo = {
@@ -33,6 +35,8 @@ export type RoundInfo = {
 	drillKeys?: string[];
 	/** The drill couldn't run as asked (e.g. no layout for this script). */
 	note?: string;
+	/** kind = daily: which day's challenge is on screen. */
+	daily?: { id: string; date: string };
 };
 
 export type Round = { words: string[]; info: RoundInfo };
@@ -63,10 +67,37 @@ export async function lessonOrder(language: string) {
 
 const lower = (pool: string[]) => pool.map((w) => w.toLocaleLowerCase());
 
+/**
+ * The words for the next round of a practice kind. Whatever a generator
+ * returns, the test gets a usable text: words are split on whitespace, empty
+ * entries dropped, and an empty round falls back to ordinary words.
+ */
 export async function buildRound(
 	params: PracticeParams,
 	ctx: RoundContext,
 	count = initialWordCount(params),
+): Promise<Round> {
+	const round = await generateRound(params, ctx, count);
+	const words = round.words
+		.filter((w): w is string => typeof w === "string")
+		.flatMap((w) => w.split(/\s+/))
+		.filter(Boolean);
+	if (words.length) return { ...round, words };
+	return {
+		words: await getWords({
+			language: params.language,
+			punctuation: false,
+			numbers: false,
+			count,
+		}),
+		info: round.info,
+	};
+}
+
+async function generateRound(
+	params: PracticeParams,
+	ctx: RoundContext,
+	count: number,
 ): Promise<Round> {
 	const { language } = params;
 	switch (params.kind) {
@@ -151,6 +182,42 @@ export async function buildRound(
 			return {
 				words: lessonWords(pool, letters, newest, LESSON_WORDS),
 				info: { lesson: { letters, newest, next: order[unlocked] } },
+			};
+		}
+
+		case "daily": {
+			try {
+				const daily = await fetchDaily(language);
+				return {
+					words: daily.text.split(" "),
+					info: { daily: { id: daily.id, date: daily.date } },
+				};
+			} catch {
+				return {
+					words: await getWords({
+						language,
+						punctuation: false,
+						numbers: false,
+						count: 30,
+					}),
+					info: {
+						note: "Couldn't load today's challenge; here's a regular test instead.",
+					},
+				};
+			}
+		}
+
+		case "custom": {
+			const words = customWords(readCustomText());
+			if (words.length) return { words, info: {} };
+			return {
+				words:
+					"paste your own text with edit text above and practice it here".split(
+						" ",
+					),
+				info: {
+					note: "Paste your own text with Edit text: a book passage, notes, anything.",
+				},
 			};
 		}
 

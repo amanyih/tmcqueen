@@ -42,8 +42,9 @@ test.describe("practice modes", () => {
 			.getByRole("button");
 		await expect(modes.first()).toHaveText(/Typing test/);
 		await expect(modes.first()).toHaveAttribute("aria-current", "page");
-		await expect(modes.nth(1)).toHaveText(/Adaptive/);
-		await modes.nth(1).click();
+		await expect(modes.nth(1)).toHaveText(/Daily/);
+		await expect(modes.nth(2)).toHaveText(/Adaptive/);
+		await modes.nth(2).click();
 		await expect(page).toHaveURL(/kind=adaptive/);
 		await modes.first().click();
 		await expect(page).not.toHaveURL(/kind=/);

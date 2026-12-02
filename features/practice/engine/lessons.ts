@@ -29,6 +29,33 @@ export const newLesson = (): LessonState => ({
 	keys: {},
 });
 
+/**
+ * A lesson as stored (in this browser or on the account), repaired: a
+ * damaged or hand-edited value never breaks the lesson, it just loses the
+ * entries that make no sense.
+ */
+export function cleanLesson(value: unknown): LessonState {
+	if (!value || typeof value !== "object") return newLesson();
+	const { unlocked, keys } = value as Partial<LessonState>;
+	const out = newLesson();
+	if (typeof unlocked === "number" && Number.isFinite(unlocked)) {
+		out.unlocked = Math.max(START_LETTERS, Math.min(200, Math.floor(unlocked)));
+	}
+	if (keys && typeof keys === "object") {
+		for (const [key, stat] of Object.entries(keys)) {
+			if (!Array.isArray(stat) || key.length === 0) continue;
+			const [speed, accuracy, presses] = stat.map(Number);
+			if (![speed, accuracy, presses].every(Number.isFinite)) continue;
+			out.keys[key.toLowerCase()] = [
+				Math.max(0, Math.min(400, speed)),
+				Math.max(0, Math.min(1, accuracy)),
+				Math.max(0, Math.floor(presses)),
+			];
+		}
+	}
+	return out;
+}
+
 /** Letters by how often they appear in the language's common words. */
 export function letterOrder(words: string[], limit = 3000): string[] {
 	const counts = new Map<string, number>();

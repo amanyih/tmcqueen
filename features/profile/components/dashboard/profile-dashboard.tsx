@@ -22,6 +22,7 @@ import { useDashboard, type Who } from "../../hooks/use-dashboard";
 import { ProfileSection } from "../profile-section";
 import { ActivityCalendar, HourGrid } from "./activity";
 import { ComfortKeyboard } from "./comfort-keyboard";
+import { ImprovementCard } from "./improvement";
 import { Breakdowns, Fingers, RaceSummary, WeakStrong } from "./insights";
 import { Kpis } from "./kpis";
 import { Trend } from "./trend";
@@ -161,6 +162,8 @@ export function ProfileDashboard({
 			<ProfileSection title={`Speed · ${rangeLabel}`}>
 				<Trend data={data} />
 			</ProfileSection>
+
+			<ImprovementCard />
 
 			<ProfileSection
 				title={`Keyboard · ${languageInfo(data.keys.language).name}`}

@@ -1,3 +1,11 @@
+/** How close you are to a badge (your own profile only). */
+export type BadgeProgress = {
+	current: number;
+	target: number;
+	metric: string;
+	earned: boolean;
+};
+
 export type BadgeInfo = {
 	id: string;
 	key: string;
@@ -23,6 +31,8 @@ export type Profile = {
 	id: string;
 	username: string;
 	email?: string;
+	/** Email verified (shown as a check by the name). */
+	verified?: boolean;
 	createdAt: string;
 	UserData: ProfileData | null;
 	UserAchievement: { createdAt: string; Badge: BadgeInfo }[];

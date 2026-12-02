@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { VerifyCard } from "@/features/account/verify";
 import { FriendsPanel } from "@/features/friends/components";
 import {
 	BadgeGrid,
@@ -37,14 +38,20 @@ export default function ProfilePage() {
 	return (
 		<main className="container flex-grow py-6 md:py-8">
 			<div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-				<aside className="lg:sticky lg:top-20 lg:self-start">
+				<aside
+					className="lg:sticky lg:top-20 lg:self-start"
+					data-tour="profile"
+				>
 					{me.data ? (
-						<IdentityCard
-							profile={me.data}
-							action={<EditProfileDialog profile={me.data} />}
-							historyHref="/profile/history"
-							onBadges={() => setTab("badges")}
-						/>
+						<div className="space-y-4">
+							<IdentityCard
+								profile={me.data}
+								action={<EditProfileDialog profile={me.data} />}
+								historyHref="/profile/history"
+								onBadges={() => setTab("badges")}
+							/>
+							{me.data.verified === false && <VerifyCard />}
+						</div>
 					) : (
 						<Skeleton className="h-[30rem] w-full rounded-2xl" />
 					)}
@@ -70,7 +77,7 @@ export default function ProfilePage() {
 						/>
 					</TabsContent>
 					<TabsContent value="badges" className="mt-0">
-						{me.data && <BadgeGrid profile={me.data} />}
+						{me.data && <BadgeGrid profile={me.data} showProgress />}
 					</TabsContent>
 					<TabsContent value="friends" className="mt-0">
 						<ProfileSection title="Friends">

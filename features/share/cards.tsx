@@ -140,7 +140,7 @@ export function TestCard(d: TestCardData) {
 	const charTotal = chars
 		? chars.correct + chars.incorrect + chars.fixed || 1
 		: 1;
-	const leftWidth = 1200 - 128 - 40 - 280;
+	const leftWidth = 1200 - 128 - 40 - QR_PANEL_WIDTH;
 	return (
 		<Frame>
 			<div style={{ display: "flex", flex: 1, gap: 40, marginTop: 22 }}>
@@ -340,6 +340,9 @@ export type RaceCardData = {
 	site: string;
 };
 
+/** Width of the QR panel on every card (kept small: the result is the point). */
+const QR_PANEL_WIDTH = 196;
+
 /** QR code with a line above and the address below. */
 function QrPanel({
 	qr,
@@ -356,18 +359,19 @@ function QrPanel({
 				display: "flex",
 				flexDirection: "column",
 				alignItems: "center",
-				gap: 14,
-				width: 280,
-				padding: "24px 22px",
+				gap: 10,
+				width: QR_PANEL_WIDTH,
+				padding: "16px 14px",
 				background: "white",
+				color: ink,
 				border: `2px solid ${line}`,
-				borderRadius: 22,
+				borderRadius: 18,
 			}}
 		>
 			<div
 				style={{
 					display: "flex",
-					fontSize: 24,
+					fontSize: 18,
 					fontWeight: 700,
 					textAlign: "center",
 					lineHeight: 1.2,
@@ -376,11 +380,11 @@ function QrPanel({
 				{title}
 			</div>
 			{/* biome-ignore lint/performance/noImgElement: next/og renders plain img */}
-			<img src={qr} width={190} height={190} alt="" />
+			<img src={qr} width={128} height={128} alt="" />
 			<div
 				style={{
 					display: "flex",
-					fontSize: 22,
+					fontSize: 16,
 					color: accent,
 					fontWeight: 700,
 				}}
@@ -555,5 +559,296 @@ export function RaceCard(d: RaceCardData) {
 				</div>
 			</div>
 		</Frame>
+	);
+}
+
+/** The site's own link preview (home page and anything without a card). */
+export function SiteCard() {
+	return (
+		<Frame>
+			<div
+				style={{
+					display: "flex",
+					flexDirection: "column",
+					marginTop: "auto",
+					gap: 22,
+					maxWidth: 820,
+				}}
+			>
+				<div
+					style={{
+						display: "flex",
+						fontSize: 76,
+						fontWeight: 700,
+						letterSpacing: -3,
+						lineHeight: 1.02,
+					}}
+				>
+					Type faster. See exactly where you lose speed.
+				</div>
+				<div style={{ display: "flex", fontSize: 30, color: muted }}>
+					Typing tests, practice that targets your weak keys, and live races.
+				</div>
+			</div>
+			<div
+				style={{
+					display: "flex",
+					gap: 14,
+					marginTop: 40,
+					paddingTop: 24,
+					borderTop: `2px solid ${line}`,
+					fontSize: 24,
+					color: muted,
+				}}
+			>
+				{["Typing test", "Adaptive", "Drills", "Lessons", "Races"].map(
+					(label) => (
+						<div
+							key={label}
+							style={{
+								display: "flex",
+								padding: "6px 16px",
+								borderRadius: 999,
+								border: `2px solid ${line}`,
+							}}
+						>
+							{label}
+						</div>
+					),
+				)}
+			</div>
+		</Frame>
+	);
+}
+
+export type DailyCardData = {
+	/** "Nov 24" and the year, for the date tile. */
+	month: string;
+	day: string;
+	weekday: string;
+	language: string;
+	wpm: number;
+	accuracy: number;
+	/** Place on the day's board; null for a practice run or an unranked one. */
+	rank: number | null;
+	entrants: number;
+	/** The first run of the day (the one that counts). */
+	counted: boolean;
+	streak: number;
+	name?: string;
+	qr: string;
+	site: string;
+};
+
+/** Lucide's flame, for the streak badge (next/og draws plain SVG). */
+function FlameIcon({ size, color }: { size: number; color: string }) {
+	return (
+		<svg
+			aria-hidden="true"
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke={color}
+			strokeWidth={2.4}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		>
+			<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+		</svg>
+	);
+}
+
+/**
+ * A daily challenge result. Dark, headed "Daily Challenge" with the day,
+ * the speed big, and the streak as a flame badge, so it reads as today's
+ * challenge at a glance next to ordinary result cards.
+ */
+export function DailyCard(d: DailyCardData) {
+	const night = "#141111";
+	const soft = "#a59c9b";
+
+	return (
+		<div
+			style={{
+				width: "100%",
+				height: "100%",
+				display: "flex",
+				flexDirection: "column",
+				background: night,
+				color: "white",
+				padding: "46px 56px",
+				fontFamily: "Geist",
+				position: "relative",
+			}}
+		>
+			<div
+				style={{
+					position: "absolute",
+					right: 300,
+					top: 0,
+					bottom: 0,
+					width: 120,
+					display: "flex",
+					gap: 16,
+					transform: "skewX(-14deg)",
+				}}
+			>
+				{[0.22, 0.12, 0.06].map((o) => (
+					<div
+						key={o}
+						style={{ display: "flex", flex: 1, background: accent, opacity: o }}
+					/>
+				))}
+			</div>
+
+			{/* Brand and headline */}
+			<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+				<div
+					style={{
+						width: 34,
+						height: 34,
+						borderRadius: 9,
+						background: accent,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						fontSize: 22,
+						fontWeight: 700,
+						transform: "rotate(-8deg)",
+					}}
+				>
+					K
+				</div>
+				<div style={{ display: "flex", fontSize: 24, fontWeight: 700 }}>
+					keys
+				</div>
+			</div>
+			<div
+				style={{
+					display: "flex",
+					alignItems: "baseline",
+					gap: 18,
+					marginTop: 22,
+				}}
+			>
+				<div
+					style={{
+						display: "flex",
+						fontSize: 54,
+						fontWeight: 700,
+						letterSpacing: -1.5,
+					}}
+				>
+					Daily Challenge
+				</div>
+				<div style={{ display: "flex", fontSize: 30, color: soft }}>
+					{d.weekday}, {d.month} {d.day}
+				</div>
+			</div>
+
+			<div style={{ display: "flex", flex: 1, marginTop: 18 }}>
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						flex: 1,
+						minWidth: 0,
+					}}
+				>
+					<div style={{ display: "flex", fontSize: 24, color: soft }}>
+						{d.name ? `${d.name} · ` : ""}
+						{d.language}
+					</div>
+					<div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 160,
+								fontWeight: 700,
+								lineHeight: 1,
+								letterSpacing: -6,
+							}}
+						>
+							{d.wpm}
+						</div>
+						<div
+							style={{
+								display: "flex",
+								fontSize: 48,
+								color: accent,
+								fontWeight: 700,
+								marginBottom: 20,
+							}}
+						>
+							wpm
+						</div>
+					</div>
+
+					<div
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 40,
+							marginTop: "auto",
+						}}
+					>
+						{/* The streak first: the reason to come back tomorrow. */}
+						<div style={{ display: "flex", flexDirection: "column" }}>
+							<div
+								style={{
+									display: "flex",
+									fontSize: 15,
+									color: soft,
+									textTransform: "uppercase",
+									letterSpacing: 2,
+								}}
+							>
+								streak
+							</div>
+							<div
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 8,
+									fontSize: 40,
+									fontWeight: 700,
+								}}
+							>
+								<FlameIcon size={36} color={accent} />
+								{d.streak}
+							</div>
+						</div>
+						{[
+							...(d.rank ? [["place", `#${d.rank} of ${d.entrants}`]] : []),
+							["accuracy", `${d.accuracy}%`],
+						].map(([label, value]) => (
+							<div
+								key={label}
+								style={{ display: "flex", flexDirection: "column" }}
+							>
+								<div
+									style={{
+										display: "flex",
+										fontSize: 15,
+										color: soft,
+										textTransform: "uppercase",
+										letterSpacing: 2,
+									}}
+								>
+									{label}
+								</div>
+								<div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>
+									{value}
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+				<div style={{ display: "flex", alignItems: "flex-end" }}>
+					<QrPanel qr={d.qr} site={d.site} title="Play today's daily" />
+				</div>
+			</div>
+		</div>
 	);
 }

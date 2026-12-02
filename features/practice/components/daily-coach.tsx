@@ -1,0 +1,224 @@
+"use client";
+
+import {
+	ArrowRight,
+	CalendarDays,
+	Check,
+	Flame,
+	Share2,
+	Trophy,
+} from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ShareDialog } from "@/features/share/share-dialog";
+import { XpTag } from "@/features/shared/components/xp-tag";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store";
+import { useDaily } from "../hooks/use-daily";
+import { useDailyStreak } from "../hooks/use-daily-streak";
+
+function hoursLeft(endsAt: string) {
+	const ms = new Date(endsAt).getTime() - Date.now();
+	const h = Math.max(0, Math.floor(ms / 3_600_000));
+	const m = Math.max(0, Math.floor((ms % 3_600_000) / 60_000));
+	return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** "Nov 24" for a YYYY-MM-DD (UTC) day. */
+export function dailyDay(date: string) {
+	return new Date(`${date}T12:00:00.000Z`).toLocaleDateString(undefined, {
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
+}
+
+/** The streak, big: the thing to come back for tomorrow. */
+export function DailyStreakBadge({ className }: { className?: string }) {
+	const { streak, synced } = useDailyStreak();
+	const signedIn = useAuthStore((s) => s.isAuthenticated);
+	return (
+		<div className={cn("flex items-center gap-3", className)}>
+			<span
+				className={cn(
+					"flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+					streak.current
+						? "bg-primary text-primary-foreground"
+						: "bg-muted text-subtle",
+				)}
+			>
+				<Flame className="h-5 w-5" />
+			</span>
+			<div className="min-w-0">
+				<p className="text-sm">
+					<span className="font-mono text-2xl font-semibold tabular-nums">
+						{streak.current}
+					</span>{" "}
+					<span className="text-muted-foreground">
+						day{streak.current === 1 ? "" : "s"} in a row
+					</span>
+				</p>
+				<p className="flex items-center gap-1 text-xs text-muted-foreground">
+					{streak.playedToday ? (
+						<>
+							<Check className="h-3 w-3 text-success" /> Done for today
+						</>
+					) : streak.current ? (
+						"Play today to keep it going"
+					) : (
+						"Play today to start a streak"
+					)}
+					{streak.best > streak.current && ` · best ${streak.best}`}
+				</p>
+				{!synced && !signedIn && (
+					<p className="mt-0.5 text-xs text-subtle">
+						Kept on this device.{" "}
+						<Link
+							href="/login?callbackURL=/typing/practice?kind=daily"
+							className="underline underline-offset-2"
+						>
+							Sign in
+						</Link>{" "}
+						to sync devices and get ranked.
+					</p>
+				)}
+			</div>
+		</div>
+	);
+}
+
+/**
+ * The daily challenge beside the text: the streak, your place, the top of
+ * the board and, after a run, a big share button.
+ */
+export function DailyCoach({
+	language,
+	after,
+}: {
+	language: string;
+	/** Set once a run is done: what to share. */
+	after?: {
+		wpm: number;
+		share?: () => Promise<{ url: string; image: string }>;
+	};
+}) {
+	const daily = useDaily(language);
+	const { streak } = useDailyStreak();
+	const meId = useAuthStore((s) => s.user?.id);
+	const signedIn = useAuthStore((s) => s.isAuthenticated);
+	const [sharing, setSharing] = useState(false);
+	const d = daily.data;
+	if (!d) return null;
+	const me = d.me;
+	const day = dailyDay(d.date);
+	const shareText = [
+		`Keys Daily Challenge · ${day}:`,
+		`${Math.round(after?.wpm ?? 0)} wpm`,
+		me?.rank ? `#${me.rank} of ${d.entrants}` : null,
+		streak.current > 1 ? `${streak.current}-day streak` : null,
+	]
+		.filter(Boolean)
+		.join(" · ")
+		.replace(": ·", ":");
+
+	return (
+		<section
+			aria-label="Daily challenge"
+			className="space-y-4 rounded-xl border p-4"
+		>
+			<h2 className="flex items-center gap-2 text-xs uppercase tracking-wider text-subtle">
+				<CalendarDays className="h-3.5 w-3.5" /> Daily challenge · {day}
+			</h2>
+
+			<DailyStreakBadge />
+
+			{after?.share && (
+				<>
+					<Button
+						className="w-full"
+						onClick={() => setSharing(true)}
+						aria-label="Share today's result"
+					>
+						<Share2 className="mr-2 h-4 w-4" /> Share today&apos;s result
+					</Button>
+					<ShareDialog
+						open={sharing}
+						onOpenChange={setSharing}
+						title="Share your daily"
+						description="A link to your daily result; its preview shows the day, your speed, place and streak."
+						prepare={after.share}
+						text={`${shareText}. Same 30 words for everyone today. Your turn:`}
+						target="daily"
+						fileName={`keys-daily-${d.date}.png`}
+					/>
+				</>
+			)}
+
+			<p className="text-sm">
+				{!signedIn ? (
+					<>
+						Everyone types the same {d.words} words today. Only your first run
+						counts.
+					</>
+				) : me?.rank ? (
+					<>
+						Your first run is{" "}
+						<span className="font-mono font-medium">#{me.rank}</span> of{" "}
+						{d.entrants} ({Math.round(me.wpm ?? 0)} wpm). Later runs are
+						practice.
+					</>
+				) : me?.attempts ? (
+					"Your first run today isn't ranked (unverified email or flagged). Later runs are practice."
+				) : (
+					<>
+						Same {d.words} words for everyone today.{" "}
+						<span className="font-medium">Only your first run counts.</span>
+					</>
+				)}
+			</p>
+
+			<ol className="space-y-1 text-sm" aria-label="Today's top typists">
+				{d.top.length === 0 && (
+					<li className="text-xs text-muted-foreground">
+						Nobody yet. Set the time to beat.
+					</li>
+				)}
+				{d.top.map((e) => (
+					<li
+						key={e.userId}
+						className={cn(
+							"flex items-center gap-2 rounded-md px-1.5 py-1",
+							e.userId === meId && "bg-primary/[0.06] font-medium",
+						)}
+					>
+						<span className="w-5 font-mono text-xs text-subtle tabular-nums">
+							{e.rank === 1 ? (
+								<Trophy className="h-3.5 w-3.5 text-gold" />
+							) : (
+								e.rank
+							)}
+						</span>
+						<span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+							<span className="truncate">{e.displayName}</span>
+							<XpTag xp={e.xp} />
+						</span>
+						<span className="font-mono tabular-nums">{Math.round(e.wpm)}</span>
+					</li>
+				))}
+			</ol>
+			<div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+				<span>
+					{d.entrants} {d.entrants === 1 ? "typist" : "typists"} · new text in{" "}
+					{hoursLeft(d.endsAt)}
+				</span>
+				<Link
+					href="/daily"
+					className="inline-flex items-center gap-0.5 font-medium text-foreground hover:underline"
+				>
+					Full board <ArrowRight className="h-3 w-3" />
+				</Link>
+			</div>
+		</section>
+	);
+}

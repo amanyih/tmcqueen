@@ -3,12 +3,13 @@
 import { Crown, LogOut, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChooseAvatar } from "@/features/shared/components/avatar-picker";
+import { XpTag } from "@/features/shared/components/xp-tag";
 import { cn } from "@/lib/utils";
 import { FULL_LANES, MAX_RACERS } from "../lib/standings";
 import { levelOf } from "../rules";
 import type { RaceState } from "../types";
 import { RacerAvatar } from "./racer-avatar";
-import { RacerName } from "./racer-name";
+import { RaceNameTag, RacerName } from "./racer-name";
 
 /** The starting grid: one card per racer, open seats, and the start bar. */
 export function LobbySeats({
@@ -83,9 +84,17 @@ export function LobbySeats({
 									<span className="min-w-0 flex-1">
 										<span className="flex items-center gap-1 truncate text-sm">
 											{me ? (
-												<RacerName name={racer.displayName} />
+												<RacerName
+													raceId={race.id}
+													name={racer.displayName}
+													profileName={racer.profileName}
+												/>
 											) : (
-												<span className="truncate">{racer.displayName}</span>
+												<>
+													<span className="truncate">{racer.displayName}</span>
+													<RaceNameTag profileName={racer.profileName} />
+													{!racer.guest && <XpTag xp={racer.xp} />}
+												</>
 											)}
 											{racer.id === race.host.id && (
 												<Crown
@@ -169,14 +178,22 @@ export function LobbySeats({
 									<span className="min-w-0">
 										{me ? (
 											<span className="flex min-w-0 items-center gap-1">
-												<RacerName name={racer.displayName} />
+												<RacerName
+													raceId={race.id}
+													name={racer.displayName}
+													profileName={racer.profileName}
+												/>
 												<span className="text-xs font-normal text-primary">
 													you
 												</span>
 											</span>
 										) : (
-											<span className="block truncate font-medium">
-												{racer.displayName}
+											<span className="flex min-w-0 items-center gap-1.5">
+												<span className="truncate font-medium">
+													{racer.displayName}
+												</span>
+												<RaceNameTag profileName={racer.profileName} />
+												{!racer.guest && <XpTag xp={racer.xp} />}
 											</span>
 										)}
 										{racer.guest ? (
@@ -187,6 +204,7 @@ export function LobbySeats({
 											racer.username && (
 												<span className="block truncate text-xs text-muted-foreground">
 													@{racer.username}
+													{me && <XpTag xp={racer.xp} className="ml-1.5" />}
 												</span>
 											)
 										)}

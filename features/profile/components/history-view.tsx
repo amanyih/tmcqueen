@@ -365,6 +365,14 @@ function PracticeHistory({
 										</td>
 										<td className="px-3 py-2">
 											{KIND_NAMES[r.kind] ?? r.kind}
+											{r.flagged && (
+												<span
+													className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+													title="This result's rhythm looked typed by a script, so it isn't ranked or counted toward bests and badges."
+												>
+													Not ranked
+												</span>
+											)}
 										</td>
 										<td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
 											{testLabel(r.mode, r.submode)} ·{" "}
@@ -395,7 +403,23 @@ function PracticeHistory({
 									colSpan={8}
 									className="px-3 py-10 text-center text-muted-foreground"
 								>
-									No results match these filters.
+									{filters.kind ||
+									filters.mode ||
+									filters.language ||
+									filters.from ||
+									filters.to ? (
+										"No results match these filters."
+									) : (
+										<>
+											No results yet.{" "}
+											<Link
+												href="/typing/practice"
+												className="font-medium text-foreground underline-offset-4 hover:underline"
+											>
+												Take a typing test
+											</Link>
+										</>
+									)}
 								</td>
 							</tr>
 						)}

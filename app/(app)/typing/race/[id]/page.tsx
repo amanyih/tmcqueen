@@ -1,13 +1,6 @@
 "use client";
 
-import {
-	ArrowLeft,
-	Flag,
-	Loader2,
-	Maximize2,
-	Play,
-	WifiOff,
-} from "lucide-react";
+import { Flag, Loader2, Maximize2, Play, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,10 +22,12 @@ import {
 	RaceSetup,
 	RaceTrack,
 } from "@/features/race/components";
+import { racerLabel } from "@/features/race/components/ghost-tag";
 import { LobbySeats } from "@/features/race/components/lobby-seats";
 import { focusPanel, LobbySteps } from "@/features/race/components/lobby-steps";
+import { QuickLobby } from "@/features/race/components/quick-lobby";
 import { RaceCockpit } from "@/features/race/components/race-cockpit";
-import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
+import { LiveStandings, RaceStrip } from "@/features/race/components/race-hud";
 import { RacePack } from "@/features/race/components/race-pack";
 import { RaceSummary } from "@/features/race/components/race-summary";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
@@ -46,6 +41,7 @@ import {
 } from "@/features/race/lib/standings";
 import { describeRace } from "@/features/race/rules";
 import type { RaceState } from "@/features/race/types";
+import { StatusPage } from "@/features/shared/components/status-page";
 import { keyTick } from "@/features/shared/lib/key-sound";
 import { usePreferences } from "@/features/shared/store/preferences";
 import { del, post } from "@/lib/api-client";
@@ -248,13 +244,21 @@ function RaceRoom({ meId }: { meId: string }) {
 		submitted.current = race.id;
 		setSubmitting(true);
 		const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
-		void finish(typedText(typing), mistakes).then((ack) => {
+		// Time from the start (on the server's clock) to the last key, measured
+		// here so the racer's network delay isn't added to it. The server only
+		// accepts it within a small window below its own measurement.
+		const elapsedMs = race.startTime
+			? Math.round(
+					typing.finishedAt + clockOffset - new Date(race.startTime).getTime(),
+				)
+			: undefined;
+		void finish(typedText(typing), mistakes, elapsedMs).then((ack) => {
 			setSubmitting(false);
 			if (!ack.ok) {
 				toast.error("Your finish was not accepted", { description: ack.error });
 			}
 		});
-	}, [race, typing, finish]);
+	}, [race, typing, finish, clockOffset]);
 
 	const textLength = race ? Array.from(race.text).length : 0;
 	const rows = useMemo(
@@ -300,8 +304,8 @@ function RaceRoom({ meId }: { meId: string }) {
 		if (inCockpit) {
 			const other =
 				myRank < previous
-					? rows[myRank]?.racer.displayName
-					: rows[myRank - 2]?.racer.displayName;
+					? rows[myRank] && racerLabel(rows[myRank].racer)
+					: rows[myRank - 2] && racerLabel(rows[myRank - 2].racer);
 			setBanner({
 				text:
 					myRank < previous
@@ -311,13 +315,13 @@ function RaceRoom({ meId }: { meId: string }) {
 				at: Date.now(),
 			});
 		} else if (myRank < previous) {
-			const passed = rows[myRank]?.racer.displayName;
+			const passed = rows[myRank] && racerLabel(rows[myRank].racer);
 			toast.success(`Up to P${myRank}`, {
 				description: passed ? `You passed ${passed}` : undefined,
 				duration: 1500,
 			});
 		} else {
-			const by = rows[myRank - 2]?.racer.displayName;
+			const by = rows[myRank - 2] && racerLabel(rows[myRank - 2].racer);
 			toast(`Down to P${myRank}`, {
 				description: by ? `${by} got past you` : undefined,
 				duration: 1500,
@@ -358,39 +362,50 @@ function RaceRoom({ meId }: { meId: string }) {
 	};
 
 	if (!race) {
+		const gone = error === "Race not found";
+		if (error || connection === "error") {
+			return (
+				<StatusPage
+					code={gone ? "Race not found" : "Race unavailable"}
+					title={gone ? "This race is gone" : "Couldn't connect to this race"}
+					actions={[
+						{ label: "Find a race", href: "/typing/race", primary: true },
+						{ label: "Take a typing test", href: "/typing/practice" },
+					]}
+				>
+					{gone
+						? "The link is wrong, or the race was cancelled or cleaned up after it ended."
+						: (error ??
+							"The race server isn't answering. Check your connection and reload.")}
+				</StatusPage>
+			);
+		}
 		return (
 			<main className="container py-10">
-				{error ? (
-					<div className="space-y-4">
-						<p className="text-destructive">{error}</p>
-						<Button variant="outline" asChild>
-							<Link href="/typing/race">
-								<ArrowLeft className="mr-2 h-4 w-4" /> Back to races
-							</Link>
-						</Button>
-					</div>
-				) : (
-					<p className="flex items-center gap-2 text-muted-foreground">
-						<Loader2 className="h-4 w-4 animate-spin" /> Loading race...
-					</p>
-				)}
+				<p className="flex items-center gap-2 text-muted-foreground">
+					<Loader2 className="h-4 w-4 animate-spin" /> Loading race...
+				</p>
 			</main>
 		);
 	}
 
+	// Current names in this race, so chat shows one name per racer.
+	const racerNames = Object.fromEntries(
+		race.participants.map((p) => [p.id, p.displayName]),
+	);
 	const myPlace = me?.place ?? null;
 	const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
 	const typingBlock = (size: "md" | "xl") => (
 		<>
 			<TypingInput
 				label="Typing race input"
-				onChar={(char, code) => {
+				onChar={(char, code, at) => {
 					if (keySound) {
 						const expected =
 							typing.words[typing.wordIndex]?.letters[typing.letterIndex]?.char;
 						keyTick(expected === char);
 					}
-					type(char, code);
+					type(char, code, at);
 				}}
 				onBackspace={backspace}
 				onDeleteWord={deleteWord}
@@ -447,11 +462,20 @@ function RaceRoom({ meId }: { meId: string }) {
 						/>
 					)}
 
-					{race.status === "WAITING" && me && (
+					{race.status === "WAITING" && me && race.quick && (
+						<QuickLobby
+							race={race}
+							meId={meId}
+							clockOffset={clockOffset}
+							onStart={handleStart}
+						/>
+					)}
+
+					{race.status === "WAITING" && me && !race.quick && (
 						<LobbySteps race={race} meId={meId} onStart={handleStart} />
 					)}
 
-					{race.status === "WAITING" && (
+					{race.status === "WAITING" && !race.quick && (
 						<LobbySeats
 							race={race}
 							meId={meId}
@@ -460,7 +484,7 @@ function RaceRoom({ meId }: { meId: string }) {
 						/>
 					)}
 
-					{race.status === "WAITING" && me && (
+					{race.status === "WAITING" && me && !race.quick && (
 						<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 							<RaceSetup race={race} editable={race.host.id === meId} />
 							<LobbyInvite race={race} />
@@ -479,13 +503,6 @@ function RaceRoom({ meId }: { meId: string }) {
 
 					{racingNow && !inCockpit && (
 						<>
-							<RaceHud
-								rows={rows}
-								meId={me ? meId : undefined}
-								accuracy={liveAccuracy}
-								msLeft={toEnd}
-								started={running}
-							/>
 							<section
 								aria-label="Track"
 								className="rounded-2xl border bg-card p-4"
@@ -525,9 +542,9 @@ function RaceRoom({ meId }: { meId: string }) {
 							) : me ? (
 								<section
 									aria-label="Race text"
-									className="relative overflow-hidden rounded-2xl border bg-card px-6 py-7 md:px-10"
+									className="relative rounded-2xl border bg-card"
 								>
-									<div className="mb-3 flex justify-end">
+									<div className="flex justify-end px-4 pt-4">
 										<button
 											type="button"
 											onClick={() => setCockpit(true)}
@@ -536,11 +553,23 @@ function RaceRoom({ meId }: { meId: string }) {
 											<Maximize2 className="h-3.5 w-3.5" /> Full screen
 										</button>
 									</div>
-									{typingBlock("md")}
+									<div className="flex min-h-[13rem] items-center px-6 pb-6 pt-2 md:px-10 md:pb-8">
+										<div className="w-full">{typingBlock("md")}</div>
+									</div>
+									<RaceStrip
+										rows={rows}
+										meId={meId}
+										accuracy={liveAccuracy}
+										msLeft={toEnd}
+										started={running}
+									/>
 								</section>
 							) : (
 								<p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
-									You&apos;re watching this race. Standings update live.
+									You&apos;re watching this race. Standings update live
+									{toEnd !== null && running
+										? `, ${Math.ceil(toEnd / 1000)}s left.`
+										: "."}
 								</p>
 							)}
 						</>
@@ -600,6 +629,7 @@ function RaceRoom({ meId }: { meId: string }) {
 					<LiveChat
 						messages={messages}
 						meId={meId}
+						names={racerNames}
 						canChat={!!me && connection === "connected"}
 						onSend={sendMessage}
 					/>
@@ -622,6 +652,7 @@ function RaceRoom({ meId }: { meId: string }) {
 						<LiveChat
 							messages={messages}
 							meId={meId}
+							names={racerNames}
 							canChat={connection === "connected"}
 							onSend={sendMessage}
 						/>

@@ -1,6 +1,7 @@
 import { Flag, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ordinal, type Standing } from "../lib/standings";
+import { GhostTag } from "./ghost-tag";
 import { RacerAvatar } from "./racer-avatar";
 
 type Props = {
@@ -53,6 +54,7 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 							)}
 						>
 							<span className="truncate">{racer.displayName}</span>
+							{racer.ghost && <GhostTag />}
 							{me && <span className="text-xs text-subtle">you</span>}
 							{!racer.connected && (
 								<WifiOff
@@ -86,6 +88,7 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 									className={cn(
 										"h-6 w-6 ring-2 ring-background",
 										me && "ring-primary/60",
+										racer.ghost && "opacity-50 grayscale",
 									)}
 								/>
 							</div>

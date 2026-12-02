@@ -18,6 +18,7 @@ import {
 import { beta, type SmartModel } from "../engine/smart-words";
 import type { RoundInfo } from "../lib/build-round";
 import { cleanKeys, type PracticeParams } from "../search-params";
+import { DailyCoach } from "./daily-coach";
 
 function Card({
 	title,
@@ -362,6 +363,7 @@ export function CoachPanel({
 			{params.kind === "lesson" && (
 				<LessonCoach info={info} lesson={lesson} language={params.language} />
 			)}
+			{params.kind === "daily" && <DailyCoach language={params.language} />}
 			{params.kind === "text" && info.passage && (
 				<Card title="Passage">
 					<p className="flex items-start gap-2 text-sm">

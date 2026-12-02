@@ -1,6 +1,12 @@
 "use client";
 
-import { LogOut, Settings, User as UserIcon } from "lucide-react";
+import {
+	LogOut,
+	MailWarning,
+	MessageSquareWarning,
+	Settings,
+	User as UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,6 +18,9 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAccount } from "@/features/account/use-account";
+import { useResendVerification } from "@/features/account/verify";
+import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
 import { clearApiToken } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
@@ -30,6 +39,9 @@ export function UserMenu({ user }: { user: User }) {
 	const router = useRouter();
 	const logout = useAuthStore((state) => state.logout);
 	const name = getDisplayName(user);
+	const { ready, verified } = useAccount();
+	const { resend, sending } = useResendVerification();
+	const openFeedback = useFeedback((s) => s.show);
 
 	const handleSignOut = async () => {
 		const { error } = await authClient.signOut();
@@ -47,9 +59,24 @@ export function UserMenu({ user }: { user: User }) {
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				className="ml-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-				aria-label="Account menu"
+				aria-label={
+					ready && !verified
+						? "Account menu (email not verified)"
+						: "Account menu"
+				}
+				data-tour="account"
 			>
-				<UserAvatar name={name} avatar={getAvatar(user)} />
+				<span className="relative block">
+					<UserAvatar name={name} avatar={getAvatar(user)} />
+					{ready && !verified && (
+						<span
+							className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background"
+							title="Email not verified"
+						>
+							!
+						</span>
+					)}
+				</span>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuLabel className="font-normal">
@@ -59,6 +86,20 @@ export function UserMenu({ user }: { user: User }) {
 					</p>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
+				{ready && !verified && (
+					<>
+						<DropdownMenuItem onSelect={() => void resend()} disabled={sending}>
+							<MailWarning className="mr-2 h-4 w-4 text-primary" />
+							<span>
+								Verify your email
+								<span className="block text-xs text-muted-foreground">
+									Rank on leaderboards · +100 XP
+								</span>
+							</span>
+						</DropdownMenuItem>
+						<DropdownMenuSeparator />
+					</>
+				)}
 				<DropdownMenuItem asChild>
 					<Link href="/profile">
 						<UserIcon className="mr-2 h-4 w-4" />
@@ -70,6 +111,10 @@ export function UserMenu({ user }: { user: User }) {
 						<Settings className="mr-2 h-4 w-4" />
 						Settings
 					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuItem onSelect={() => openFeedback()}>
+					<MessageSquareWarning className="mr-2 h-4 w-4" />
+					Report a bug or idea
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onSelect={handleSignOut}>

@@ -16,6 +16,7 @@ import { Logo } from "@/features/shared/components/Logo";
 import { useTypingFocus } from "@/features/shared/store/preferences";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { DailyStreakButton } from "./daily-streak-button";
 import { Notification } from "./notification";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -99,6 +100,7 @@ export function Navbar() {
 								<li key={href}>
 									<Link
 										href={href}
+										data-tour={`nav-${label.toLowerCase()}`}
 										aria-current={active ? "page" : undefined}
 										className={cn(
 											"relative flex h-9 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground",
@@ -121,6 +123,7 @@ export function Navbar() {
 				</nav>
 
 				<div className="flex flex-1 items-center justify-end gap-1">
+					<DailyStreakButton />
 					<ThemeToggle />
 					{user && <Notification />}
 					{loading ? (

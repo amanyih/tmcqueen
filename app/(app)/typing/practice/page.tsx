@@ -10,6 +10,8 @@ import {
 	useState,
 } from "react";
 import { toast } from "sonner";
+import { useAccount } from "@/features/account/use-account";
+import { UnrankedResultNotice } from "@/features/account/verify";
 import {
 	ControlPanel,
 	TypingArea,
@@ -17,16 +19,19 @@ import {
 	type TypingInputHandle,
 } from "@/features/practice/components";
 import { CoachPanel } from "@/features/practice/components/coach-panel";
+import { DailyCoach } from "@/features/practice/components/daily-coach";
 import { KeyboardGuide } from "@/features/practice/components/keyboard-guide";
 import { LapHud } from "@/features/practice/components/lap-hud";
 import { ModeRail } from "@/features/practice/components/mode-rail";
 import {
+	DAILY_LABEL,
 	describeTest,
 	PracticeResults,
 	type SaveState,
 	type TestLabel,
 } from "@/features/practice/components/results/practice-results";
 import { SessionPanel } from "@/features/practice/components/session-panel";
+import { FirstResult } from "@/features/practice/components/welcome";
 import { DRILLS } from "@/features/practice/engine/drills";
 import { updateLesson } from "@/features/practice/engine/lessons";
 import {
@@ -42,6 +47,8 @@ import {
 	completedWordCount,
 	sourceWords,
 } from "@/features/practice/engine/typing-engine";
+import { dailyKey } from "@/features/practice/hooks/use-daily";
+import { dailyStreakKey } from "@/features/practice/hooks/use-daily-streak";
 import { useLessonProgress } from "@/features/practice/hooks/use-lesson-progress";
 import { useSessionLaps } from "@/features/practice/hooks/use-session-laps";
 import { useSmartModel } from "@/features/practice/hooks/use-smart-model";
@@ -55,6 +62,11 @@ import {
 	lessonOrder,
 	type RoundInfo,
 } from "@/features/practice/lib/build-round";
+import { CUSTOM_EVENT } from "@/features/practice/lib/custom-text";
+import {
+	localDailyDays,
+	recordLocalDay,
+} from "@/features/practice/lib/daily-streak";
 import { statMaps } from "@/features/practice/lib/key-stat-maps";
 import { addLocalStats } from "@/features/practice/lib/local-key-stats";
 import {
@@ -69,6 +81,7 @@ import {
 	usesLength,
 } from "@/features/practice/search-params";
 import type { PersonalBestRow } from "@/features/profile/types";
+import { Confetti } from "@/features/race/components/confetti";
 import { resultCardImage } from "@/features/share/card-urls";
 import { languageInfo } from "@/features/shared/languages";
 import { keyTick } from "@/features/shared/lib/key-sound";
@@ -97,6 +110,8 @@ function kindLabel(params: PracticeParams) {
 	}
 	if (params.kind === "lesson") return "Lesson";
 	if (params.kind === "text") return `${params.passage} passage`;
+	if (params.kind === "daily") return DAILY_LABEL;
+	if (params.kind === "custom") return "Your text";
 	return undefined;
 }
 
@@ -104,10 +119,14 @@ function buildResultPayload(
 	params: PracticeParams,
 	metrics: PracticeMetrics,
 	test: TestLabel,
+	round: RoundInfo,
 ) {
 	return {
 		attemptId: crypto.randomUUID(),
 		kind: params.kind,
+		...(params.kind === "daily" && round.daily
+			? { dailyId: round.daily.id }
+			: {}),
 		wpm: metrics.wpm,
 		rawWpm: metrics.rawWpm,
 		accuracy: metrics.accuracy,
@@ -117,7 +136,10 @@ function buildResultPayload(
 		punctuation: test.punctuation,
 		numbers: test.numbers,
 		testLanguage: params.language,
-		keySpacing: metrics.keySpacing.slice(0, 20_000),
+		// 0.1 ms is plenty, and halves the size of an hour-long test.
+		keySpacing: metrics.keySpacing
+			.slice(0, 20_000)
+			.map((gap) => Math.round(gap * 10) / 10),
 		duration: metrics.durationMs,
 		consistency: metrics.consistency,
 		burst: metrics.burst,
@@ -196,6 +218,16 @@ function useSavedDefaults(
 function PracticeContent() {
 	const [params, setParams] = usePracticeParams();
 	const { kind, mode, subMode, language, punctuation, numbers } = params;
+	// A new account's first test (no results yet, on any device; or
+	// ?welcome=1 from signup) is framed as its baseline.
+	const pageParams = useSearchParams();
+	const [welcome, setWelcome] = useState<"intro" | "result" | "done">(() =>
+		pageParams.get("welcome") === "1" ? "intro" : "done",
+	);
+	const account = useAccount();
+	useEffect(() => {
+		if (account.tests === 0) setWelcome((w) => (w === "done" ? "intro" : w));
+	}, [account.tests]);
 	const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 	const queryClient = useQueryClient();
 	useSavedDefaults(isAuthenticated, setParams);
@@ -273,6 +305,7 @@ function PracticeContent() {
 		restart,
 	} = useTypingSession({
 		strict: prefs.stopOnError,
+		limitSeconds: timeLimit,
 		resetKey,
 		loadText: async () => {
 			const built = await nextRound();
@@ -290,13 +323,13 @@ function PracticeContent() {
 
 	// Key sound: compare with the expected letter before the engine moves on.
 	const type = useCallback(
-		(char: string, code?: string) => {
+		(char: string, code?: string, at?: number) => {
 			if (prefs.keySound) {
 				const expected =
 					state.words[state.wordIndex]?.letters[state.letterIndex]?.char;
 				keyTick(expected === char);
 			}
-			typeChar(char, code);
+			typeChar(char, code, at);
 		},
 		[prefs.keySound, state.words, state.wordIndex, state.letterIndex, typeChar],
 	);
@@ -347,7 +380,7 @@ function PracticeContent() {
 			kind: kindLabel(params),
 		};
 
-		const payload = buildResultPayload(params, metrics, test);
+		const payload = buildResultPayload(params, metrics, test, round);
 		const { keyStats, bigramStats } = payload;
 		let save: Promise<SaveState> | SaveState = "guest";
 		let previousBest: number | null | undefined;
@@ -366,6 +399,12 @@ function PracticeContent() {
 			const saving = saveResult(payload);
 			save = saving.then(({ status }) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
+				if (kind === "daily") {
+					void queryClient.invalidateQueries({
+						queryKey: dailyKey(language),
+					});
+					void queryClient.invalidateQueries({ queryKey: dailyStreakKey });
+				}
 				return status;
 			});
 			// Sharing links to the saved result itself.
@@ -385,6 +424,13 @@ function PracticeContent() {
 			// it moves to their account if they sign up, so drop the pending copy.
 			share = once(async () => {
 				await ensureRacer();
+				// A guest's daily streak lives on this device: hand it to their
+				// guest identity so the shared card can show it.
+				if (kind === "daily") {
+					await post("/daily/streak/merge", {
+						dates: localDailyDays(),
+					}).catch(() => undefined);
+				}
 				const saved = await post<Record<string, unknown>, { id: string }>(
 					"/result",
 					{ ...payload, shared: true },
@@ -410,6 +456,16 @@ function PracticeContent() {
 		setSessionMs((ms) => ms + metrics.durationMs);
 		setModel(smart.getModel());
 		setFinished({ metrics, test, save, previousBest, text, share });
+		// The streak counts on this device too (and for guests, only here).
+		if (kind === "daily" && round.daily) recordLocalDay(round.daily.date);
+		setWelcome((w) => {
+			if (w !== "intro") return "done";
+			// Onboarding happens once: a reload shouldn't repeat it.
+			const url = new URL(window.location.href);
+			url.searchParams.delete("welcome");
+			window.history.replaceState(window.history.state, "", url);
+			return "result";
+		});
 	}, [
 		bests.data,
 		isAuthenticated,
@@ -421,6 +477,7 @@ function PracticeContent() {
 		params,
 		punctuation,
 		queryClient,
+		round,
 		session.add,
 		smart,
 		state,
@@ -445,6 +502,14 @@ function PracticeContent() {
 		},
 		[restart],
 	);
+
+	// Saving new text in "Your text" starts a round with it.
+	useEffect(() => {
+		if (kind !== "custom") return;
+		const reload = () => startNew();
+		window.addEventListener(CUSTOM_EVENT, reload);
+		return () => window.removeEventListener(CUSTOM_EVENT, reload);
+	}, [kind, startNew]);
 
 	const drillKeys = useCallback(
 		(keys: string[]) =>
@@ -572,6 +637,13 @@ function PracticeContent() {
 				<div className="min-w-0 space-y-6">
 					<ControlPanel className={fade} />
 
+					{welcome === "result" && finished && (
+						<>
+							{!prefs.reduceMotion && <Confetti />}
+							<FirstResult metrics={finished.metrics} />
+						</>
+					)}
+					{finished && <UnrankedResultNotice />}
 					{finished ? (
 						<PracticeResults
 							key={finished.metrics.durationMs + finished.text.join("").length}
@@ -628,6 +700,7 @@ function PracticeContent() {
 									}
 									progress={progress}
 									startedAt={state.startedAt}
+									words={state.words}
 									keystrokes={state.keystrokes}
 									onRestart={() => startNew()}
 									liveStats={prefs.liveStats}
@@ -668,6 +741,13 @@ function PracticeContent() {
 							model={model}
 							lesson={lesson.state}
 							onParams={setParams}
+						/>
+					)}
+					{/* After a daily run: where it put you on today's board. */}
+					{finished && kind === "daily" && (
+						<DailyCoach
+							language={language}
+							after={{ wpm: finished.metrics.wpm, share: finished.share }}
 						/>
 					)}
 					<SessionPanel

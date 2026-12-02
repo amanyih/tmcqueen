@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthFrame } from "@/features/auth/components/auth-frame";
+import { afterSignup } from "@/features/auth/lib/callback-url";
 import type { SocialProvider } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
 import { FormMessage, type FormMessageState } from "./form-message";
@@ -47,7 +48,7 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 					toast.success("Welcome to Keys!", {
 						description: `We sent a verification link to ${email}.`,
 					});
-					router.replace(callbackURL);
+					router.replace(afterSignup(callbackURL));
 					router.refresh();
 				},
 				onError: (ctx) => fail(ctx.error.message),
@@ -121,6 +122,17 @@ export default function SignupForm({ callbackURL, socialProviders }: Props) {
 						}}
 						onError={fail}
 					/>
+					<p className="text-center text-xs text-muted-foreground">
+						By signing up you agree to the{" "}
+						<Link href="/terms" className="underline underline-offset-2">
+							terms
+						</Link>{" "}
+						and{" "}
+						<Link href="/privacy" className="underline underline-offset-2">
+							privacy policy
+						</Link>
+						.
+					</p>
 				</div>
 				<div className="mt-5 text-center text-sm text-muted-foreground">
 					<Link

@@ -11,8 +11,10 @@ import type { Keystroke } from "./typing-engine";
  * Practice test scoring.
  *
  * Definitions (all speeds use the standard 5 characters = 1 word):
- * - **WPM** (net): characters of correctly typed words plus correct spaces,
- *   per minute. A partially typed final word counts if it's correct so far.
+ * - **WPM** (net): characters of correctly typed words, plus the space after
+ *   each of them, per minute. A space after a wrong word doesn't count, and
+ *   a partially typed final word counts if it's correct so far. Keys pressed
+ *   after a timed test's limit never reach the text.
  * - **Raw**: every character keystroke, per minute — including ones later
  *   corrected.
  * - **Accuracy**: correct keystrokes ÷ all keystrokes, so fixed mistakes still
@@ -135,7 +137,7 @@ export function computeMetrics({
 	const minutes = duration * MIN_PER_MS;
 
 	// ---- final text
-	let netChars = 0;
+	const netChars = netCharacters(words);
 	let finalCorrect = 0;
 	let finalIncorrect = 0;
 	let correctWords = 0;
@@ -147,15 +149,9 @@ export function computeMetrics({
 		const right = attempted.filter((l) => l.status === "correct").length;
 		finalCorrect += right;
 		finalIncorrect += attempted.length - right;
-		if (attempted.length === 0) return;
-
-		if (isSpace(word)) {
-			if (right === 1) netChars += 1;
-			return;
-		}
+		if (attempted.length === 0 || isSpace(word)) return;
 		const clean = right === attempted.length;
 		const complete = attempted.length === word.letters.length;
-		if (clean && (complete || index === lastReached)) netChars += right;
 		if (clean && complete) correctWords++;
 		// An unfinished but correct final word is neither right nor wrong yet.
 		else if (!clean || index !== lastReached) incorrectWords++;
@@ -206,6 +202,42 @@ export function computeMetrics({
 			.map((s) => ({ ...s, wpm: round(s.wpm) })),
 		keySpacing: keystrokes.slice(1).map((k, i) => k.t - keystrokes[i].t),
 	};
+}
+
+/**
+ * Characters that count toward net wpm: every correctly typed word, the
+ * space after each correct word, and the correct start of the word being
+ * typed. Used for both the live readout and the result, so they agree.
+ */
+export function netCharacters(words: WordType[]): number {
+	const lastReached = lastAttemptedIndex(words);
+	let net = 0;
+	let previousWordRight = false;
+	words.forEach((word, index) => {
+		let attempted = 0;
+		let right = 0;
+		for (const l of word.letters) {
+			if (l.status === "pending") continue;
+			attempted++;
+			if (l.status === "correct") right++;
+		}
+		if (isSpace(word)) {
+			if (attempted === 1 && right === 1 && previousWordRight) net += 1;
+			return;
+		}
+		const complete = attempted === word.letters.length;
+		const clean = attempted > 0 && right === attempted;
+		previousWordRight = clean && complete;
+		if (clean && (complete || index === lastReached)) net += right;
+	});
+	return net;
+}
+
+/** Net wpm from net characters over a duration. */
+export function netWpm(words: WordType[], durationMs: number): number {
+	return round(
+		netCharacters(words) / 5 / (Math.max(durationMs, 1) * MIN_PER_MS),
+	);
 }
 
 /** Per-second raw speed, cumulative net speed and error count. */

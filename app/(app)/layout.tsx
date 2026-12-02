@@ -1,3 +1,4 @@
+import { Walkthrough } from "@/features/account/walkthrough";
 import { Footer, Navbar } from "@/features/shared/components";
 import { PreferencesEffects } from "@/features/shared/components/preferences-effects";
 import { VerifyEmailBanner } from "@/features/shared/components/verify-email-banner";
@@ -26,6 +27,7 @@ export default function AppLayout({
 				{children}
 			</div>
 			<Footer />
+			<Walkthrough />
 		</>
 	);
 }

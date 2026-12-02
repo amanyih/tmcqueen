@@ -6,13 +6,22 @@ import type { ModeType, SubModeType } from "./types";
 export type Language = string;
 
 /** What kind of practice: Typing test (default), Adaptive, Drill, Lesson, Real text. */
-export type PracticeKind = "free" | "adaptive" | "drill" | "lesson" | "text";
+export type PracticeKind =
+	| "free"
+	| "adaptive"
+	| "drill"
+	| "lesson"
+	| "text"
+	| "daily"
+	| "custom";
 export const PRACTICE_KINDS: PracticeKind[] = [
 	"free",
 	"adaptive",
 	"drill",
 	"lesson",
 	"text",
+	"daily",
+	"custom",
 ];
 export type PassageLength = "short" | "medium" | "long";
 export const PASSAGE_LENGTHS: PassageLength[] = ["short", "medium", "long"];

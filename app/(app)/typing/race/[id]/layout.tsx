@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { raceCardImage } from "@/features/share/card-urls";
 import { fetchRaceCard, raceSettings } from "@/features/share/race-card";
+import { KeyboardNotice } from "@/features/shared/components/keyboard-notice";
 
 /** Titles and descriptions for shared race links (image: /api/card/race/[id]). */
 export async function generateMetadata({
@@ -50,5 +51,10 @@ export default function RaceLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	return children;
+	return (
+		<>
+			{children}
+			<KeyboardNotice />
+		</>
+	);
 }

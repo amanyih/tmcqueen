@@ -6,7 +6,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts
+# The browser extension is a workspace package; the site doesn't need its deps.
+COPY extension/package.json extension/
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter mcqueen
 COPY . .
 # NEXT_PUBLIC_* values are inlined into the browser bundle at build time.
 ARG NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000

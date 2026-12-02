@@ -161,8 +161,8 @@ export function useRace(raceId: string) {
 	const start = useCallback(() => emit<RaceState>("race:start", {}), [emit]);
 	const leave = useCallback(() => emit<boolean>("race:leave", {}), [emit]);
 	const finish = useCallback(
-		(typedText: string, mistakes: number) =>
-			emit<RaceState>("race:finish", { typedText, mistakes }),
+		(typedText: string, mistakes: number, elapsedMs?: number) =>
+			emit<RaceState>("race:finish", { typedText, mistakes, elapsedMs }),
 		[emit],
 	);
 	const sendMessage = useCallback(

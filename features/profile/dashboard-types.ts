@@ -6,7 +6,9 @@ export type KindFilter =
 	| "adaptive"
 	| "drill"
 	| "lesson"
-	| "text";
+	| "text"
+	| "daily"
+	| "custom";
 
 export type KeyRow = {
 	key: string;
@@ -121,6 +123,8 @@ export type HistoryRow = {
 	punctuation: boolean;
 	numbers: boolean;
 	duration: number;
+	/** Looked scripted: kept for you, not ranked. */
+	flagged?: boolean;
 	createdAt: string;
 };
 
@@ -155,4 +159,6 @@ export const KIND_NAMES: Record<string, string> = {
 	drill: "Drill",
 	lesson: "Lesson",
 	text: "Real text",
+	daily: "Daily",
+	custom: "Your text",
 };

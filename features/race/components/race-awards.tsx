@@ -24,7 +24,10 @@ export function raceAwards(
 	results: RaceResultEntry[],
 	participants: RaceParticipant[],
 ): Award[] {
-	const finishers = results.filter((r) => r.completionTime !== null);
+	// Ghosts are ranked but don't take prizes.
+	const finishers = results.filter(
+		(r) => r.completionTime !== null && !r.ghost,
+	);
 	if (finishers.length < 2) return [];
 	const awards: Award[] = [];
 	const fastest = best(finishers, (r) => r.wpm);
@@ -45,7 +48,10 @@ export function raceAwards(
 			racer: accurate,
 			detail: formatAccuracy(accurate.accuracy),
 		});
-	const firstOver = participants.find((p) => p.place === 1);
+	// Ghosts share the track but not the prizes.
+	const firstOver = participants
+		.filter((p) => !p.ghost && p.place !== null)
+		.sort((a, b) => (a.place ?? 0) - (b.place ?? 0))[0];
 	const firstResult = finishers.find((r) => r.userId === firstOver?.id);
 	if (firstResult)
 		awards.push({

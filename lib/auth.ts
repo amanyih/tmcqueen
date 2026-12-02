@@ -1,10 +1,15 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { anonymous, jwt } from "better-auth/plugins";
+import { APIError } from "better-auth/api";
+import { anonymous, jwt, twoFactor } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { linkEmail, sendMail } from "@/lib/mailer";
+import { user } from "@/lib/db/schema";
+import { resetPasswordEmail, verifyEmail } from "@/lib/email-template";
+import { sendMail } from "@/lib/mailer";
 
 export type SocialProvider = "google" | "github";
+const SOCIAL_PROVIDERS = new Set<string>(["google", "github"]);
 
 function providerConfig(id?: string, secret?: string) {
 	return id && secret ? { clientId: id, clientSecret: secret } : undefined;
@@ -63,6 +68,43 @@ async function claimGuestRaces(
 	}
 }
 
+/**
+ * Delete the user's Hudson data first (results, races, stats…). If that
+ * fails, the account isn't deleted either, so nothing is left orphaned.
+ */
+async function deleteHudsonData(user: {
+	id: string;
+	email: string;
+	name: string;
+	emailVerified: boolean;
+}) {
+	const { token } = await auth.api.signJWT({
+		body: {
+			payload: {
+				sub: user.id,
+				email: user.email,
+				name: user.name,
+				emailVerified: user.emailVerified,
+				exp: Math.floor(Date.now() / 1000) + 120,
+			},
+		},
+	});
+	const backend =
+		process.env.HUDSON_INTERNAL_URL ??
+		process.env.NEXT_PUBLIC_BACKEND_URL ??
+		"http://localhost:5000/api";
+	const res = await fetch(`${backend}/user/me`, {
+		method: "DELETE",
+		headers: { Authorization: `Bearer ${token}` },
+	}).catch(() => null);
+	// 404: Hudson never knew this user (nothing to delete).
+	if (!res || (!res.ok && res.status !== 404)) {
+		throw new APIError("INTERNAL_SERVER_ERROR", {
+			message: "Could not delete your data. Nothing was deleted; try again.",
+		});
+	}
+}
+
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
 	// On by default in production; AUTH_RATE_LIMIT=off only for test stacks
@@ -75,15 +117,34 @@ export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
 	}),
+	databaseHooks: {
+		account: {
+			create: {
+				// Google and GitHub vouch for the address: signing up (or linking)
+				// with them always counts as a verified email.
+				after: async (account) => {
+					if (!SOCIAL_PROVIDERS.has(account.providerId)) return;
+					await db
+						.update(user)
+						.set({ emailVerified: true })
+						.where(eq(user.id, account.userId));
+				},
+			},
+		},
+	},
+	user: {
+		deleteUser: {
+			enabled: true,
+			beforeDelete: async (user) => {
+				await deleteHudsonData(user);
+			},
+		},
+	},
 	emailAndPassword: {
 		enabled: true,
 		resetPasswordTokenExpiresIn: 60 * 60,
 		sendResetPassword: async ({ user, url }) => {
-			await sendMail({
-				to: user.email,
-				subject: "Reset your Keys password",
-				...linkEmail("Reset your password:", url),
-			});
+			await sendMail({ to: user.email, ...resetPasswordEmail(user, url) });
 		},
 	},
 	emailVerification: {
@@ -91,11 +152,7 @@ export const auth = betterAuth({
 		autoSignInAfterVerification: true,
 		expiresIn: 60 * 60 * 24,
 		sendVerificationEmail: async ({ user, url }) => {
-			await sendMail({
-				to: user.email,
-				subject: "Verify your Keys email",
-				...linkEmail("Confirm your email address:", url),
-			});
+			await sendMail({ to: user.email, ...verifyEmail(user, url) });
 		},
 	},
 	socialProviders: {
@@ -103,6 +160,10 @@ export const auth = betterAuth({
 		...(google ? { google } : {}),
 	},
 	plugins: [
+		// Authenticator-app (TOTP) sign-in codes, with one-time backup codes.
+		// Turning it on needs a first valid code, so a mis-scan can't lock
+		// anyone out.
+		twoFactor({ issuer: "Keys" }),
 		// Guests race from a link without an account; signing up later
 		// replaces the guest session with a real one.
 		anonymous({
@@ -123,6 +184,9 @@ export const auth = betterAuth({
 					name: user.name,
 					image: user.image,
 					emailVerified: user.emailVerified,
+					twoFactorEnabled: Boolean(
+						(user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled,
+					),
 					isAnonymous: Boolean(
 						(user as { isAnonymous?: boolean | null }).isAnonymous,
 					),

@@ -31,7 +31,10 @@ import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
 import { SpeedChart } from "./speed-chart";
 
-export type SaveState = "saving" | "saved" | "failed" | "guest";
+export type SaveState = "saving" | "saved" | "failed" | "rejected" | "guest";
+
+/** The kind label a daily challenge run carries (see the practice page). */
+export const DAILY_LABEL = "Daily challenge";
 
 export type TestLabel = {
 	mode: "time" | "words";
@@ -162,6 +165,10 @@ function SaveLine({ state }: { state: SaveState }) {
 			<CloudOff key="i" className="h-4 w-4 text-destructive" />,
 			"Could not save this result.",
 		],
+		rejected: [
+			<CloudOff key="i" className="h-4 w-4 text-destructive" />,
+			"Not saved: this result's numbers didn't add up.",
+		],
 	}[state];
 	return (
 		<p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
@@ -265,6 +272,18 @@ export function PracticeResults({
 	return (
 		<TooltipProvider delayDuration={150}>
 			<section aria-label="Test results" className="space-y-4 animate-fade-up">
+				{/* Screen readers hear the outcome without hunting for it. */}
+				<output className="sr-only">
+					Test finished: {Math.round(metrics.wpm)} words per minute,{" "}
+					{Math.round(metrics.accuracy)}% accuracy
+					{metrics.worstKeys.length
+						? `. Most missed keys: ${metrics.worstKeys
+								.slice(0, 3)
+								.map((k) => k.key)
+								.join(", ")}`
+						: ""}
+					.
+				</output>
 				<div className="overflow-hidden rounded-2xl border bg-card">
 					<header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
 						<div className="flex items-center gap-3">
@@ -404,12 +423,24 @@ export function PracticeResults({
 										<ShareDialog
 											open={sharing}
 											onOpenChange={setSharing}
-											title="Share your result"
-											description="A link to this lap report; its preview is your card, with a QR code to the same test."
+											{...(test.kind === DAILY_LABEL
+												? {
+														title: "Share your daily",
+														description:
+															"A link to your daily result; its preview shows the day, your speed, place and streak.",
+														text: `Keys Daily Challenge: ${Math.round(metrics.wpm)} wpm. Same words for everyone today. Your turn:`,
+														target: "daily" as const,
+														fileName: `keys-daily-${Math.round(metrics.wpm)}wpm.png`,
+													}
+												: {
+														title: "Share your result",
+														description:
+															"A link to this lap report; its preview is your card, with a QR code to the same test.",
+														text: `I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`,
+														target: "test" as const,
+														fileName: `keys-${Math.round(metrics.wpm)}wpm.png`,
+													})}
 											prepare={onShare}
-											text={`I typed ${Math.round(metrics.wpm)} wpm on Keys. Can you beat it?`}
-											target="test"
-											fileName={`keys-${Math.round(metrics.wpm)}wpm.png`}
 										/>
 									</>
 								)}

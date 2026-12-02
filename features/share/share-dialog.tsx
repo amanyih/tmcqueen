@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { post } from "@/lib/api-client";
 
-type Target = "race" | "test";
+type Target = "race" | "test" | "daily";
 type Method = "link" | "image" | "native";
 
 /** Counts a share (for /growth); never gets in the way. */

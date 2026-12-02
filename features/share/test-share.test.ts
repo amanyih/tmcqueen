@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type SharedResult, sharedTestFrom, weakKeys } from "./shared-result";
+import {
+	type SharedResult,
+	sharedDailyFrom,
+	sharedTestFrom,
+	weakKeys,
+} from "./shared-result";
 import {
 	downsample,
 	SERIES_POINTS,
@@ -37,6 +42,7 @@ const result: SharedResult = {
 	bigramStats: null,
 	createdAt: "2026-11-23T10:00:00Z",
 	best: true,
+	daily: null,
 	by: { displayName: "Amanuel", username: "amanuel", avatar: "", guest: false },
 };
 
@@ -72,5 +78,35 @@ describe("practice share cards", () => {
 		const long = Array.from({ length: 600 }, (_, i) => i % 100);
 		expect(downsample(long)).toHaveLength(SERIES_POINTS);
 		expect(downsample([1.4, 2.6])).toEqual([1, 3]);
+	});
+});
+
+describe("sharedDailyFrom", () => {
+	it("is null for ordinary results", () => {
+		expect(sharedDailyFrom(result)).toBeNull();
+	});
+
+	it("names the day, place and streak of a daily run", () => {
+		const daily = sharedDailyFrom({
+			...result,
+			kind: "daily",
+			daily: {
+				date: "2026-11-24",
+				language: "english",
+				counted: true,
+				rank: 3,
+				entrants: 41,
+				streak: 5,
+			},
+		});
+		expect(daily).toMatchObject({
+			month: "Nov",
+			day: "24",
+			weekday: "Tuesday",
+			language: "English",
+			rank: 3,
+			entrants: 41,
+			streak: 5,
+		});
 	});
 });

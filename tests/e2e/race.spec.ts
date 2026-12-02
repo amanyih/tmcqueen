@@ -85,8 +85,10 @@ test("two players race in real time", async ({ browser }) => {
 	// Chat is live in both directions.
 	await guest.getByLabel("Chat message").fill("good luck!");
 	await guest.getByRole("button", { name: "Send message" }).click();
-	await expect(host.getByText("Guesty:")).toBeVisible();
-	await expect(host.getByText("good luck!")).toBeVisible();
+	// One message line: the sender's name, then what they said.
+	await expect(
+		host.locator("p", { hasText: "good luck!" }).first(),
+	).toContainText("Guesty");
 
 	// Start: both see the countdown, then the race opens.
 	await host.getByRole("button", { name: "Start race" }).click();
@@ -111,14 +113,13 @@ test("two players race in real time", async ({ browser }) => {
 					?.closest('[role="dialog"][aria-label^="Racing:"]'),
 		),
 	).toBe(true);
-	// It uses the site's theme (no forced dark scene) and its chat drawer
-	// never covers the controls.
+	// It uses the site's theme (no forced dark scene), with the practice
+	// strip under the text and chat in the side rail.
 	await expect(cockpit).not.toHaveClass(/\bdark\b/);
-	await guest.getByRole("button", { name: "Chat" }).click();
 	await expect(
-		guest.getByRole("complementary", { name: "Race chat" }),
+		cockpit.getByRole("progressbar", { name: "Your progress" }),
 	).toBeVisible();
-	await guest.getByRole("button", { name: "Close chat" }).click();
+	await expect(cockpit.getByLabel("Chat message")).toBeVisible();
 	// The guest leaves full screen and races in the page instead.
 	await guest.getByRole("button", { name: "Exit full screen" }).click();
 	await expect(guest.getByRole("dialog", { name: /^Racing:/ })).toHaveCount(0);

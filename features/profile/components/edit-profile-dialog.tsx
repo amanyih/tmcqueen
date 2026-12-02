@@ -27,7 +27,7 @@ import { useAuthStore } from "@/store";
 import type { User } from "@/types";
 import type { Profile, ProfileData } from "../types";
 
-const USERNAME = /^[a-z0-9_]{3,20}$/;
+const USERNAME = /^[a-z0-9_]{5,20}$/;
 const normalize = (value: string) =>
 	value.trim().replace(/^@/, "").toLowerCase();
 
@@ -71,7 +71,7 @@ const hint: Record<Availability, string> = {
 	checking: "Checking…",
 	available: "Available",
 	taken: "That username is taken",
-	invalid: "3–20 lowercase letters, numbers or underscores",
+	invalid: "5–20 lowercase letters, numbers or underscores",
 };
 
 function Counter({ value, max }: { value: string; max: number }) {

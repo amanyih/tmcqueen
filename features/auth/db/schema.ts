@@ -9,6 +9,8 @@ export const user = pgTable("user", {
 	image: text("image"),
 	/** Better Auth anonymous plugin: a guest racing from a link. */
 	isAnonymous: boolean("is_anonymous").default(false),
+	/** Better Auth two-factor plugin: an authenticator app is required. */
+	twoFactorEnabled: boolean("two_factor_enabled").default(false),
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	updatedAt: timestamp("updated_at")
 		.defaultNow()
@@ -82,6 +84,23 @@ export const jwks = pgTable("jwks", {
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	expiresAt: timestamp("expires_at"),
 });
+
+/** Better Auth two-factor plugin: the TOTP secret and backup codes. */
+export const twoFactor = pgTable(
+	"two_factor",
+	{
+		id: text("id").primaryKey(),
+		secret: text("secret").notNull(),
+		backupCodes: text("backup_codes").notNull(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+	},
+	(table) => [
+		index("twoFactor_secret_idx").on(table.secret),
+		index("twoFactor_userId_idx").on(table.userId),
+	],
+);
 
 export const userRelations = relations(user, ({ many }) => ({
 	sessions: many(session),

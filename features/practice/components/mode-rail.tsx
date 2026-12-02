@@ -2,6 +2,8 @@
 
 import {
 	BookOpen,
+	CalendarDays,
+	FileText,
 	Flame,
 	GraduationCap,
 	Keyboard,
@@ -11,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useDailyStreak } from "../hooks/use-daily-streak";
 import type { Today } from "../hooks/use-today";
 import type { PracticeKind } from "../search-params";
 
@@ -43,9 +46,27 @@ export const KIND_META: Record<
 		hint: "Passages from classic books",
 		icon: BookOpen,
 	},
+	daily: {
+		label: "Daily",
+		hint: "Same text for everyone today",
+		icon: CalendarDays,
+	},
+	custom: {
+		label: "Your text",
+		hint: "Paste anything to practice",
+		icon: FileText,
+	},
 };
 
-const ORDER: PracticeKind[] = ["free", "adaptive", "drill", "lesson", "text"];
+const ORDER: PracticeKind[] = [
+	"free",
+	"daily",
+	"adaptive",
+	"drill",
+	"lesson",
+	"text",
+	"custom",
+];
 const GOAL_MINUTES = 15;
 
 function TodayCard({
@@ -153,9 +174,10 @@ export function ModeRail({
 	sessionLaps: number;
 	sessionMs: number;
 }) {
+	const dailyStreak = useDailyStreak().streak.current;
 	return (
 		<div className="space-y-4">
-			<nav aria-label="Practice modes">
+			<nav aria-label="Practice modes" data-tour="modes">
 				<ul
 					className={cn(
 						"flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible",
@@ -193,8 +215,17 @@ export function ModeRail({
 										<Icon className="h-4 w-4" />
 									</span>
 									<span className={cn("min-w-0", compact && "lg:sr-only")}>
-										<span className="block text-sm font-medium">
+										<span className="flex items-center gap-1.5 text-sm font-medium">
 											{meta.label}
+											{id === "daily" && dailyStreak > 0 && (
+												<span
+													className="inline-flex items-center gap-0.5 font-mono text-xs text-primary"
+													title={`${dailyStreak}-day daily streak`}
+												>
+													<Flame className="h-3 w-3" />
+													{dailyStreak}
+												</span>
+											)}
 										</span>
 										<span className="hidden text-xs text-muted-foreground lg:block">
 											{meta.hint}

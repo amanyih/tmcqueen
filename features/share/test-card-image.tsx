@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteUrl } from "@/lib/urls";
-import { CARD, TestCard } from "./cards";
+import { CARD, DailyCard, type DailyCardData, TestCard } from "./cards";
 import { cardFonts } from "./fonts";
 import { qrDataUri, siteHost } from "./qr";
 import { type SharedTest, sameTestHref, sharedTestLabel } from "./test-share";
@@ -23,6 +23,26 @@ export async function renderTestCard(t: SharedTest, cacheControl: string) {
 			test={sharedTestLabel(t)}
 			name={t.name}
 			qr={await qrDataUri(`${site}${sameTestHref(t)}`)}
+			site={siteHost(site)}
+		/>,
+		{
+			...CARD,
+			fonts: await cardFonts(),
+			headers: { "Cache-Control": cacheControl },
+		},
+	);
+}
+
+/** A daily challenge card; its QR code opens today's daily. */
+export async function renderDailyCard(
+	d: Omit<DailyCardData, "qr" | "site">,
+	cacheControl: string,
+) {
+	const site = siteUrl();
+	return new ImageResponse(
+		<DailyCard
+			{...d}
+			qr={await qrDataUri(`${site}/typing/practice?kind=daily`)}
 			site={siteHost(site)}
 		/>,
 		{

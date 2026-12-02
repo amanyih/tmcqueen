@@ -54,8 +54,13 @@ export function IdentityCard({
 							{name}
 						</h1>
 						{profile.username && (
-							<p className="truncate text-sm text-muted-foreground">
+							<p className="flex items-center gap-2 truncate text-sm text-muted-foreground">
 								@{profile.username}
+								{action && profile.verified === false && (
+									<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+										Unverified
+									</span>
+								)}
 							</p>
 						)}
 					</div>
@@ -73,10 +78,17 @@ export function IdentityCard({
 				{action && <div className="[&>*]:w-full">{action}</div>}
 
 				<div className="space-y-1.5">
-					<div className="flex items-baseline justify-between text-xs">
-						<span className="font-medium">Level {level}</span>
-						<span className="font-mono text-muted-foreground">
-							{span - into} XP to {level + 1}
+					<div className="flex items-baseline justify-between gap-2">
+						<span className="flex items-baseline gap-2">
+							<span className="font-mono text-lg font-semibold tabular-nums">
+								{xp.toLocaleString()} XP
+							</span>
+							<span className="text-xs text-muted-foreground">
+								Level {level}
+							</span>
+						</span>
+						<span className="font-mono text-xs text-muted-foreground">
+							{span - into} to level {level + 1}
 						</span>
 					</div>
 					<div

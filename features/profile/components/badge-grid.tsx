@@ -17,6 +17,7 @@ import {
 	Quote,
 	Rocket,
 	Route,
+	ShieldCheck,
 	Sparkles,
 	Target,
 	Timer,
@@ -26,9 +27,10 @@ import {
 } from "lucide-react";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import type { BadgeInfo, Profile } from "../types";
+import type { BadgeInfo, BadgeProgress, Profile } from "../types";
 
 export const BADGE_ICONS: Record<string, typeof Award> = {
+	shield: ShieldCheck,
 	activity: Activity,
 	award: Award,
 	calendar: Calendar,
@@ -64,12 +66,36 @@ const groups: { type: string; label: string }[] = [
 	{ type: "SOCIAL", label: "Friends" },
 ];
 
-/** Every badge by category; unlocked ones lit, locked ones dimmed. */
-export function BadgeGrid({ profile }: { profile: Profile }) {
+/** "42 / 60 min", "45 / 50 wpm", "3 / 10". */
+function progressLabel({ current, target, metric }: BadgeProgress) {
+	if (metric === "timeSpentMs") {
+		return `${Math.floor(current / 60_000)} / ${Math.round(target / 60_000)} min`;
+	}
+	const unit = /Wpm|Burst/.test(metric) ? " wpm" : "";
+	return `${Math.floor(current)} / ${target}${unit}`;
+}
+
+/**
+ * Every badge by category; unlocked ones lit, locked ones dimmed. On your
+ * own profile (`showProgress`), locked badges show how close you are.
+ */
+export function BadgeGrid({
+	profile,
+	showProgress = false,
+}: {
+	profile: Profile;
+	showProgress?: boolean;
+}) {
 	const { data: badges } = useQuery({
 		queryKey: ["badges"],
 		queryFn: () => get<BadgeInfo[]>("/badge"),
 		staleTime: Number.POSITIVE_INFINITY,
+	});
+	const { data: progress } = useQuery({
+		queryKey: ["me", "badge-progress"],
+		queryFn: () =>
+			get<Record<string, BadgeProgress>>("/user/me/badge-progress"),
+		enabled: showProgress,
 	});
 	const earned = new Map(
 		profile.UserAchievement.map((a) => [a.Badge.id, a.createdAt]),
@@ -113,6 +139,7 @@ export function BadgeGrid({ profile }: { profile: Profile }) {
 							{inGroup.map((badge) => {
 								const at = earned.get(badge.id);
 								const Icon = BADGE_ICONS[badge.icon] ?? Award;
+								const toward = !at ? progress?.[badge.key] : undefined;
 								return (
 									<li
 										key={badge.id}
@@ -154,6 +181,30 @@ export function BadgeGrid({ profile }: { profile: Profile }) {
 												<p className="text-xs text-subtle">
 													{new Date(at).toLocaleDateString()}
 												</p>
+											)}
+											{toward && toward.target > 0 && (
+												<div className="pt-1.5">
+													<div
+														className="h-1 overflow-hidden rounded-full bg-muted"
+														role="progressbar"
+														aria-label={`${badge.name} progress`}
+														aria-valuenow={Math.round(
+															(toward.current / toward.target) * 100,
+														)}
+														aria-valuemin={0}
+														aria-valuemax={100}
+													>
+														<div
+															className="h-full rounded-full bg-primary/60"
+															style={{
+																width: `${Math.min(100, (toward.current / toward.target) * 100)}%`,
+															}}
+														/>
+													</div>
+													<p className="mt-1 font-mono text-[11px] text-subtle tabular-nums">
+														{progressLabel(toward)}
+													</p>
+												</div>
 											)}
 										</div>
 									</li>
