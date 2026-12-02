@@ -1,14 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
 import { HUDSON_URL, originHeaders, requireHudson } from "./env";
+import { practiceResult } from "./fixtures/practice-result";
+import { latestLink } from "./mail";
 
 requireHudson();
 
 // Requires tmcqueen + hudson dev servers.
 
-async function signUp(page: Page, name: string) {
+async function signUp(page: Page, name: string, { verify = false } = {}) {
+	const email = `e2e-profile-${crypto.randomUUID()}@example.test`;
 	const res = await page.request.post("/api/auth/sign-up/email", {
 		data: {
-			email: `e2e-profile-${crypto.randomUUID()}@example.test`,
+			email,
 			password: "password123",
 			name,
 		},
@@ -16,9 +19,19 @@ async function signUp(page: Page, name: string) {
 	});
 	expect(res.ok(), await res.text()).toBe(true);
 	const { token } = await (await page.request.get("/api/auth/token")).json();
-	return { Authorization: `Bearer ${token}` };
+	const headers = { Authorization: `Bearer ${token}` };
+	// The newcomer tour would cover the page once there's a result.
+	const tour = await page.request.patch(`${HUDSON_URL}/user/me/preferences`, {
+		headers,
+		data: { tourDone: true },
+	});
+	expect(tour.ok(), await tour.text()).toBe(true);
+	// Only verified accounts are ranked.
+	if (verify) await page.goto(await latestLink(email, /Confirm your email/));
+	return headers;
 }
 
+/** Saves a result whose numbers add up, so the API's checks accept it. */
 async function saveResult(
 	page: Page,
 	headers: Record<string, string>,
@@ -26,22 +39,16 @@ async function saveResult(
 ) {
 	const res = await page.request.post(`${HUDSON_URL}/result`, {
 		headers,
-		data: {
+		data: practiceResult({
 			wpm,
-			rawWpm: wpm,
 			accuracy: 97,
-			charactersTotal: 200,
 			mode: "WORDS",
 			submode: 50,
-			punctuation: false,
-			numbers: false,
-			testLanguage: "amharic",
-			keySpacing: [],
-			keyDuration: [],
 			duration: 40_000,
-		},
+			testLanguage: "amharic",
+		}),
 	});
-	expect(res.ok()).toBe(true);
+	expect(res.ok(), await res.text()).toBe(true);
 }
 
 test("saved practice defaults load when opening practice", async ({ page }) => {
@@ -69,7 +76,7 @@ test("leaderboard filters by test and links to public profiles", async ({
 	page,
 }) => {
 	const name = `Sprinter ${crypto.randomUUID().slice(0, 6)}`;
-	const headers = await signUp(page, name);
+	const headers = await signUp(page, name, { verify: true });
 	await saveResult(page, headers, 88);
 
 	await page.goto("/leaderboard");
@@ -95,7 +102,8 @@ test("leaderboard filters by test and links to public profiles", async ({
 	).toContainText(/#\d+/);
 
 	await row.getByRole("link", { name }).click();
-	await expect(page).toHaveURL(/\/u\/sprinter_[0-9a-f]{6}$/);
+	// Usernames are generated (e.g. fleet_puffin_1879).
+	await expect(page).toHaveURL(/\/u\/[a-z0-9_]{3,20}$/);
 	await expect(page.getByRole("heading", { name })).toBeVisible();
 	// Public profiles show headline numbers, not private typing data.
 	await expect(page.getByText("best speed")).toBeVisible();
@@ -156,7 +164,9 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 		page.getByRole("button", { name: /Notifications \(\d+ unread\)/ }),
 	).toBeVisible();
 	await page.getByRole("button", { name: /Notifications/ }).click();
-	await expect(page.getByText("Badge unlocked: 50 WPM")).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /^Badge unlocked: 50 WPM/ }),
+	).toBeVisible();
 	await page.getByRole("button", { name: "Mark all as read" }).click();
 	await expect(
 		page.getByRole("button", { name: "Mark all as read" }),
@@ -170,7 +180,7 @@ test("guests see public pages but no bell; signed-in users get notifications", a
 	await page
 		.getByRole("button", { name: "Notifications", exact: true })
 		.click();
-	await page.getByText("Badge unlocked: 50 WPM").click();
+	await page.getByRole("button", { name: /^Badge unlocked: 50 WPM/ }).click();
 	await expect(page.getByRole("dialog")).toBeHidden();
 	await expect(page).toHaveURL(/\/profile$/);
 });

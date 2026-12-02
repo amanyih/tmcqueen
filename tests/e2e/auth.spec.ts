@@ -1,25 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
-import { BASE_URL, MAILPIT_URL, originHeaders, requireMailpit } from "./env";
+import { BASE_URL, originHeaders, requireMailpit } from "./env";
+import { latestLink } from "./mail";
 
 // Requires the dev stack: tmcqueen + hudson + Mailpit (see compose.yml).
-
-async function latestLink(to: string, subject: RegExp): Promise<string> {
-	for (let attempt = 0; attempt < 20; attempt++) {
-		const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=to:${to}`);
-		const { messages } = (await res.json()) as {
-			messages: { ID: string; Subject: string }[];
-		};
-		const message = messages.find((m) => subject.test(m.Subject));
-		if (message) {
-			const detail = await fetch(`${MAILPIT_URL}/api/v1/message/${message.ID}`);
-			const { Text } = (await detail.json()) as { Text: string };
-			const link = Text.match(/https?:\/\/\S+/)?.[0];
-			if (link) return link;
-		}
-		await new Promise((resolve) => setTimeout(resolve, 500));
-	}
-	throw new Error(`No "${subject}" email for ${to}`);
-}
 
 /** Navigate and wait for hydration so filled inputs aren't reset. */
 async function open(page: Page, path: string) {
@@ -53,15 +36,17 @@ test("sign up, verify email, sign out, and return to a protected page", async ({
 
 	// Password hashing + first compile can be slow when specs run in parallel.
 	await expect(page).toHaveURL(/\/typing\/practice/, { timeout: 25_000 });
+	// A new account is asked for its baseline test first; the account menu
+	// marks the email as unverified until the link is opened.
+	await expect(page.getByText("Take your baseline.")).toBeVisible();
 	await expect(
-		page.getByText("Please verify your email address"),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Account menu" }),
+		page.getByRole("button", { name: "Account menu (email not verified)" }),
 	).toBeVisible();
 
-	await page.goto(await latestLink(email, /Verify/));
-	await expect(page.getByText("Please verify your email address")).toBeHidden();
+	await page.goto(await latestLink(email, /Confirm your email/));
+	await expect(
+		page.getByRole("button", { name: "Account menu", exact: true }),
+	).toBeVisible();
 
 	await signOut(page);
 

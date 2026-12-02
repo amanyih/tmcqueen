@@ -32,7 +32,7 @@ test("usernames, friend requests and friends-only invites", async ({
 	await expect(alice.getByText(/^@\w+$/)).toBeVisible();
 	await alice.getByRole("button", { name: "Edit profile" }).click();
 	await alice.getByLabel("Username", { exact: true }).fill("x");
-	await expect(alice.getByText(/3–20 lowercase/)).toBeVisible();
+	await expect(alice.getByText(/5–20 lowercase/)).toBeVisible();
 	await alice.getByLabel("Username", { exact: true }).fill(aliceName);
 	await expect(alice.getByText("Available")).toBeVisible();
 	await alice.getByRole("button", { name: "Save" }).click();
