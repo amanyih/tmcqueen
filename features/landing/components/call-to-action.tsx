@@ -3,11 +3,8 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Flag } from "lucide-react";
 import Link from "next/link";
-import {
-	ExternalLink,
-	ORIGINS,
-} from "@/features/shared/components/external-link";
 import { LogoMark } from "@/features/shared/components/Logo";
+import { OriginLinks } from "./origin-links";
 
 /**
  * The giant KEYS wordmark (the K is the keycap), the two ways in, and the
@@ -59,21 +56,9 @@ export const CallToAction = () => (
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			transition={{ delay: 0.6, duration: 0.7 }}
-			className="mt-6 text-sm text-foreground/65 2xl:mt-8 2xl:text-base"
+			className="mt-5 text-xs text-foreground/60 2xl:mt-7 2xl:text-sm"
 		>
-			Based on{" "}
-			<ExternalLink href={ORIGINS.monkeytype.href}>
-				{ORIGINS.monkeytype.name}
-			</ExternalLink>
-			,{" "}
-			<ExternalLink href={ORIGINS.keybr.href}>
-				{ORIGINS.keybr.name}
-			</ExternalLink>{" "}
-			and{" "}
-			<ExternalLink href={ORIGINS.typeracer.href}>
-				{ORIGINS.typeracer.name}
-			</ExternalLink>
-			.
+			<OriginLinks />
 		</motion.p>
 	</section>
 );
