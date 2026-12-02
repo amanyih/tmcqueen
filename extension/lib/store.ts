@@ -1,12 +1,17 @@
 import { browser } from "wxt/browser";
 import type { StatMap } from "@/features/practice/lib/key-stat-maps";
+import { DEFAULT_TEST, type TestPrefs } from "./test-prefs";
 
 /** One finished stretch of typing, kept in the extension. */
 export type PageResult = {
 	id: string;
 	at: number;
-	/** "page": text on a website; "test": a popup test (phase 2). */
+	/** "page": text on a website; "test": a test in the popup. */
 	source: "page" | "test";
+	/** Popup tests: what kind of test (e.g. "30s", "Adaptive", "Home row"). */
+	label?: string;
+	/** Popup tests: the language typed. */
+	language?: string;
 	wpm: number;
 	rawWpm: number;
 	accuracy: number;
@@ -28,12 +33,15 @@ export type Settings = {
 	quietSites: string[];
 	/** The site's colour scheme id (see theme.ts). */
 	accent: string;
+	/** The popup test's last setup. */
+	test: TestPrefs;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
 	chip: true,
 	quietSites: [],
 	accent: "lightning-mcqueen",
+	test: DEFAULT_TEST,
 };
 
 const RESULTS = "results";
@@ -43,9 +51,11 @@ const KEEP = 300;
 export async function getSettings(): Promise<Settings> {
 	const got = await browser.storage.local.get(SETTINGS);
 	const stored = got[SETTINGS] as Partial<Settings> | undefined;
+	const safe = stored && typeof stored === "object" ? stored : {};
 	return {
 		...DEFAULT_SETTINGS,
-		...(stored && typeof stored === "object" ? stored : {}),
+		...safe,
+		test: { ...DEFAULT_TEST, ...(safe.test ?? {}) },
 	};
 }
 

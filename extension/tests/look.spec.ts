@@ -57,6 +57,7 @@ test("dark page, chip and popup", async () => {
 		path: `${process.env.SHOTS}/popup.png`,
 		fullPage: true,
 	});
+	await popup.getByRole("button", { name: "Settings" }).click();
 	await expect(popup.getByText("Type what you read")).toBeVisible();
 	await context.close();
 });

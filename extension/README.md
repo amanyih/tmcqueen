@@ -4,6 +4,15 @@ Practise typing on any page. Select text and type it where it is: the page's
 own letters are coloured as you go, a caret shows where you are, and a small
 card shows your result when you finish. Nothing on the page is changed.
 
+The toolbar popup is a quick typing test with the site's engine and look:
+**Typing test** (15–120 seconds or 25–100 words, punctuation and numbers),
+**Adaptive** (real words chosen from your weak keys) and **Drills** (weak
+keys, a keyboard row, numbers, punctuation), in all 15 of the site's
+languages. Results show accuracy, raw speed, consistency and the keys to
+watch, with a drill on those keys. Everything you type, on pages or in the
+popup, tunes Adaptive and Drills. **Recent** lists your results; **Settings**
+holds the page options.
+
 Start typing a page in any of three ways:
 
 - select text, then press **Type this** above it;
@@ -26,6 +35,9 @@ On the result card, <kbd>Enter</kbd> types the next paragraph.
 - `lib/overlay.ts` draws the caret, input, notes and result card in a closed
   shadow root. Styles are constructed stylesheets, so pages with a strict
   Content-Security-Policy work and no elements are added to the page.
+- `entrypoints/popup/practice.tsx` is the popup test; `lib/rounds.ts` builds
+  its rounds from the site's adaptive and drill code, with the site's word
+  lists bundled per language (`lib/words.ts`, loaded on first use).
 - Results are stored in the extension (`lib/store.ts`) for now.
 
 The extension shares the site's code: WXT's source root is the repo root, so
