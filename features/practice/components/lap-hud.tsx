@@ -9,6 +9,8 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import type { WordType } from "@/types";
+import { netCharacters } from "../engine/metrics";
 import type { Keystroke } from "../engine/typing-engine";
 
 /** Re-renders every `ms` while active, for live readouts. */
@@ -52,6 +54,7 @@ export function LapHud({
 	leftValue,
 	progress,
 	startedAt,
+	words,
 	keystrokes,
 	onRestart,
 	liveStats = true,
@@ -61,6 +64,8 @@ export function LapHud({
 	leftValue: string;
 	progress: number;
 	startedAt: number | null;
+	/** The text so far: live wpm is counted exactly like the result's. */
+	words: WordType[];
 	keystrokes: Keystroke[];
 	onRestart: () => void;
 	liveStats?: boolean;
@@ -70,9 +75,13 @@ export function LapHud({
 	const now = useNow(startedAt !== null);
 	const elapsed = startedAt === null ? 0 : Math.max(now - startedAt, 1);
 	const correct = keystrokes.filter((k) => k.correct).length;
-	const wpm = elapsed > 1500 ? Math.round(correct / 5 / (elapsed / 60_000)) : 0;
+	// Same definitions as the result screen, so the numbers don't jump at the end.
+	const wpm =
+		elapsed > 1500
+			? Math.round(netCharacters(words) / 5 / (elapsed / 60_000))
+			: 0;
 	const accuracy = keystrokes.length
-		? Math.floor((correct / keystrokes.length) * 100)
+		? Math.round((correct / keystrokes.length) * 100)
 		: 100;
 	const pct = Math.min(100, Math.max(0, progress));
 

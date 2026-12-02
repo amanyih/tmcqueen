@@ -39,17 +39,51 @@ function median(values: number[]) {
 	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+const count = (n: unknown) =>
+	typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
+
+/**
+ * Cleans a stat map before scoring: "A" and "a" are one key (their counts
+ * are added), and anything impossible from a damaged store (non-numbers,
+ * negatives, more misses than presses) is clamped rather than trusted.
+ */
+export function cleanStats(map: StatMap): StatMap {
+	const out: StatMap = {};
+	if (!map || typeof map !== "object") return out;
+	for (const [rawKey, entry] of Object.entries(map)) {
+		if (!Array.isArray(entry) || !rawKey) continue;
+		const key = rawKey.toLowerCase();
+		const attempts = Math.floor(count(entry[0]));
+		if (attempts === 0) continue;
+		const misses = Math.min(attempts, Math.floor(count(entry[1])));
+		const latencyCount = Math.min(
+			attempts - misses,
+			Math.floor(count(entry[3])),
+		);
+		const latencySum = latencyCount ? count(entry[2]) : 0;
+		const cur = out[key] ?? [0, 0, 0, 0];
+		out[key] = [
+			cur[0] + attempts,
+			cur[1] + misses,
+			cur[2] + latencySum,
+			cur[3] + latencyCount,
+		];
+	}
+	return out;
+}
+
 /** Weakness per entry (same formula as the API's /stats/me/weakness). */
 export function weaknessScores(
 	map: StatMap,
 	minAttempts = 1,
 ): Map<string, { score: number; attempts: number }> {
-	const rows = Object.entries(map)
+	const rows = Object.entries(cleanStats(map))
 		.map(([key, [attempts, misses, latencySum, latencyCount]]) => ({
-			key: key.toLowerCase(),
+			key,
 			attempts,
 			misses,
-			latency: latencyCount ? latencySum / latencyCount : null,
+			latency:
+				latencyCount && latencySum > 0 ? latencySum / latencyCount : null,
 		}))
 		.filter((r) => r.attempts >= minAttempts);
 	const medError = median(rows.map((r) => r.misses / r.attempts)) + ERROR_FLOOR;
@@ -63,14 +97,9 @@ export function weaknessScores(
 			r.latency !== null && medLatency > 0 ? r.latency / medLatency : 1;
 		const raw = 0.6 * errorPart + 0.4 * speedPart;
 		const confidence = r.attempts / (r.attempts + 20);
-		const previous = out.get(r.key);
-		// "A" and "a" are the same key for word picking: keep the weaker.
 		const score = 1 + confidence * (raw - 1);
-		if (!previous || score > previous.score) {
-			out.set(r.key, {
-				score,
-				attempts: r.attempts + (previous?.attempts ?? 0),
-			});
+		if (Number.isFinite(score)) {
+			out.set(r.key, { score: Math.max(0.05, score), attempts: r.attempts });
 		}
 	}
 	return out;
@@ -88,7 +117,8 @@ export function buildModel(
 	for (const [key, { score }] of weaknessScores(keyStats)) {
 		if (isLetter(key)) keys.set(key, score);
 	}
-	for (const [, [attempts]] of Object.entries(keyStats)) keystrokes += attempts;
+	for (const [, [attempts]] of Object.entries(cleanStats(keyStats)))
+		keystrokes += attempts;
 	const bigrams = new Map<string, number>();
 	for (const [pair, { score }] of weaknessScores(bigramStats, 3)) {
 		if (isLetter(pair) && Array.from(pair).length === 2)
@@ -158,16 +188,19 @@ export function smartWords(
 	recent: string[] = [],
 ): string[] {
 	if (!pool.length) return [];
-	const b = beta(model.keystrokes);
-	const weights = pool.map(
-		(word, rank) => frequencyWeight(rank) * wordScore(word, model) ** b,
-	);
+	let b = beta(model.keystrokes);
+	const weights = pool.map((word, rank) => {
+		const w = frequencyWeight(rank) * wordScore(word, model) ** b;
+		return Number.isFinite(w) && w > 0 ? w : 0;
+	});
 	const cumulative: number[] = [];
 	let total = 0;
 	for (const w of weights) {
 		total += w;
 		cumulative.push(total);
 	}
+	// Nothing usable to weigh by: plain random words, never an empty test.
+	if (!(total > 0) || !Number.isFinite(total)) b = 0;
 	const plainPool = Math.min(pool.length, 1000);
 	const weighted = () => {
 		const target = random() * total;

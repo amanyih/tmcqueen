@@ -67,10 +67,37 @@ export async function lessonOrder(language: string) {
 
 const lower = (pool: string[]) => pool.map((w) => w.toLocaleLowerCase());
 
+/**
+ * The words for the next round of a practice kind. Whatever a generator
+ * returns, the test gets a usable text: words are split on whitespace, empty
+ * entries dropped, and an empty round falls back to ordinary words.
+ */
 export async function buildRound(
 	params: PracticeParams,
 	ctx: RoundContext,
 	count = initialWordCount(params),
+): Promise<Round> {
+	const round = await generateRound(params, ctx, count);
+	const words = round.words
+		.filter((w): w is string => typeof w === "string")
+		.flatMap((w) => w.split(/\s+/))
+		.filter(Boolean);
+	if (words.length) return { ...round, words };
+	return {
+		words: await getWords({
+			language: params.language,
+			punctuation: false,
+			numbers: false,
+			count,
+		}),
+		info: round.info,
+	};
+}
+
+async function generateRound(
+	params: PracticeParams,
+	ctx: RoundContext,
+	count: number,
 ): Promise<Round> {
 	const { language } = params;
 	switch (params.kind) {

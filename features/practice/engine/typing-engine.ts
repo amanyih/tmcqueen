@@ -11,7 +11,11 @@ export type Keystroke = {
 	word: number;
 	/** Position of the letter within its word. */
 	index: number;
-	/** Ms since the previous keystroke (null for the first). */
+	/**
+	 * Ms since the previous keystroke, for timing keys. Null for the first
+	 * keystroke and for any key pressed after a mistake or a correction, whose
+	 * gap includes noticing and fixing it rather than reaching for the key.
+	 */
 	latency: number | null;
 	/** Physical key (`KeyboardEvent.code`), when known. */
 	code?: string;
@@ -32,11 +36,16 @@ export type EngineState = {
 	 * caret stays until the right key is pressed, so the text is always right.
 	 */
 	strict: boolean;
+	/** Timed tests: keys pressed this long after the first are ignored. */
+	limitMs: number | null;
 };
 
 export function createEngine(
 	text: string[],
-	{ strict = false }: { strict?: boolean } = {},
+	{
+		strict = false,
+		limitMs = null,
+	}: { strict?: boolean; limitMs?: number | null } = {},
 ): EngineState {
 	return {
 		words: parseText(text),
@@ -47,6 +56,7 @@ export function createEngine(
 		keystrokes: [],
 		backspaces: [],
 		strict,
+		limitMs,
 	};
 }
 
@@ -76,10 +86,19 @@ function updateLetter(
 	return next;
 }
 
+/** Whether the time limit of a timed test has passed at `now`. */
+export function pastLimit(state: EngineState, now: number) {
+	return (
+		state.limitMs !== null &&
+		state.startedAt !== null &&
+		now - state.startedAt >= state.limitMs
+	);
+}
+
 export function typeChar(
 	state: EngineState,
 	char: string,
-	now: number,
+	at: number,
 	code?: string,
 ): EngineState {
 	if (state.finishedAt !== null) return state;
@@ -87,6 +106,15 @@ export function typeChar(
 	const letter = word?.letters[state.letterIndex];
 	if (!letter) return state;
 	const previous = state.keystrokes[state.keystrokes.length - 1];
+	// Event times can arrive a hair out of order; time never runs backwards.
+	const now = previous ? Math.max(at, previous.t) : at;
+	// A key pressed after time ran out doesn't count, even if the timer
+	// hasn't noticed yet.
+	if (pastLimit(state, now)) return state;
+	const lastBackspace = state.backspaces[state.backspaces.length - 1];
+	const clean =
+		previous?.correct === true &&
+		(lastBackspace === undefined || lastBackspace < previous.t);
 	const stroke = (correct: boolean): Keystroke => ({
 		t: now,
 		correct,
@@ -94,7 +122,7 @@ export function typeChar(
 		typed: char,
 		word: state.wordIndex,
 		index: state.letterIndex,
-		latency: previous ? now - previous.t : null,
+		latency: previous && clean ? now - previous.t : null,
 		...(code ? { code } : {}),
 	});
 
@@ -133,7 +161,7 @@ export function typeChar(
 }
 
 export function backspace(state: EngineState, now = Date.now()): EngineState {
-	if (state.finishedAt !== null) return state;
+	if (state.finishedAt !== null || pastLimit(state, now)) return state;
 	let { wordIndex, letterIndex } = state;
 	if (letterIndex > 0) {
 		letterIndex -= 1;
@@ -160,7 +188,7 @@ export function backspace(state: EngineState, now = Date.now()): EngineState {
  * whole previous word (and the space after it) when already at a word start.
  */
 export function deleteWord(state: EngineState, now = Date.now()): EngineState {
-	if (state.finishedAt !== null) return state;
+	if (state.finishedAt !== null || pastLimit(state, now)) return state;
 	let { wordIndex, letterIndex } = state;
 	let words = state.words;
 	const reset = (wi: number, upTo: number) => {

@@ -305,6 +305,7 @@ function PracticeContent() {
 		restart,
 	} = useTypingSession({
 		strict: prefs.stopOnError,
+		limitSeconds: timeLimit,
 		resetKey,
 		loadText: async () => {
 			const built = await nextRound();
@@ -322,13 +323,13 @@ function PracticeContent() {
 
 	// Key sound: compare with the expected letter before the engine moves on.
 	const type = useCallback(
-		(char: string, code?: string) => {
+		(char: string, code?: string, at?: number) => {
 			if (prefs.keySound) {
 				const expected =
 					state.words[state.wordIndex]?.letters[state.letterIndex]?.char;
 				keyTick(expected === char);
 			}
-			typeChar(char, code);
+			typeChar(char, code, at);
 		},
 		[prefs.keySound, state.words, state.wordIndex, state.letterIndex, typeChar],
 	);
@@ -699,6 +700,7 @@ function PracticeContent() {
 									}
 									progress={progress}
 									startedAt={state.startedAt}
+									words={state.words}
 									keystrokes={state.keystrokes}
 									onRestart={() => startNew()}
 									liveStats={prefs.liveStats}

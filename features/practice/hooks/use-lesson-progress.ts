@@ -3,14 +3,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 import { get, put } from "@/lib/api-client";
-import { type LessonState, newLesson } from "../engine/lessons";
+import { cleanLesson, type LessonState, newLesson } from "../engine/lessons";
 
 const KEY = (language: string) => `keys-lesson-${language}`;
 
 function readLocal(language: string): LessonState | null {
 	try {
 		const raw = window.localStorage.getItem(KEY(language));
-		return raw ? (JSON.parse(raw) as LessonState) : null;
+		return raw ? cleanLesson(JSON.parse(raw)) : null;
 	} catch {
 		return null;
 	}
@@ -44,7 +44,7 @@ export function useLessonProgress(language: string, signedIn: boolean) {
 	const current = useRef<LessonState>(newLesson());
 	const resolve = (): LessonState => {
 		if (signedIn && server.data?.unlocked) {
-			return { unlocked: server.data.unlocked, keys: server.data.keys };
+			return cleanLesson(server.data);
 		}
 		if (typeof window === "undefined") return newLesson();
 		return readLocal(language) ?? newLesson();

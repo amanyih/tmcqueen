@@ -69,6 +69,7 @@ export function rowLetters(layout: LayoutId, row: "home" | "top" | "bottom") {
 /** Random picks without the same word twice in a row. */
 function pickFrom(list: string[], count: number, random: () => number) {
 	const out: string[] = [];
+	if (list.length === 0) return out;
 	for (let i = 0; i < count; i++) {
 		let word = list[Math.floor(random() * list.length)];
 		for (let retry = 0; retry < 4 && word === out[i - 1]; retry++) {
@@ -101,11 +102,8 @@ export function wordsFromLetters(
 		full.length >= 20
 			? full
 			: scored.sort((a, b) => b.share - a.share).slice(0, 150);
-	return pickFrom(
-		list.map((w) => w.word),
-		count,
-		random,
-	);
+	// None of these letters in the language's words: ordinary words instead.
+	return pickFrom(list.length ? list.map((w) => w.word) : pool, count, random);
 }
 
 /** Words containing any of `keys`, topped up with ordinary words. */

@@ -1,3 +1,4 @@
+import { cleanStats } from "../engine/smart-words";
 import { mergeMaps, type StatMap } from "./key-stat-maps";
 
 /**
@@ -27,7 +28,13 @@ function top(map: StatMap, limit: number): StatMap {
 export function readLocalStats(language: string): LocalStats {
 	try {
 		const raw = storage()?.getItem(PREFIX + language);
-		if (raw) return JSON.parse(raw) as LocalStats;
+		if (raw) {
+			const parsed = JSON.parse(raw) as Partial<LocalStats> | null;
+			return {
+				keyStats: cleanStats(parsed?.keyStats ?? {}),
+				bigramStats: cleanStats(parsed?.bigramStats ?? {}),
+			};
+		}
 	} catch {
 		// corrupt: start over
 	}

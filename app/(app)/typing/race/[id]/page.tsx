@@ -244,13 +244,21 @@ function RaceRoom({ meId }: { meId: string }) {
 		submitted.current = race.id;
 		setSubmitting(true);
 		const mistakes = typing.keystrokes.filter((k) => !k.correct).length;
-		void finish(typedText(typing), mistakes).then((ack) => {
+		// Time from the start (on the server's clock) to the last key, measured
+		// here so the racer's network delay isn't added to it. The server only
+		// accepts it within a small window below its own measurement.
+		const elapsedMs = race.startTime
+			? Math.round(
+					typing.finishedAt + clockOffset - new Date(race.startTime).getTime(),
+				)
+			: undefined;
+		void finish(typedText(typing), mistakes, elapsedMs).then((ack) => {
 			setSubmitting(false);
 			if (!ack.ok) {
 				toast.error("Your finish was not accepted", { description: ack.error });
 			}
 		});
-	}, [race, typing, finish]);
+	}, [race, typing, finish, clockOffset]);
 
 	const textLength = race ? Array.from(race.text).length : 0;
 	const rows = useMemo(
@@ -391,13 +399,13 @@ function RaceRoom({ meId }: { meId: string }) {
 		<>
 			<TypingInput
 				label="Typing race input"
-				onChar={(char, code) => {
+				onChar={(char, code, at) => {
 					if (keySound) {
 						const expected =
 							typing.words[typing.wordIndex]?.letters[typing.letterIndex]?.char;
 						keyTick(expected === char);
 					}
-					type(char, code);
+					type(char, code, at);
 				}}
 				onBackspace={backspace}
 				onDeleteWord={deleteWord}

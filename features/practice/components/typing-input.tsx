@@ -13,12 +13,26 @@ import { cn } from "@/lib/utils";
 
 export type TypingInputHandle = { focus: () => void };
 
+/**
+ * When an input event happened, on the `Date.now()` clock. The event's own
+ * timestamp is high resolution and taken when the key was pressed, so a busy
+ * render doesn't make a key look slow; it is moved onto the wall clock by
+ * subtracting how long ago it was, never by mixing the two clocks directly.
+ */
+export function eventTime(event: { timeStamp: number }): number {
+	const ago = performance.now() - event.timeStamp;
+	return Date.now() - (Number.isFinite(ago) && ago > 0 && ago < 1000 ? ago : 0);
+}
+
 type Props = {
-	/** `code` is the physical key (KeyboardEvent.code) when known. */
-	onChar: (char: string, code?: string) => void;
-	onBackspace: () => void;
+	/**
+	 * `code` is the physical key (KeyboardEvent.code) when known; `at` is when
+	 * it was pressed (see `eventTime`).
+	 */
+	onChar: (char: string, code?: string, at?: number) => void;
+	onBackspace: (at?: number) => void;
 	/** Ctrl/Alt/Cmd+Backspace: delete the word. Falls back to backspace. */
-	onDeleteWord?: () => void;
+	onDeleteWord?: (at?: number) => void;
 	onEscape?: () => void;
 	disabled?: boolean;
 	label: string;
@@ -75,7 +89,7 @@ export function TypingInput({
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [disabled, focus]);
 
-	const flush = (element: HTMLTextAreaElement) => {
+	const flush = (element: HTMLTextAreaElement, at: number) => {
 		const value = element.value;
 		element.value = "";
 		if (disabled) return;
@@ -86,6 +100,7 @@ export function TypingInput({
 			onChar(
 				char,
 				chars.length === 1 && i === 0 ? lastCode.current : undefined,
+				at,
 			);
 		});
 		lastCode.current = undefined;
@@ -118,8 +133,8 @@ export function TypingInput({
 							(event.ctrlKey || event.altKey || event.metaKey) &&
 							onDeleteWord
 						) {
-							onDeleteWord();
-						} else onBackspace();
+							onDeleteWord(eventTime(event));
+						} else onBackspace(eventTime(event));
 					} else if (event.key === "Tab") {
 						// Keep focus in the test; Tab then Enter restarts.
 						event.preventDefault();
@@ -137,11 +152,11 @@ export function TypingInput({
 				}}
 				onCompositionEnd={(event) => {
 					composing.current = false;
-					flush(event.currentTarget);
+					flush(event.currentTarget, eventTime(event));
 				}}
 				onInput={(event) => {
 					if (composing.current) return;
-					flush(event.currentTarget);
+					flush(event.currentTarget, eventTime(event));
 				}}
 			/>
 			<div

@@ -68,7 +68,7 @@ describe("practice metrics", () => {
 
 	it("drops uncorrected words from WPM", () => {
 		const m = score(play(["hi", "yo"], keys("hx yo"))); // 400ms
-		expect(m.wpm).toBe(90); // ␣ + "yo" = 3 chars
+		expect(m.wpm).toBe(60); // "yo" = 2 chars: no space after a wrong word
 		expect(m.accuracy).toBe(80);
 		expect(m.words).toEqual({ correct: 1, incorrect: 1 });
 		expect(m.chars).toMatchObject({ incorrect: 1, corrected: 0 });
