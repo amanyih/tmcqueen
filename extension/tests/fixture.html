@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>An article</title>
+<style>
+	body { font: 18px/1.6 Georgia, serif; max-width: 640px; margin: 40px auto; color: #222; background: #fff; }
+	.hidden { display: none; }
+</style>
+</head>
+<body>
+	<h1>On learning to type</h1>
+	<p id="first">The quick brown fox jumps over the lazy dog. It’s a sentence with every letter — and “quotes” too<span class="hidden"> SECRET</span>.</p>
+	<p id="second">A second paragraph follows,<br>with a line break and <em>some emphasis</em> inside it.</p>
+	<p id="third">Short.</p>
+	<p id="fourth">The last paragraph on the page has enough words to type as well.</p>
+	<p id="odd">Tea&nbsp;time 🍵 is co­operative… isn’t it?</p>
+	<p id="long"></p>
+	<input id="search" placeholder="Search" />
+	<script>
+		const words = "alpha beta gamma delta epsilon zeta eta theta iota kappa".split(" ");
+		const sentences = [];
+		for (let i = 0; i < 30; i++) sentences.push(words.slice(0, 4 + (i % 6)).join(" ") + ".");
+		document.getElementById("long").textContent = sentences.join(" ");
+		window.pageKeys = [];
+		document.addEventListener("keydown", (e) => window.pageKeys.push(e.key));
+	</script>
+</body>
+</html>
