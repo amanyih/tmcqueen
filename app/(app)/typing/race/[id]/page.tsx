@@ -27,7 +27,7 @@ import { LobbySeats } from "@/features/race/components/lobby-seats";
 import { focusPanel, LobbySteps } from "@/features/race/components/lobby-steps";
 import { QuickLobby } from "@/features/race/components/quick-lobby";
 import { RaceCockpit } from "@/features/race/components/race-cockpit";
-import { LiveStandings, RaceHud } from "@/features/race/components/race-hud";
+import { LiveStandings, RaceStrip } from "@/features/race/components/race-hud";
 import { RacePack } from "@/features/race/components/race-pack";
 import { RaceSummary } from "@/features/race/components/race-summary";
 import { useRace, useServerCountdown } from "@/features/race/hooks/use-race";
@@ -495,13 +495,6 @@ function RaceRoom({ meId }: { meId: string }) {
 
 					{racingNow && !inCockpit && (
 						<>
-							<RaceHud
-								rows={rows}
-								meId={me ? meId : undefined}
-								accuracy={liveAccuracy}
-								msLeft={toEnd}
-								started={running}
-							/>
 							<section
 								aria-label="Track"
 								className="rounded-2xl border bg-card p-4"
@@ -541,9 +534,9 @@ function RaceRoom({ meId }: { meId: string }) {
 							) : me ? (
 								<section
 									aria-label="Race text"
-									className="relative overflow-hidden rounded-2xl border bg-card px-6 py-7 md:px-10"
+									className="relative rounded-2xl border bg-card"
 								>
-									<div className="mb-3 flex justify-end">
+									<div className="flex justify-end px-4 pt-4">
 										<button
 											type="button"
 											onClick={() => setCockpit(true)}
@@ -552,11 +545,23 @@ function RaceRoom({ meId }: { meId: string }) {
 											<Maximize2 className="h-3.5 w-3.5" /> Full screen
 										</button>
 									</div>
-									{typingBlock("md")}
+									<div className="flex min-h-[13rem] items-center px-6 pb-6 pt-2 md:px-10 md:pb-8">
+										<div className="w-full">{typingBlock("md")}</div>
+									</div>
+									<RaceStrip
+										rows={rows}
+										meId={meId}
+										accuracy={liveAccuracy}
+										msLeft={toEnd}
+										started={running}
+									/>
 								</section>
 							) : (
 								<p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
-									You&apos;re watching this race. Standings update live.
+									You&apos;re watching this race. Standings update live
+									{toEnd !== null && running
+										? `, ${Math.ceil(toEnd / 1000)}s left.`
+										: "."}
 								</p>
 							)}
 						</>

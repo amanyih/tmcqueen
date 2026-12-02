@@ -45,7 +45,7 @@ export function RaceCountdown({
 
 	return (
 		<div
-			className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/85 backdrop-blur-[2px]"
+			className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-background/85 backdrop-blur-[2px]"
 			aria-live="assertive"
 			data-testid="countdown"
 		>
@@ -56,9 +56,9 @@ export function RaceCountdown({
 							key={i}
 							className={
 								showGo
-									? "h-7 w-7 rounded-full bg-success shadow-[0_0_24px_hsl(var(--success))]"
+									? "h-7 w-7 rounded-full bg-success"
 									: i < lit
-										? "h-7 w-7 rounded-full bg-error shadow-[0_0_24px_hsl(var(--error))]"
+										? "h-7 w-7 rounded-full bg-error"
 										: "h-7 w-7 rounded-full border border-border bg-muted"
 							}
 						/>

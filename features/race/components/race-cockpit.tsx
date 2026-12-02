@@ -1,23 +1,24 @@
 "use client";
 
-import { MessageSquare, Minimize2, Volume2, VolumeX, X } from "lucide-react";
+import { Minimize2, Volume2, VolumeX } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SpeedGauge } from "@/features/practice/components/results/gauges";
+import { Rail } from "@/features/shared/components/filters";
+import { LogoMark } from "@/features/shared/components/Logo";
 import { cn } from "@/lib/utils";
 import type { Standing } from "../lib/standings";
-import { WIN_RULES } from "../rules";
+import { describeRace, WIN_RULES } from "../rules";
 import type { RaceState } from "../types";
-import { LiveStandings, RaceHud } from "./race-hud";
+import { LiveStandings, RaceGap, RaceStrip } from "./race-hud";
 import { RacePack } from "./race-pack";
 import { RaceTrack } from "./race-track";
 
 /**
- * The full-screen race. Same look as the rest of the site (theme tokens,
- * cards, rails), with the navbar and footer out of the way: standings on
- * the left, track and text in the middle, speed and stats on the right.
- * Faint speed lines follow your pace, mistakes ring the text card, and
- * overtakes show as a short banner.
+ * The full-screen race. It is the practice page with the race around it:
+ * a navbar-shaped header, standings on the left, the track and the text
+ * card (with the same strip underneath) in the middle, the rules and chat
+ * on the right. Mistakes ring the text card, and overtakes show as a short
+ * note above it.
  */
 export function RaceCockpit({
 	race,
@@ -50,10 +51,7 @@ export function RaceCockpit({
 	/** The text to type (with its countdown). */
 	children: ReactNode;
 }) {
-	const mine = rows.find((r) => r.racer.id === meId);
-	const wpm = mine?.wpm ?? 0;
 	const rule = WIN_RULES[race.winRule];
-	const [chatOpen, setChatOpen] = useState(false);
 
 	// Ring the text card on each new mistake.
 	const [flash, setFlash] = useState(false);
@@ -68,7 +66,7 @@ export function RaceCockpit({
 		lastMistakes.current = mistakes;
 	}, [mistakes]);
 
-	// Overtake banners fade after a moment.
+	// Overtake notes fade after a moment.
 	const [shown, setShown] = useState(banner);
 	useEffect(() => {
 		setShown(banner);
@@ -86,8 +84,6 @@ export function RaceCockpit({
 		};
 	}, []);
 
-	const speedLines = Math.max(0.5, 5 - wpm / 30);
-
 	return (
 		<div
 			role="dialog"
@@ -95,29 +91,14 @@ export function RaceCockpit({
 			aria-label={`Racing: ${race.name}`}
 			className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-background text-foreground"
 		>
-			{/* Faint speed lines in the accent color; still with reduce motion. */}
-			<div
-				aria-hidden
-				className="pointer-events-none fixed inset-0 animate-speed-lines [background-image:repeating-linear-gradient(90deg,transparent_0_140px,hsl(var(--primary)/0.07)_140px_142px,transparent_142px_260px)] motion-reduce:animate-none"
-				style={{ animationDuration: `${started ? speedLines : 10}s` }}
-			/>
-
-			<header className="sticky top-0 z-10 border-b border-border/70 bg-background/80 backdrop-blur-md">
-				<div className="container flex h-14 items-center gap-3">
-					<div className="min-w-0 flex-1">
-						<p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-primary">
-							<rule.icon className="h-3.5 w-3.5" />
-							{rule.label}
-							{race.winRule === "FIRST_PAST_POST" &&
-								` · ≥ ${race.minAccuracy}%`}
-						</p>
-						<h1 className="truncate text-sm font-semibold">{race.name}</h1>
+			<header className="sticky top-0 z-10 border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
+				<div className="container flex h-14 items-center gap-4">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
+						<LogoMark className="shrink-0" />
+						<span aria-hidden className="h-5 w-px bg-border" />
+						<h1 className="truncate text-sm font-medium">{race.name}</h1>
 					</div>
-					<p className="font-mono text-2xl tabular-nums">
-						<span className="sr-only">Time left </span>
-						{msLeft === null ? "" : `${Math.ceil(msLeft / 1000)}s`}
-					</p>
-					<div className="flex flex-1 items-center justify-end gap-1">
+					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
 							size="icon"
@@ -133,15 +114,6 @@ export function RaceCockpit({
 								<VolumeX className="h-4 w-4" />
 							)}
 						</Button>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={() => setChatOpen((o) => !o)}
-							aria-label="Chat"
-							aria-pressed={chatOpen}
-						>
-							<MessageSquare className="h-4 w-4" />
-						</Button>
 						<Button variant="outline" size="sm" onClick={onExit}>
 							<Minimize2 className="h-4 w-4 sm:mr-1.5" />
 							<span className="sr-only sm:not-sr-only">Exit full screen</span>
@@ -150,12 +122,12 @@ export function RaceCockpit({
 				</div>
 			</header>
 
-			<div className="container relative grid flex-1 grid-cols-[minmax(0,1fr)] gap-5 py-5 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_18rem]">
-				<aside className="order-3 lg:order-none lg:self-start">
+			<div className="container grid flex-1 grid-cols-[minmax(0,1fr)] gap-6 py-6 md:py-8 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem]">
+				<aside className="order-2 space-y-4 lg:order-none lg:self-start">
 					<LiveStandings rows={rows} meId={meId} started={started} />
 				</aside>
 
-				<div className="order-1 min-w-0 space-y-5 lg:order-none">
+				<div className="order-1 min-w-0 space-y-6 lg:order-none">
 					<section
 						aria-label="Track"
 						className="rounded-2xl border bg-card p-4"
@@ -169,17 +141,17 @@ export function RaceCockpit({
 					<section
 						aria-label="Race text"
 						className={cn(
-							"relative rounded-2xl border bg-card px-5 py-8 transition-shadow duration-200 sm:px-8 md:px-12 md:py-12",
+							"relative rounded-2xl border bg-card transition-shadow duration-200",
 							flash && "ring-2 ring-error/70",
 						)}
 					>
 						{shown && (
-							<div className="pointer-events-none absolute inset-x-4 -top-4 z-10 flex justify-center">
+							<div className="pointer-events-none absolute inset-x-4 -top-4 z-20 flex justify-center">
 								<p
 									key={shown.at}
 									aria-live="polite"
 									className={cn(
-										"rounded-full border px-4 py-1.5 text-sm font-medium shadow-md animate-pop-in",
+										"rounded-full border px-4 py-1.5 text-sm font-medium shadow-sm animate-pop-in",
 										shown.tone === "up"
 											? "border-primary/40 bg-primary text-primary-foreground"
 											: "bg-popover text-popover-foreground",
@@ -189,44 +161,34 @@ export function RaceCockpit({
 								</p>
 							</div>
 						)}
-						{children}
+						<div className="flex min-h-[15rem] items-center px-6 pb-6 pt-7 md:px-10 md:pb-8 md:pt-10 2xl:min-h-[18rem]">
+							<div className="w-full">{children}</div>
+						</div>
+						<RaceStrip
+							rows={rows}
+							meId={meId}
+							accuracy={accuracy}
+							msLeft={msLeft}
+							started={started}
+						/>
 					</section>
 				</div>
 
-				<aside className="order-2 space-y-4 lg:col-start-2 lg:order-none xl:col-start-auto xl:self-start">
-					<div className="hidden justify-center rounded-2xl border bg-card p-4 xl:flex">
-						<SpeedGauge wpm={wpm} best={mine?.racer.bestWpm ?? null} />
-					</div>
-					<RaceHud
-						rows={rows}
-						meId={meId}
-						accuracy={accuracy}
-						msLeft={msLeft}
-						started={started}
-						className="grid-cols-3 gap-2 sm:gap-3 xl:grid-cols-2 2xl:grid-cols-2"
-					/>
+				<aside className="order-3 space-y-4 lg:col-start-2 lg:order-none xl:col-start-auto xl:self-start">
+					<Rail title="How this race is won">
+						<p className="flex items-center gap-2 text-sm font-medium">
+							<rule.icon className="h-4 w-4 text-primary" />
+							{rule.label}
+						</p>
+						<p className="mt-1 text-sm text-muted-foreground">{rule.explain}</p>
+						<p className="mt-2 text-xs text-subtle">{describeRace(race)}</p>
+						<div className="mt-3 border-t pt-3">
+							<RaceGap rows={rows} meId={meId} started={started} />
+						</div>
+					</Rail>
+					{chat}
 				</aside>
 			</div>
-
-			{chatOpen && (
-				<aside
-					aria-label="Race chat"
-					className="fixed bottom-0 right-0 top-14 z-20 flex w-80 max-w-full flex-col border-l bg-background shadow-xl animate-in slide-in-from-right"
-				>
-					<Button
-						variant="ghost"
-						size="icon"
-						onClick={() => setChatOpen(false)}
-						aria-label="Close chat"
-						className="absolute right-4 top-4 z-10 h-7 w-7"
-					>
-						<X className="h-4 w-4" />
-					</Button>
-					<div className="min-h-0 flex-1 p-3 [&>section]:h-full [&>section]:border-0 [&>section]:bg-transparent">
-						{chat}
-					</div>
-				</aside>
-			)}
 		</div>
 	);
 }

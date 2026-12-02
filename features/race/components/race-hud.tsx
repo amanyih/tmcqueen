@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag, WifiOff } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
 	focusRows,
@@ -12,109 +12,115 @@ import {
 import { GhostTag } from "./ghost-tag";
 import { RacerAvatar } from "./racer-avatar";
 
-function Tile({
-	label,
-	value,
-	tone,
-}: {
-	label: string;
-	value: React.ReactNode;
-	tone?: "hot";
-}) {
+function Readout({ label, value }: { label: string; value: ReactNode }) {
 	return (
-		<div
-			className={cn(
-				"rounded-2xl border bg-card px-4 py-3",
-				tone === "hot" && "border-primary/40 bg-primary/[0.05]",
-			)}
-		>
+		<div className="min-w-[3.5rem]">
 			<dt className="text-[11px] uppercase tracking-wider text-subtle">
 				{label}
 			</dt>
-			<dd className="mt-0.5 font-mono text-2xl tabular-nums">{value}</dd>
+			<dd className="font-mono text-xl tabular-nums leading-tight">{value}</dd>
 		</div>
 	);
 }
 
-/** Live numbers while racing: place, speed, accuracy, gap, clock. */
-export function RaceHud({
+/**
+ * The strip under the race text, matching the one under a practice test:
+ * time left, place, speed and accuracy, then your line to the flag.
+ */
+export function RaceStrip({
 	rows,
 	meId,
 	accuracy,
 	msLeft,
 	started,
-	className,
 }: {
 	rows: Standing[];
 	meId?: string;
 	accuracy: number | null;
 	msLeft: number | null;
 	started: boolean;
-	/** Grid override (e.g. two columns in a side rail). */
-	className?: string;
+}) {
+	const mine = rows.find((r) => r.racer.id === meId);
+	const pct = Math.min(100, Math.max(0, mine?.percent ?? 0));
+	return (
+		<div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t px-6 py-4 md:px-10">
+			<dl className="flex items-center gap-6" aria-live="off">
+				<Readout
+					label="time"
+					value={msLeft === null ? "–" : `${Math.ceil(msLeft / 1000)}s`}
+				/>
+				<Readout
+					label="place"
+					value={
+						mine && started ? (
+							<>
+								{mine.finished
+									? ordinal(mine.racer.place ?? mine.rank)
+									: `P${mine.rank}`}
+								<span className="text-sm text-muted-foreground">
+									/{rows.length}
+								</span>
+							</>
+						) : (
+							"–"
+						)
+					}
+				/>
+				<Readout
+					label="wpm"
+					value={started ? String(Math.round(mine?.wpm ?? 0)) : "–"}
+				/>
+				<Readout
+					label="acc"
+					value={accuracy === null ? "–" : `${Math.floor(accuracy)}%`}
+				/>
+			</dl>
+			<div
+				className="relative h-6 min-w-[8rem] flex-1"
+				role="progressbar"
+				aria-label="Your progress"
+				aria-valuenow={Math.round(pct)}
+				aria-valuemin={0}
+				aria-valuemax={100}
+			>
+				<div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[repeating-linear-gradient(90deg,hsl(var(--border))_0_6px,transparent_6px_10px)]" />
+				<div
+					className="absolute left-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-primary transition-[width] duration-200 ease-out"
+					style={{ width: `${pct}%` }}
+				/>
+				<div
+					className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.18)] transition-[left] duration-200 ease-out"
+					style={{ left: `${pct}%` }}
+				/>
+				<div className="absolute right-0 top-1/2 h-3 w-1.5 -translate-y-1/2 bg-[repeating-linear-gradient(180deg,hsl(var(--foreground))_0_3px,transparent_3px_6px)] opacity-50" />
+			</div>
+		</div>
+	);
+}
+
+/** Your place and the gap to the racer ahead, for a side rail. */
+export function RaceGap({
+	rows,
+	meId,
+	started,
+}: {
+	rows: Standing[];
+	meId?: string;
+	started: boolean;
 }) {
 	const mine = rows.find((r) => r.racer.id === meId);
 	const gap = gapToLeader(rows, meId);
+	if (!mine) return null;
 	return (
-		<dl
-			className={cn(
-				"grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6",
-				className,
-			)}
-			aria-live="off"
-		>
-			<Tile
-				label="position"
-				tone="hot"
-				value={
-					mine ? (
-						<>
-							{mine.finished
-								? ordinal(mine.racer.place ?? mine.rank)
-								: started
-									? `P${mine.rank}`
-									: "–"}
-							<span className="text-sm text-muted-foreground">
-								/{rows.length}
-							</span>
-						</>
-					) : (
-						"watching"
-					)
-				}
-			/>
-			<Tile
-				label="speed"
-				value={
-					<>
-						{Math.round(mine?.wpm ?? 0)}
-						<span className="ml-1 text-sm text-muted-foreground">wpm</span>
-					</>
-				}
-			/>
-			<Tile
-				label="accuracy"
-				value={accuracy === null ? "–" : `${Math.round(accuracy)}%`}
-			/>
-			<Tile label="progress" value={`${Math.round(mine?.percent ?? 0)}%`} />
-			<Tile
-				label={gap?.leading ? "lead" : "to leader"}
-				value={
-					gap ? (
-						<>
-							{gap.chars}
-							<span className="ml-1 text-sm text-muted-foreground">chars</span>
-						</>
-					) : (
-						"–"
-					)
-				}
-			/>
-			<Tile
-				label="time left"
-				value={msLeft === null ? "–" : `${Math.ceil(msLeft / 1000)}s`}
-			/>
-		</dl>
+		<p className="text-sm text-muted-foreground">
+			{!started
+				? `${rows.length} racers on the grid.`
+				: gap?.leading
+					? `You lead by ${gap.chars} characters.`
+					: gap
+						? `${gap.chars} characters behind the leader.`
+						: "Racing on your own."}
+		</p>
 	);
 }
 
