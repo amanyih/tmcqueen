@@ -1,6 +1,7 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
+import { WebVitals } from "@/features/shared/components/web-vitals";
 import { Providers } from "@/features/shared/providers";
 import {
 	colorSchemeScript,
@@ -55,6 +56,7 @@ export default function RootLayout({
 				<script dangerouslySetInnerHTML={{ __html: colorSchemeScript }} />
 			</head>
 			<body className="flex min-h-screen flex-col bg-background text-foreground">
+				<WebVitals />
 				<Providers>{children}</Providers>
 			</body>
 		</html>

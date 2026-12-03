@@ -35,5 +35,5 @@ COPY --from=build --chown=node:node /app/scripts ./scripts
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:${PORT}/api/auth/ok || exit 1
+  CMD wget -qO- http://127.0.0.1:${PORT}/api/health || exit 1
 CMD ["sh", "-c", "node scripts/migrate.mjs && node_modules/.bin/next start -p ${PORT}"]

@@ -18,7 +18,21 @@ const apiClient = axios.create({
 	timeout: 15_000,
 });
 
+export const REQUEST_ID_HEADER = "x-request-id";
+
+/** A fresh id per call; hudson logs it and echoes it back. */
+export function newRequestId() {
+	if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+		return crypto.randomUUID();
+	}
+	// Plain-http origins other than localhost have no randomUUID.
+	return Array.from({ length: 32 }, () =>
+		Math.floor(Math.random() * 16).toString(16),
+	).join("");
+}
+
 apiClient.interceptors.request.use(async (config) => {
+	config.headers[REQUEST_ID_HEADER] ??= newRequestId();
 	const token = await getHudsonToken();
 
 	if (token) {
@@ -193,7 +207,16 @@ function createApiError(error: unknown): ApiError {
 			error.response?.statusText ||
 			error.message ||
 			"An unexpected error occurred";
-		return new ApiError(message, statusCode, data);
+		const requestId =
+			error.response?.headers?.[REQUEST_ID_HEADER] ??
+			data?.requestId ??
+			error.config?.headers?.[REQUEST_ID_HEADER];
+		return new ApiError(
+			message,
+			statusCode,
+			data,
+			typeof requestId === "string" ? requestId : undefined,
+		);
 	} else {
 		return new ApiError("An unexpected error occurred", 500);
 	}

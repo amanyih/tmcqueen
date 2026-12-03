@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { logger } from "@/lib/logger";
 
 type Mail = {
 	to: string;
@@ -30,8 +31,9 @@ function getTransport() {
  */
 export async function sendMail(mail: Mail) {
 	if (!process.env.SMTP_HOST) {
-		console.info(
-			`[mail] to=${mail.to} subject="${mail.subject}"\n${mail.text}`,
+		logger.info(
+			{ subject: mail.subject },
+			`mail not sent (no SMTP_HOST)\n${mail.text}`,
 		);
 		return;
 	}

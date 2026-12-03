@@ -150,7 +150,8 @@ See `.env.example`. Server: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_U
 `BETTER_AUTH_JWT_ISSUER`/`AUDIENCE`, `SMTP_*`, optional OAuth credentials (social
 buttons only appear when configured), `AUTH_RATE_LIMIT`. Browser (baked in at
 build time): `NEXT_PUBLIC_BETTER_AUTH_URL`, `NEXT_PUBLIC_BACKEND_URL`, optional
-`NEXT_PUBLIC_SOCKET_URL`.
+`NEXT_PUBLIC_SOCKET_URL`. Logs, telemetry and error reports (all optional, off
+by default): see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Project layout
 

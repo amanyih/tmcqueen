@@ -6,7 +6,9 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { resetPasswordEmail, verifyEmail } from "@/lib/email-template";
+import { logger } from "@/lib/logger";
 import { sendMail } from "@/lib/mailer";
+import { serverErrors } from "@/lib/telemetry/errors";
 
 export type SocialProvider = "google" | "github";
 const SOCIAL_PROVIDERS = new Set<string>(["google", "github"]);
@@ -61,10 +63,10 @@ async function claimGuestRaces(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ token }),
 		});
-		if (!res.ok) console.error("Guest claim failed", res.status);
+		if (!res.ok) logger.warn({ status: res.status }, "guest claim failed");
 	} catch (error) {
 		// Never block sign-up over this.
-		console.error("Guest claim failed", error);
+		logger.warn({ err: error }, "guest claim failed");
 	}
 }
 
@@ -105,8 +107,33 @@ async function deleteHudsonData(user: {
 	}
 }
 
+/** Better Auth's own messages, into the site's logs. */
+export const authLogger = {
+	level: "warn" as const,
+	log(
+		level: "info" | "warn" | "error" | "debug",
+		message: string,
+		...args: unknown[]
+	) {
+		const err = args.find((arg) => arg instanceof Error);
+		logger[level](err ? { err } : {}, `auth: ${message}`);
+	},
+};
+
+/**
+ * Better Auth's failures: answers to the visitor (4xx) are normal, anything
+ * else is ours to fix.
+ */
+export function reportAuthError(error: unknown) {
+	if (error instanceof APIError && error.statusCode < 500) return;
+	logger.error({ err: error }, "auth request failed");
+	serverErrors.capture(error, { source: "auth" });
+}
+
 export const auth = betterAuth({
 	baseURL: process.env.BETTER_AUTH_URL,
+	logger: authLogger,
+	onAPIError: { onError: reportAuthError },
 	// On by default in production; AUTH_RATE_LIMIT=off only for test stacks
 	// that create many accounts from one IP.
 	rateLimit: {

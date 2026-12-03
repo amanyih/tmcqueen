@@ -16,7 +16,13 @@ import { ApiError } from "@/types/api-error";
  * The client against a real HTTP server standing in for hudson, so headers,
  * envelopes and status codes go through axios as they do in the browser.
  */
-type Seen = { method: string; url: string; auth?: string; body: string };
+type Seen = {
+	method: string;
+	url: string;
+	auth?: string;
+	requestId?: string;
+	body: string;
+};
 let server: Server;
 let seen: Seen[] = [];
 let reply: (
@@ -52,10 +58,15 @@ beforeAll(async () => {
 			method: req.method ?? "",
 			url: req.url ?? "",
 			auth: req.headers.authorization,
+			requestId: req.headers["x-request-id"] as string | undefined,
 			body,
 		});
 		const { status, json } = reply(req, body);
-		res.writeHead(status, { "content-type": "application/json" });
+		// Like hudson: the id is echoed back.
+		res.writeHead(status, {
+			"content-type": "application/json",
+			"x-request-id": req.headers["x-request-id"] ?? "server-made",
+		});
 		res.end(JSON.stringify(json));
 	});
 	await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -204,6 +215,47 @@ describe("api client", () => {
 		expect(error).toMatchObject({
 			statusCode: 500,
 			message: expect.stringContaining("ECONNREFUSED"),
+		});
+		// No answer, no data: not something to report as hudson's fault.
+		expect(error.data).toBeUndefined();
+		// The id it was sent with, to match a proxy's logs.
+		expect(error.requestId).toMatch(/^[0-9a-f-]{32,36}$/);
+	});
+
+	describe("request ids", () => {
+		it("gives every call its own id", async () => {
+			await client.get("/a");
+			await client.post("/b", {});
+			const [a, b] = seen.map((s) => s.requestId);
+			expect(a).toMatch(/^[0-9a-f-]{36}$/);
+			expect(b).toMatch(/^[0-9a-f-]{36}$/);
+			expect(a).not.toBe(b);
+		});
+
+		it("keeps an id the caller chose", async () => {
+			await client.get("/a", { headers: { "x-request-id": "mine-1" } });
+			expect(seen[0].requestId).toBe("mine-1");
+		});
+
+		it("puts the id on errors, as hudson echoed it", async () => {
+			reply = () => ({ status: 500, json: { message: "Boom" } });
+			const error = (await client.get("/x").catch((e) => e)) as ApiError;
+			expect(error.requestId).toBe(seen[0].requestId);
+		});
+
+		it("makes ids without randomUUID (plain-http origins)", () => {
+			vi.stubGlobal("crypto", {});
+			try {
+				const ids = new Set(
+					Array.from({ length: 20 }, () => client.newRequestId()),
+				);
+				expect(ids.size).toBe(20);
+				for (const id of ids) expect(id).toMatch(/^[0-9a-f]{32}$/);
+			} finally {
+				vi.unstubAllGlobals();
+				vi.stubGlobal("window", globalThis);
+				vi.stubGlobal("fetch", tokenFetch);
+			}
 		});
 	});
 });

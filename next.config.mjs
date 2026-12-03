@@ -1,5 +1,6 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import pkg from "./package.json" with { type: "json" };
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
 const dev = process.env.NODE_ENV !== "production";
@@ -43,10 +44,23 @@ const csp = [
 	"form-action 'self'",
 	"frame-ancestors 'none'",
 	...(dev ? [] : ["upgrade-insecure-requests"]),
+	// Violations are reported only where CSP_REPORT_URI says (e.g. Sentry's
+	// security endpoint for the project).
+	...(process.env.CSP_REPORT_URI
+		? [`report-uri ${process.env.CSP_REPORT_URI}`, "report-to csp"]
+		: []),
 ].join("; ");
 
 const securityHeaders = [
 	{ key: "Content-Security-Policy", value: csp },
+	...(process.env.CSP_REPORT_URI
+		? [
+				{
+					key: "Reporting-Endpoints",
+					value: `csp="${process.env.CSP_REPORT_URI}"`,
+				},
+			]
+		: []),
 	// Browsers only honour this over HTTPS, so it's safe to always send.
 	{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 	{ key: "X-Content-Type-Options", value: "nosniff" },
@@ -63,6 +77,19 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	outputFileTracingRoot: projectRoot,
+	// The build's name in browser error reports (GIT_SHA from the image build).
+	env: {
+		NEXT_PUBLIC_RELEASE: process.env.GIT_SHA || `tmcqueen@${pkg.version}`,
+	},
+	// Loaded by Node at runtime, not bundled (they patch modules as they load).
+	serverExternalPackages: [
+		"@opentelemetry/sdk-node",
+		"@opentelemetry/instrumentation-http",
+		"@opentelemetry/instrumentation-pg",
+		"@opentelemetry/instrumentation-runtime-node",
+		"@opentelemetry/instrumentation-undici",
+		"@sentry/node",
+	],
 	poweredByHeader: false,
 	turbopack: {
 		root: projectRoot,

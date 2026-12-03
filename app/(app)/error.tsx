@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { StatusPage } from "@/features/shared/components/status-page";
+import { useErrorReference } from "@/lib/telemetry/use-error-reference";
 
 /** Something on a page broke; the navbar and footer around it still work. */
 export default function PageError({
@@ -13,12 +13,10 @@ export default function PageError({
 	reset: () => void;
 }) {
 	const showFeedback = useFeedback((s) => s.show);
-	useEffect(() => {
-		console.error(error);
-	}, [error]);
+	const reference = useErrorReference(error, "page");
 	return (
 		<StatusPage
-			code={error.digest ? `Error ${error.digest}` : "Error"}
+			code={reference ? `Error ${reference}` : "Error"}
 			title="This page hit a problem"
 			actions={[
 				{ label: "Try again", onClick: reset, primary: true },

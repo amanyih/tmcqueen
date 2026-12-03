@@ -24,8 +24,64 @@ docker run -p 3000:3000 \
 
 On start the container applies pending Drizzle migrations
 (`scripts/migrate.mjs`, production dependencies only) and serves on `PORT`
-(default 3000) as the unprivileged `node` user. `GET /api/auth/ok` is the health
-check.
+(default 3000) as the unprivileged `node` user.
+
+Health probes (public, not traced):
+
+- `GET /api/health`: the server is answering. Use it for restarts (the image's
+  `HEALTHCHECK` uses it).
+- `GET /api/health?ready=1`: 503 while the database is unreachable. Route
+  traffic on it.
+
+## Logs
+
+One JSON object per line on stdout, at `LOG_LEVEL` (default `info`), with
+`service: "tmcqueen"`. Render, route handler and server action failures are
+logged once at `error` with their route, digest and stack. Lines written while
+serving a request carry its `trace_id`/`span_id`. Passwords, tokens, emails,
+cookies and headers are never logged. Without `SMTP_HOST`, mail is logged
+(subject and text, not the recipient) instead of sent.
+
+## Telemetry and error reports
+
+All of it is off until configured.
+
+- **Traces, metrics and logs** (OpenTelemetry, standard settings): set
+  `OTEL_EXPORTER_OTLP_ENDPOINT` (and `OTEL_EXPORTER_OTLP_HEADERS` for a hosted
+  backend). Next.js's route spans, calls to hudson (which continue the trace
+  there through `traceparent`) and Better Auth's Postgres queries are traced.
+  Metrics include `http.server.request.duration`, runtime health
+  (`nodejs.eventloop.*`, `v8js.*`) and visitors' web vitals
+  (`tmcqueen.webvital.{lcp,inp,cls,fcp,ttfb}` by route and rating). Logs are
+  shipped too (`OTEL_LOGS_EXPORTER=none` keeps them on stdout only).
+  `OTEL_SDK_DISABLED=true` switches it all off.
+- **Web vitals** are measured in the browser and posted to `/api/vitals` on
+  this site; nothing goes to a third party. Pages are named by route
+  (`/u/[handle]`), never by URL, and crawlers are ignored.
+- **Server error reports** go to Sentry when `SENTRY_DSN` is set (runtime):
+  render and route failures, tagged with the route, the digest shown on the
+  error page and the trace id, and unexpected Better Auth errors.
+- **Browser error reports** need `NEXT_PUBLIC_SENTRY_DSN` at build time (it is
+  public by design). They go through this site (`POST /monitoring`, which only
+  forwards to that DSN's project), so they aren't blocked and the CSP stays
+  `'self'`. The SDK loads only when this is set. Reported: uncaught errors,
+  error pages, hudson 5xx answers (tagged with hudson's `request_id`), not
+  4xx or lost connections. Optional `NEXT_PUBLIC_DEPLOYMENT_ENVIRONMENT`.
+- Reports name the user by id only, without request data, query strings,
+  breadcrumbs or emails.
+- `GIT_SHA` names the build (`service.version`, the Sentry release; set it at
+  build time for browser reports).
+- `CSP_REPORT_URI` (build time, optional) sends CSP violation reports there,
+  e.g. Sentry's security endpoint for the project. Off by default: reports
+  include the page URL.
+
+### Following a failure
+
+The error page shows a reference: the server's digest (search the logs or
+Sentry's `digest` tag) or the browser report's id. A bug report sent within
+ten minutes of an error attaches it, or the failed hudson call's request id,
+which hudson logs as `requestId`. From a Sentry issue, its `trace_id` tag
+opens the trace, and the trace id finds both services' log lines.
 
 ## Required release checks
 

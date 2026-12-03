@@ -240,12 +240,18 @@ export class Hudson {
 	}
 }
 
+/** As hudson answers: requested headers allowed, its request id echoed. */
 function corsHeaders(request: Request) {
-	const origin = request.headers().origin ?? "*";
+	const headers = request.headers();
 	return {
-		"access-control-allow-origin": origin,
+		"access-control-allow-origin": headers.origin ?? "*",
 		"access-control-allow-credentials": "true",
 		"access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
-		"access-control-allow-headers": "authorization,content-type",
+		"access-control-allow-headers":
+			headers["access-control-request-headers"] ?? "authorization,content-type",
+		"access-control-expose-headers": "x-request-id",
+		...(headers["x-request-id"]
+			? { "x-request-id": headers["x-request-id"] }
+			: {}),
 	};
 }

@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAccount } from "@/features/account/use-account";
 import { post } from "@/lib/api-client";
+import { errorReporter } from "@/lib/telemetry/client";
 import { cn } from "@/lib/utils";
 
 export type FeedbackKind = "bug" | "idea" | "other";
@@ -74,6 +75,9 @@ export function FeedbackDialog() {
 		if (open) setKind(initialKind);
 	}, [open, initialKind]);
 	const meta = KINDS.find((k) => k.id === kind) ?? KINDS[0];
+	// The last error's reference (if recent) goes with a bug report.
+	const reference =
+		open && kind === "bug" ? errorReporter.recentReference() : undefined;
 
 	const send = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -81,7 +85,9 @@ export function FeedbackDialog() {
 		try {
 			await post("/feedback", {
 				kind,
-				message: message.trim(),
+				message: reference
+					? `${message.trim()}\n\nError reference: ${reference}`
+					: message.trim(),
 				page: pathname,
 				...(!signedIn && email.trim() ? { email: email.trim() } : {}),
 			});
@@ -107,7 +113,15 @@ export function FeedbackDialog() {
 					<DialogTitle>Report a bug or share an idea</DialogTitle>
 					<DialogDescription>
 						It goes straight to the people building Keys. We attach the page
-						you&apos;re on.
+						you&apos;re on
+						{reference ? (
+							<>
+								{" "}
+								and the error&apos;s reference,{" "}
+								<span className="font-mono">{reference}</span>
+							</>
+						) : null}
+						.
 					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={send} className="space-y-3">
