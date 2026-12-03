@@ -53,7 +53,7 @@ function Tile({
 				<span className="font-mono text-2xl tabular-nums">{value}</span>
 				{delta}
 			</dd>
-			{sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
+			{sub && <dd className="mt-1 text-xs text-muted-foreground">{sub}</dd>}
 		</div>
 	);
 }

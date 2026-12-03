@@ -187,8 +187,11 @@ function Tile({
 	value: ReactNode;
 	hint?: string;
 }) {
+	// The dt/dd pair stays a direct child of the dl's div, tooltip or not.
 	const body = (
-		<div className="rounded-xl bg-surface px-3.5 py-3">
+		<div
+			className={cn("rounded-xl bg-surface px-3.5 py-3", hint && "cursor-help")}
+		>
 			<dt className="text-[11px] uppercase tracking-wider text-subtle">
 				{label}
 			</dt>
@@ -198,9 +201,7 @@ function Tile({
 	if (!hint) return body;
 	return (
 		<Tooltip>
-			<TooltipTrigger asChild>
-				<div className="cursor-help">{body}</div>
-			</TooltipTrigger>
+			<TooltipTrigger asChild>{body}</TooltipTrigger>
 			<TooltipContent>{hint}</TooltipContent>
 		</Tooltip>
 	);

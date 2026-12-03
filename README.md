@@ -109,22 +109,39 @@ leaderboards, profiles and races. Verification/reset emails land in Mailpit.
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js dev / production build / serve |
 | `pnpm lint` / `pnpm lint:fix` | Biome |
 | `pnpm typecheck` | `tsc` |
-| `pnpm test` | Unit tests (Vitest): typing engine and metrics, race standings, URL params, pending results, redirects |
-| `pnpm test:e2e` | Playwright against the dev stack (see below) |
+| `pnpm test` | Unit tests (Vitest): typing engine and metrics, text generation (drills, lessons, adaptive), race standings, API client, URL params, pending results, redirects |
+| `pnpm test:e2e` | Playwright, every page against a mocked backend (see below) |
+| `pnpm test:integration` | Playwright against the real stack (see below) |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle migrations for the auth schema (`features/auth/db/schema.ts`) |
 | `pnpm db:migrate:prod` | Apply migrations with production dependencies only |
 
-### End-to-end tests
+### Browser tests
 
-With the dev stack running (`pnpm dev`, Hudson, Mailpit), `pnpm test:e2e` covers
-sign-up/verify/reset, practice and lap reports, guest result saving, friends and
-invites, two-browser races (join prompt, placements, rematch), leaderboards,
-profiles, settings and notifications. Specs that need Hudson or Mailpit skip themselves when those
+`pnpm test:e2e` runs every page in Chromium against mocks, so it needs only the
+site itself (it starts `pnpm dev`, or reuses one on :3000). Hudson's REST API,
+Better Auth's `/api/auth/*` and the socket.io server are replaced per test, which
+makes slow, failing and racing responses easy to reproduce. Each test runs as an
+account (`test.use({ account: "member" })`: visitor, member, unverified,
+newcomer, admin or guest) and fails if the page calls an endpoint nothing
+mocked, throws, or (where checked) has an axe accessibility violation.
+
+```
+tests/e2e/           specs, one per page or feature (practice/, race/ …)
+tests/pages/         page objects: the locators a spec reads by
+tests/fixtures/      typed API responses (people, races, results, …)
+tests/support/       the mocks: hudson.ts, auth.ts, socket-io.ts, race-room.ts,
+                     defaults.ts (every endpoint's default answer), test.ts
+tests/integration/   full-stack flows
+```
+
+`pnpm test:integration` drives the real stack (`pnpm dev`, Hudson, Mailpit):
+sign-up/verify/reset by email, saving results, friends and invites, two-browser
+races and sharing. Specs that need Hudson or Mailpit skip themselves when those
 aren't reachable. To test a deployed stack instead:
 
 ```sh
 E2E_BASE_URL=http://localhost:3100 HUDSON_URL=http://localhost:5100/api \
-MAILPIT_URL=http://localhost:8125 pnpm test:e2e
+MAILPIT_URL=http://localhost:8125 pnpm test:integration
 ```
 
 ## Configuration
@@ -144,7 +161,8 @@ features/<feature>/  components, hooks, engine and types per feature
   race/hooks         useRace: socket state, actions and live progress
 lib/                 auth (server/client), api-client, sockets, analyzer, words
 proxy.ts             redirects signed-out users away from protected pages
-tests/e2e            Playwright specs
+tests/e2e            Playwright specs against mocks (tests/pages, fixtures, support)
+tests/integration    Playwright full-stack flows
 ```
 
 Deployment: see [DEPLOYMENT.md](DEPLOYMENT.md).

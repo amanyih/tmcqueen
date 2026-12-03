@@ -6,6 +6,6 @@ export default defineConfig({
 		alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
 	},
 	test: {
-		exclude: ["tests/e2e/**", "extension/**", "node_modules/**", ".next/**"],
+		exclude: ["tests/**", "extension/**", "node_modules/**", ".next/**"],
 	},
 });

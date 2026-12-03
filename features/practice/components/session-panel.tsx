@@ -2,6 +2,7 @@
 
 import { Target, Trophy } from "lucide-react";
 import Link from "next/link";
+import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type Lap, sessionWeakKeys } from "../hooks/use-session-laps";
@@ -15,9 +16,16 @@ function Card({
 	children: React.ReactNode;
 	className?: string;
 }) {
+	const id = useId();
 	return (
-		<section className={cn("rounded-2xl border bg-card p-5", className)}>
-			<h2 className="mb-4 text-xs font-medium uppercase tracking-wider text-subtle">
+		<section
+			aria-labelledby={id}
+			className={cn("rounded-2xl border bg-card p-5", className)}
+		>
+			<h2
+				id={id}
+				className="mb-4 text-xs font-medium uppercase tracking-wider text-subtle"
+			>
 				{title}
 			</h2>
 			{children}

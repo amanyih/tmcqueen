@@ -41,6 +41,8 @@ function Tile({
 }) {
 	return (
 		<motion.div
+			role="group"
+			aria-label={label}
 			initial={{ opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ delay: 0.35 + 0.05 * index, duration: 0.5 }}

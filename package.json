@@ -12,7 +12,8 @@
 		"lint:fix": "biome check --write .",
 		"lint:fix:unsafe": "biome check --write --unsafe .",
 		"test": "vitest run",
-		"test:e2e": "playwright test",
+		"test:e2e": "playwright test --project=ui",
+		"test:integration": "playwright test --project=integration",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
@@ -67,6 +68,7 @@
 		"zustand": "^4.5.7"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@biomejs/biome": "2.3.11",
 		"@playwright/test": "^1.65.2",
 		"@types/node": "^20.19.43",

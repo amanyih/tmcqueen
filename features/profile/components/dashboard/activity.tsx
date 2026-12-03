@@ -53,8 +53,11 @@ export function ActivityCalendar({ data }: { data: Dashboard }) {
 
 	return (
 		<div className="space-y-3">
-			<div
+			<section
 				className="overflow-x-auto pb-1"
+				aria-label="Practice calendar"
+				// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
+				tabIndex={0}
 				// Open at today's end of the year when it doesn't fit.
 				ref={(el) => {
 					if (el) el.scrollLeft = el.scrollWidth;
@@ -106,7 +109,7 @@ export function ActivityCalendar({ data }: { data: Dashboard }) {
 						))}
 					</div>
 				</div>
-			</div>
+			</section>
 			<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
 				<span>
 					{total} tests in the last year · {data.calendar.length} active days

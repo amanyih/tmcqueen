@@ -45,7 +45,7 @@ export const ThemeSwitcher = () => {
 				<Button
 					variant="ghost"
 					size="sm"
-					aria-label="Change color scheme"
+					aria-label={`${current?.label ?? "Colors"} color scheme`}
 					className="gap-2 text-muted-foreground"
 				>
 					<Palette size={15} />

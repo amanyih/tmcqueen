@@ -1,257 +1,410 @@
-import { expect, type Page, test } from "@playwright/test";
-import { HUDSON_URL, originHeaders, requireHudson } from "./env";
-import { practiceResult } from "./fixtures/practice-result";
-import { latestLink } from "./mail";
+import type { Page } from "@playwright/test";
+import { GRACE } from "../fixtures/people";
+import { dashboard } from "../fixtures/profile";
+import { FRIENDSHIP_IDS, friendList, noFriends } from "../fixtures/social";
+import { delayed, fail } from "../support/hudson";
+import { expect, test } from "../support/test";
 
-requireHudson();
+const identity = (page: Page) => page.getByRole("region", { name: "Profile" });
+const kpi = (page: Page, label: string) =>
+	page.getByRole("term").filter({ hasText: label }).locator("..");
 
-// Requires tmcqueen + hudson dev servers.
-
-async function signUp(page: Page, name: string, { verify = false } = {}) {
-	const email = `e2e-profile-${crypto.randomUUID()}@example.test`;
-	const res = await page.request.post("/api/auth/sign-up/email", {
-		data: {
-			email,
-			password: "password123",
-			name,
-		},
-		headers: originHeaders,
+test.describe("profile", () => {
+	test("visitors are sent to sign in", async ({ page }) => {
+		await page.goto("/profile");
+		await expect(page).toHaveURL(/\/login\?callbackURL=%2Fprofile/);
 	});
-	expect(res.ok(), await res.text()).toBe(true);
-	const { token } = await (await page.request.get("/api/auth/token")).json();
-	const headers = { Authorization: `Bearer ${token}` };
-	// The newcomer tour would cover the page once there's a result.
-	const tour = await page.request.patch(`${HUDSON_URL}/user/me/preferences`, {
-		headers,
-		data: { tourDone: true },
-	});
-	expect(tour.ok(), await tour.text()).toBe(true);
-	// Only verified accounts are ranked.
-	if (verify) await page.goto(await latestLink(email, /Confirm your email/));
-	return headers;
-}
 
-/** Saves a result whose numbers add up, so the API's checks accept it. */
-async function saveResult(
-	page: Page,
-	headers: Record<string, string>,
-	wpm: number,
-) {
-	const res = await page.request.post(`${HUDSON_URL}/result`, {
-		headers,
-		data: practiceResult({
-			wpm,
-			accuracy: 97,
-			mode: "WORDS",
-			submode: 50,
-			duration: 40_000,
-			testLanguage: "amharic",
-		}),
-	});
-	expect(res.ok(), await res.text()).toBe(true);
-}
+	test.describe("signed in", () => {
+		test.use({ account: "member" });
 
-test("saved practice defaults load when opening practice", async ({ page }) => {
-	await signUp(page, "Defaults");
-	await page.goto("/settings");
-	await page.getByRole("radio", { name: "Words", exact: true }).click();
-	await expect(page.getByText("Saved").first()).toBeVisible();
-	await page.getByRole("radio", { name: "100 words" }).click();
-	await expect(page.getByRole("radio", { name: "100 words" })).toHaveAttribute(
-		"data-state",
-		"on",
-	);
-
-	await page.goto("/typing/practice");
-	await expect(page).toHaveURL(/mode=words&subMode=100/);
-
-	// An explicit URL still wins over the saved default.
-	await page.goto("/typing/practice?subMode=60");
-	await expect(page.getByRole("button", { name: "Test length" })).toHaveText(
-		/for 1 minute/,
-	);
-});
-
-test("leaderboard filters by test and links to public profiles", async ({
-	page,
-}) => {
-	const name = `Sprinter ${crypto.randomUUID().slice(0, 6)}`;
-	const headers = await signUp(page, name, { verify: true });
-	await saveResult(page, headers, 88);
-
-	await page.goto("/leaderboard");
-	// Retry until hydrated: an early click can land before React does.
-	await expect(async () => {
-		await page.getByRole("radio", { name: "Words", exact: true }).click();
-		await expect(page.getByRole("button", { name: "50 words" })).toBeVisible({
-			timeout: 2_000,
+		test("the identity card shows who you are and your progress", async ({
+			page,
+		}) => {
+			await page.goto("/profile");
+			const card = identity(page);
+			await expect(
+				card.getByRole("heading", { level: 1, name: "Ada Lovelace" }),
+			).toBeVisible();
+			await expect(card).toContainText("@ada_lovelace");
+			await expect(card).toContainText("Analytical engine enthusiast.");
+			await expect(card).toContainText("Typing since Sep 2026");
+			// 2,450 XP: level 4 runs from 1,500 to 2,500.
+			await expect(card).toContainText("2,450 XP");
+			await expect(card).toContainText("Level 4");
+			await expect(card).toContainText("50 to level 5");
+			await expect(
+				card.getByRole("progressbar", { name: "Progress to next level" }),
+			).toHaveAttribute("aria-valuenow", "95");
+			await expect(kpi(page, "best").first()).toContainText("92");
+			await expect(card).toContainText(/148\s*tests/);
+			await expect(card).toContainText("Badges · 3");
+			await expect(card).not.toContainText("Unverified");
+			await expect(
+				card.getByRole("link", { name: "Full history" }),
+			).toHaveAttribute("href", "/profile/history");
 		});
-	}).toPass({ timeout: 30_000 });
-	await page.getByRole("button", { name: "50 words" }).click();
-	await page.getByRole("button", { name: "Language" }).click();
-	await page.getByRole("option", { name: /Amharic/ }).click();
-	const row = page
-		.getByRole("table", { name: "Leaderboard" })
-		.getByRole("row")
-		.filter({ hasText: name });
-	await expect(row).toContainText("88");
-	await expect(row).toContainText("you");
-	// Your standing on this board.
-	await expect(
-		page.getByRole("region", { name: "Your standing" }),
-	).toContainText(/#\d+/);
 
-	await row.getByRole("link", { name }).click();
-	// Usernames are generated (e.g. fleet_puffin_1879).
-	await expect(page).toHaveURL(/\/u\/[a-z0-9_]{3,20}$/);
-	await expect(page.getByRole("heading", { name })).toBeVisible();
-	// Public profiles show headline numbers, not private typing data.
-	await expect(page.getByText("best speed")).toBeVisible();
-	await expect(page.getByText(/only visible to their owner/)).toBeVisible();
-	await expect(page.getByText(/^Keyboard · /)).toHaveCount(0);
-	await expect(page.getByRole("link", { name: "Full history" })).toHaveCount(0);
-	await page.getByRole("tab", { name: "Badges" }).click();
-	await expect(
-		page.getByRole("tabpanel").getByText("Accuracy Master"),
-	).toBeVisible();
-});
+		test("headline numbers for the last 30 days", async ({ page, hudson }) => {
+			await page.goto("/profile");
+			await expect(kpi(page, "avg speed")).toContainText("78");
+			await expect(kpi(page, "avg speed")).toContainText("up");
+			await expect(kpi(page, "avg speed")).toContainText(
+				"7d 82 · 30d 80 · all 78",
+			);
+			await expect(kpi(page, "best speed")).toContainText(
+				"All-time best 92 wpm",
+			);
+			await expect(kpi(page, "accuracy")).toContainText("96.2%");
+			await expect(kpi(page, "accuracy")).toContainText(
+				"Consistency 75% · raw 84",
+			);
+			await expect(kpi(page, "practice")).toContainText("148");
+			await expect(kpi(page, "practice")).toContainText("last 30 days");
+			await expect(kpi(page, "streak")).toContainText("Longest 11");
+			const asked = hudson.calls("GET", "/dashboard/me")[0];
+			expect(asked.query.get("range")).toBe("30d");
+			expect(asked.query.has("tz")).toBe(true);
+		});
 
-test("profile shows stats and can be edited", async ({ page }) => {
-	const headers = await signUp(page, "Editor");
-	for (const wpm of [40, 55, 61]) await saveResult(page, headers, wpm);
+		test("filters ask for that slice of your practice", async ({
+			page,
+			hudson,
+		}) => {
+			await page.goto("/profile");
+			await expect(kpi(page, "avg speed")).toContainText("78");
+			const asked = (want: Record<string, string>) =>
+				hudson.next("GET", "/dashboard/me", {
+					where: (r) =>
+						Object.entries(want).every(([k, v]) => r.query.get(k) === v),
+				});
 
-	await page.goto("/profile");
-	const identity = page.getByRole("region", { name: "Profile" });
-	await expect(identity).toContainText("61");
-	await expect(identity).toContainText("3");
-	// Dashboard: best speed, a breakdown row and the keyboard section.
-	await expect(page.getByText("best speed").locator("..")).toContainText("61");
-	await expect(page.getByRole("table", { name: "By test" })).toContainText(
-		"50 words",
-	);
-	await expect(page.getByText(/^Keyboard · /)).toBeVisible();
+			let next = asked({ range: "7d" });
+			await page.getByRole("radio", { name: "7d" }).click();
+			await next;
+			await expect(kpi(page, "practice")).toContainText("last 7 days");
 
-	await page.getByRole("button", { name: "Edit profile" }).click();
-	await page.getByLabel("Display name").fill("Edited Racer");
-	await page.getByLabel("Bio").fill("Ka-chow!");
-	await page.getByRole("button", { name: "Save" }).click();
-	await expect(
-		page.getByRole("heading", { name: "Edited Racer" }),
-	).toBeVisible();
-	await expect(page.getByText("Ka-chow!")).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Account menu" }),
-	).toContainText("ER");
-});
+			next = asked({ range: "7d", language: "spanish" });
+			await page.getByRole("button", { name: "Language", exact: true }).click();
+			await page.getByRole("menuitemradio", { name: /Spanish/ }).click();
+			await next;
 
-test("guests see public pages but no bell; signed-in users get notifications", async ({
-	page,
-}) => {
-	await page.goto("/leaderboard");
-	await expect(page.getByRole("button", { name: /Notifications/ })).toHaveCount(
-		0,
-	);
+			next = asked({ range: "7d", language: "spanish", kind: "ranked" });
+			await page.getByRole("button", { name: "Practice" }).click();
+			await page
+				.getByRole("menuitemradio", { name: "Tests that count for bests" })
+				.click();
+			await next;
+		});
 
-	const headers = await signUp(page, "Notified");
-	await page.goto("/typing/practice");
-	await expect(
-		page.getByRole("button", { name: "Notifications" }),
-	).toBeVisible();
+		test("the last numbers stay while new ones load", async ({
+			page,
+			hudson,
+		}) => {
+			await page.goto("/profile");
+			await expect(kpi(page, "avg speed")).toContainText("78");
+			hudson.get(
+				"/dashboard/me",
+				delayed(
+					dashboard({ kpis: { ...dashboard().kpis, avgWpm: 81.2 } }),
+					1500,
+				),
+			);
+			await page.getByRole("radio", { name: "7d" }).click();
+			await expect(page.locator("[aria-busy=true]")).toBeVisible();
+			await expect(kpi(page, "avg speed")).toContainText("78");
+			await expect(kpi(page, "avg speed")).toContainText("81");
+			await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+		});
 
-	// Unlocking badges in another "tab" updates the bell live.
-	await saveResult(page, headers, 70);
-	await expect(
-		page.getByRole("button", { name: /Notifications \(\d+ unread\)/ }),
-	).toBeVisible();
-	await page.getByRole("button", { name: /Notifications/ }).click();
-	await expect(
-		page.getByRole("button", { name: /^Badge unlocked: 50 WPM/ }),
-	).toBeVisible();
-	await page.getByRole("button", { name: "Mark all as read" }).click();
-	await expect(
-		page.getByRole("button", { name: "Mark all as read" }),
-	).toBeDisabled();
-	await page.keyboard.press("Escape");
-	await expect(
-		page.getByRole("button", { name: "Notifications", exact: true }),
-	).toBeVisible();
+		test("a failed dashboard says why", async ({ page, hudson }) => {
+			hudson.get("/dashboard/me", fail(500, "Stats are rebuilding"));
+			await page.goto("/profile");
+			await expect(
+				page.getByText("Couldn't load these stats: Stats are rebuilding"),
+			).toBeVisible();
+			// The identity card doesn't depend on it.
+			await expect(identity(page)).toContainText("Ada Lovelace");
+		});
 
-	// Clicking a notification closes the sheet and follows its link.
-	await page
-		.getByRole("button", { name: "Notifications", exact: true })
-		.click();
-	await page.getByRole("button", { name: /^Badge unlocked: 50 WPM/ }).click();
-	await expect(page.getByRole("dialog")).toBeHidden();
-	await expect(page).toHaveURL(/\/profile$/);
-});
+		test("a failed profile says why", async ({ page, hudson }) => {
+			hudson.get("/user/me", fail(500, "Profile service down"));
+			await page.goto("/profile");
+			await expect(
+				page.getByText("Couldn't load your profile: Profile service down"),
+			).toBeVisible();
+		});
 
-test("full history sorts, filters and opens a saved lap report", async ({
-	page,
-}) => {
-	const headers = await signUp(page, "Historian");
-	for (const wpm of [42, 77, 58]) await saveResult(page, headers, wpm);
+		test.describe("editing", () => {
+			test("saves name and bio, then shows them", async ({ page, hudson }) => {
+				hudson.patch("/user-data/me", ({ body }) => ({
+					...hudson.state.me.UserData,
+					...body,
+				}));
+				await page.goto("/profile");
+				await page.getByRole("button", { name: "Edit profile" }).click();
+				const dialog = page.getByRole("dialog", { name: "Edit profile" });
+				await expect(dialog).toContainText("No changes yet");
+				await expect(
+					dialog.getByRole("button", { name: "Save changes" }),
+				).toBeDisabled();
 
-	await page.goto("/profile");
-	await page.getByRole("link", { name: "Full history" }).click();
-	await expect(page).toHaveURL(/\/profile\/history$/);
-	const rows = page
-		.getByRole("table", { name: "Practice history" })
-		.locator("tbody tr");
-	await expect(rows).toHaveCount(3);
-	await expect(page.getByText("1–3 of 3")).toBeVisible();
+				await dialog.getByLabel("Display name").fill("Countess Ada");
+				await dialog.getByLabel("Bio").fill("First programmer.");
+				await expect(dialog).toContainText("Unsaved changes");
+				await expect(dialog).toContainText("12/32");
+				hudson.get("/user/me", () => ({
+					...hudson.state.me,
+					UserData: {
+						...hudson.state.me.UserData,
+						displayName: "Countess Ada",
+						bio: "First programmer.",
+					},
+				}));
+				await dialog.getByRole("button", { name: "Save changes" }).click();
 
-	await page.getByRole("button", { name: "WPM" }).click();
-	await expect(rows.first()).toContainText("77");
-	await page.getByRole("button", { name: "WPM" }).click();
-	await expect(rows.first()).toContainText("42");
+				await expect(page.getByText("Profile updated")).toBeVisible();
+				await expect(dialog).toBeHidden();
+				expect(hudson.calls("PATCH", "/user-data/me")[0].body).toEqual({
+					displayName: "Countess Ada",
+					bio: "First programmer.",
+					avatar: "",
+				});
+				// Username unchanged: not sent.
+				expect(hudson.calls("PATCH", "/user/me/username")).toHaveLength(0);
+				await expect(
+					identity(page).getByRole("heading", { name: "Countess Ada" }),
+				).toBeVisible();
+			});
 
-	// Filters live in the left rail as chips, like the rest of the site.
-	const filters = page.getByRole("region", { name: "Filters" });
-	const practice = filters.getByRole("group", { name: "Practice" });
-	await practice.getByRole("button", { name: "Drill", exact: true }).click();
-	await expect(page.getByText("No results match these filters.")).toBeVisible();
-	await practice.getByRole("button", { name: "All", exact: true }).click();
-	await expect(rows).toHaveCount(3);
+			test("checks a new username before saving it", async ({
+				page,
+				hudson,
+			}) => {
+				hudson.get("/user/username-available", ({ query }) => ({
+					valid: true,
+					available: query.get("u") !== "grace_hopper",
+				}));
+				hudson.patch("/user/me/username", { username: "countess_ada" });
+				hudson.patch("/user-data/me", hudson.state.me.UserData);
+				await page.goto("/profile");
+				await page.getByRole("button", { name: "Edit profile" }).click();
+				const dialog = page.getByRole("dialog", { name: "Edit profile" });
+				const username = dialog.getByLabel("Username");
+				const save = dialog.getByRole("button", { name: "Save changes" });
 
-	// Date presets and a custom calendar range.
-	const date = filters.getByRole("group", { name: "Date" });
-	await date.getByRole("button", { name: "7 days" }).click();
-	await expect(rows).toHaveCount(3);
-	await date.getByRole("button", { name: /Custom/ }).click();
-	const calendar = page.getByRole("dialog");
-	await calendar
-		.getByRole("gridcell", { name: "1", exact: true })
-		.first()
-		.click();
-	await calendar
-		.getByRole("gridcell", { name: "2", exact: true })
-		.first()
-		.click();
-	await expect(page.getByText("No results match these filters.")).toBeVisible();
-	await expect(date.getByRole("button", { name: /– / })).toBeVisible();
-	await filters.getByRole("button", { name: "Clear filters" }).click();
-	await expect(rows).toHaveCount(3);
+				await username.fill("ada");
+				await expect(dialog).toContainText(
+					"5–20 lowercase letters, numbers or underscores",
+				);
+				await expect(username).toHaveAttribute("aria-invalid", "true");
+				await expect(save).toBeDisabled();
 
-	await rows.first().click();
-	await expect(page).toHaveURL(/\/profile\/history\/[0-9a-f-]{36}$/);
-	const report = page.getByRole("region", { name: "Test results" });
-	await expect(report.getByText(/Lap report · /)).toBeVisible();
-	await expect(report.getByRole("button", { name: /Next lap/ })).toHaveCount(0);
+				await username.fill("grace_hopper");
+				await expect(dialog).toContainText("That username is taken");
+				await expect(save).toBeDisabled();
 
-	// History is private: the API refuses it for anyone else.
-	const me = await (
-		await page.request.get(`${HUDSON_URL}/user/me`, { headers })
-	).json();
-	const pub = await page.request.get(
-		`${HUDSON_URL}/dashboard/user/${me.data.username}/history`,
-	);
-	expect(pub.status()).toBe(404);
-});
+				await username.fill("@Countess_Ada");
+				await expect(dialog).toContainText("Available");
+				await expect(
+					hudson.next("GET", "/user/username-available", {
+						past: true,
+						where: (r) => r.query.get("u") === "countess_ada",
+					}),
+				).resolves.toBeTruthy();
+				await save.click();
+				await expect(page.getByText("Profile updated")).toBeVisible();
+				expect(hudson.calls("PATCH", "/user/me/username")[0].body).toEqual({
+					username: "countess_ada",
+				});
+			});
 
-test("the landing page shows your avatar when signed in", async ({ page }) => {
-	await signUp(page, "Landing Avatar");
-	await page.goto("/");
-	await page.getByRole("button", { name: "Account menu" }).click();
-	await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeVisible();
-	await expect(page.getByRole("link", { name: "Your profile" })).toHaveCount(0);
+			test("a failed save keeps the dialog open with the reason", async ({
+				page,
+				hudson,
+			}) => {
+				hudson.patch("/user-data/me", fail(400, "Bio contains a link"));
+				await page.goto("/profile");
+				await page.getByRole("button", { name: "Edit profile" }).click();
+				const dialog = page.getByRole("dialog", { name: "Edit profile" });
+				await dialog.getByLabel("Bio").fill("see https://example.test");
+				await dialog.getByRole("button", { name: "Save changes" }).click();
+				await expect(
+					page.getByText("Could not save your profile"),
+				).toBeVisible();
+				await expect(page.getByText("Bio contains a link")).toBeVisible();
+				await expect(dialog).toBeVisible();
+				await expect(dialog.getByLabel("Bio")).toHaveValue(
+					"see https://example.test",
+				);
+			});
+
+			test("picking an avatar", async ({ page, hudson }) => {
+				hudson.patch("/user-data/me", ({ body }) => ({
+					...hudson.state.me.UserData,
+					...body,
+				}));
+				await page.goto("/profile");
+				await page.getByRole("button", { name: "Edit profile" }).click();
+				const dialog = page.getByRole("dialog", { name: "Edit profile" });
+				await expect(
+					dialog.getByRole("button", { name: "Initials only" }),
+				).toHaveAttribute("aria-pressed", "true");
+				const car = dialog.getByRole("button", { name: "Race car avatar" });
+				await car.click();
+				await expect(car).toHaveAttribute("aria-pressed", "true");
+				await dialog.getByRole("button", { name: "Save changes" }).click();
+				await expect(page.getByText("Profile updated")).toBeVisible();
+				expect(hudson.calls("PATCH", "/user-data/me")[0].body.avatar).not.toBe(
+					"",
+				);
+			});
+		});
+
+		test("badges: earned, locked, and how close you are", async ({ page }) => {
+			await page.goto("/profile");
+			await page.getByRole("tab", { name: "Badges" }).click();
+			const panel = page.getByRole("tabpanel", { name: "Badges" });
+			await expect(panel).toContainText("3 of 7 unlocked");
+			await expect(panel).toContainText("43%");
+			const supersonic = panel
+				.getByRole("listitem")
+				.filter({ hasText: "Supersonic" });
+			await expect(
+				supersonic.getByRole("progressbar", { name: "Supersonic progress" }),
+			).toHaveAttribute("aria-valuenow", "92");
+			await expect(supersonic).toContainText("92 / 100");
+			const overtaker = panel
+				.getByRole("listitem")
+				.filter({ hasText: "Overtaker" });
+			await expect(overtaker.getByRole("progressbar")).toHaveCount(0);
+		});
+
+		test("the identity card's badge link opens the badges tab", async ({
+			page,
+		}) => {
+			await page.goto("/profile");
+			await identity(page).getByRole("button", { name: "See all" }).click();
+			await expect(page.getByRole("tab", { name: "Badges" })).toHaveAttribute(
+				"aria-selected",
+				"true",
+			);
+		});
+
+		test.describe("friends", () => {
+			const panel = (page: Page) =>
+				page.getByRole("tabpanel", { name: "Friends" });
+
+			test("lists requests, friends and sent requests", async ({ page }) => {
+				await page.goto("/profile");
+				await page.getByRole("tab", { name: "Friends" }).click();
+				await expect(panel(page)).toContainText("Requests · 1");
+				await expect(panel(page)).toContainText("Friends · 1");
+				await expect(panel(page)).toContainText("Sent · 1");
+				await expect(
+					panel(page).getByRole("link", { name: /Grace Hopper/ }),
+				).toHaveAttribute("href", `/u/${GRACE.username}`);
+			});
+
+			test("accepting a request", async ({ page, hudson }) => {
+				await page.goto("/profile");
+				await page.getByRole("tab", { name: "Friends" }).click();
+				await expect(panel(page)).toContainText("Requests · 1");
+				hudson.get("/friend", () => {
+					const list = friendList();
+					return {
+						...list,
+						incoming: [],
+						friends: [...list.friends, ...list.incoming],
+					};
+				});
+				await panel(page)
+					.getByRole("button", { name: "Accept @linus_t" })
+					.click();
+				await expect(page.getByText("You're now friends")).toBeVisible();
+				expect(
+					hudson.calls("POST", `/friend/${FRIENDSHIP_IDS.linus}/accept`),
+				).toHaveLength(1);
+				await expect(panel(page)).toContainText("Friends · 2");
+				await expect(panel(page)).not.toContainText("Requests");
+			});
+
+			test("declining, removing and cancelling all end the friendship", async ({
+				page,
+				hudson,
+			}) => {
+				await page.goto("/profile");
+				await page.getByRole("tab", { name: "Friends" }).click();
+				await panel(page)
+					.getByRole("button", { name: "Decline @linus_t" })
+					.click();
+				await panel(page)
+					.getByRole("button", { name: "Remove @grace_hopper" })
+					.click();
+				await panel(page)
+					.getByRole("button", { name: "Cancel request to @margaret_h" })
+					.click();
+				await expect
+					.poll(() =>
+						hudson.calls("DELETE", "/friend/:id").map((r) => r.params.id),
+					)
+					.toEqual([
+						FRIENDSHIP_IDS.linus,
+						FRIENDSHIP_IDS.grace,
+						FRIENDSHIP_IDS.margaret,
+					]);
+			});
+
+			test("adding by username", async ({ page, hudson }) => {
+				hudson.get("/friend", noFriends());
+				hudson.post("/friend/request", {
+					status: "outgoing",
+					friendshipId: FRIENDSHIP_IDS.grace,
+				});
+				await page.goto("/profile");
+				await page.getByRole("tab", { name: "Friends" }).click();
+				const field = panel(page).getByLabel("Friend's username");
+				const add = panel(page).getByRole("button", { name: "Add" });
+				await expect(add).toBeDisabled();
+				await field.fill("@grace_hopper");
+				await add.click();
+				await expect(page.getByText("Request sent")).toBeVisible();
+				await expect(field).toHaveValue("");
+				expect(hudson.calls("POST", "/friend/request")[0].body).toEqual({
+					username: "grace_hopper",
+				});
+			});
+
+			test("an unknown username is reported", async ({ page, hudson }) => {
+				hudson.post(
+					"/friend/request",
+					fail(404, "No player with that username"),
+				);
+				await page.goto("/profile");
+				await page.getByRole("tab", { name: "Friends" }).click();
+				const field = panel(page).getByLabel("Friend's username");
+				await field.fill("nobody_here");
+				await panel(page).getByRole("button", { name: "Add" }).click();
+				await expect(
+					page.getByText("No player with that username"),
+				).toBeVisible();
+				await expect(field).toHaveValue("nobody_here");
+			});
+		});
+
+		test("has no accessibility violations", async ({ page, a11y }) => {
+			await page.goto("/profile");
+			await expect(kpi(page, "avg speed")).toContainText("78");
+			await a11y.check();
+		});
+	});
+
+	test.describe("unverified", () => {
+		test.use({ account: "unverified" });
+
+		test("is marked and asked to verify", async ({ page }) => {
+			await page.goto("/profile");
+			await expect(identity(page)).toContainText("Unverified");
+		});
+	});
 });

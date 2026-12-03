@@ -93,9 +93,12 @@ jobs:
       - run: pnpm run db:migrate
       - run: pnpm run build
       - run: pnpm exec playwright install --with-deps chromium
-      # Hudson-dependent specs skip themselves here; the full stack runs
-      # locally (see README) and Hudson's own CI covers the API.
+      # Every page against a mocked hudson, Better Auth and socket server.
       - run: pnpm run test:e2e
+      # Real flows through Postgres and Mailpit. Hudson-dependent specs skip
+      # themselves here; the full stack runs locally (see README) and
+      # Hudson's own CI covers the API.
+      - run: pnpm run test:integration
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

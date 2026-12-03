@@ -97,7 +97,7 @@ export default function TermsPage() {
 					),
 				},
 				{
-					id: "content",
+					id: "your-content",
 					title: "Your content and ours",
 					body: (
 						<>
