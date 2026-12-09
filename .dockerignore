@@ -12,6 +12,15 @@ npm-debug.log*
 pnpm-debug.log*
 Dockerfile
 tests
+# Unit tests sit next to the code and import helpers from tests/, so they
+# leave with it (the build type-checks every file it is given).
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+playwright.config.ts
+.shots*.mjs
+.seed-*.mjs
+deploy
 .husky
 .vscode
 README.md

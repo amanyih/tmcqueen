@@ -1,7 +1,14 @@
 # TMQueen deployment runbook
 
 TMQueen runs on Node 22 with PostgreSQL (for Better Auth). It is normally deployed
-with Hudson; the workspace `compose.yml` runs the whole stack.
+with Hudson; the workspace `compose.yml` runs the whole stack for development.
+
+Production (one VPS behind its own nginx) uses `deploy/`: `compose.yaml` runs
+both apps and their databases from the published images, `.env.example` lists
+the server's settings, `nginx/` holds a site per host, and `backup.sh` dumps
+both databases nightly. The site is built for its public URLs by
+`.github/workflows/container.yml` (repository variables `SITE_URL`, `API_URL`,
+`CONTACT_EMAIL`, `SENTRY_DSN` override the defaults).
 
 ## Container
 

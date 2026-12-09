@@ -1,0 +1,122 @@
+# Production stack for one VPS: the site (Keys) and its game server (Hudson),
+# each with its own Postgres, behind the host's nginx.
+# Lives at /opt/tmcq on the server, next to a .env made from .env.example.
+#
+#   docker compose pull && docker compose up -d   start / update
+#   docker compose ps                              health of every service
+#   docker compose logs -f site hudson             follow the app logs
+#
+# Only nginx is reachable from outside: the apps listen on 127.0.0.1 and the
+# databases on the compose network alone. (Docker's published ports bypass
+# ufw, so nothing here may publish on 0.0.0.0.)
+
+x-hardening: &hardening
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 200
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-db: &db
+  image: postgres:17-alpine
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  shm_size: 128m
+  mem_limit: 512m
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  site-db:
+    <<: *db
+    environment:
+      POSTGRES_USER: keys
+      POSTGRES_PASSWORD: ${SITE_DB_PASSWORD:?set SITE_DB_PASSWORD in .env}
+      POSTGRES_DB: site
+    volumes:
+      - site_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keys -d site"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hudson-db:
+    <<: *db
+    environment:
+      POSTGRES_USER: hudson
+      POSTGRES_PASSWORD: ${HUDSON_DB_PASSWORD:?set HUDSON_DB_PASSWORD in .env}
+      POSTGRES_DB: hudson
+    volumes:
+      - hudson_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hudson -d hudson"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  site:
+    <<: *hardening
+    image: ghcr.io/amanyih/tmcqueen:${SITE_TAG:?set SITE_TAG in .env}
+    depends_on:
+      site-db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:3100:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    mem_limit: 768m
+    environment:
+      DATABASE_URL: postgresql://keys:${SITE_DB_PASSWORD}@site-db:5432/site
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: https://${SITE_HOST}
+      BETTER_AUTH_JWT_ISSUER: https://${SITE_HOST}
+      BETTER_AUTH_JWT_AUDIENCE: hudson
+      # Server-side calls to Hudson stay on the compose network.
+      HUDSON_INTERNAL_URL: http://hudson:5000/api
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      SENTRY_DSN: ${SITE_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: production
+      DEPLOYMENT_ENVIRONMENT: production
+
+  hudson:
+    <<: *hardening
+    image: ghcr.io/amanyih/hudson:${HUDSON_TAG:?set HUDSON_TAG in .env}
+    depends_on:
+      hudson-db: { condition: service_healthy }
+      site: { condition: service_started }
+    ports:
+      - "127.0.0.1:5100:5000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    environment:
+      DATABASE_URL: postgresql://hudson:${HUDSON_DB_PASSWORD}@hudson-db:5432/hudson?schema=public
+      CORS_ORIGINS: https://${SITE_HOST}
+      BETTER_AUTH_JWT_ISSUER: https://${SITE_HOST}
+      BETTER_AUTH_JWT_AUDIENCE: hudson
+      # Signing keys are fetched from the site over the compose network.
+      BETTER_AUTH_JWKS_URL: http://site:3000/api/auth/jwks
+      # One proxy hop (host nginx), so rate limits see each visitor's own IP.
+      TRUST_PROXY: "1"
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      SENTRY_DSN: ${HUDSON_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: production
+
+volumes:
+  site_db:
+  hudson_db:

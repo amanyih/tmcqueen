@@ -69,6 +69,15 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: mode=max
           sbom: true
+          # Public settings compiled into the browser bundle and the CSP.
+          # Override with repository variables (Settings → Variables → Actions).
+          build-args: |
+            NEXT_PUBLIC_BETTER_AUTH_URL=${{ vars.SITE_URL || 'https://keys.amanuelh.com' }}
+            NEXT_PUBLIC_BACKEND_URL=${{ vars.API_URL || 'https://api-keys.amanuelh.com/api' }}
+            NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.CONTACT_EMAIL || 'contact@amanuelh.com' }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.SENTRY_DSN }}
+            NEXT_PUBLIC_DEPLOYMENT_ENVIRONMENT=production
+            GIT_SHA=${{ github.sha }}
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: github.event_name != 'pull_request'
         with:

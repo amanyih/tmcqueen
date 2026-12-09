@@ -14,9 +14,20 @@ COPY . .
 ARG NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
 ARG NEXT_PUBLIC_BACKEND_URL=http://localhost:5000/api
 ARG NEXT_PUBLIC_SOCKET_URL=
+ARG NEXT_PUBLIC_CONTACT_EMAIL=
+ARG NEXT_PUBLIC_SENTRY_DSN=
+ARG NEXT_PUBLIC_DEPLOYMENT_ENVIRONMENT=
+ARG CSP_REPORT_URI=
+# The commit, in traces and error reports (browser and server).
+ARG GIT_SHA=
 ENV NEXT_PUBLIC_BETTER_AUTH_URL=$NEXT_PUBLIC_BETTER_AUTH_URL \
     NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL \
-    NEXT_PUBLIC_SOCKET_URL=$NEXT_PUBLIC_SOCKET_URL
+    NEXT_PUBLIC_SOCKET_URL=$NEXT_PUBLIC_SOCKET_URL \
+    NEXT_PUBLIC_CONTACT_EMAIL=$NEXT_PUBLIC_CONTACT_EMAIL \
+    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_DEPLOYMENT_ENVIRONMENT=$NEXT_PUBLIC_DEPLOYMENT_ENVIRONMENT \
+    CSP_REPORT_URI=$CSP_REPORT_URI \
+    GIT_SHA=$GIT_SHA
 # Build-time placeholders only; real values are provided at runtime.
 RUN DATABASE_URL=postgres://build:build@localhost:5432/build \
     BETTER_AUTH_SECRET=build-time-placeholder \
@@ -24,7 +35,8 @@ RUN DATABASE_URL=postgres://build:build@localhost:5432/build \
   && pnpm prune --prod --ignore-scripts
 
 FROM base AS runner
-ENV NODE_ENV=production PORT=3000
+ARG GIT_SHA=
+ENV NODE_ENV=production PORT=3000 GIT_SHA=$GIT_SHA
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
