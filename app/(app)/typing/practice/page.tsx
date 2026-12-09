@@ -397,8 +397,11 @@ function PracticeContent() {
 			}
 			smart.record({ keyStats, bigramStats });
 			const saving = saveResult(payload);
-			save = saving.then(({ status }) => {
+			save = saving.then(({ status, badges }) => {
 				void queryClient.invalidateQueries({ queryKey: ["me"] });
+				// New badges are notifications: the bell pops each one up.
+				if (badges)
+					void queryClient.invalidateQueries({ queryKey: ["notifications"] });
 				if (kind === "daily") {
 					void queryClient.invalidateQueries({
 						queryKey: dailyKey(language),

@@ -8,9 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
 	DailyStreakBadge,
 	dailyDay,
+	NextDailyCountdown,
 } from "@/features/practice/components/daily-coach";
 import type { DailyEntry } from "@/features/practice/hooks/use-daily";
 import { useDaily } from "@/features/practice/hooks/use-daily";
+import { useDailyStreak } from "@/features/practice/hooks/use-daily-streak";
 import { RacerAvatar } from "@/features/race/components";
 import { Segmented } from "@/features/shared/components/choice";
 import { LanguageButton } from "@/features/shared/components/language-button";
@@ -90,6 +92,7 @@ export default function DailyPage() {
 	const median = rows.length
 		? Math.round(rows[Math.floor(rows.length / 2)].wpm)
 		: null;
+	const { streak } = useDailyStreak();
 	const played = isToday && (today.data?.me?.attempts ?? 0) > 0;
 
 	return (
@@ -98,6 +101,9 @@ export default function DailyPage() {
 				<aside className="order-2 space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
 					<Rail title="Your streak">
 						<DailyStreakBadge />
+						{streak.playedToday && today.data && (
+							<NextDailyCountdown endsAt={today.data.endsAt} className="mt-3" />
+						)}
 					</Rail>
 					<Rail title="Day">
 						<ul className="space-y-1" aria-label="Pick a day">

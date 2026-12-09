@@ -4,22 +4,24 @@ import { ApiError } from "@/types/api-error";
 
 export type SubmitStatus = "saved" | "failed" | "rejected";
 
-/** Saves a practice result (with its id) and announces new badges. */
+/**
+ * Saves a practice result (with its id). Badges it unlocked arrive as
+ * notifications, which the bell pops up once; `badges` says how many, so the
+ * caller can fetch them now instead of waiting for the live ping.
+ */
 export function saveResult(
 	payload: Record<string, unknown>,
 	{ quiet = false }: { quiet?: boolean } = {},
-): Promise<{ status: SubmitStatus; id?: string }> {
-	return post<Record<string, unknown>, { id: string }>("/result", payload).then(
-		(saved) => {
-			for (const badge of (
-				saved as { newBadges?: { name: string; xp: number }[] }
-			).newBadges ?? []) {
-				toast.success(`Badge unlocked: ${badge.name}`, {
-					description: `+${badge.xp} XP`,
-				});
-			}
-			return { status: "saved" as const, id: saved.id };
-		},
+): Promise<{ status: SubmitStatus; id?: string; badges?: number }> {
+	return post<Record<string, unknown>, { id: string; newBadges?: unknown[] }>(
+		"/result",
+		payload,
+	).then(
+		(saved) => ({
+			status: "saved" as const,
+			id: saved.id,
+			badges: saved.newBadges?.length ?? 0,
+		}),
 		(error: unknown) => {
 			const code = error instanceof ApiError ? error.statusCode : 0;
 			// The server checks that a result's numbers add up; one that
@@ -44,7 +46,7 @@ export function saveResult(
 	);
 }
 
-/** Saves a practice result and announces any badges it unlocked. */
+/** Saves a practice result; any badges it unlocked arrive as notifications. */
 export function submitResult(
 	payload: Record<string, unknown>,
 	options: { quiet?: boolean } = {},

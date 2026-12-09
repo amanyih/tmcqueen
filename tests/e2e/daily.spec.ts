@@ -179,6 +179,51 @@ test.describe("daily challenge", () => {
 			).toContainText("Done for today");
 		});
 
+		test("after playing, counts down to the next daily", async ({
+			page,
+			hudson,
+		}) => {
+			const today = dailyToday();
+			const endsAt = new Date(today.endsAt).getTime();
+			const start = endsAt - 65 * 60_000 - 9_000;
+			await page.clock.install({ time: start - 60_000 });
+			hudson.get(
+				"/daily/today",
+				dailyToday({ me: { attempts: 1, rank: 2, wpm: 97, accuracy: 98 } }),
+			);
+			hudson.get(
+				"/daily/streak/me",
+				dailyStreak({ playedToday: true, current: 7 }),
+			);
+			await page.goto("/daily");
+			const streak = page.getByRole("region", { name: "Your streak" });
+			const timer = streak.getByRole("timer", {
+				name: "Time until the next daily",
+			});
+			await expect(timer).toBeVisible();
+			// Loaded; stop time at a known moment.
+			await page.clock.pauseAt(start);
+			await expect(timer).toHaveText("01:05:09");
+			await page.clock.runFor(2_000);
+			await expect(timer).toHaveText("01:05:07");
+
+			// At midnight UTC it fetches the new day by itself.
+			const fetches = hudson.calls("GET", "/daily/today").length;
+			await page.clock.runFor(65 * 60_000 + 8_000);
+			await expect(streak).toContainText("A new daily is ready");
+			await expect
+				.poll(() => hudson.calls("GET", "/daily/today").length)
+				.toBeGreaterThan(fetches);
+		});
+
+		test("before playing, there's no countdown", async ({ page }) => {
+			await page.goto("/daily");
+			await expect(
+				page.getByRole("region", { name: "Your streak" }),
+			).toContainText("Play today");
+			await expect(page.getByRole("timer")).toHaveCount(0);
+		});
+
 		test("friends only asks for your friends' runs", async ({
 			page,
 			hudson,

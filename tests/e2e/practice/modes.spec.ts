@@ -210,6 +210,8 @@ test.describe("practice modes", () => {
 			board.getByRole("list", { name: "Today's top typists" }),
 		).toContainText(GRACE.displayName);
 		await expect(board).toContainText("Only your first run counts.");
+		// The countdown waits until today's is played.
+		await expect(board.getByRole("timer")).toHaveCount(0);
 		expect(hudson.calls("GET", "/daily/today")[0].query.get("language")).toBe(
 			"english",
 		);
@@ -226,6 +228,11 @@ test.describe("practice modes", () => {
 				name: /^Daily challenge: 1-day streak, done for today/,
 			}),
 		).toBeVisible();
+		const board = page.getByRole("region", { name: "Daily challenge" });
+		await expect(board).toContainText("Next daily in");
+		await expect(
+			board.getByRole("timer", { name: "Time until the next daily" }),
+		).toHaveText(/^\d\d:\d\d:\d\d$/);
 	});
 
 	test.describe("signed in", () => {

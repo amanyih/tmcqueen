@@ -21,12 +21,13 @@ describe("saving a result", () => {
 		await expect(saveResult(payload)).resolves.toEqual({
 			status: "saved",
 			id: "r1",
+			badges: 0,
 		});
 		expect(post).toHaveBeenCalledWith("/result", payload);
 		expect(toast.success).not.toHaveBeenCalled();
 	});
 
-	it("announces each badge it unlocked", async () => {
+	it("leaves badges to the notification bell, and counts them", async () => {
 		post.mockResolvedValue({
 			id: "r1",
 			newBadges: [
@@ -34,11 +35,12 @@ describe("saving a result", () => {
 				{ name: "Overtaker", xp: 150 },
 			],
 		});
-		await saveResult(payload);
-		expect(toast.success.mock.calls).toEqual([
-			["Badge unlocked: Cruising", { description: "+50 XP" }],
-			["Badge unlocked: Overtaker", { description: "+150 XP" }],
-		]);
+		await expect(saveResult(payload)).resolves.toEqual({
+			status: "saved",
+			id: "r1",
+			badges: 2,
+		});
+		expect(toast.success).not.toHaveBeenCalled();
 	});
 
 	it("a result whose numbers don't add up is rejected, not retried", async () => {

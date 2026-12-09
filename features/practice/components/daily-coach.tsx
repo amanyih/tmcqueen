@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import {
 	ArrowRight,
 	CalendarDays,
@@ -9,7 +10,7 @@ import {
 	Trophy,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShareDialog } from "@/features/share/share-dialog";
 import { XpTag } from "@/features/shared/components/xp-tag";
@@ -23,6 +24,59 @@ function hoursLeft(endsAt: string) {
 	const h = Math.max(0, Math.floor(ms / 3_600_000));
 	const m = Math.max(0, Math.floor((ms % 3_600_000) / 60_000));
 	return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** "05:12:09" until a time, never below zero. */
+export function clockUntil(endsAt: string, now: number) {
+	const s = Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 1000));
+	return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
+		.map((n) => String(n).padStart(2, "0"))
+		.join(":");
+}
+
+/**
+ * Ticks down to the next daily once today's is played. At zero it refetches
+ * the daily, so the new text and a fresh streak state show up on their own.
+ */
+export function NextDailyCountdown({
+	endsAt,
+	className,
+}: {
+	endsAt: string;
+	className?: string;
+}) {
+	const queryClient = useQueryClient();
+	const [now, setNow] = useState(() => Date.now());
+	const done = now >= new Date(endsAt).getTime();
+	useEffect(() => {
+		if (done) {
+			void queryClient.invalidateQueries({ queryKey: ["daily"] });
+			return;
+		}
+		const timer = setInterval(() => setNow(Date.now()), 1000);
+		return () => clearInterval(timer);
+	}, [done, queryClient]);
+	return (
+		<div
+			className={cn(
+				"flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2",
+				className,
+			)}
+		>
+			<span className="text-sm text-muted-foreground">
+				{done ? "A new daily is ready" : "Next daily in"}
+			</span>
+			{!done && (
+				<span
+					role="timer"
+					aria-label="Time until the next daily"
+					className="font-mono text-lg font-semibold tabular-nums"
+				>
+					{clockUntil(endsAt, now)}
+				</span>
+			)}
+		</div>
+	);
 }
 
 /** "Nov 24" for a YYYY-MM-DD (UTC) day. */
@@ -133,6 +187,8 @@ export function DailyCoach({
 
 			<DailyStreakBadge />
 
+			{streak.playedToday && <NextDailyCountdown endsAt={d.endsAt} />}
+
 			{after?.share && (
 				<>
 					<Button
@@ -209,8 +265,8 @@ export function DailyCoach({
 			</ol>
 			<div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
 				<span>
-					{d.entrants} {d.entrants === 1 ? "typist" : "typists"} · new text in{" "}
-					{hoursLeft(d.endsAt)}
+					{d.entrants} {d.entrants === 1 ? "typist" : "typists"}
+					{!streak.playedToday && <> · new text in {hoursLeft(d.endsAt)}</>}
 				</span>
 				<Link
 					href="/daily"

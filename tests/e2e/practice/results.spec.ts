@@ -1,4 +1,5 @@
 import { personalBests, savedResult } from "../../fixtures/practice";
+import { notifications } from "../../fixtures/social";
 import { PracticePage } from "../../pages/practice";
 import { Shell } from "../../pages/shell";
 import { stubShareCards } from "../../support/cards";
@@ -98,7 +99,10 @@ test.describe("saving results", () => {
 		);
 	});
 
-	test("new badges are announced", async ({ page, hudson }) => {
+	test("a new badge pops up once, as its notification", async ({
+		page,
+		hudson,
+	}) => {
 		hudson.post(
 			"/result",
 			savedResult({ newBadges: [{ name: "Supersonic", xp: 400 }] }),
@@ -106,10 +110,28 @@ test.describe("saving results", () => {
 		const shell = new Shell(page);
 		const practice = new PracticePage(page);
 		await practice.goto("mode=words&subMode=10");
+		await expect(shell.notifications).toHaveAccessibleName(
+			"Notifications (2 unread)",
+		);
+		hudson.get("/notification", () => [
+			{
+				id: "n0000000-0000-4000-8000-000000000020",
+				title: "Badge unlocked: Supersonic",
+				description: "Reach 100 WPM on a practice test. (+400 XP)",
+				type: "SUCCESS",
+				kind: "badge_wpm",
+				targetUrl: "/profile",
+				readAt: null,
+				createdAt: new Date().toISOString(),
+			},
+			...notifications(),
+		]);
 		await practice.finish();
+		// Fetched straight away, without waiting for the live ping.
 		await expect(shell.toast("Badge unlocked: Supersonic")).toContainText(
 			"+400 XP",
 		);
+		await expect(shell.toast("Badge unlocked")).toHaveCount(1);
 	});
 
 	test("a first result for a test is called out", async ({ page }) => {
