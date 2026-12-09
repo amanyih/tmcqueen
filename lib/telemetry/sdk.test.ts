@@ -60,14 +60,12 @@ describe("isUntraced", () => {
 		expect(isUntraced(url)).toBe(true);
 	});
 
-	it.each([
-		"/",
-		"/result/abc",
-		"/api/auth/get-session",
-		"/api/card/result/1",
-	])("traces %s", (url) => {
-		expect(isUntraced(url)).toBe(false);
-	});
+	it.each(["/", "/result/abc", "/api/auth/get-session", "/api/card/result/1"])(
+		"traces %s",
+		(url) => {
+			expect(isUntraced(url)).toBe(false);
+		},
+	);
 });
 
 describe("serviceAttributes", () => {
@@ -116,16 +114,14 @@ describe("sampler", () => {
 		expect(decide("GET")).toBe(SamplingDecision.RECORD_AND_SAMPLED);
 	});
 
-	it.each([
-		"/api/health",
-		"/api/health?ready=1",
-		"/api/vitals",
-		"/monitoring",
-	])("drops a trace starting at %s", (target) => {
-		expect(decide("GET", { "http.target": target })).toBe(
-			SamplingDecision.NOT_RECORD,
-		);
-	});
+	it.each(["/api/health", "/api/health?ready=1", "/api/vitals", "/monitoring"])(
+		"drops a trace starting at %s",
+		(target) => {
+			expect(decide("GET", { "http.target": target })).toBe(
+				SamplingDecision.NOT_RECORD,
+			);
+		},
+	);
 
 	it.each([
 		"load route module",

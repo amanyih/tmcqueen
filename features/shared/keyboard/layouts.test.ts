@@ -2,17 +2,18 @@ import { describe, expect, it } from "vitest";
 import { FINGERS, keyMap, LAYOUTS, type LayoutId, positionOf } from "./layouts";
 
 describe("keyboard layouts", () => {
-	it.each(
-		Object.keys(LAYOUTS) as LayoutId[],
-	)("%s has four rows and no duplicate keys", (id) => {
-		const { rows } = LAYOUTS[id];
-		expect(rows).toHaveLength(4);
-		const keys = rows.flatMap((r) => Array.from(r));
-		expect(new Set(keys).size).toBe(keys.length);
-		// Every letter a–z is somewhere on the board.
-		for (const ch of "abcdefghijklmnopqrstuvwxyz")
-			expect(keyMap(id).has(ch), `${id} ${ch}`).toBe(true);
-	});
+	it.each(Object.keys(LAYOUTS) as LayoutId[])(
+		"%s has four rows and no duplicate keys",
+		(id) => {
+			const { rows } = LAYOUTS[id];
+			expect(rows).toHaveLength(4);
+			const keys = rows.flatMap((r) => Array.from(r));
+			expect(new Set(keys).size).toBe(keys.length);
+			// Every letter a–z is somewhere on the board.
+			for (const ch of "abcdefghijklmnopqrstuvwxyz")
+				expect(keyMap(id).has(ch), `${id} ${ch}`).toBe(true);
+		},
+	);
 
 	it("puts the home row on the expected fingers (QWERTY)", () => {
 		const fingers = Array.from("asdfjkl;").map((c) => positionOf(c)?.finger);

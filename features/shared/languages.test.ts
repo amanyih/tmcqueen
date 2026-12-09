@@ -16,15 +16,16 @@ describe("language registry", () => {
 		expect(languageInfo("arabic").dir).toBe("rtl");
 	});
 
-	it.each(
-		LANGUAGES.map((l) => [l.id, l.file]),
-	)("%s has a usable word list", (_, file) => {
-		const { words } = JSON.parse(
-			readFileSync(join(root, "public/static", file), "utf8"),
-		) as { words: string[] };
-		expect(words.length).toBeGreaterThan(100);
-		expect(words.every((w) => w.trim() && !/\s/.test(w.trim()))).toBe(true);
-	});
+	it.each(LANGUAGES.map((l) => [l.id, l.file]))(
+		"%s has a usable word list",
+		(_, file) => {
+			const { words } = JSON.parse(
+				readFileSync(join(root, "public/static", file), "utf8"),
+			) as { words: string[] };
+			expect(words.length).toBeGreaterThan(100);
+			expect(words.every((w) => w.trim() && !/\s/.test(w.trim()))).toBe(true);
+		},
+	);
 
 	it("matches the race server's copy", () => {
 		let hudson: string;

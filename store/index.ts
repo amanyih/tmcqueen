@@ -1,4 +1,4 @@
 import { useAuthStore } from "../features/shared/store/auth.store";
 import { useUIStore } from "../features/shared/store/ui-store";
 
-export { useUIStore, useAuthStore };
+export { useAuthStore, useUIStore };

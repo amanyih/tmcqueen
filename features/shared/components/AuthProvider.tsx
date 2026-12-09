@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { usePendingResultSync } from "@/features/practice/hooks/use-pending-result-sync";
 import { clearApiToken, get } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
@@ -21,6 +21,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const setGuest = useAuthStore((state) => state.setGuest);
 	const sessionUser = session?.user;
 	const { setTheme } = useTheme();
+	// An event, not a dependency: setTheme changes with every theme change,
+	// and re-running the sign-in effect then would put the saved theme back
+	// over the one just picked.
+	const applySavedTheme = useEffectEvent((theme: string) => setTheme(theme));
 	// Set only when Hudson returned the profile, i.e. saving will work.
 	const [hudsonUserId, setHudsonUserId] = useState<string | null>(null);
 	usePendingResultSync(hudsonUserId);
@@ -74,13 +78,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 				setLoading(false);
 				// The account's saved theme wins on sign-in.
 				const saved = user.Config?.theme;
-				if (saved) setTheme(saved.toLowerCase());
+				if (saved) applySavedTheme(saved.toLowerCase());
 			});
 
 		return () => {
 			cancelled = true;
 		};
-	}, [sessionUser, isPending, login, logout, setLoading, setGuest, setTheme]);
+	}, [sessionUser, isPending, login, logout, setLoading, setGuest]);
 
 	return <>{children}</>;
 }

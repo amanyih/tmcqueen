@@ -2,11 +2,21 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type * as React from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type StyledComponent } from "react-day-picker";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
+
+// Defined once here: a component created inside Calendar would be a new type
+// on every render, so React would remount the navigation icons each time.
+function IconLeft({ className, ...props }: StyledComponent) {
+	return <ChevronLeft className={cn("h-4 w-4", className)} {...props} />;
+}
+
+function IconRight({ className, ...props }: StyledComponent) {
+	return <ChevronRight className={cn("h-4 w-4", className)} {...props} />;
+}
 
 function Calendar({
 	className,
@@ -52,14 +62,7 @@ function Calendar({
 				day_hidden: "invisible",
 				...classNames,
 			}}
-			components={{
-				IconLeft: ({ className, ...props }) => (
-					<ChevronLeft className={cn("h-4 w-4", className)} {...props} />
-				),
-				IconRight: ({ className, ...props }) => (
-					<ChevronRight className={cn("h-4 w-4", className)} {...props} />
-				),
-			}}
+			components={{ IconLeft, IconRight }}
 			{...props}
 		/>
 	);

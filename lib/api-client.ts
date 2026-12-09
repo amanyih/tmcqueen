@@ -222,4 +222,4 @@ function createApiError(error: unknown): ApiError {
 	}
 }
 
-export { clearApiToken, get, patch, post, put, del };
+export { clearApiToken, del, get, patch, post, put };

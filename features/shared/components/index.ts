@@ -12,14 +12,14 @@ import { ThemeToggle } from "./theme-toggle";
 
 export {
 	AuthProvider,
-	Navbar,
 	Footer,
-	ProgressBar,
-	ScrollToTop,
 	LanguagePicker,
 	Logo,
 	Modal,
+	Navbar,
 	Notification,
+	ProgressBar,
+	ScrollToTop,
 	ThemeSwitcher,
 	ThemeToggle,
 };
