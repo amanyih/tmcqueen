@@ -10,6 +10,22 @@ both databases nightly. The site is built for its public URLs by
 `.github/workflows/container.yml` (repository variables `SITE_URL`, `API_URL`,
 `CONTACT_EMAIL`, `SENTRY_DSN` override the defaults).
 
+### Deploys
+
+Every push to `main` (here and in hudson) runs CI, builds the image and, if
+both pass, deploys it: `container.yml`'s `deploy` job connects over SSH with a
+key that can only run `deploy/deploy.sh` for its own service (a forced command
+in `~ubuntu/.ssh/authorized_keys`). The script sets the new tag in
+`/opt/tmcq/.env`, waits for the container to be healthy, and puts the previous
+tag back if it isn't; deploys from both repos take turns. The GitHub
+environment `production` holds the secret `DEPLOY_SSH_KEY` and the variables
+`VPS_HOST` and `VPS_KNOWN_HOSTS`.
+
+By hand, on the server: `/opt/tmcq/deploy.sh site sha-<commit>` (or `hudson`),
+which is also how to roll back to an earlier build. Changes to
+`deploy/compose.yaml`, `backup.sh` or `deploy.sh` are copied to `/opt/tmcq`
+by hand; they are not deployed.
+
 ## Container
 
 `NEXT_PUBLIC_*` values are compiled into the browser bundle, so pass them as
