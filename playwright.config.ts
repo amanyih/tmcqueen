@@ -12,7 +12,9 @@ export default defineConfig({
 	retries: CI ? 1 : 0,
 	// The dev server compiles routes on demand; a few workers keep it honest.
 	workers: CI || process.env.E2E_BASE_URL ? undefined : 3,
-	reporter: CI ? [["list"], ["html", { open: "never" }]] : "list",
+	// "github" puts each failure on the run as an annotation, readable without
+	// opening the log.
+	reporter: CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
 	use: {
 		baseURL,
 		trace: "retain-on-failure",
