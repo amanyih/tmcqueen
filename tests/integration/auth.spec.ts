@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { BASE_URL, originHeaders, requireMailpit } from "./env";
+import { BASE_URL, hudsonRunning, originHeaders, requireMailpit } from "./env";
 import { latestLink } from "./mail";
 
 // Requires the dev stack: tmcqueen + hudson + Mailpit (see compose.yml).
@@ -36,12 +36,15 @@ test("sign up, verify email, sign out, and return to a protected page", async ({
 
 	// Password hashing + first compile can be slow when specs run in parallel.
 	await expect(page).toHaveURL(/\/typing\/practice/, { timeout: 25_000 });
-	// A new account is asked for its baseline test first; the account menu
-	// marks the email as unverified until the link is opened.
-	await expect(page.getByText("Take your baseline.")).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Account menu (email not verified)" }),
-	).toBeVisible();
+	// A new account is asked for its baseline test first, and the account
+	// menu marks the email as unverified until the link is opened. Both wait
+	// for the account's data from hudson, so only with hudson running.
+	if (await hudsonRunning()) {
+		await expect(page.getByText("Take your baseline.")).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Account menu (email not verified)" }),
+		).toBeVisible();
+	}
 
 	await page.goto(await latestLink(email, /Confirm your email/));
 	await expect(

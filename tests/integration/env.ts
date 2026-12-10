@@ -16,13 +16,15 @@ async function reachable(url: string) {
 	}
 }
 
+/** Whether hudson is up (it isn't in the web-only CI). */
+export function hudsonRunning() {
+	return reachable(`${HUDSON_URL}/health`);
+}
+
 /** Skip the current file's tests when hudson isn't running (e.g. web-only CI). */
 export function requireHudson() {
 	test.beforeAll(async () => {
-		test.skip(
-			!(await reachable(`${HUDSON_URL}/health`)),
-			"Hudson is not running",
-		);
+		test.skip(!(await hudsonRunning()), "Hudson is not running");
 	});
 }
 
