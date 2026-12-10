@@ -162,7 +162,9 @@ test.describe("race lobbies", () => {
 			sockets,
 		}) => {
 			sockets.of("race").answer("race:watch", { ok: true, data: created });
-			hudson.get("/race/:id", created).get("/race/:id/messages", []);
+			hudson
+				.get(`/race/${created.id}`, created)
+				.get(`/race/${created.id}/messages`, []);
 			hudson.post("/race", created);
 			await page.goto("/typing/race");
 			await page
@@ -186,7 +188,9 @@ test.describe("race lobbies", () => {
 				sockets,
 			}) => {
 				sockets.of("race").answer("race:watch", { ok: true, data: created });
-				hudson.get("/race/:id", created).get("/race/:id/messages", []);
+				hudson
+					.get(`/race/${created.id}`, created)
+					.get(`/race/${created.id}/messages`, []);
 				hudson.post("/race", created);
 				await page.goto("/typing/race");
 				await page
@@ -204,7 +208,9 @@ test.describe("race lobbies", () => {
 			}) => {
 				const quick = { ...created, quick: true };
 				sockets.of("race").answer("race:watch", { ok: true, data: quick });
-				hudson.get("/race/:id", quick).get("/race/:id/messages", []);
+				hudson
+					.get(`/race/${created.id}`, quick)
+					.get(`/race/${created.id}/messages`, []);
 				hudson.post("/race/quick", quick);
 				await page.goto("/typing/race");
 				await page

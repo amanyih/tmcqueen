@@ -228,11 +228,32 @@ test.describe("practice modes", () => {
 				name: /^Daily challenge: 1-day streak, done for today/,
 			}),
 		).toBeVisible();
-		const board = page.getByRole("region", { name: "Daily challenge" });
-		await expect(board).toContainText("Next daily in");
+		// The report has no next lap or retry: it counts down to tomorrow's.
+		const report = page.getByRole("region", { name: "Test results" });
 		await expect(
-			board.getByRole("timer", { name: "Time until the next daily" }),
+			report.getByRole("timer", { name: "Time until the next daily" }),
 		).toHaveText(/^\d\d:\d\d:\d\d$/);
+		await expect(report).toContainText(
+			"Come back tomorrow for a 2-day streak.",
+		);
+		await expect(
+			report.getByRole("link", { name: "Full board" }),
+		).toHaveAttribute("href", "/daily");
+		await expect(
+			report.getByRole("link", { name: "Free practice" }),
+		).toHaveAttribute("href", "/typing/practice");
+		for (const name of ["Next lap", "Retry same text", "Drill weak keys"])
+			await expect(report.getByRole("button", { name })).toHaveCount(0);
+		await expect(report).not.toContainText("next lap");
+		// The side panel doesn't repeat the countdown.
+		await expect(
+			page.getByRole("region", { name: "Daily challenge" }).getByRole("timer"),
+		).toHaveCount(0);
+
+		// Enter doesn't start another run of today's text.
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Escape");
+		await expect(report).toBeVisible();
 	});
 
 	test.describe("signed in", () => {

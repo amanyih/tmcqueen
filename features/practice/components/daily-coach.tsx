@@ -187,7 +187,8 @@ export function DailyCoach({
 
 			<DailyStreakBadge />
 
-			{streak.playedToday && <NextDailyCountdown endsAt={d.endsAt} />}
+			{/* After a run the report's footer carries the countdown. */}
+			{streak.playedToday && !after && <NextDailyCountdown endsAt={d.endsAt} />}
 
 			{after?.share && (
 				<>
@@ -276,5 +277,42 @@ export function DailyCoach({
 				</Link>
 			</div>
 		</section>
+	);
+}
+
+/**
+ * The daily report's actions: no next lap or retry (today's text is done),
+ * but when the next one comes, what the streak needs, and where to go now.
+ */
+export function DailyResultActions({ language }: { language: string }) {
+	const daily = useDaily(language);
+	const { streak } = useDailyStreak();
+	// This run plays today, even before the saved streak catches up.
+	const next = (streak.playedToday ? streak.current : streak.current + 1) + 1;
+	return (
+		<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+			{daily.data && (
+				<NextDailyCountdown
+					endsAt={daily.data.endsAt}
+					className="min-w-[15rem]"
+				/>
+			)}
+			<p className="text-sm text-muted-foreground">
+				Come back tomorrow for a{" "}
+				<span className="font-medium text-foreground">{next}-day streak</span>.
+			</p>
+			<div className="flex flex-wrap items-center gap-2">
+				<Button asChild variant="outline" className="gap-2">
+					<Link href="/daily">
+						<Trophy className="h-4 w-4" /> Full board
+					</Link>
+				</Button>
+				<Button asChild variant="outline" className="gap-2">
+					<Link href="/typing/practice">
+						Free practice <ArrowRight className="h-4 w-4" />
+					</Link>
+				</Button>
+			</div>
+		</div>
 	);
 }

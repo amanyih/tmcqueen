@@ -253,7 +253,12 @@ test.describe("other scripts", () => {
 		await practice.goto("mode=words&subMode=25");
 		await practice.pickLanguage(/Arabic/, "عرب");
 		await expect(page).toHaveURL(/language=arabic/);
-		await expect(page.locator('[dir="rtl"][lang="ar"]')).toBeVisible();
+		// The text, not the picker's Arabic entry (it may still be closing).
+		await expect(
+			page
+				.getByRole("region", { name: "Typing test" })
+				.locator('[dir="rtl"][lang="ar"]'),
+		).toBeVisible();
 		await expect(
 			practice.words.filter({ hasText: /[؀-ۿ]/ }).first(),
 		).toBeVisible();

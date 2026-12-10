@@ -526,8 +526,9 @@ function PracticeContent() {
 
 	// On the results screen Enter or Esc moves on. Nothing is focused, so a
 	// stray space (the last key of a test) can't press a button.
+	// A daily report has no next lap: today's text is done.
 	useEffect(() => {
-		if (!finished) return;
+		if (!finished || kind === "daily") return;
 		const onKey = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement | null;
 			if (
@@ -544,7 +545,7 @@ function PracticeContent() {
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [finished, startNew]);
+	}, [finished, kind, startNew]);
 
 	// The keyboard guide: next key, the last wrong key, and Ctrl/⌘+K.
 	const setPrefs = usePreferences((s) => s.set);

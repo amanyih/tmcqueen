@@ -26,6 +26,7 @@ import {
 import { ShareDialog } from "@/features/share/share-dialog";
 import { cn } from "@/lib/utils";
 import type { PracticeMetrics } from "../../engine/metrics";
+import { DailyResultActions } from "../daily-coach";
 import { FingerBars, MixUps, Rhythm, SlowestPairs } from "./deep-insights";
 import { AccuracyRing, SpeedGauge } from "./gauges";
 import { KeyHeatmap } from "./key-heatmap";
@@ -381,28 +382,34 @@ export function PracticeResults({
 
 					{!saved && onNext && onRetry && onDrill && (
 						<footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-surface px-6 py-4">
-							<div className="flex flex-wrap items-center gap-2">
-								<Button onClick={onNext} className="gap-2">
-									Next lap <ArrowRight className="h-4 w-4" />
-								</Button>
-								<Button variant="outline" onClick={onRetry} className="gap-2">
-									<RotateCcw className="h-4 w-4" /> Retry same text
-								</Button>
-								{weakKeys.length > 0 && (
-									<Button
-										variant="outline"
-										onClick={() => onDrill(weakKeys)}
-										className="gap-2"
-									>
-										<Target className="h-4 w-4" /> Drill weak keys
+							{test.kind === DAILY_LABEL ? (
+								<DailyResultActions language={test.language} />
+							) : (
+								<div className="flex flex-wrap items-center gap-2">
+									<Button onClick={onNext} className="gap-2">
+										Next lap <ArrowRight className="h-4 w-4" />
 									</Button>
-								)}
-							</div>
+									<Button variant="outline" onClick={onRetry} className="gap-2">
+										<RotateCcw className="h-4 w-4" /> Retry same text
+									</Button>
+									{weakKeys.length > 0 && (
+										<Button
+											variant="outline"
+											onClick={() => onDrill(weakKeys)}
+											className="gap-2"
+										>
+											<Target className="h-4 w-4" /> Drill weak keys
+										</Button>
+									)}
+								</div>
+							)}
 							<div className="flex items-center gap-3">
-								<span className="hidden text-xs text-subtle sm:inline">
-									<kbd className="rounded border px-1 font-mono">enter</kbd>{" "}
-									next lap
-								</span>
+								{test.kind !== DAILY_LABEL && (
+									<span className="hidden text-xs text-subtle sm:inline">
+										<kbd className="rounded border px-1 font-mono">enter</kbd>{" "}
+										next lap
+									</span>
+								)}
 								<Button
 									variant="ghost"
 									size="icon"
