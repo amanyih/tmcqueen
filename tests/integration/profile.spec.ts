@@ -250,6 +250,10 @@ test("full history sorts, filters and opens a saved lap report", async ({
 
 test("the landing page shows your avatar when signed in", async ({ page }) => {
 	await signUp(page, "Landing Avatar");
+	// Stay on the home page rather than be sent to today's daily.
+	await page.addInitScript(() =>
+		sessionStorage.setItem("keys:daily-nudged", "1"),
+	);
 	await page.goto("/");
 	await page.getByRole("button", { name: "Account menu" }).click();
 	await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeVisible();

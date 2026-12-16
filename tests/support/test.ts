@@ -22,6 +22,11 @@ type A11y = {
 type Fixtures = {
 	/** Who the test runs as; `test.use({ account: "member" })`. */
 	account: AccountKind;
+	/**
+	 * Let the home page send the visit to today's daily. Off by default so
+	 * tests of the home page stay on it.
+	 */
+	dailyNudge: boolean;
 	/** hudson's REST API, answered from fixtures. */
 	hudson: Hudson;
 	/** Better Auth on the site, with a session you can change. */
@@ -35,6 +40,7 @@ type Fixtures = {
 
 export const test = base.extend<Fixtures>({
 	account: ["visitor", { option: true }],
+	dailyNudge: [false, { option: true }],
 
 	hudson: async ({ auth, account }, use) => {
 		const hudson = new Hudson();
@@ -68,8 +74,15 @@ export const test = base.extend<Fixtures>({
 	},
 
 	// Every page is wired to the mocks before the test touches it.
-	page: async ({ page, hudson, auth, sockets, pageErrors, baseURL }, use) => {
+	page: async (
+		{ page, hudson, auth, sockets, pageErrors, baseURL, dailyNudge },
+		use,
+	) => {
 		page.on("pageerror", (error) => pageErrors.push(error.message));
+		if (!dailyNudge)
+			await page.addInitScript(() =>
+				sessionStorage.setItem("keys:daily-nudged", "1"),
+			);
 		await auth.install(page, baseURL ?? "http://localhost:3000");
 		await hudson.install(page);
 		await sockets.install(page);

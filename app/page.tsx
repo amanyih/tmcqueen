@@ -9,6 +9,7 @@ import {
 } from "@/features/landing/components";
 import { LiveBento } from "@/features/landing/components/live-bento";
 import { WinnersStrip } from "@/features/landing/components/winners-strip";
+import { useDailyNudge } from "@/features/landing/hooks/use-daily-nudge";
 import { useLandingVideo } from "@/features/landing/hooks/use-landing-video";
 import { usePublicStats } from "@/features/landing/hooks/use-public-stats";
 import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
@@ -18,6 +19,7 @@ import { ThemeSwitcher } from "@/features/shared/components/theme-switcher";
  * right, winners along the bottom.
  */
 export default function LandingPage() {
+	useDailyNudge();
 	const video = useLandingVideo();
 	const stats = usePublicStats();
 	return (

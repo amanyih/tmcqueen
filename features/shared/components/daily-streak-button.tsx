@@ -6,9 +6,12 @@ import { useDailyStreak } from "@/features/practice/hooks/use-daily-streak";
 import { useMounted } from "@/hooks/use-mounted";
 import { cn } from "@/lib/utils";
 
+export const DAILY_PLAY_HREF = "/typing/practice?kind=daily";
+
 /**
  * The daily challenge in the navbar: a flame that's lit once today's daily
- * is done, with the streak beside it. Opens the daily board.
+ * is done, with the streak beside it. Not done yet, it opens today's daily
+ * to play; done, it opens the daily board.
  */
 export function DailyStreakButton() {
 	const { streak } = useDailyStreak();
@@ -23,7 +26,7 @@ export function DailyStreakButton() {
 			: "Daily challenge: play today's";
 	return (
 		<Link
-			href="/daily"
+			href={lit ? "/daily" : DAILY_PLAY_HREF}
 			data-tour="daily"
 			aria-label={label}
 			title={label}

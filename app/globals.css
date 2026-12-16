@@ -294,6 +294,23 @@
   }
 }
 
+/* Races page: the looping finish on the start-line track. With reduced
+   motion it runs once instantly and holds the finish (fill-mode both). */
+@keyframes demo-car {
+  0%, 10% { left: 0%; }
+  70%, 100% { left: var(--to); }
+}
+@keyframes demo-fill {
+  0%, 10% { width: 0%; }
+  70%, 100% { width: var(--to); }
+}
+.demo-car,
+.demo-fill {
+  animation: 6s cubic-bezier(0.35, 0.05, 0.3, 1) var(--delay, 0ms) infinite both;
+}
+.demo-car { animation-name: demo-car; }
+.demo-fill { animation-name: demo-fill; }
+
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {

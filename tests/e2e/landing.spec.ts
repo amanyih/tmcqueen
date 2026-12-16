@@ -1,3 +1,4 @@
+import { dailyStreak } from "../fixtures/practice";
 import { publicStats, racePulse } from "../fixtures/stats";
 import { LandingPage } from "../pages/landing";
 import { delayed, fail } from "../support/hudson";
@@ -115,6 +116,9 @@ test.describe("landing page", () => {
 	test("visitors with reduced motion get no video", async ({ browser }) => {
 		const context = await browser.newContext({ reducedMotion: "reduce" });
 		const page = await context.newPage();
+		await page.addInitScript(() =>
+			sessionStorage.setItem("keys:daily-nudged", "1"),
+		);
 		await page.route("http://localhost:5000/**", (r) =>
 			r.fulfill({ json: { success: true, data: null } }),
 		);
@@ -170,5 +174,59 @@ test.describe("landing page", () => {
 		await landing.goto();
 		await expect(landing.tile("Racing now")).toBeVisible();
 		await a11y.check();
+	});
+});
+
+test.describe("opening the site before today's daily", () => {
+	test.use({ dailyNudge: true });
+
+	test("takes you straight to today's daily", async ({ page }) => {
+		await page.goto("/");
+		await expect(page).toHaveURL("/typing/practice?kind=daily");
+	});
+
+	test("only once a visit: the home page stays after that", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await expect(page).toHaveURL("/typing/practice?kind=daily");
+		await page.goto("/");
+		await expect(new LandingPage(page).heading).toBeVisible();
+		await page.waitForTimeout(500);
+		await expect(page).toHaveURL("/");
+	});
+
+	test("with today's daily done here, you stay on the home page", async ({
+		page,
+	}) => {
+		const today = new Date().toISOString().slice(0, 10);
+		await page.addInitScript(
+			(day) => localStorage.setItem("keys:daily-days", JSON.stringify([day])),
+			today,
+		);
+		await page.goto("/");
+		await expect(new LandingPage(page).heading).toBeVisible();
+		await page.waitForTimeout(500);
+		await expect(page).toHaveURL("/");
+	});
+
+	test.describe("signed in", () => {
+		test.use({ account: "member" });
+
+		test("your account decides, even if this device hasn't played", async ({
+			page,
+			hudson,
+		}) => {
+			hudson.get("/daily/streak/me", dailyStreak({ playedToday: true }));
+			await page.goto("/");
+			await expect(new LandingPage(page).heading).toBeVisible();
+			await page.waitForTimeout(500);
+			await expect(page).toHaveURL("/");
+		});
+
+		test("not played on any device, you go to the daily", async ({ page }) => {
+			await page.goto("/");
+			await expect(page).toHaveURL("/typing/practice?kind=daily");
+		});
 	});
 });

@@ -121,11 +121,32 @@ test.describe("signed out", () => {
 		});
 	}
 
-	test("the daily flame invites you to play", async ({ page }) => {
+	test("the daily flame takes you to today's daily to play", async ({
+		page,
+	}) => {
 		const shell = new Shell(page);
 		await page.goto("/about");
 		await expect(shell.dailyStreak).toHaveAccessibleName(
 			"Daily challenge: play today's",
+		);
+		await expect(shell.dailyStreak).toHaveAttribute(
+			"href",
+			"/typing/practice?kind=daily",
+		);
+	});
+
+	test("once today's daily is done here, the flame opens the board", async ({
+		page,
+	}) => {
+		const today = new Date().toISOString().slice(0, 10);
+		await page.addInitScript(
+			(day) => localStorage.setItem("keys:daily-days", JSON.stringify([day])),
+			today,
+		);
+		const shell = new Shell(page);
+		await page.goto("/about");
+		await expect(shell.dailyStreak).toHaveAccessibleName(
+			"Daily challenge: 1-day streak, done for today",
 		);
 		await expect(shell.dailyStreak).toHaveAttribute("href", "/daily");
 	});
@@ -192,6 +213,10 @@ test.describe("signed in", () => {
 			"Daily challenge: 6-day streak, play today to keep it",
 		);
 		await expect(shell.dailyStreak).toHaveText("6");
+		await expect(shell.dailyStreak).toHaveAttribute(
+			"href",
+			"/typing/practice?kind=daily",
+		);
 
 		hudson.get(
 			"/daily/streak/me",
@@ -201,6 +226,7 @@ test.describe("signed in", () => {
 		await expect(shell.dailyStreak).toHaveAccessibleName(
 			"Daily challenge: 7-day streak, done for today",
 		);
+		await expect(shell.dailyStreak).toHaveAttribute("href", "/daily");
 	});
 
 	test("still knows you're signed in when hudson is down", async ({

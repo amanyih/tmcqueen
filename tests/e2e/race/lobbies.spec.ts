@@ -42,7 +42,7 @@ test.describe("race lobbies", () => {
 			page.getByRole("term").filter({ hasText: label }).locator("..");
 		await expect(stat("open lobbies")).toContainText("8");
 		await expect(stat("racing now")).toContainText("2");
-		await expect(stat("racers online")).toContainText("17");
+		await expect(stat("online")).toContainText("17");
 		await expect(stat("races today")).toContainText("211");
 		await expect(stat("fastest today")).toContainText("131");
 		await expect(stat("fastest today")).toContainText("wpm · Grace Hopper");
@@ -126,11 +126,6 @@ test.describe("race lobbies", () => {
 		await expect(
 			openLobbies(page).getByRole("button", { name: "New lobby" }),
 		).toBeVisible();
-		await expect(
-			openLobbies(page).getByRole("link", {
-				name: /warm up with today's daily/,
-			}),
-		).toHaveAttribute("href", "/typing/practice?kind=daily");
 		await expect(onTrack(page)).toHaveCount(0);
 	});
 
@@ -168,7 +163,7 @@ test.describe("race lobbies", () => {
 			hudson.post("/race", created);
 			await page.goto("/typing/race");
 			await page
-				.getByRole("region", { name: "Race friends" })
+				.getByRole("region", { name: "Start a race" })
 				.getByRole("button", { name: "Create a race" })
 				.click();
 			await expect(page).toHaveURL(`/typing/race/${created.id}`);
@@ -194,7 +189,7 @@ test.describe("race lobbies", () => {
 				hudson.post("/race", created);
 				await page.goto("/typing/race");
 				await page
-					.getByRole("region", { name: "Race friends" })
+					.getByRole("region", { name: "Start a race" })
 					.getByRole("button", { name: "Invite friends" })
 					.click();
 				await expect(page).toHaveURL(`/typing/race/${created.id}?invite=1`);
@@ -214,16 +209,37 @@ test.describe("race lobbies", () => {
 				hudson.post("/race/quick", quick);
 				await page.goto("/typing/race");
 				await page
-					.getByRole("region", { name: "Race friends" })
+					.getByRole("region", { name: "Start a race" })
 					.getByRole("button", { name: "Quick race" })
 					.click();
 				await expect(page).toHaveURL(`/typing/race/${created.id}`);
 			});
 
+			test("a format card opens a lobby with that template", async ({
+				page,
+				hudson,
+				sockets,
+			}) => {
+				sockets.of("race").answer("race:watch", { ok: true, data: created });
+				hudson
+					.get(`/race/${created.id}`, created)
+					.get(`/race/${created.id}/messages`, []);
+				hudson.post("/race", created);
+				await page.goto("/typing/race");
+				await page
+					.getByRole("region", { name: "Race formats" })
+					.getByRole("button", { name: /^New Photo Finish lobby/ })
+					.click();
+				await expect(page).toHaveURL(`/typing/race/${created.id}`);
+				expect(hudson.calls("POST", "/race")[0].body).toEqual({
+					template: "photo-finish",
+				});
+			});
+
 			test("buttons wait while the lobby is made", async ({ page, hudson }) => {
 				hudson.post("/race", delayed(created, 60_000));
 				await page.goto("/typing/race");
-				const rail = page.getByRole("region", { name: "Race friends" });
+				const rail = page.getByRole("region", { name: "Start a race" });
 				await rail.getByRole("button", { name: "Create a race" }).click();
 				await expect(
 					rail.getByRole("button", { name: "Create a race" }),
@@ -239,7 +255,7 @@ test.describe("race lobbies", () => {
 			}) => {
 				hudson.post("/race", fail(429, "Too many races, slow down"));
 				await page.goto("/typing/race");
-				const rail = page.getByRole("region", { name: "Race friends" });
+				const rail = page.getByRole("region", { name: "Start a race" });
 				await rail.getByRole("button", { name: "Create a race" }).click();
 				await expect(page.getByText("Could not create a race")).toBeVisible();
 				await expect(page.getByText("Too many races, slow down")).toBeVisible();
@@ -263,6 +279,45 @@ test.describe("race lobbies", () => {
 				).toHaveAttribute("href", "/profile/history?tab=races");
 			});
 		});
+	});
+
+	test("the start line races the latest winners' ghosts, fastest first", async ({
+		page,
+	}) => {
+		await page.goto("/typing/race");
+		const start = page.getByRole("region", { name: "Start a race" });
+		await expect(start).toContainText("17 racers online");
+		const lanes = page.getByTestId("demo-track").locator("li");
+		await expect(lanes).toHaveCount(4);
+		await expect(lanes.nth(0)).toContainText("Grace Hopper");
+		await expect(lanes.nth(0)).toContainText("119");
+		await expect(lanes.nth(1)).toContainText("You");
+		await expect(lanes.nth(2)).toContainText("Linus Torvalds");
+		await expect(lanes.nth(3)).toContainText("Ghost");
+	});
+
+	test("today's daily is one click away", async ({ page }) => {
+		await page.goto("/typing/race");
+		const daily = page.getByRole("region", { name: "Daily challenge" });
+		await expect(daily).toContainText("Not played today");
+		await expect(
+			daily.getByRole("link", { name: "Play today's daily" }),
+		).toHaveAttribute("href", "/typing/practice?kind=daily");
+	});
+
+	test("done today, the daily card opens the board", async ({ page }) => {
+		const today = new Date().toISOString().slice(0, 10);
+		await page.addInitScript(
+			(day) => localStorage.setItem("keys:daily-days", JSON.stringify([day])),
+			today,
+		);
+		await page.goto("/typing/race");
+		const daily = page.getByRole("region", { name: "Daily challenge" });
+		await expect(daily).toContainText("Done for today");
+		await expect(daily).toContainText("1-day streak");
+		await expect(
+			daily.getByRole("link", { name: "See today's board" }),
+		).toHaveAttribute("href", "/daily");
 	});
 
 	test("has no accessibility violations", async ({ page, a11y }) => {

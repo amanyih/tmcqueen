@@ -257,7 +257,7 @@ test("no account needed: guests join from a link and rename themselves", async (
 	const guest = await (await browser.newContext()).newPage();
 	await guest.goto("/typing/race");
 	await expect(
-		guest.getByRole("region", { name: "Race friends" }),
+		guest.getByRole("region", { name: "Start a race" }),
 	).toContainText("No account needed");
 	await guest.getByRole("link", { name: new RegExp(raceName) }).click();
 	await expect(guest).toHaveURL(host.url());

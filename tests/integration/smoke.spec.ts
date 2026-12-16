@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 test("public pages render", async ({ page }) => {
+	// Stay on the home page rather than be sent to today's daily.
+	await page.addInitScript(() =>
+		sessionStorage.setItem("keys:daily-nudged", "1"),
+	);
 	await page.goto("/");
 	await expect(page).toHaveTitle(/Keys/);
 
@@ -14,6 +18,10 @@ test("public pages render", async ({ page }) => {
 });
 
 test("the landing page switches between light and dark", async ({ page }) => {
+	// Stay on the home page rather than be sent to today's daily.
+	await page.addInitScript(() =>
+		sessionStorage.setItem("keys:daily-nudged", "1"),
+	);
 	await page.goto("/");
 	const html = page.locator("html");
 	const pick = async (name: string) => {
