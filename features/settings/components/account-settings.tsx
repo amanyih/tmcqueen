@@ -56,8 +56,8 @@ export const NOTIFICATION_GROUPS = [
 	},
 	{
 		id: "reminders",
-		label: "Daily streak reminders",
-		hint: "A note, and an email to a confirmed address, on evenings your streak would end.",
+		label: "Reminders",
+		hint: "Evenings your daily streak would end (also by email, to a confirmed address), and Grand Prix lobbies you asked about.",
 	},
 ] as const;
 

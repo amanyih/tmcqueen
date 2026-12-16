@@ -25,7 +25,7 @@ import {
 	page,
 	raceRows,
 } from "../fixtures/profile";
-import { raceList } from "../fixtures/race";
+import { grandPrix, raceList } from "../fixtures/race";
 import {
 	friendList,
 	leaderboard,
@@ -67,6 +67,7 @@ export function installDefaults(hudson: Hudson, auth: Auth) {
 	hudson
 		.get("/stats/public", publicStats())
 		.get("/race/pulse", racePulse())
+		.get("/grand-prix", grandPrix())
 		.get("/race", raceList())
 		.get("/result/leaderboard", leaderboard())
 		.get("/result/leaderboard/summary", leaderboardSummary())

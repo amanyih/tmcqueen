@@ -1,6 +1,6 @@
 "use client";
 
-import { Ghost, Play, Zap } from "lucide-react";
+import { Ghost, Play, Trophy, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useServerCountdown } from "../hooks/use-race";
 import { QUICK_RACE_SIZE } from "../lib/standings";
@@ -26,17 +26,30 @@ export function QuickLobby({
 	const seconds = left === null ? null : Math.ceil(left / 1000);
 	const racers = race.participants.length;
 	const ghosts = Math.max(0, QUICK_RACE_SIZE - racers);
-	const isHost = race.host.id === meId;
+	// Nobody starts the Grand Prix by hand: it goes at its set time.
+	const isHost = race.host.id === meId && !race.grandPrix;
+	const grandPrix = Boolean(race.grandPrix);
+	const clock =
+		seconds !== null && seconds >= 90
+			? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+			: `${seconds}s`;
 
 	return (
-		<section aria-label="Quick race" className="rounded-2xl border bg-card p-5">
+		<section
+			aria-label={grandPrix ? "Daily Grand Prix" : "Quick race"}
+			className="rounded-2xl border bg-card p-5"
+		>
 			<div className="flex flex-wrap items-center gap-4">
 				<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-					<Zap className="h-6 w-6" />
+					{grandPrix ? (
+						<Trophy className="h-6 w-6" />
+					) : (
+						<Zap className="h-6 w-6" />
+					)}
 				</div>
 				<div className="min-w-0 flex-1">
 					<p className="text-xs uppercase tracking-wider text-subtle">
-						Quick race
+						{grandPrix ? "Daily Grand Prix" : "Quick race"}
 					</p>
 					<p
 						className="font-mono text-2xl tabular-nums"
@@ -46,7 +59,7 @@ export function QuickLobby({
 						{seconds === null
 							? "Starting soon"
 							: seconds > 0
-								? `Starts in ${seconds}s`
+								? `Starts in ${clock}`
 								: "Starting…"}
 					</p>
 				</div>

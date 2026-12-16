@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Flag, Loader2, Plus, Search, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type {
@@ -13,6 +13,7 @@ import type {
 } from "@/features/profile/dashboard-types";
 import { DailyRail } from "@/features/race/components/daily-rail";
 import { FormatGrid } from "@/features/race/components/format-grid";
+import { GrandPrixCard } from "@/features/race/components/grand-prix-card";
 import { useCreateRace } from "@/features/race/components/new-race-button";
 import { RaceRow } from "@/features/race/components/race-row";
 import { RacerAvatar } from "@/features/race/components/racer-avatar";
@@ -391,6 +392,10 @@ export default function RacesPage() {
 						creating={creating}
 						pulse={p}
 					/>
+
+					<Suspense fallback={null}>
+						<GrandPrixCard />
+					</Suspense>
 
 					{races.error && (
 						<p className="text-sm text-destructive">

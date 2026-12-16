@@ -70,6 +70,7 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
 	badge_social: { icon: Users, tone: tones.accent, label: "Badge · Friends" },
 	badge: { icon: Award, tone: tones.gold, label: "Badge" },
 	daily_reminder: { icon: Flame, tone: tones.bronze, label: "Daily streak" },
+	grand_prix: { icon: Trophy, tone: tones.gold, label: "Grand Prix" },
 	info: { icon: Bell, tone: tones.muted, label: "Update" },
 };
 

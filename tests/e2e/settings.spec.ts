@@ -289,7 +289,7 @@ test.describe("settings", () => {
 			const notifications = section(page, "Notifications");
 			await expect(notifications).toHaveAttribute("id", "notifications");
 			const reminders = notifications.getByRole("switch", {
-				name: "Daily streak reminders",
+				name: "Reminders",
 			});
 			await expect(reminders).toBeChecked();
 			await reminders.click();

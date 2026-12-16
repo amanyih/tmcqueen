@@ -89,6 +89,8 @@ export type RaceState = {
 	/** Made by Quick race: starts by itself at quickStartAt. */
 	quick?: boolean;
 	quickStartAt?: string | null;
+	/** The daily Grand Prix's day (YYYY-MM-DD); null for other races. */
+	grandPrix?: string | null;
 	createdAt: string;
 };
 

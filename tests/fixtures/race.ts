@@ -1,3 +1,4 @@
+import type { GrandPrixStatus } from "@/features/race/components/grand-prix-card";
 import type {
 	RaceListItem,
 	RaceMessage,
@@ -143,4 +144,49 @@ export function chatMessage(
 		displayName: from.displayName,
 		createdAt: new Date().toISOString(),
 	};
+}
+
+/** GET /grand-prix: an upcoming one (lobby opens in 2h) by default. */
+export function grandPrix(
+	overrides: Partial<GrandPrixStatus> = {},
+): GrandPrixStatus {
+	const startsAt = new Date(Date.now() + 2 * 3600_000 + 15 * 60_000);
+	startsAt.setUTCSeconds(0, 0);
+	return {
+		date: startsAt.toISOString().slice(0, 10),
+		name: "Grand Prix · 17 Dec",
+		opensAt: new Date(startsAt.getTime() - 15 * 60_000).toISOString(),
+		startsAt: startsAt.toISOString(),
+		state: "upcoming",
+		raceId: null,
+		racers: 0,
+		signups: 6,
+		reminded: false,
+		joined: false,
+		last: {
+			raceId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+			date: "2026-12-16",
+			wpm: 118.4,
+			username: GRACE.username,
+			displayName: GRACE.displayName,
+			avatar: "",
+		},
+		...overrides,
+	};
+}
+
+/** A Grand Prix whose lobby is open, starting in `minutes`. */
+export function openGrandPrix(
+	minutes = 9,
+	overrides: Partial<GrandPrixStatus> = {},
+): GrandPrixStatus {
+	const startsAt = new Date(Date.now() + minutes * 60_000);
+	return grandPrix({
+		opensAt: new Date(startsAt.getTime() - 15 * 60_000).toISOString(),
+		startsAt: startsAt.toISOString(),
+		state: "open",
+		raceId: RACE_ID,
+		racers: 3,
+		...overrides,
+	});
 }

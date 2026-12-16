@@ -79,6 +79,33 @@ test.describe("notifications", () => {
 			await expect(page).toHaveURL("/typing/practice?kind=daily");
 		});
 
+		test("a Grand Prix reminder says so and opens the races page", async ({
+			page,
+			hudson,
+		}) => {
+			const note = {
+				id: "n0000000-0000-4000-8000-000000000032",
+				title: "The Grand Prix lobby is open",
+				description: "It starts at 19:00 UTC. Join now to get a seat.",
+				type: "ALERT",
+				kind: "grand_prix",
+				targetUrl: "/typing/race?grandPrix=1",
+				readAt: null,
+				createdAt: minutesFromNow(-1),
+			};
+			hudson.get("/notification", [note]);
+			hudson.get("/notification/unread-count", { count: 1 });
+			await page.goto("/about");
+			await new Shell(page).notifications.click();
+			const row = item(page, note.title);
+			await expect(row).toContainText("Grand Prix");
+			hudson.patch(`/notification/${note.id}/read`, {});
+			await row
+				.getByRole("button", { name: new RegExp(`^${note.title}`) })
+				.click();
+			await expect(page).toHaveURL("/typing/race?grandPrix=1");
+		});
+
 		test("the unread tab hides what you've read", async ({ page }) => {
 			await openPanel(page);
 			const unread = panel(page).getByRole("button", { name: "Unread 2" });
