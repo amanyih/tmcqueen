@@ -6,7 +6,6 @@ import { ChooseAvatar } from "@/features/shared/components/avatar-picker";
 import { XpTag } from "@/features/shared/components/xp-tag";
 import { cn } from "@/lib/utils";
 import { FULL_LANES, MAX_RACERS } from "../lib/standings";
-import { levelOf } from "../rules";
 import type { RaceState } from "../types";
 import { RacerAvatar } from "./racer-avatar";
 import { RaceNameTag, RacerName } from "./racer-name";
@@ -104,7 +103,9 @@ export function LobbySeats({
 											)}
 										</span>
 										<span className="block font-mono text-[11px] text-muted-foreground">
-											{racer.bestWpm ?? 0} wpm{me && " · you"}
+											{racer.bestWpm ?? 0} wpm
+											{racer.rating != null && ` · ${racer.rating} rating`}
+											{me && " · you"}
 										</span>
 									</span>
 								</li>
@@ -213,7 +214,12 @@ export function LobbySeats({
 								<dl className="grid grid-cols-3 gap-1 border-t pt-2.5 text-center">
 									{[
 										["best", racer.bestWpm ?? 0],
-										["level", levelOf(racer.xp ?? 0)],
+										[
+											"rating",
+											racer.rating == null
+												? "–"
+												: `${racer.rating}${racer.provisional ? "?" : ""}`,
+										],
 										["wins", `${racer.wins ?? 0}/${racer.races ?? 0}`],
 									].map(([label, value]) => (
 										<div key={label}>

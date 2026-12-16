@@ -16,6 +16,7 @@ export function ProfileSection({
 }) {
 	return (
 		<section
+			aria-label={title}
 			className={cn("space-y-4 rounded-2xl border bg-card p-5", className)}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-2">

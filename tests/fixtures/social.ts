@@ -1,4 +1,9 @@
 import type { FriendEntry, FriendList, Player } from "@/features/friends/api";
+import type {
+	RatingBoardData,
+	RatingEntry,
+} from "@/features/leaderboard/rating-board";
+import type { MyRating } from "@/features/race/components/rating-change";
 import type { NotificationItem } from "@/features/shared/components/notification-actions";
 import { ADA, GRACE, LINUS, MARGARET, minutesFromNow } from "./people";
 
@@ -131,3 +136,47 @@ export const leaderboardSummary = (
 		createdAt: string;
 	} | null = null,
 ) => ({ typists: 4, median: 108.5, top: 131.4, me });
+
+const rated = (
+	rank: number,
+	who: { id: string; username: string; displayName: string },
+	rating: number,
+): RatingEntry => ({
+	rank,
+	userId: who.id,
+	username: who.username,
+	displayName: who.displayName,
+	avatar: "",
+	rating,
+	peak: rating + 20,
+	races: 40 - rank * 5,
+	wins: 20 - rank * 3,
+});
+
+/** Your own rating (GET /ratings `me`, dashboard races.rating). */
+export const myRating = (overrides: Partial<MyRating> = {}): MyRating => ({
+	rating: 1184,
+	peak: 1212,
+	races: 31,
+	provisional: false,
+	placed: true,
+	racesToPlace: 0,
+	rank: 4,
+	...overrides,
+});
+
+/** GET /ratings */
+export const ratingBoard = (
+	overrides: Partial<RatingBoardData> = {},
+): RatingBoardData => ({
+	entries: [
+		rated(1, GRACE, 1402),
+		rated(2, LINUS, 1310),
+		rated(3, MARGARET, 1255),
+		rated(4, ADA, 1184),
+	],
+	racers: 4,
+	placementRaces: 5,
+	me: null,
+	...overrides,
+});

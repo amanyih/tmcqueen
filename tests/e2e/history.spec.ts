@@ -214,6 +214,23 @@ test.describe("history", () => {
 			await expect(rows.nth(1).getByLabel("Winner")).toHaveCount(0);
 		});
 
+		test("each race shows how it moved your rating", async ({
+			page,
+			hudson,
+		}) => {
+			const [won, lost] = raceRows(2);
+			hudson.get("/dashboard/me/races", () =>
+				pageOf([
+					{ ...won, ratingChange: 18 },
+					{ ...lost, ratingChange: -9 },
+				]),
+			);
+			await page.goto("/profile/history?tab=races");
+			const rows = races(page).locator("tbody tr");
+			await expect(rows.nth(0)).toContainText("+18");
+			await expect(rows.nth(1)).toContainText("−9");
+		});
+
 		test("a race you didn't finish says so", async ({ page, hudson }) => {
 			hudson.get("/dashboard/me/races", () =>
 				pageOf([{ ...raceRows(1)[0], completionTime: null, isWinner: false }]),

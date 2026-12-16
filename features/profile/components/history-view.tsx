@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RatingChange } from "@/features/race/components/rating-change";
 import {
 	ChipGroup,
 	DateRangeFilter,
@@ -502,6 +503,10 @@ function RaceHistory({ who }: { who: Who }) {
 											{r.rank} of {r.race.racers}
 										</span>
 									)}
+									<RatingChange
+										change={r.ratingChange}
+										className="ml-2 text-xs"
+									/>
 								</td>
 								<td className="px-3 py-2 text-right font-mono tabular-nums">
 									{Math.round(r.wpm)}

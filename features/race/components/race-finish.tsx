@@ -25,6 +25,7 @@ import { RaceAwards } from "./race-awards";
 import { formatAccuracy, RaceResults } from "./race-results";
 import { racedAt } from "./race-share";
 import { RacerAvatar } from "./racer-avatar";
+import { RatingChange } from "./rating-change";
 
 const podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd
 const podiumHeight = ["h-28", "h-20", "h-14"];
@@ -216,6 +217,16 @@ export function RaceFinish({
 								? "Did not finish"
 								: `${ordinal(mine.rank)} of ${total}`}
 						</p>
+						{mine.rating != null && (
+							<p
+								className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"
+								data-testid="my-rating"
+							>
+								Rating{" "}
+								<span className="font-mono text-foreground">{mine.rating}</span>
+								<RatingChange change={mine.ratingChange} />
+							</p>
+						)}
 						<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
 							{[
 								["wpm", Math.round(mine.wpm)],

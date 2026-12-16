@@ -478,6 +478,45 @@ test.describe("race room", () => {
 			).not.toHaveCount(0);
 		});
 
+		test("shows how the race moved each rating", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			room.finishRace([
+				result(GRACE_RACER, 1, { rating: 1418, ratingChange: 16 }),
+				result(ME, 2, { rating: 1168, ratingChange: -16 }),
+			]);
+			await expect(page.getByTestId("my-rating")).toContainText("Rating 1168");
+			await expect(page.getByTestId("my-rating")).toContainText("−16");
+			const rows = page
+				.getByRole("table", { name: "Race results" })
+				.locator("tbody tr");
+			await expect(rows.nth(0)).toContainText("1418");
+			await expect(rows.nth(0)).toContainText("+16");
+		});
+
+		test("an unrated race (guests) shows no rating", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			room.finishRace(results());
+			await expect(page.getByTestId("my-placement")).toBeVisible();
+			await expect(page.getByTestId("my-rating")).toHaveCount(0);
+			await expect(
+				page.getByRole("columnheader", { name: "Rating" }),
+			).toHaveCount(0);
+		});
+
 		test("a racer waits for the host's rematch, then can join it", async ({
 			page,
 			hudson,

@@ -188,34 +188,62 @@ export default function RacesPage() {
 								</Link>
 							</p>
 						) : stats ? (
-							<dl className="grid grid-cols-3 gap-3">
-								{[
-									["races", stats.entered],
-									["wins", stats.wins],
-									[
-										"win rate",
-										stats.finished
-											? `${Math.round((stats.wins / stats.finished) * 100)}%`
-											: "–",
-									],
-									["podiums", stats.podiums],
-									[
-										"avg place",
-										stats.avgRank === null ? "–" : stats.avgRank.toFixed(1),
-									],
-									[
-										"best wpm",
-										stats.bestWpm === null ? "–" : Math.round(stats.bestWpm),
-									],
-								].map(([label, value]) => (
-									<div key={label}>
-										<dt className="text-[10px] uppercase tracking-wider text-subtle">
-											{label}
-										</dt>
-										<dd className="font-mono text-lg tabular-nums">{value}</dd>
-									</div>
-								))}
-							</dl>
+							<>
+								{stats.rating && (
+									<Link
+										href="/leaderboard?board=races"
+										className="mb-4 flex items-end justify-between gap-3 rounded-xl bg-muted/60 px-3 py-2.5 hover:bg-muted"
+										data-testid="my-rating"
+									>
+										<span>
+											<span className="block text-[10px] uppercase tracking-wider text-subtle">
+												Race rating
+											</span>
+											<span className="font-mono text-2xl font-semibold tabular-nums">
+												{stats.rating.rating}
+											</span>
+										</span>
+										<span className="pb-1 text-right text-xs text-muted-foreground">
+											{stats.rating.placed && stats.rating.rank
+												? `#${stats.rating.rank} on the board`
+												: `${stats.rating.racesToPlace} ${stats.rating.racesToPlace === 1 ? "race" : "races"} to place`}
+											<span className="block text-subtle">
+												peak {stats.rating.peak}
+											</span>
+										</span>
+									</Link>
+								)}
+								<dl className="grid grid-cols-3 gap-3">
+									{[
+										["races", stats.entered],
+										["wins", stats.wins],
+										[
+											"win rate",
+											stats.finished
+												? `${Math.round((stats.wins / stats.finished) * 100)}%`
+												: "–",
+										],
+										["podiums", stats.podiums],
+										[
+											"avg place",
+											stats.avgRank === null ? "–" : stats.avgRank.toFixed(1),
+										],
+										[
+											"best wpm",
+											stats.bestWpm === null ? "–" : Math.round(stats.bestWpm),
+										],
+									].map(([label, value]) => (
+										<div key={label}>
+											<dt className="text-[10px] uppercase tracking-wider text-subtle">
+												{label}
+											</dt>
+											<dd className="font-mono text-lg tabular-nums">
+												{value}
+											</dd>
+										</div>
+									))}
+								</dl>
+							</>
 						) : (
 							<div className="h-24 animate-pulse rounded-lg bg-muted" />
 						)}

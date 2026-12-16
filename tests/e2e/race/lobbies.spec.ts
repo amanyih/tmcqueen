@@ -265,6 +265,22 @@ test.describe("race lobbies", () => {
 				await expect(page).toHaveURL("/typing/race");
 			});
 
+			test("shows your race rating and links to the rating board", async ({
+				page,
+			}) => {
+				await page.goto("/typing/race");
+				const rating = page
+					.getByRole("region", { name: "Your racing" })
+					.getByTestId("my-rating");
+				await expect(rating).toContainText("1184");
+				await expect(rating).toContainText("#7 on the board");
+				await expect(rating).toContainText("peak 1212");
+				await expect(rating).toHaveAttribute(
+					"href",
+					"/leaderboard?board=races",
+				);
+			});
+
 			test("shows your racing record and recent races", async ({ page }) => {
 				await page.goto("/typing/race");
 				const mine = page.getByRole("region", { name: "Your racing" });

@@ -312,7 +312,12 @@ export function RaceSummary({
 	racesHref: string;
 }) {
 	const r = data.races;
+	const rating = r.rating;
 	const tiles: [string, string | number][] = [
+		[
+			"rating",
+			rating ? `${rating.rating}${rating.provisional ? "?" : ""}` : "–",
+		],
 		["races", r.entered],
 		["wins", r.wins],
 		[
@@ -326,7 +331,7 @@ export function RaceSummary({
 	];
 	return (
 		<div className="space-y-4">
-			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+			<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
 				{tiles.map(([label, value]) => (
 					<div key={label}>
 						<dt className="text-[11px] uppercase tracking-wider text-subtle">
@@ -336,6 +341,14 @@ export function RaceSummary({
 					</div>
 				))}
 			</dl>
+			{rating && (
+				<p className="text-xs text-muted-foreground" data-testid="rating-note">
+					{rating.placed && rating.rank
+						? `#${rating.rank} on the race rating board · peak ${rating.peak}`
+						: `${rating.racesToPlace} more rated ${rating.racesToPlace === 1 ? "race" : "races"} to appear on the rating board`}
+					{rating.provisional && " · still settling (?)"}
+				</p>
+			)}
 			{r.entered > 0 && racesHref && (
 				<Link
 					href={racesHref}

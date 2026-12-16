@@ -30,8 +30,10 @@ import {
 	friendList,
 	leaderboard,
 	leaderboardSummary,
+	myRating,
 	noFriends,
 	notifications,
+	ratingBoard,
 } from "../fixtures/social";
 import { publicStats, racePulse } from "../fixtures/stats";
 import type { Auth } from "./auth";
@@ -68,6 +70,11 @@ export function installDefaults(hudson: Hudson, auth: Auth) {
 		.get("/race", raceList())
 		.get("/result/leaderboard", leaderboard())
 		.get("/result/leaderboard/summary", leaderboardSummary())
+		.get("/ratings", () =>
+			ratingBoard({
+				me: hudson.state.kind === "visitor" ? null : myRating(),
+			}),
+		)
 		.get("/daily/today", ({ query }) =>
 			dailyToday({ language: query.get("language") ?? "english" }),
 		)

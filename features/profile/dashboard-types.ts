@@ -1,3 +1,4 @@
+import type { MyRating } from "@/features/race/components/rating-change";
 export type DashboardRange = "7d" | "30d" | "90d" | "365d" | "all";
 export type KindFilter =
 	| ""
@@ -100,6 +101,7 @@ export type Dashboard = {
 		bestWpm: number | null;
 		bestScore: number | null;
 		avgAccuracy: number | null;
+		rating: MyRating | null;
 	};
 };
 
@@ -136,6 +138,8 @@ export type RaceRow = {
 	accuracy: number;
 	score: number;
 	completionTime: number | null;
+	/** How this race moved your rating (null: not rated). */
+	ratingChange?: number | null;
 	race: {
 		id: string;
 		name: string;

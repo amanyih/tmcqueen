@@ -1,4 +1,9 @@
-import { leaderboard, leaderboardSummary } from "../fixtures/social";
+import {
+	leaderboard,
+	leaderboardSummary,
+	myRating,
+	ratingBoard,
+} from "../fixtures/social";
 import { LeaderboardPage } from "../pages/leaderboard";
 import { delayed, fail } from "../support/hudson";
 import { expect, test } from "../support/test";
@@ -216,6 +221,163 @@ test.describe("leaderboard", () => {
 		const board = new LeaderboardPage(page);
 		await board.goto();
 		await expect(board.rows).toHaveCount(4);
+		await a11y.check();
+	});
+});
+
+test.describe("leaderboard periods", () => {
+	test("this week asks for the week's board and says when it starts over", async ({
+		page,
+		hudson,
+	}) => {
+		const board = new LeaderboardPage(page);
+		await board.goto();
+		await expect(board.rows).toHaveCount(4);
+		const endsAt = new Date(Date.now() + 3 * 86_400_000).toISOString();
+		hudson.get("/result/leaderboard/summary", {
+			...leaderboardSummary(),
+			endsAt,
+		});
+		const asked = hudson.next("GET", "/result/leaderboard", {
+			where: (r) => r.query.get("period") === "week",
+		});
+		await page
+			.getByRole("region", { name: "When" })
+			.getByRole("radio", { name: "Week" })
+			.click();
+		await asked;
+		await expect(
+			page.getByText(/set this week \(from Monday, UTC\)/),
+		).toBeVisible();
+		await expect(page.getByText("Starts over in 3 days.")).toBeVisible();
+	});
+
+	test("an empty month invites the first time of the month", async ({
+		page,
+		hudson,
+	}) => {
+		const board = new LeaderboardPage(page);
+		await board.goto();
+		await expect(board.rows).toHaveCount(4);
+		hudson.get("/result/leaderboard", []);
+		await page
+			.getByRole("region", { name: "When" })
+			.getByRole("radio", { name: "Month" })
+			.click();
+		await expect(
+			page.getByText("Nobody has set a time this month yet. Be the first."),
+		).toBeVisible();
+	});
+});
+
+test.describe("race rating board", () => {
+	const ratingTable = (page: import("@playwright/test").Page) =>
+		page.getByRole("table", { name: "Race rating board" });
+	const yourRating = (page: import("@playwright/test").Page) =>
+		page.getByRole("region", { name: "Your rating" });
+
+	test("opens from the board switch and lists racers by rating", async ({
+		page,
+	}) => {
+		await page.goto("/leaderboard");
+		await page
+			.getByRole("region", { name: "Board" })
+			.getByRole("radio", { name: "Race rating" })
+			.click();
+		await expect(page).toHaveURL("/leaderboard?board=races");
+		await expect(
+			page.getByRole("heading", { level: 1, name: "Race rating" }),
+		).toBeVisible();
+		const rows = ratingTable(page).locator("tbody tr");
+		await expect(rows).toHaveCount(4);
+		await expect(rows.first()).toContainText("Grace Hopper");
+		await expect(rows.first()).toContainText("1402");
+		await expect(rows.first()).toContainText("1422");
+		await expect(page.getByText("4 rated racers.")).toBeVisible();
+	});
+
+	test("visitors are told to sign in; guests race unrated", async ({
+		page,
+	}) => {
+		await page.goto("/leaderboard?board=races");
+		await expect(yourRating(page)).toContainText(
+			"Sign in and race to get a rating.",
+		);
+		await expect(page.getByRole("region", { name: "Who" })).toHaveCount(0);
+	});
+
+	test("nobody placed yet: says how to be first", async ({ page, hudson }) => {
+		hudson.get("/ratings", ratingBoard({ entries: [], racers: 0 }));
+		await page.goto("/leaderboard?board=races");
+		await expect(ratingTable(page)).toContainText(
+			"Nobody has placed yet. Race 5 rated races to be the first.",
+		);
+	});
+
+	test("a failed board says why", async ({ page, hudson }) => {
+		hudson.get("/ratings", fail(503, "Rating board is resting"));
+		await page.goto("/leaderboard?board=races");
+		await expect(ratingTable(page)).toContainText(
+			"Couldn't load the rating board: Rating board is resting",
+		);
+	});
+
+	test.describe("signed in", () => {
+		test.use({ account: "member" });
+
+		test("shows your rating and rank and marks your row", async ({ page }) => {
+			await page.goto("/leaderboard?board=races");
+			await expect(yourRating(page)).toContainText("1184");
+			await expect(yourRating(page)).toContainText("#4 of 4");
+			await expect(yourRating(page)).toContainText(
+				"Peak 1212 · 31 rated races",
+			);
+			await expect(
+				ratingTable(page)
+					.locator("tbody tr")
+					.filter({ hasText: "Ada Lovelace" }),
+			).toContainText("you");
+		});
+
+		test("before placing, counts the races left", async ({ page, hudson }) => {
+			hudson.get(
+				"/ratings",
+				ratingBoard({
+					me: myRating({
+						rating: 1024,
+						races: 2,
+						placed: false,
+						provisional: true,
+						racesToPlace: 3,
+						rank: null,
+					}),
+				}),
+			);
+			await page.goto("/leaderboard?board=races");
+			await expect(yourRating(page)).toContainText(
+				"3 more rated races to appear on the board.",
+			);
+			await expect(yourRating(page)).toContainText("Still settling");
+		});
+
+		test("can narrow to you and your friends", async ({ page, hudson }) => {
+			await page.goto("/leaderboard?board=races");
+			await expect(ratingTable(page).locator("tbody tr")).toHaveCount(4);
+			const asked = hudson.next("GET", "/ratings", {
+				where: (r) => r.query.get("scope") === "friends",
+			});
+			await page
+				.getByRole("region", { name: "Who" })
+				.getByRole("radio", { name: "Friends" })
+				.click();
+			await asked;
+			await expect(page.getByText("You and your friends.")).toBeVisible();
+		});
+	});
+
+	test("has no accessibility violations", async ({ page, a11y }) => {
+		await page.goto("/leaderboard?board=races");
+		await expect(ratingTable(page).locator("tbody tr")).toHaveCount(4);
 		await a11y.check();
 	});
 });

@@ -185,6 +185,15 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
 			bestWpm: 104,
 			bestScore: 98.2,
 			avgAccuracy: 96.8,
+			rating: {
+				rating: 1184,
+				peak: 1212,
+				races: 31,
+				provisional: false,
+				placed: true,
+				racesToPlace: 0,
+				rank: 7,
+			},
 		},
 		...overrides,
 	};
@@ -232,6 +241,7 @@ export function emptyDashboard(): Dashboard {
 			wins: 0,
 			podiums: 0,
 			avgRank: null,
+			rating: null,
 			bestWpm: null,
 			bestScore: null,
 			avgAccuracy: null,

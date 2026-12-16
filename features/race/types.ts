@@ -26,6 +26,9 @@ export type RaceProfile = {
 	ghost?: boolean;
 	/** Set when they picked a name for this race: their profile name. */
 	profileName?: string;
+	/** Race rating; null for guests and ghosts. Provisional while settling. */
+	rating?: number | null;
+	provisional?: boolean;
 };
 
 export type RaceParticipant = RaceProfile & {
@@ -54,6 +57,9 @@ export type RaceResultEntry = {
 	/** net WPM × accuracy² — decides the winner. */
 	score: number;
 	mistakes: number;
+	/** Rating after this race and how it moved; null when not rated. */
+	rating?: number | null;
+	ratingChange?: number | null;
 };
 
 /** Server-authoritative race snapshot (`race:state`). */

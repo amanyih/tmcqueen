@@ -7,6 +7,7 @@ import { ordinal } from "../lib/standings";
 import type { RaceResultEntry } from "../types";
 import { GhostTag } from "./ghost-tag";
 import { RacerAvatar } from "./racer-avatar";
+import { RatingChange } from "./rating-change";
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
 const PAGE = 20;
@@ -25,6 +26,7 @@ export function RaceResults({
 }) {
 	// Big races: the first 20, plus your row if you're further down.
 	const [all, setAll] = useState(false);
+	const rated = results.some((r) => r.ratingChange != null);
 	const mine = results.find((r) => r.userId === meId);
 	const top = results.slice(0, PAGE);
 	const shown =
@@ -45,6 +47,9 @@ export function RaceResults({
 						<th className="py-2 text-right font-normal">Accuracy</th>
 						<th className="py-2 text-right font-normal">Mistakes</th>
 						<th className="py-2 text-right font-normal">Time</th>
+						{rated && (
+							<th className="py-2 pl-3 text-right font-normal">Rating</th>
+						)}
 					</tr>
 				</thead>
 				<tbody>
@@ -119,6 +124,20 @@ export function RaceResults({
 										? "–"
 										: `${(result.completionTime / 1000).toFixed(1)}s`}
 								</td>
+								{rated && (
+									<td className="py-2.5 pl-3 text-right text-xs">
+										{result.rating != null ? (
+											<span className="inline-flex items-center gap-1.5">
+												<span className="font-mono tabular-nums text-muted-foreground">
+													{result.rating}
+												</span>
+												<RatingChange change={result.ratingChange} />
+											</span>
+										) : (
+											<span className="text-subtle">–</span>
+										)}
+									</td>
+								)}
 							</tr>
 						);
 					})}

@@ -67,6 +67,45 @@ test.describe("profile", () => {
 			expect(asked.query.has("tz")).toBe(true);
 		});
 
+		test("the races panel leads with your race rating", async ({ page }) => {
+			await page.goto("/profile");
+			const races = page.getByRole("region", { name: "Races" });
+			await expect(
+				races.getByRole("term").filter({ hasText: "rating" }).locator(".."),
+			).toContainText("1184");
+			await expect(races.getByTestId("rating-note")).toHaveText(
+				"#7 on the race rating board · peak 1212",
+			);
+		});
+
+		test("a new racer sees how many races until they place", async ({
+			page,
+			hudson,
+		}) => {
+			hudson.get("/dashboard/me", () =>
+				dashboard({
+					races: {
+						...dashboard().races,
+						rating: {
+							rating: 1024,
+							peak: 1024,
+							races: 1,
+							provisional: true,
+							placed: false,
+							racesToPlace: 4,
+							rank: null,
+						},
+					},
+				}),
+			);
+			await page.goto("/profile");
+			const races = page.getByRole("region", { name: "Races" });
+			await expect(races).toContainText("1024?");
+			await expect(races.getByTestId("rating-note")).toHaveText(
+				"4 more rated races to appear on the rating board · still settling (?)",
+			);
+		});
+
 		test("filters ask for that slice of your practice", async ({
 			page,
 			hudson,
