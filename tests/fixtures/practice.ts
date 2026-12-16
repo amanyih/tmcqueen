@@ -4,6 +4,7 @@ import type {
 } from "@/features/practice/hooks/use-daily";
 import type { Today } from "@/features/practice/hooks/use-today";
 import type { Streak } from "@/features/practice/lib/daily-streak";
+import type { ServerStatRow } from "@/features/practice/lib/key-stat-maps";
 import type { ResultDetail } from "@/features/profile/lib/metrics-from-result";
 import type { PersonalBestRow } from "@/features/profile/types";
 import { ADA, GRACE, LINUS, MARGARET, utcDay } from "./people";
@@ -44,13 +45,7 @@ export const today = (overrides: Partial<Today> = {}): Today => ({
 	...overrides,
 });
 
-type KeyRow = {
-	key: string;
-	attempts: number;
-	misses: number;
-	latencySum: number;
-	latencyCount: number;
-};
+type KeyRow = ServerStatRow;
 
 const row = (
 	key: string,
@@ -63,6 +58,8 @@ const row = (
 	misses,
 	latencySum: ms * (attempts - misses),
 	latencyCount: attempts - misses,
+	errorRate: Math.round((misses / attempts) * 1000) / 1000,
+	avgLatency: ms,
 });
 
 /** GET /stats/me/keys — fluent on common letters, shaky on q, z and x. */

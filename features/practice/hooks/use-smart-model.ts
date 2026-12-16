@@ -4,24 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 import { get } from "@/lib/api-client";
 import { buildModel, type SmartModel } from "../engine/smart-words";
-import { mergeMaps, type StatMap } from "../lib/key-stat-maps";
+import {
+	mergeMaps,
+	type ServerStatRow as Row,
+	fromServerRows as toMap,
+} from "../lib/key-stat-maps";
 import { type LocalStats, readLocalStats } from "../lib/local-key-stats";
-
-type Row = {
-	key: string;
-	attempts: number;
-	misses: number;
-	latencySum: number;
-	latencyCount: number;
-};
-
-const toMap = (rows: Row[]): StatMap =>
-	Object.fromEntries(
-		rows.map((r) => [
-			r.key,
-			[r.attempts, r.misses, r.latencySum, r.latencyCount],
-		]),
-	);
 
 /**
  * The typist's key and letter-pair history in a language, as an adaptive model.

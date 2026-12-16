@@ -46,3 +46,32 @@ export function mergeMaps(base: StatMap, extra: StatMap): StatMap {
 	}
 	return out;
 }
+
+/** A row of GET /stats/me/keys or /bigrams. */
+export type ServerStatRow = {
+	key: string;
+	attempts: number;
+	misses: number;
+	latencySum: number;
+	latencyCount: number;
+	/** From recent typing (older tests count less). */
+	errorRate: number;
+	avgLatency: number | null;
+};
+
+/**
+ * Counts as the model expects them: everything typed (how sure it can be),
+ * with misses and time scaled to the server's recency-weighted rates.
+ */
+export const fromServerRows = (rows: ServerStatRow[]): StatMap =>
+	Object.fromEntries(
+		rows.map((r) => [
+			r.key,
+			[
+				r.attempts,
+				r.errorRate * r.attempts,
+				r.avgLatency === null ? 0 : r.avgLatency * r.latencyCount,
+				r.avgLatency === null ? 0 : r.latencyCount,
+			],
+		]),
+	);
