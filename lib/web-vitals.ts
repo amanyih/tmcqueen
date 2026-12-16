@@ -21,6 +21,7 @@ export const ROUTES = [
 	"/about",
 	"/admin/feedback",
 	"/daily",
+	"/extension/link",
 	"/growth",
 	"/leaderboard",
 	"/login",
