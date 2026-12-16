@@ -125,6 +125,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM}
       STREAK_REMINDER_HOUR: ${STREAK_REMINDER_HOUR:-18}
+      GRAND_PRIX_HOUR: ${GRAND_PRIX_HOUR:-19}
 
 volumes:
   site_db:
