@@ -51,6 +51,34 @@ test.describe("notifications", () => {
 			await expect(earlier).toContainText(LEVEL.title);
 		});
 
+		test("a streak reminder says so and opens today's daily", async ({
+			page,
+			hudson,
+		}) => {
+			const reminder = {
+				id: "n0000000-0000-4000-8000-000000000031",
+				title: "Your 6-day streak ends tonight",
+				description:
+					"Play today's daily challenge before midnight UTC to keep it.",
+				type: "ALERT",
+				kind: "daily_reminder",
+				targetUrl: "/typing/practice?kind=daily",
+				readAt: null,
+				createdAt: minutesFromNow(-5),
+			};
+			hudson.get("/notification", [reminder]);
+			hudson.get("/notification/unread-count", { count: 1 });
+			await page.goto("/about");
+			await new Shell(page).notifications.click();
+			const row = item(page, reminder.title);
+			await expect(row).toContainText("Daily streak");
+			hudson.patch(`/notification/${reminder.id}/read`, {});
+			await row
+				.getByRole("button", { name: new RegExp(`^${reminder.title}`) })
+				.click();
+			await expect(page).toHaveURL("/typing/practice?kind=daily");
+		});
+
 		test("the unread tab hides what you've read", async ({ page }) => {
 			await openPanel(page);
 			const unread = panel(page).getByRole("button", { name: "Unread 2" });

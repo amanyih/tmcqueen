@@ -281,6 +281,24 @@ test.describe("settings", () => {
 			).not.toBeChecked();
 		});
 
+		test("streak reminders can be turned off, and emails link here", async ({
+			page,
+			hudson,
+		}) => {
+			await page.goto("/settings#notifications");
+			const notifications = section(page, "Notifications");
+			await expect(notifications).toHaveAttribute("id", "notifications");
+			const reminders = notifications.getByRole("switch", {
+				name: "Daily streak reminders",
+			});
+			await expect(reminders).toBeChecked();
+			await reminders.click();
+			expect(
+				(await hudson.next("PATCH", "/user/me/preferences", { past: true }))
+					.body,
+			).toEqual({ mutedNotifications: ["reminders"] });
+		});
+
 		test("a failed save puts the switch back", async ({ page, hudson }) => {
 			hudson.patch("/user/me/preferences", fail(500, "Try again later"));
 			await page.goto("/settings");

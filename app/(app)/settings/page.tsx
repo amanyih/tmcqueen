@@ -70,16 +70,20 @@ function Section({
 	title,
 	description,
 	tour,
+	id,
 	children,
 }: {
 	title: string;
 	description: string;
+	/** Anchor for links into the page (e.g. from emails). */
+	id?: string;
 	/** Walkthrough anchor (see walkthrough.tsx). */
 	tour?: string;
 	children: React.ReactNode;
 }) {
 	return (
 		<section
+			id={id}
 			aria-label={title}
 			data-tour={tour}
 			className="grid gap-6 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[14rem_1fr]"
@@ -294,6 +298,7 @@ export default function SettingsPage() {
 
 			{user && (
 				<Section
+					id="notifications"
 					title="Notifications"
 					description="Turned-off kinds don't show up in your notifications."
 				>

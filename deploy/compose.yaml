@@ -116,6 +116,15 @@ services:
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       SENTRY_DSN: ${HUDSON_SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: production
+      # Daily streak reminder emails go through the same SMTP as the site.
+      SITE_URL: https://${SITE_HOST}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM}
+      STREAK_REMINDER_HOUR: ${STREAK_REMINDER_HOUR:-18}
 
 volumes:
   site_db:

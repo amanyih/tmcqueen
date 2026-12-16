@@ -54,6 +54,11 @@ export const NOTIFICATION_GROUPS = [
 		label: "Badges and levels",
 		hint: "New badges and reaching a new level.",
 	},
+	{
+		id: "reminders",
+		label: "Daily streak reminders",
+		hint: "A note, and an email to a confirmed address, on evenings your streak would end.",
+	},
 ] as const;
 
 type Preferences = { mutedNotifications: string[]; allowGhost: boolean };
