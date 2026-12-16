@@ -23,6 +23,19 @@ While typing: <kbd>Esc</kbd> stops, <kbd>Backspace</kbd> and <kbd>Ctrl/Alt+Backs
 work as on the site. Clicking away pauses; click the text or **Continue** to go on.
 On the result card, <kbd>Enter</kbd> types the next paragraph.
 
+## Your Keys account
+
+Settings → **Account** links the extension to Keys: **Link to Keys** opens
+`/extension/link` on the site, which hands this browser a token (or shows a
+code to paste). Results then go to the account, including everything typed
+before linking. They are unranked: they tune Smart practice and never count
+for bests, history or leaderboards. Where you typed (the site) never leaves
+the browser. Unlink here, or every browser at once in the site's Settings.
+
+The site and API addresses are build-time settings (`WXT_KEYS_SITE`,
+`WXT_KEYS_API`); `tests/account.spec.ts` builds its own copy into
+`.output-test` against a stand-in server.
+
 ## How it works
 
 - `lib/passage.ts` reads a selection into typable text, keeping a pointer from

@@ -1,6 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
+import {
+	type Account,
+	getAccount,
+	LINK_PAGE,
+	link,
+	SITE,
+	sync,
+	unlink,
+} from "@/extension/lib/account";
 import {
 	getResults,
 	getSettings,
@@ -10,8 +19,6 @@ import {
 } from "@/extension/lib/store";
 import { Practice } from "./practice";
 import "./style.css";
-
-const SITE = "https://keys.amanuelh.com";
 
 function ago(at: number) {
 	const s = Math.round((Date.now() - at) / 1000);
@@ -60,9 +67,17 @@ function Popup() {
 	const [settings, setLocal] = useState<Settings | null>(null);
 	const [shortcut, setShortcut] = useState<string | null>(null);
 	const [host, setHost] = useState<string | null>(null);
+	const reloadResults = useCallback(
+		() => void getResults().then(setResults),
+		[],
+	);
 
 	useEffect(() => {
 		void getResults().then(setResults);
+		// Catch up anything that didn't reach the account yet.
+		void sync()
+			.then((n) => (n ? getResults().then(setResults) : undefined))
+			.catch(() => {});
 		void getSettings().then(setLocal);
 		void browser.commands.getAll().then((all) => {
 			setShortcut(
@@ -121,6 +136,8 @@ function Popup() {
 				{tab === "recent" && <Recent results={results} />}
 				{tab === "settings" && (
 					<SettingsView
+						results={results}
+						onSynced={reloadResults}
 						settings={settings}
 						update={update}
 						shortcut={shortcut}
@@ -182,12 +199,125 @@ function Recent({ results }: { results: PageResult[] }) {
 	);
 }
 
+function AccountView({
+	results,
+	onSynced,
+}: {
+	results: PageResult[];
+	onSynced: () => void;
+}) {
+	const [account, setAccount] = useState<Account | null | undefined>();
+	const [code, setCode] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const [busy, setBusy] = useState(false);
+	useEffect(() => {
+		void getAccount().then(setAccount);
+		// Linking happens in a site tab; pick it up when it lands.
+		const changed = (changes: Record<string, unknown>) => {
+			if ("account" in changes) void getAccount().then(setAccount);
+			if ("results" in changes) onSynced();
+		};
+		browser.storage.onChanged.addListener(changed);
+		return () => browser.storage.onChanged.removeListener(changed);
+	}, [onSynced]);
+	if (account === undefined) return null;
+	const waiting = results.filter((r) => !r.synced).length;
+
+	if (account) {
+		return (
+			<section aria-labelledby="account" className="account">
+				<h2 id="account">Account</h2>
+				<p>
+					Linked to <strong>{account.displayName}</strong> (@{account.username}
+					).{" "}
+					{waiting
+						? `${waiting} ${waiting === 1 ? "result" : "results"} still to send.`
+						: "Everything you type here tunes Smart practice on Keys."}
+				</p>
+				<p>Results from here never count for bests or leaderboards.</p>
+				<div className="row">
+					<button
+						type="button"
+						className="ghost small"
+						style={{ marginLeft: 0 }}
+						onClick={() => void unlink().then(() => setAccount(null))}
+					>
+						Unlink
+					</button>
+				</div>
+			</section>
+		);
+	}
+
+	const submit = async () => {
+		setBusy(true);
+		setError(null);
+		try {
+			setAccount(await link(code));
+			setCode("");
+		} catch (e) {
+			setError(e instanceof Error ? e.message : "Couldn't link.");
+		} finally {
+			setBusy(false);
+		}
+	};
+	return (
+		<section aria-labelledby="account" className="account">
+			<h2 id="account">Account</h2>
+			<p>
+				Link your Keys account so what you type here tunes Smart practice there.{" "}
+				{results.length ? "What you've typed so far comes along. " : ""}
+				Nothing here counts for bests or leaderboards.
+			</p>
+			<div className="row">
+				<button
+					type="button"
+					className="primary"
+					onClick={() => void browser.tabs.create({ url: LINK_PAGE })}
+				>
+					Link to Keys
+				</button>
+			</div>
+			<form
+				className="row"
+				onSubmit={(e) => {
+					e.preventDefault();
+					void submit();
+				}}
+			>
+				<input
+					aria-label="Link code"
+					placeholder="Or paste a link code"
+					value={code}
+					onChange={(e) => setCode(e.target.value)}
+				/>
+				<button
+					type="submit"
+					className="ghost small"
+					disabled={busy || !code.trim()}
+				>
+					Link
+				</button>
+			</form>
+			{error && (
+				<p className="error" role="alert">
+					{error}
+				</p>
+			)}
+		</section>
+	);
+}
+
 function SettingsView({
 	settings,
 	update,
 	shortcut,
 	host,
+	results,
+	onSynced,
 }: {
+	results: PageResult[];
+	onSynced: () => void;
 	settings: Settings;
 	update: (patch: Partial<Settings>) => Promise<void>;
 	shortcut: string | null;
@@ -196,6 +326,7 @@ function SettingsView({
 	const quiet = host ? settings.quietSites.includes(host) : false;
 	return (
 		<>
+			<AccountView results={results} onSynced={onSynced} />
 			<section aria-labelledby="ways">
 				<h2 id="ways">Type what you read</h2>
 				<ul className="ways">

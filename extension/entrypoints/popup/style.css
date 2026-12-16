@@ -225,3 +225,15 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Account */
+.account { display: grid; gap: 8px; font-size: 13px; }
+.account p { margin: 0; color: hsl(var(--muted)); }
+.account strong { color: hsl(var(--foreground)); font-weight: 600; }
+.account .row { display: flex; align-items: center; gap: 8px; }
+.account input {
+	flex: 1; min-width: 0; height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px;
+	background: transparent; color: inherit; border: 1px solid hsl(var(--border));
+}
+.account input:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 1px; }
+.account .error { color: hsl(var(--accent)); font-size: 12px; }

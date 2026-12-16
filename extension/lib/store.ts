@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	test: DEFAULT_TEST,
 };
 
-const RESULTS = "results";
+export const RESULTS = "results";
 const SETTINGS = "settings";
 const KEEP = 300;
 
@@ -75,4 +75,6 @@ export async function addResult(result: PageResult) {
 	const list = await getResults();
 	list.unshift(result);
 	await browser.storage.local.set({ [RESULTS]: list.slice(0, KEEP) });
+	// The background sends it to the account, if this browser is linked.
+	await browser.runtime.sendMessage({ type: "keys:sync" }).catch(() => {});
 }

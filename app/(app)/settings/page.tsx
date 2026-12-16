@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useRestartTour } from "@/features/account/walkthrough";
+import { ExtensionSettings } from "@/features/extension/extension-settings";
 import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { TypingArea } from "@/features/practice/components/typing-area";
 import {
@@ -303,6 +304,16 @@ export default function SettingsPage() {
 					description="Turned-off kinds don't show up in your notifications."
 				>
 					<NotificationSettings />
+				</Section>
+			)}
+
+			{user && (
+				<Section
+					id="extension"
+					title="Browser extension"
+					description="Practise on any page. Its results feed Smart practice, never bests or boards."
+				>
+					<ExtensionSettings />
 				</Section>
 			)}
 

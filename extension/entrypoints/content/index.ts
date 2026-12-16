@@ -1,5 +1,6 @@
 import { browser } from "wxt/browser";
 import { defineContentScript } from "wxt/utils/define-content-script";
+import { SITE } from "@/extension/lib/account";
 import { el, Overlay } from "@/extension/lib/overlay";
 import {
 	isTyping,
@@ -25,8 +26,39 @@ export default defineContentScript({
 			});
 		});
 		setupChip();
+		if (location.origin === SITE) listenForLink();
 	},
 });
+
+/**
+ * Only on the Keys site's own pages: its link page hands this browser a
+ * token. "keys:ping" asks whether the extension is here; "keys:link"
+ * carries the token, and the answer says whether linking worked.
+ */
+function listenForLink() {
+	const reply = (data: object) => window.postMessage(data, SITE);
+	addEventListener("message", (event: MessageEvent) => {
+		if (event.source !== window || event.origin !== SITE) return;
+		const data = event.data as { type?: string; token?: unknown };
+		if (data?.type === "keys:ping") {
+			reply({ type: "keys:here" });
+			return;
+		}
+		if (data?.type !== "keys:link" || typeof data.token !== "string") return;
+		void browser.runtime
+			.sendMessage({ type: "keys:link", token: data.token })
+			.then(
+				(answer) => reply({ type: "keys:linked", ...(answer as object) }),
+				() =>
+					reply({
+						type: "keys:linked",
+						ok: false,
+						error: "The extension didn't answer.",
+					}),
+			);
+	});
+	reply({ type: "keys:here" });
+}
 
 /** A short note when nothing could start (e.g. too little text). */
 function notice(outcome: string) {

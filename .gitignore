@@ -47,6 +47,8 @@ next-env.d.ts
 
 # browser extension
 /extension/.output/
+/extension/.output-test/
+/extension/test-results/
 /extension/.wxt/
 /extension/node_modules/
 /extension/test-results/

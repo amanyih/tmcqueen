@@ -68,6 +68,7 @@ export function installDefaults(hudson: Hudson, auth: Auth) {
 		.get("/stats/public", publicStats())
 		.get("/race/pulse", racePulse())
 		.get("/grand-prix", grandPrix())
+		.get("/extension/links", { browsers: 0, lastUsedAt: null, results: 0 })
 		.get("/race", raceList())
 		.get("/result/leaderboard", leaderboard())
 		.get("/result/leaderboard/summary", leaderboardSummary())
