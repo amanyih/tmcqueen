@@ -19,7 +19,13 @@ export type Vital = {
 export const ROUTES = [
 	"/",
 	"/about",
+	"/admin",
 	"/admin/feedback",
+	"/admin/growth",
+	"/admin/practice",
+	"/admin/races",
+	"/admin/retention",
+	"/admin/system",
 	"/daily",
 	"/extension/link",
 	"/growth",

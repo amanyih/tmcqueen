@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	Gauge,
 	LogOut,
 	MailWarning,
 	MessageSquareWarning,
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAccount } from "@/features/account/use-account";
 import { useResendVerification } from "@/features/account/verify";
+import { useIsAdmin } from "@/features/admin/admin-shell";
 import { useFeedback } from "@/features/feedback/feedback-dialog";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
 import { clearApiToken } from "@/lib/api-client";
@@ -42,6 +44,7 @@ export function UserMenu({ user }: { user: User }) {
 	const { ready, verified } = useAccount();
 	const { resend, sending } = useResendVerification();
 	const openFeedback = useFeedback((s) => s.show);
+	const { admin: isAdmin } = useIsAdmin();
 
 	const handleSignOut = async () => {
 		const { error } = await authClient.signOut();
@@ -112,6 +115,14 @@ export function UserMenu({ user }: { user: User }) {
 						Settings
 					</Link>
 				</DropdownMenuItem>
+				{isAdmin && (
+					<DropdownMenuItem asChild>
+						<Link href="/admin">
+							<Gauge className="mr-2 h-4 w-4" />
+							Admin
+						</Link>
+					</DropdownMenuItem>
+				)}
 				<DropdownMenuItem onSelect={() => openFeedback()}>
 					<MessageSquareWarning className="mr-2 h-4 w-4" />
 					Report a bug or idea

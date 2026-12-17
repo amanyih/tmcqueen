@@ -50,17 +50,14 @@ export default function FeedbackInboxPage() {
 
 	if (list.error) {
 		return (
-			<main className="container flex-grow py-16 text-center text-sm text-muted-foreground">
-				The feedback inbox is for admins.{" "}
-				<Link href="/" className="underline underline-offset-2">
-					Back home
-				</Link>
-			</main>
+			<p role="alert" className="text-sm text-muted-foreground">
+				Couldn't load the inbox.
+			</p>
 		);
 	}
 
 	return (
-		<main className="container max-w-4xl flex-grow space-y-5 py-8">
+		<div className="max-w-4xl space-y-5">
 			<header className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-semibold tracking-tight">Feedback</h1>
@@ -86,7 +83,7 @@ export default function FeedbackInboxPage() {
 					Nothing here.
 				</p>
 			)}
-			<ul className="space-y-3">
+			<ul aria-label="Reports" className="space-y-3">
 				{list.data?.map((item) => {
 					const kind = KIND[item.kind] ?? KIND.other;
 					const Icon = kind.icon;
@@ -153,6 +150,6 @@ export default function FeedbackInboxPage() {
 					);
 				})}
 			</ul>
-		</main>
+		</div>
 	);
 }

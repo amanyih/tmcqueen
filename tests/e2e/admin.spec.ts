@@ -21,7 +21,9 @@ test.describe("feedback inbox", () => {
 			await expect(
 				page.getByRole("heading", { level: 1, name: "Feedback" }),
 			).toBeVisible();
-			const items = page.getByRole("main").getByRole("listitem");
+			const items = page
+				.getByRole("list", { name: "Reports" })
+				.getByRole("listitem");
 			await expect(items).toHaveCount(2);
 			const bug = items.filter({ hasText: "countdown froze" });
 			await expect(bug).toContainText("Bug");
@@ -79,12 +81,9 @@ test.describe("feedback inbox", () => {
 	test.describe("as anyone else", () => {
 		test.use({ account: "member" });
 
-		test("is turned away", async ({ page, hudson }) => {
-			hudson.get("/feedback", fail(403, "Admins only"));
+		test("is turned away", async ({ page }) => {
 			await page.goto("/admin/feedback");
-			await expect(
-				page.getByText("The feedback inbox is for admins."),
-			).toBeVisible();
+			await expect(page.getByText(/This area is for admins/)).toBeVisible();
 			await expect(
 				page.getByRole("link", { name: "Back home" }),
 			).toHaveAttribute("href", "/");
@@ -93,46 +92,38 @@ test.describe("feedback inbox", () => {
 });
 
 test.describe("growth", () => {
-	test.describe("as an admin", () => {
-		test.use({ account: "admin" });
+	test.use({ account: "admin" });
 
-		test("shows this week and the weekly table", async ({ page, hudson }) => {
-			hudson.get("/growth/weekly", growthWeeks());
-			await page.goto("/growth");
-			const stat = (label: string) =>
-				page.getByRole("term").filter({ hasText: label }).locator("..");
-			await expect(stat("Races this week")).toContainText("52");
-			await expect(stat("New racers from links")).toContainText("61");
-			await expect(stat("Per race")).toContainText("1.17");
-			await expect(stat("Shares")).toContainText("15");
-			const rows = page
-				.getByRole("table", { name: "Growth by week" })
-				.locator("tbody tr");
-			await expect(rows).toHaveCount(2);
-			expect(hudson.calls("GET", "/growth/weekly")[0].query.get("weeks")).toBe(
-				"12",
-			);
-		});
-
-		test("other errors are told apart from 'not allowed'", async ({
-			page,
-			hudson,
-		}) => {
-			hudson.get("/growth/weekly", fail(500, "boom"));
-			await page.goto("/growth");
-			await expect(page.getByText("Couldn't load the numbers.")).toBeVisible();
-		});
+	test("the old address moves into the admin area", async ({
+		page,
+		hudson,
+	}) => {
+		hudson.get("/growth/weekly", growthWeeks());
+		await page.goto("/growth");
+		await expect(page).toHaveURL("/admin/growth");
 	});
 
-	test.describe("as a member", () => {
-		test.use({ account: "member" });
+	test("shows this week and the weekly table", async ({ page, hudson }) => {
+		hudson.get("/growth/weekly", growthWeeks());
+		await page.goto("/admin/growth");
+		const stat = (label: string) =>
+			page.getByRole("term").filter({ hasText: label }).locator("..");
+		await expect(stat("Races this week")).toContainText("52");
+		await expect(stat("New racers from links")).toContainText("61");
+		await expect(stat("Per race")).toContainText("1.17");
+		await expect(stat("Shares")).toContainText("15");
+		const rows = page
+			.getByRole("table", { name: "Growth by week" })
+			.locator("tbody tr");
+		await expect(rows).toHaveCount(2);
+		expect(hudson.calls("GET", "/growth/weekly")[0].query.get("weeks")).toBe(
+			"12",
+		);
+	});
 
-		test("is told it's for admins", async ({ page, hudson }) => {
-			hudson.get("/growth/weekly", fail(403, "Forbidden"));
-			await page.goto("/growth");
-			await expect(
-				page.getByText("This page is for admins (ADMIN_EMAILS on the server)."),
-			).toBeVisible();
-		});
+	test("a failed load says so", async ({ page, hudson }) => {
+		hudson.get("/growth/weekly", fail(500, "boom"));
+		await page.goto("/admin/growth");
+		await expect(page.getByText("Couldn't load the numbers.")).toBeVisible();
 	});
 });

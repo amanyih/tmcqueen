@@ -5,6 +5,13 @@ import {
 	userMe,
 } from "../fixtures/account";
 import {
+	adminOverview,
+	adminPractice,
+	adminRaces,
+	adminRetention,
+	adminSystem,
+} from "../fixtures/admin";
+import {
 	bigramStats,
 	dailyBoard,
 	dailyDay,
@@ -64,11 +71,30 @@ export function installDefaults(hudson: Hudson, auth: Auth) {
 				? fail(401, "Invalid or expired authentication token")
 				: make(request);
 
+	/** Admin-only data: 403 for anyone else, as hudson does. */
+	const adminOnly =
+		(make: () => unknown): Handler =>
+		() =>
+			hudson.state.kind === "visitor"
+				? fail(401, "Invalid or expired authentication token")
+				: hudson.state.kind === "admin"
+					? make()
+					: fail(403, "Admins only");
+
 	hudson
 		.get("/stats/public", publicStats())
 		.get("/race/pulse", racePulse())
 		.get("/grand-prix", grandPrix())
 		.get("/extension/links", { browsers: 0, lastUsedAt: null, results: 0 })
+		.get(
+			"/admin/access",
+			own(() => ({ admin: hudson.state.kind === "admin" })),
+		)
+		.get("/admin/overview", adminOnly(adminOverview))
+		.get("/admin/retention", adminOnly(adminRetention))
+		.get("/admin/practice", adminOnly(adminPractice))
+		.get("/admin/races", adminOnly(adminRaces))
+		.get("/admin/system", adminOnly(adminSystem))
 		.get("/race", raceList())
 		.get("/result/leaderboard", leaderboard())
 		.get("/result/leaderboard/summary", leaderboardSummary())
