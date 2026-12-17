@@ -132,6 +132,8 @@ test.describe("typing a test", () => {
 	test("a timed test ends on the clock and keeps refilling words", async ({
 		page,
 	}) => {
+		// Runs a real 15-second clock: slow under a loaded parallel run.
+		test.slow();
 		const practice = new PracticePage(page);
 		await practice.goto("subMode=15");
 		await expect(page.getByText("15s", { exact: true })).toBeVisible();
