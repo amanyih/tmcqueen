@@ -216,9 +216,11 @@ export function LobbySeats({
 										["best", racer.bestWpm ?? 0],
 										[
 											"rating",
-											racer.rating == null
-												? "–"
-												: `${racer.rating}${racer.provisional ? "?" : ""}`,
+											racer.guest || racer.ghost
+												? "unrated"
+												: racer.rating == null
+													? "new"
+													: `${racer.rating}${racer.provisional ? "?" : ""}`,
 										],
 										["wins", `${racer.wins ?? 0}/${racer.races ?? 0}`],
 									].map(([label, value]) => (

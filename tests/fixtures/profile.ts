@@ -381,6 +381,9 @@ export function publicProfile(
 		username: who.username,
 		verified: true,
 		createdAt: "2026-06-01T10:00:00.000Z",
+		raceRating: 1402,
+		ratedRaces: 35,
+		peakRating: 1422,
 		UserData: {
 			displayName: who.displayName,
 			avatar: "",

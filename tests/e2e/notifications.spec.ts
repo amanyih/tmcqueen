@@ -106,6 +106,43 @@ test.describe("notifications", () => {
 			await expect(page).toHaveURL("/typing/race?grandPrix=1");
 		});
 
+		test("rating news names the rating and opens the rating board", async ({
+			page,
+			hudson,
+		}) => {
+			const peak = {
+				id: "n0000000-0000-4000-8000-000000000041",
+				title: "New best rating: 1240",
+				description: "Up from 1212. See where you stand on the board.",
+				type: "SUCCESS",
+				kind: "rating_peak",
+				targetUrl: "/leaderboard?board=races",
+				readAt: null,
+				createdAt: minutesFromNow(-1),
+			};
+			const placed = {
+				...peak,
+				id: "n0000000-0000-4000-8000-000000000042",
+				title: "You're rated: 1040",
+				description:
+					"Five races in, you are on the race rating board. See where you stand.",
+				kind: "rating_placed",
+				createdAt: minutesFromNow(-60),
+			};
+			hudson.get("/notification", [peak, placed]);
+			hudson.get("/notification/unread-count", { count: 2 });
+			await page.goto("/about");
+			await new Shell(page).notifications.click();
+			await expect(item(page, placed.title)).toContainText("Race rating");
+			const row = item(page, peak.title);
+			await expect(row).toContainText("Race rating");
+			hudson.patch(`/notification/${peak.id}/read`, {});
+			await row
+				.getByRole("button", { name: new RegExp(`^${peak.title}`) })
+				.click();
+			await expect(page).toHaveURL("/leaderboard?board=races");
+		});
+
 		test("the unread tab hides what you've read", async ({ page }) => {
 			await openPanel(page);
 			const unread = panel(page).getByRole("button", { name: "Unread 2" });

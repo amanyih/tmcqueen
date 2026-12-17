@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Podium } from "@/features/shared/components/podium";
 import { post } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { ordinal } from "../lib/standings";
@@ -24,60 +25,33 @@ import { GhostTag } from "./ghost-tag";
 import { RaceAwards } from "./race-awards";
 import { formatAccuracy, RaceResults } from "./race-results";
 import { racedAt } from "./race-share";
-import { RacerAvatar } from "./racer-avatar";
 import { RatingChange } from "./rating-change";
 
-const podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd
-const podiumHeight = ["h-28", "h-20", "h-14"];
-const podiumTone = [
-	"bg-gold/15 text-gold",
-	"bg-silver/15 text-silver",
-	"bg-bronze/15 text-bronze",
-];
-
-function Podium({ results }: { results: RaceResultEntry[] }) {
-	const top = results.filter((r) => r.completionTime !== null).slice(0, 3);
-	return (
-		<ol className="flex items-end justify-center gap-3" aria-label="Podium">
-			{podiumOrder.map((index) => {
-				const r = top[index];
-				if (!r) return <li key={index} className="w-24 sm:w-28" aria-hidden />;
-				return (
-					<li
-						key={r.userId}
-						className="flex w-24 flex-col items-center gap-2 animate-pop-in sm:w-28"
-						style={{ animationDelay: `${(2 - index) * 120}ms` }}
-					>
-						<RacerAvatar
-							racer={r}
-							className={cn(
-								"h-10 w-10",
-								index === 0 && "h-12 w-12 ring-2 ring-gold/60",
-								r.ghost && "opacity-50 grayscale",
-							)}
-						/>
-						<span className="w-full truncate text-center text-sm font-medium">
-							{r.displayName}
-						</span>
-						{r.ghost && <GhostTag />}
-						<span className="font-mono text-xs text-muted-foreground">
-							{Math.round(r.wpm)} wpm
-						</span>
-						<div
-							className={cn(
-								"flex w-full items-start justify-center rounded-t-lg pt-2 font-mono text-lg font-semibold",
-								podiumHeight[index],
-								podiumTone[index],
-							)}
-						>
-							{index + 1}
-						</div>
-					</li>
-				);
-			})}
-		</ol>
-	);
+/** How the race changed your rating, in a sentence. */
+function RatingNews({ result }: { result: RaceResultEntry }) {
+	const races = result.ratedRaces ?? null;
+	if (result.newPeak)
+		return (
+			<span className="font-medium text-success">Your best rating yet.</span>
+		);
+	if (races === PLACEMENT_RACES)
+		return (
+			<span className="font-medium text-foreground">
+				You&apos;re placed on the rating board.
+			</span>
+		);
+	if (races !== null && races < PLACEMENT_RACES) {
+		const left = PLACEMENT_RACES - races;
+		return (
+			<span>
+				{left} more rated {left === 1 ? "race" : "races"} to place on the board.
+			</span>
+		);
+	}
+	return null;
 }
+
+const PLACEMENT_RACES = 5;
 
 export function RaceFinish({
 	race,
@@ -142,13 +116,13 @@ export function RaceFinish({
 				Raced {racedAt(race)} · {total} {total === 1 ? "racer" : "racers"}
 				{race.rematchId ? " · a rematch is open" : ""}
 			</p>
-			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
 				<div className="rounded-2xl border bg-card p-6 animate-fade-up">
 					<p className="text-sm text-muted-foreground">
 						Race over · {WIN_RULES[race.winRule].label}
 					</p>
 					<h2
-						className="mt-1 text-3xl font-semibold tracking-tight"
+						className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl"
 						data-testid="winner"
 					>
 						{winner ? (
@@ -178,7 +152,34 @@ export function RaceFinish({
 							{Math.round(winner.score)}
 						</p>
 					)}
-					<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+					<Podium
+						className="mt-8"
+						places={finishers.slice(0, 3).map((r) => ({
+							id: r.userId,
+							name: r.displayName,
+							avatar: r.avatar,
+							href:
+								r.ghost || r.guest || !r.username ? null : `/u/${r.username}`,
+							value: Math.round(r.wpm),
+							unit: "wpm",
+							detail: formatAccuracy(r.accuracy),
+							tag: r.ghost ? (
+								<GhostTag />
+							) : r.userId === meId ? (
+								"you"
+							) : undefined,
+							badge:
+								r.rating != null ? (
+									<span className="inline-flex items-center gap-1 text-muted-foreground">
+										<span className="font-mono">{r.rating}</span>
+										<RatingChange change={r.ratingChange} />
+									</span>
+								) : undefined,
+							me: r.userId === meId,
+							faded: r.ghost,
+						}))}
+					/>
+					<dl className="mt-6 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
 						{[
 							["finished", `${finishers.length}/${total}`],
 							["fastest", fastest ? `${Math.round(fastest.wpm)} wpm` : "–"],
@@ -197,7 +198,7 @@ export function RaceFinish({
 								<dt className="text-[11px] uppercase tracking-wider text-subtle">
 									{label}
 								</dt>
-								<dd className="font-mono text-lg tabular-nums">{value}</dd>
+								<dd className="font-mono text-base tabular-nums">{value}</dd>
 							</div>
 						))}
 					</dl>
@@ -206,7 +207,7 @@ export function RaceFinish({
 				{mine ? (
 					<div
 						className={cn(
-							"rounded-2xl border bg-card p-6 animate-fade-up",
+							"flex flex-col rounded-2xl border bg-card p-6 animate-fade-up",
 							iWon && "border-gold/40 bg-gold/[0.05]",
 						)}
 						data-testid="my-placement"
@@ -217,17 +218,7 @@ export function RaceFinish({
 								? "Did not finish"
 								: `${ordinal(mine.rank)} of ${total}`}
 						</p>
-						{mine.rating != null && (
-							<p
-								className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"
-								data-testid="my-rating"
-							>
-								Rating{" "}
-								<span className="font-mono text-foreground">{mine.rating}</span>
-								<RatingChange change={mine.ratingChange} />
-							</p>
-						)}
-						<dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+						<dl className="mt-4 grid grid-cols-4 gap-3">
 							{[
 								["wpm", Math.round(mine.wpm)],
 								[
@@ -252,6 +243,43 @@ export function RaceFinish({
 								</div>
 							))}
 						</dl>
+						{mine.rating != null ? (
+							<div
+								className={cn(
+									"mt-5 rounded-xl border p-4",
+									mine.newPeak && "border-success/40 bg-success/[0.05]",
+								)}
+								data-testid="my-rating"
+							>
+								<p className="text-[11px] uppercase tracking-wider text-subtle">
+									Race rating
+								</p>
+								<p className="mt-1 flex items-baseline gap-3">
+									<span className="font-mono text-4xl tabular-nums">
+										{mine.rating}
+									</span>
+									<RatingChange
+										change={mine.ratingChange}
+										className="text-lg"
+									/>
+								</p>
+								<p className="mt-1 text-sm text-muted-foreground">
+									<RatingNews result={mine} />{" "}
+									<Link
+										href="/leaderboard?board=races"
+										className="underline underline-offset-2 hover:text-foreground"
+									>
+										Rating board
+									</Link>
+								</p>
+							</div>
+						) : (
+							<p className="mt-5 text-sm text-muted-foreground">
+								{mine.guest
+									? "Racers with an account get a race rating."
+									: "Unrated race: ratings need two racers with accounts."}
+							</p>
+						)}
 					</div>
 				) : (
 					<div className="flex items-center rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
@@ -260,13 +288,8 @@ export function RaceFinish({
 				)}
 			</div>
 
-			<div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-				<div className="rounded-2xl border bg-card p-5">
-					<Podium results={race.results} />
-				</div>
-				<div className="rounded-2xl border bg-card p-5">
-					<RaceResults results={race.results} meId={meId} />
-				</div>
+			<div className="rounded-2xl border bg-card p-5">
+				<RaceResults results={race.results} meId={meId} />
 			</div>
 
 			<RaceAwards

@@ -34,6 +34,10 @@ export type Profile = {
 	/** Email verified (shown as a check by the name). */
 	verified?: boolean;
 	createdAt: string;
+	/** Race rating (everyone starts at 1000) and how many rated races. */
+	raceRating?: number;
+	ratedRaces?: number;
+	peakRating?: number;
 	UserData: ProfileData | null;
 	UserAchievement: { createdAt: string; Badge: BadgeInfo }[];
 };

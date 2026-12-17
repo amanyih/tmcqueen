@@ -56,6 +56,38 @@ test.describe("race room", () => {
 			);
 		});
 
+		test("each seat shows the racer's rating, or why there is none", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [
+					participant({ ...GRACE_RACER, rating: 1402, provisional: false }),
+					participant({ ...LINUS_RACER, rating: 1030, provisional: true }),
+					participant({ ...ME, rating: null }),
+					participant({
+						...LINUS_RACER,
+						id: "guest-1",
+						username: "",
+						displayName: "Guest 1234",
+						guest: true,
+						rating: null,
+					}),
+				],
+			});
+			await page.goto(room.url);
+			const seat = (name: string) =>
+				page
+					.getByRole("region", { name: "Lobby" })
+					.getByRole("listitem")
+					.filter({ hasText: name });
+			await expect(seat("Grace Hopper")).toContainText(/1402\s*rating/);
+			await expect(seat("Linus Torvalds")).toContainText(/1030\?\s*rating/);
+			await expect(seat("Ada Lovelace")).toContainText(/new\s*rating/);
+			await expect(seat("Guest 1234")).toContainText(/unrated\s*rating/);
+		});
+
 		test("joining puts you on the grid", async ({ page, hudson, sockets }) => {
 			const room = new RaceRoom(hudson, sockets);
 			await page.goto(room.url);
@@ -360,8 +392,72 @@ test.describe("race room", () => {
 			await expect(page.getByTestId("finish-banner")).toContainText(
 				"You finished 1st! of 2",
 			);
-			await expect(page.getByTestId("finish-banner")).toContainText(
-				"the winner is decided when everyone is in",
+			const banner = page.getByTestId("finish-banner");
+			await expect(banner).toContainText(
+				"waiting for 1 racer. The winner is decided when everyone is in.",
+			);
+			// Your own speed, before the server has echoed anything back.
+			await expect(banner).not.toContainText(/\b0 wpm/);
+			await expect(banner).toContainText(/[1-9]\d* wpm · 100\.0% accuracy/);
+		});
+
+		test("your car and speed follow your own keys, not the server's echo", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, onGrid());
+			await page.goto(room.url);
+			room.go();
+			const cockpit = page.getByRole("dialog", {
+				name: "Racing: Copper Grand Prix",
+			});
+			await typeRace(page, "keep your eyes ");
+			// The fake server never echoes progress: the lane moves anyway.
+			await expect(
+				cockpit.getByRole("progressbar", { name: "Ada Lovelace progress" }),
+			).toHaveAttribute(
+				"aria-valuenow",
+				String(Math.round((15 / RACE_TEXT.length) * 100)),
+			);
+			await expect(cockpit.getByTestId("lane-Ada Lovelace")).not.toContainText(
+				/\b0 wpm/,
+			);
+		});
+
+		test("you lead when you're ahead, and drop back when someone passes", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, onGrid());
+			await page.goto(room.url);
+			room.go();
+			const cockpit = page.getByRole("dialog", {
+				name: "Racing: Copper Grand Prix",
+			});
+			await typeRace(page, "keep your ");
+			await expect(cockpit.getByTestId("lane-Ada Lovelace")).toContainText(
+				"P1",
+			);
+			room.progress({ userId: GRACE.id, position: 40, wpm: 120 });
+			await expect(cockpit.getByTestId("lane-Ada Lovelace")).toContainText(
+				"P2",
+			);
+			await expect(page.getByText("Grace Hopper got past")).toBeVisible();
+		});
+
+		test("the countdown says to start typing at GO, and on which word", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, onGrid());
+			await page.goto(room.url);
+			await expect(grid(page)).toContainText("2 racers");
+			room.countdown(60_000);
+			await expect(page.getByTestId("countdown-hint")).toHaveText(
+				"Start typing at GO with keep. Keys before then don't count.",
 			);
 		});
 
@@ -445,6 +541,144 @@ test.describe("race room", () => {
 	test.describe("after the race", () => {
 		test.use({ account: "member" });
 
+		test("the podium stands the top three on steps, winner in the middle", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [
+					participant(GRACE_RACER),
+					participant(ME),
+					participant(LINUS_RACER),
+				],
+			});
+			await page.goto(room.url);
+			room.finishRace([
+				result(GRACE_RACER, 1, { wpm: 104, rating: 1418, ratingChange: 16 }),
+				result(ME, 2, { wpm: 92 }),
+				result(LINUS_RACER, 3, { wpm: 74 }),
+			]);
+			const steps = page
+				.getByRole("list", { name: "Podium" })
+				.getByRole("listitem");
+			await expect(steps).toHaveCount(3);
+			// Left to right: 2nd, 1st, 3rd.
+			await expect(steps.nth(0)).toContainText("Ada Lovelace");
+			await expect(steps.nth(0)).toContainText("you");
+			await expect(steps.nth(0)).toContainText("2nd");
+			await expect(steps.nth(1)).toContainText("Grace Hopper");
+			await expect(steps.nth(1)).toContainText(/104\s*wpm/);
+			await expect(steps.nth(1)).toContainText(/1418\s*\+16/);
+			await expect(steps.nth(1)).toContainText("1st");
+			await expect(steps.nth(2)).toContainText("Linus Torvalds");
+			await expect(
+				steps.nth(1).getByRole("link", { name: /Grace Hopper/ }),
+			).toHaveAttribute("href", "/u/grace_hopper");
+		});
+
+		test("your rating change pops up when results land", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			await expect(grid(page)).toContainText("2 racers");
+			room.finishRace([
+				result(GRACE_RACER, 1),
+				result(ME, 2, { rating: 1168, ratingChange: -16, ratedRaces: 20 }),
+			]);
+			await expect(page.getByText("Race rating 1168 (−16)")).toBeVisible();
+			await page.getByRole("button", { name: "Board" }).click();
+			await expect(page).toHaveURL(/\/leaderboard\?board=races$/);
+		});
+
+		test("placing on the board and a new best are called out", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			await expect(grid(page)).toContainText("2 racers");
+			room.finishRace([
+				result(ME, 1, { rating: 1240, ratingChange: 18, newPeak: true }),
+				result(GRACE_RACER, 2),
+			]);
+			await expect(page.getByTestId("my-rating")).toContainText(
+				"Your best rating yet.",
+			);
+			await expect(page.getByText("Race rating 1240 (+18)")).toBeVisible();
+
+			room.update({
+				results: [
+					result(ME, 1, { rating: 1040, ratingChange: 18, ratedRaces: 5 }),
+					result(GRACE_RACER, 2),
+				],
+			});
+			await expect(page.getByTestId("my-rating")).toContainText(
+				"You're placed on the rating board.",
+			);
+
+			room.update({
+				results: [
+					result(ME, 1, { rating: 1018, ratingChange: 18, ratedRaces: 3 }),
+					result(GRACE_RACER, 2),
+				],
+			});
+			await expect(page.getByTestId("my-rating")).toContainText(
+				"2 more rated races to place on the board.",
+			);
+			await expect(
+				page
+					.getByTestId("my-rating")
+					.getByRole("link", { name: "Rating board" }),
+			).toHaveAttribute("href", "/leaderboard?board=races");
+		});
+
+		test("an old race opened later doesn't announce its rating again", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const finished = [
+				result(GRACE_RACER, 1),
+				result(ME, 2, { rating: 1168, ratingChange: -16 }),
+			];
+			const room = new RaceRoom(hudson, sockets, {
+				status: "FINISHED",
+				results: finished,
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			await expect(page.getByTestId("my-rating")).toContainText("1168");
+			await page.waitForTimeout(500);
+			await expect(page.getByText("Race rating 1168 (−16)")).toHaveCount(0);
+		});
+
+		test("a guest is told an account gets a rating", async ({
+			page,
+			hudson,
+			sockets,
+		}) => {
+			const room = new RaceRoom(hudson, sockets, {
+				participants: [participant(GRACE_RACER), participant(ME)],
+			});
+			await page.goto(room.url);
+			room.finishRace([
+				result(GRACE_RACER, 1),
+				{ ...result(ME, 2), guest: true },
+			]);
+			await expect(page.getByTestId("my-placement")).toContainText(
+				"Racers with an account get a race rating.",
+			);
+		});
+
 		const results = () => [
 			result(GRACE_RACER, 1, { wpm: 104, accuracy: 99 }),
 			result(ME, 2, { wpm: 92, accuracy: 96.5 }),
@@ -491,8 +725,9 @@ test.describe("race room", () => {
 				result(GRACE_RACER, 1, { rating: 1418, ratingChange: 16 }),
 				result(ME, 2, { rating: 1168, ratingChange: -16 }),
 			]);
-			await expect(page.getByTestId("my-rating")).toContainText("Rating 1168");
-			await expect(page.getByTestId("my-rating")).toContainText("−16");
+			await expect(page.getByTestId("my-rating")).toContainText(
+				/Race rating\s*1168\s*−16/,
+			);
 			const rows = page
 				.getByRole("table", { name: "Race results" })
 				.locator("tbody tr");

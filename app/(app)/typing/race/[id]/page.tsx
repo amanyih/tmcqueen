@@ -261,9 +261,35 @@ function RaceRoom({ meId }: { meId: string }) {
 	}, [race, typing, finish, clockOffset]);
 
 	const textLength = race ? Array.from(race.text).length : 0;
+	// Your own car moves as you type, not when the server echoes it back:
+	// your position and speed come from your keys, the others' from the server.
+	const startLocal = race?.startTime
+		? new Date(race.startTime).getTime() - clockOffset
+		: null;
+	const correctKeys = typing.keystrokes.filter((k) => k.correct).length;
+	const lastKeyAt = typing.finishedAt ?? typing.keystrokes.at(-1)?.t ?? null;
+	const myLive = useMemo(() => {
+		if (!race || !meId || !me || position <= 0 || startLocal === null)
+			return null;
+		const minutes =
+			Math.max(1000, (lastKeyAt ?? Date.now()) - startLocal) / 60_000;
+		return {
+			raceId: race.id,
+			userId: meId,
+			position,
+			wpm: Math.round(correctKeys / 5 / minutes),
+		};
+	}, [race, meId, me, position, startLocal, lastKeyAt, correctKeys]);
+	const liveProgress = useMemo(() => {
+		if (!myLive) return progress;
+		const echoed = meId ? progress[meId] : undefined;
+		// The server can't be ahead of your own keys; a correction comes from it.
+		if (echoed && echoed.position > myLive.position) return progress;
+		return { ...progress, [myLive.userId]: myLive };
+	}, [progress, myLive, meId]);
 	const rows = useMemo(
-		() => (race ? standings(race.participants, progress, textLength) : []),
-		[race, progress, textLength],
+		() => (race ? standings(race.participants, liveProgress, textLength) : []),
+		[race, liveProgress, textLength],
 	);
 	// Small races: a lane each, in join order. Big ones: lanes for the top
 	// five and the racers around you, plus a strip with the whole field.
@@ -290,6 +316,37 @@ function RaceRoom({ meId }: { meId: string }) {
 		tone: "up" | "down";
 		at: number;
 	} | null>(null);
+
+	// Rating news when results land while you're here (not on old races).
+	const sawLive = useRef(false);
+	const ratingTold = useRef<string | null>(null);
+	useEffect(() => {
+		if (!race) return;
+		if (race.status !== "FINISHED") {
+			sawLive.current = true;
+			return;
+		}
+		if (!sawLive.current || ratingTold.current === race.id) return;
+		const mine = race.results.find((r) => r.userId === meId);
+		if (mine?.rating == null || mine.ratingChange == null) return;
+		ratingTold.current = race.id;
+		const change = mine.ratingChange;
+		const sign = change > 0 ? "+" : change < 0 ? "−" : "±";
+		toast(`Race rating ${mine.rating} (${sign}${Math.abs(change)})`, {
+			description: mine.newPeak
+				? "Your best rating yet."
+				: mine.ratedRaces === 5
+					? "You're placed on the rating board."
+					: mine.ratedRaces != null && mine.ratedRaces < 5
+						? `${5 - mine.ratedRaces} more rated races to place on the board.`
+						: undefined,
+			action: {
+				label: "Board",
+				onClick: () => router.push("/leaderboard?board=races"),
+			},
+			duration: 6000,
+		});
+	}, [race, meId, router]);
 
 	// Overtakes: tell racers when they gain or lose a place.
 	const myRank = rows.find((r) => r.racer.id === meId)?.rank;
@@ -424,10 +481,15 @@ function RaceRoom({ meId }: { meId: string }) {
 				running={running}
 				onTick={sound.tick}
 				onGo={sound.go}
+				firstWord={words[0]}
+				racing={!!me}
 			/>
 		</>
 	);
 	const racingNow = race.status === "COUNTDOWN" || race.status === "RUNNING";
+	const stillRacing = race.participants.filter(
+		(p) => !p.finished && p.id !== meId,
+	).length;
 	const typed = typing.keystrokes.length;
 	const liveAccuracy = typed
 		? (typing.keystrokes.filter((k) => k.correct).length / typed) * 100
@@ -533,9 +595,14 @@ function RaceRoom({ meId }: { meId: string }) {
 												</span>
 											)}
 										</p>
-										<p className="text-sm text-muted-foreground">
-											{Math.round(me.wpm)} wpm — the winner is decided when
-											everyone is in.
+										<p className="text-sm text-muted-foreground tabular-nums">
+											{Math.round(myLive?.wpm ?? me.wpm)} wpm
+											{liveAccuracy !== null &&
+												` · ${liveAccuracy.toFixed(1)}% accuracy`}
+											{" · "}
+											{stillRacing > 0
+												? `waiting for ${stillRacing} ${stillRacing === 1 ? "racer" : "racers"}. The winner is decided when everyone is in.`
+												: "everyone is in, results are coming."}
 										</p>
 									</div>
 								</div>

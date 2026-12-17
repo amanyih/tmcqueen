@@ -11,9 +11,15 @@ export function RaceCountdown({
 	running,
 	onTick,
 	onGo,
+	firstWord,
+	racing = true,
 }: {
 	msToStart: number | null;
 	running: boolean;
+	/** The word to start on, shown while counting down. */
+	firstWord?: string;
+	/** False for watchers: no "start typing" prompt. */
+	racing?: boolean;
 	onTick?: () => void;
 	onGo?: () => void;
 }) {
@@ -74,6 +80,34 @@ export function RaceCountdown({
 				>
 					{label}
 				</span>
+				<p
+					className="min-h-5 text-sm text-muted-foreground"
+					data-testid="countdown-hint"
+				>
+					{showGo ? (
+						racing ? (
+							"Type!"
+						) : (
+							"They're off"
+						)
+					) : racing ? (
+						<>
+							Start typing at GO
+							{firstWord && (
+								<>
+									{" "}
+									with{" "}
+									<span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-foreground">
+										{firstWord}
+									</span>
+								</>
+							)}
+							. Keys before then don&apos;t count.
+						</>
+					) : (
+						"The race starts at GO."
+					)}
+				</p>
 			</div>
 		</div>
 	);

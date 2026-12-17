@@ -296,6 +296,24 @@ test.describe("race rating board", () => {
 		await expect(page.getByText("4 rated racers.")).toBeVisible();
 	});
 
+	test("lays out like the typing board: stats, then a podium", async ({
+		page,
+	}) => {
+		const board = new LeaderboardPage(page);
+		await page.goto("/leaderboard?board=races");
+		await expect(board.stat("racers")).toContainText("4");
+		await expect(board.stat("top rating")).toContainText("1402");
+		await expect(board.stat("top rating")).toContainText("Grace Hopper");
+		await expect(board.stat("your rank")).toContainText("Sign in to be ranked");
+		const steps = board.podium.getByRole("listitem");
+		await expect(steps).toHaveText([
+			/Linus Torvalds.*1310/,
+			/Grace Hopper.*1402/,
+			/Margaret Hamilton.*1255/,
+		]);
+		await expect(steps.nth(1)).toContainText("wins");
+	});
+
 	test("visitors are told to sign in; guests race unrated", async ({
 		page,
 	}) => {
@@ -339,6 +357,15 @@ test.describe("race rating board", () => {
 			).toContainText("you");
 		});
 
+		test("the stats show your rating and rank", async ({ page }) => {
+			const board = new LeaderboardPage(page);
+			await page.goto("/leaderboard?board=races");
+			await expect(board.stat("your rating")).toContainText("1184");
+			await expect(board.stat("your rating")).toContainText("Peak 1212");
+			await expect(board.stat("your rank")).toContainText("#4");
+			await expect(board.stat("your rank")).toContainText("of 4");
+		});
+
 		test("before placing, counts the races left", async ({ page, hudson }) => {
 			hudson.get(
 				"/ratings",
@@ -358,6 +385,10 @@ test.describe("race rating board", () => {
 				"3 more rated races to appear on the board.",
 			);
 			await expect(yourRating(page)).toContainText("Still settling");
+			const board = new LeaderboardPage(page);
+			await expect(board.stat("your rank")).toContainText(
+				"3 more races to place",
+			);
 		});
 
 		test("can narrow to you and your friends", async ({ page, hudson }) => {

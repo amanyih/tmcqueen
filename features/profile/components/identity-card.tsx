@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CalendarDays, History } from "lucide-react";
+import { Award, CalendarDays, History, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
@@ -128,6 +128,8 @@ export function IdentityCard({
 					))}
 				</dl>
 
+				<RatingLine profile={profile} />
+
 				<div>
 					<div className="mb-2 flex items-center justify-between">
 						<h2 className="text-xs uppercase tracking-wider text-subtle">
@@ -175,5 +177,36 @@ export function IdentityCard({
 				)}
 			</div>
 		</section>
+	);
+}
+
+const PLACEMENT_RACES = 5;
+
+/** Race rating at a glance; links to the board. Nothing before a first race. */
+function RatingLine({ profile }: { profile: Profile }) {
+	const races = profile.ratedRaces ?? 0;
+	if (profile.raceRating === undefined || races === 0) return null;
+	const placed = races >= PLACEMENT_RACES;
+	return (
+		<Link
+			href="/leaderboard?board=races"
+			className="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-accent"
+			data-testid="profile-rating"
+		>
+			<Trophy className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+			<span className="min-w-0 flex-1">
+				<span className="block text-[11px] uppercase tracking-wider text-subtle">
+					Race rating
+				</span>
+				<span className="block truncate text-xs text-muted-foreground">
+					{placed
+						? `Peak ${profile.peakRating ?? profile.raceRating} · ${races} races`
+						: `Placing: ${races} of ${PLACEMENT_RACES} races`}
+				</span>
+			</span>
+			<span className="font-mono text-xl tabular-nums">
+				{profile.raceRating}
+			</span>
+		</Link>
 	);
 }

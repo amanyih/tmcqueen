@@ -154,6 +154,9 @@ export function userMe(kind: Exclude<AccountKind, "visitor">) {
 		allowGhost: true,
 		tourDoneAt: fresh ? null : "2026-09-01T10:05:00.000Z",
 		twoFactor: false,
+		raceRating: fresh || guest ? 1000 : 1184,
+		ratedRaces: fresh || guest ? 0 : 31,
+		peakRating: fresh || guest ? 1000 : 1212,
 		Config: {
 			id: "c0000000-0000-4000-8000-000000000001",
 			theme: "SYSTEM",

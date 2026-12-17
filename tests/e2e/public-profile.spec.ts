@@ -48,6 +48,27 @@ test.describe("public profile", () => {
 		expect(hudson.calls("GET", "/friend/with/:id")).toHaveLength(0);
 	});
 
+	test("shows their race rating", async ({ page, hudson }) => {
+		grace(hudson);
+		await page.goto(`/u/${GRACE.username}`);
+		const rating = identity(page).getByTestId("profile-rating");
+		await expect(rating).toContainText("1402");
+		await expect(rating).toContainText("Peak 1422 · 35 races");
+	});
+
+	test("someone who never raced shows no rating", async ({ page, hudson }) => {
+		hudson.get("/user/:handle", {
+			...publicProfile(),
+			raceRating: 1000,
+			ratedRaces: 0,
+			peakRating: 1000,
+		});
+		hudson.get("/dashboard/user/:handle", publicDashboard());
+		await page.goto(`/u/${GRACE.username}`);
+		await expect(identity(page)).toContainText("Found the first bug.");
+		await expect(identity(page).getByTestId("profile-rating")).toHaveCount(0);
+	});
+
 	test("an @handle in the address works too", async ({ page, hudson }) => {
 		grace(hudson);
 		await page.goto(`/u/@${GRACE.username}`);

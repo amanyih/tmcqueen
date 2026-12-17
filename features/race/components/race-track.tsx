@@ -33,7 +33,9 @@ export function RaceTrack({ lanes, meId, started = true }: Props) {
 								"font-mono text-sm tabular-nums",
 								finished
 									? (placeTone[(racer.place ?? 9) - 1] ?? "text-foreground")
-									: "text-subtle",
+									: started && rank <= 3
+										? `${placeTone[rank - 1]} font-semibold`
+										: "text-subtle",
 							)}
 							title={
 								finished

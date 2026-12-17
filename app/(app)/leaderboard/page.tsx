@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BoardStat as Stat } from "@/features/leaderboard/board-stat";
 import { RatingBoard } from "@/features/leaderboard/rating-board";
 import { subModesByMode } from "@/features/practice/search-params";
 import { RacerAvatar } from "@/features/race/components";
@@ -13,6 +14,7 @@ import { levelOf } from "@/features/race/rules";
 import { Segmented } from "@/features/shared/components/choice";
 import { LanguageButton } from "@/features/shared/components/language-button";
 import { LanguageSelect } from "@/features/shared/components/language-select";
+import { Podium } from "@/features/shared/components/podium";
 import { XpTag } from "@/features/shared/components/xp-tag";
 import { languageInfo } from "@/features/shared/languages";
 import { get } from "@/lib/api-client";
@@ -45,7 +47,6 @@ type Summary = {
 };
 
 const placeTone = ["text-gold", "text-silver", "text-bronze"];
-const placeRing = ["ring-gold/60", "ring-silver/60", "ring-bronze/60"];
 
 const day = (iso: string) =>
 	new Date(iso).toLocaleDateString(undefined, {
@@ -68,70 +69,6 @@ function Rail({
 			</h2>
 			{children}
 		</section>
-	);
-}
-
-function Stat({
-	label,
-	value,
-	sub,
-}: {
-	label: string;
-	value: React.ReactNode;
-	sub?: string;
-}) {
-	return (
-		<div className="rounded-2xl border bg-card p-4">
-			<dt className="text-[11px] uppercase tracking-wider text-subtle">
-				{label}
-			</dt>
-			<dd className="mt-1 font-mono text-2xl tabular-nums">{value}</dd>
-			{sub && (
-				<dd className="mt-0.5 truncate text-xs text-muted-foreground">{sub}</dd>
-			)}
-		</div>
-	);
-}
-
-function Podium({ rows, meId }: { rows: Entry[]; meId?: string }) {
-	const order = [1, 0, 2].filter((i) => rows[i]);
-	return (
-		<ol className="grid gap-3 sm:grid-cols-3" aria-label="Top three">
-			{order.map((i) => {
-				const r = rows[i];
-				return (
-					<li
-						key={r.userId}
-						className={cn(
-							"rounded-2xl border bg-card p-5 text-center",
-							i === 0 && "sm:-translate-y-2 border-gold/40",
-							r.userId === meId && "ring-2 ring-primary/40",
-						)}
-					>
-						<p className={cn("font-mono text-sm", placeTone[i])}>#{i + 1}</p>
-						<Link
-							href={`/u/${r.username || r.userId}`}
-							className="mt-2 inline-flex flex-col items-center gap-2 hover:underline"
-						>
-							<RacerAvatar
-								racer={r}
-								className={cn("h-14 w-14 ring-2", placeRing[i])}
-							/>
-							<span className="font-medium">{r.displayName}</span>
-							<XpTag xp={r.xp} />
-						</Link>
-						<p className="mt-2 font-mono text-3xl tabular-nums">
-							{Math.round(r.wpm)}
-							<span className="ml-1 text-sm text-muted-foreground">wpm</span>
-						</p>
-						<p className="mt-1 text-xs text-muted-foreground">
-							{r.accuracy.toFixed(1)}% · level {levelOf(r.xp)} ·{" "}
-							{day(r.createdAt)}
-						</p>
-					</li>
-				);
-			})}
-		</ol>
 	);
 }
 
@@ -348,7 +285,22 @@ function TypingBoard({ boardSwitch }: { boardSwitch: React.ReactNode }) {
 				{board.isLoading ? (
 					<Skeleton className="h-56 w-full rounded-2xl" />
 				) : rows.length ? (
-					<Podium rows={rows} meId={meId} />
+					<div className="rounded-2xl border bg-card px-4 pt-8 sm:px-8">
+						<Podium
+							label="Top three"
+							places={rows.slice(0, 3).map((r) => ({
+								id: r.userId,
+								name: r.displayName,
+								avatar: r.avatar,
+								href: `/u/${r.username || r.userId}`,
+								value: Math.round(r.wpm),
+								unit: "wpm",
+								detail: `${r.accuracy.toFixed(1)}% · level ${levelOf(r.xp)}`,
+								tag: r.userId === meId ? "you" : undefined,
+								me: r.userId === meId,
+							}))}
+						/>
+					</div>
 				) : null}
 
 				<div className="overflow-x-auto rounded-2xl border bg-card">

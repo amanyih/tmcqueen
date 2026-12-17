@@ -1,11 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
 	Gauge,
 	LogOut,
 	MailWarning,
 	MessageSquareWarning,
 	Settings,
+	Trophy,
 	User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,8 +25,9 @@ import { useAccount } from "@/features/account/use-account";
 import { useResendVerification } from "@/features/account/verify";
 import { useIsAdmin } from "@/features/admin/admin-shell";
 import { useFeedback } from "@/features/feedback/feedback-dialog";
+import type { MyRating } from "@/features/race/components/rating-change";
 import { UserAvatar } from "@/features/shared/components/user-avatar";
-import { clearApiToken } from "@/lib/api-client";
+import { clearApiToken, get } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { useAuthStore } from "@/store";
 import type { User } from "@/types";
@@ -109,6 +112,7 @@ export function UserMenu({ user }: { user: User }) {
 						Profile
 					</Link>
 				</DropdownMenuItem>
+				<RatingItem />
 				<DropdownMenuItem asChild>
 					<Link href="/settings">
 						<Settings className="mr-2 h-4 w-4" />
@@ -134,5 +138,31 @@ export function UserMenu({ user }: { user: User }) {
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
+	);
+}
+
+/** Your race rating, fetched when the menu opens; links to the board. */
+function RatingItem() {
+	const { data } = useQuery({
+		queryKey: ["ratings", "me"],
+		queryFn: () =>
+			get<{ me: MyRating | null; placementRaces: number }>("/ratings?limit=1"),
+		staleTime: 60_000,
+	});
+	const me = data?.me;
+	if (!me || me.races === 0) return null;
+	return (
+		<DropdownMenuItem asChild>
+			<Link href="/leaderboard?board=races" data-testid="menu-rating">
+				<Trophy className="mr-2 h-4 w-4 text-gold" />
+				<span className="flex-1">Race rating</span>
+				<span className="font-mono tabular-nums">{me.rating}</span>
+				{me.rank && (
+					<span className="ml-1.5 text-xs text-muted-foreground">
+						#{me.rank}
+					</span>
+				)}
+			</Link>
+		</DropdownMenuItem>
 	);
 }

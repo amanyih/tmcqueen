@@ -1,5 +1,6 @@
 import { userMe } from "../fixtures/account";
 import { dailyStreak } from "../fixtures/practice";
+import { myRating, ratingBoard } from "../fixtures/social";
 import { Shell } from "../pages/shell";
 import { fail } from "../support/hudson";
 import { expect, test } from "../support/test";
@@ -172,6 +173,30 @@ test.describe("signed in", () => {
 		).toHaveAttribute("href", "/settings");
 		await expect(
 			menu.getByRole("menuitem", { name: /Verify your email/ }),
+		).toHaveCount(0);
+	});
+
+	test("the account menu shows your race rating and rank", async ({ page }) => {
+		const shell = new Shell(page);
+		await page.goto("/about");
+		const menu = await shell.openAccountMenu();
+		const rating = menu.getByRole("menuitem", { name: /Race rating/ });
+		await expect(rating).toContainText("1184");
+		await expect(rating).toContainText("#4");
+		await expect(rating).toHaveAttribute("href", "/leaderboard?board=races");
+	});
+
+	test("someone who never raced sees no rating in the menu", async ({
+		page,
+		hudson,
+	}) => {
+		hudson.get("/ratings", ratingBoard({ me: myRating({ races: 0 }) }));
+		const shell = new Shell(page);
+		await page.goto("/about");
+		const menu = await shell.openAccountMenu();
+		await expect(menu.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+		await expect(
+			menu.getByRole("menuitem", { name: /Race rating/ }),
 		).toHaveCount(0);
 	});
 

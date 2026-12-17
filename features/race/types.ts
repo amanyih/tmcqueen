@@ -60,6 +60,10 @@ export type RaceResultEntry = {
 	/** Rating after this race and how it moved; null when not rated. */
 	rating?: number | null;
 	ratingChange?: number | null;
+	/** Rated races after this one (5 = just placed on the board). */
+	ratedRaces?: number | null;
+	/** This race set the racer's best rating. */
+	newPeak?: boolean;
 };
 
 /** Server-authoritative race snapshot (`race:state`). */

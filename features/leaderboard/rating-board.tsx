@@ -9,9 +9,11 @@ import { RacerAvatar } from "@/features/race/components/racer-avatar";
 import type { MyRating } from "@/features/race/components/rating-change";
 import { Segmented } from "@/features/shared/components/choice";
 import { Rail } from "@/features/shared/components/filters";
+import { Podium } from "@/features/shared/components/podium";
 import { get } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store";
+import { BoardStat } from "./board-stat";
 
 export type RatingEntry = {
 	rank: number;
@@ -81,6 +83,61 @@ export function RatingBoard({ boardSwitch }: { boardSwitch: React.ReactNode }) {
 					</p>
 				</div>
 
+				<dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+					<BoardStat label="racers" value={data?.racers ?? "–"} />
+					<BoardStat
+						label="top rating"
+						value={rows[0]?.rating ?? "–"}
+						sub={rows[0]?.displayName}
+					/>
+					<BoardStat
+						label="your rating"
+						value={me ? me.rating : "–"}
+						sub={
+							!signedIn
+								? "Sign in to get a rating"
+								: !me
+									? "Guests race unrated"
+									: me.placed
+										? `Peak ${me.peak}`
+										: "Not placed yet"
+						}
+					/>
+					<BoardStat
+						label="your rank"
+						value={me?.rank ? `#${me.rank}` : "–"}
+						sub={
+							!signedIn
+								? "Sign in to be ranked"
+								: me?.rank
+									? `of ${data?.racers}`
+									: me && !me.placed
+										? `${me.racesToPlace} more ${me.racesToPlace === 1 ? "race" : "races"} to place`
+										: "Not on the board"
+						}
+					/>
+				</dl>
+
+				{board.isLoading ? (
+					<Skeleton className="h-56 w-full rounded-2xl" />
+				) : rows.length ? (
+					<div className="rounded-2xl border bg-card px-4 pt-8 sm:px-8">
+						<Podium
+							label="Top three"
+							places={rows.slice(0, 3).map((r) => ({
+								id: r.userId,
+								name: r.displayName,
+								avatar: r.avatar,
+								href: `/u/${r.username || r.userId}`,
+								value: r.rating,
+								detail: `${r.wins} ${r.wins === 1 ? "win" : "wins"} · ${r.races} races`,
+								tag: r.userId === meId ? "you" : undefined,
+								me: r.userId === meId,
+							}))}
+						/>
+					</div>
+				) : null}
+
 				<div className="overflow-x-auto rounded-2xl border bg-card">
 					<table className="w-full min-w-[36rem] text-sm">
 						<caption className="sr-only">Race rating board</caption>
@@ -107,13 +164,6 @@ export function RatingBoard({ boardSwitch }: { boardSwitch: React.ReactNode }) {
 							</tr>
 						</thead>
 						<tbody>
-							{board.isLoading && (
-								<tr>
-									<td colSpan={6} className="p-4">
-										<Skeleton className="h-40 w-full" />
-									</td>
-								</tr>
-							)}
 							{board.error && (
 								<tr>
 									<td colSpan={6} className="px-4 py-6 text-destructive">

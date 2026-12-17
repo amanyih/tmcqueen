@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { userMe } from "../fixtures/account";
 import { GRACE } from "../fixtures/people";
 import { dashboard } from "../fixtures/profile";
 import { FRIENDSHIP_IDS, friendList, noFriends } from "../fixtures/social";
@@ -43,6 +44,33 @@ test.describe("profile", () => {
 			await expect(
 				card.getByRole("link", { name: "Full history" }),
 			).toHaveAttribute("href", "/profile/history");
+		});
+
+		test("the identity card shows your race rating, linked to the board", async ({
+			page,
+		}) => {
+			await page.goto("/profile");
+			const rating = identity(page).getByTestId("profile-rating");
+			await expect(rating).toContainText("Race rating");
+			await expect(rating).toContainText("1184");
+			await expect(rating).toContainText("Peak 1212 · 31 races");
+			await expect(rating).toHaveAttribute("href", "/leaderboard?board=races");
+		});
+
+		test("while placing, the card counts the placement races", async ({
+			page,
+			hudson,
+		}) => {
+			hudson.get("/user/me", {
+				...userMe("member"),
+				raceRating: 1030,
+				ratedRaces: 3,
+				peakRating: 1030,
+			});
+			await page.goto("/profile");
+			await expect(identity(page).getByTestId("profile-rating")).toContainText(
+				"Placing: 3 of 5 races",
+			);
 		});
 
 		test("headline numbers for the last 30 days", async ({ page, hudson }) => {
